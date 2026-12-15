@@ -1,4 +1,4 @@
-"""Use the installed release through Android accessibility. Compare the saved PCM file byte for byte."""
+"""Use the installed release through Android accessibility. Compare the saved MP3 file byte for byte."""
 import os
 import pathlib
 import re
@@ -7,7 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 
 package = 'ir.mehdieslami.navachin'
-url = 'https://raw.githubusercontent.com/' + os.environ['GITHUB_REPOSITORY'] + '/' + os.environ['GITHUB_SHA'] + '/scripts/NavaCheck.wav'
+url = 'https://raw.githubusercontent.com/' + os.environ['GITHUB_REPOSITORY'] + '/' + os.environ['GITHUB_SHA'] + '/scripts/CoverCheck.mp3'
 
 
 def adb(*args):
@@ -64,7 +64,7 @@ try:
     tap('بررسی سایت')
     tap('دانلود',10)
     for _ in range(45):
-        path=shell('find /sdcard/Music/NavaChin -name "NavaCheck*.wav" 2>/dev/null || true')
+        path=shell('find /sdcard/Music/NavaChin -name "CoverCheck*.mp3" 2>/dev/null || true')
         if path:
             break
         time.sleep(1)
@@ -73,8 +73,8 @@ try:
         print(shell("logcat -d | grep -E 'NavaChin|JavaBinder|MediaProvider|SecurityException' | tail -65"))
         print(shell('uiautomator dump /sdcard/error.xml && cat /sdcard/error.xml')[-5500:])
         raise AssertionError('File missing')
-    adb('pull',path.splitlines()[0],'/tmp/NavaCheck.wav')
-    assert pathlib.Path('/tmp/NavaCheck.wav').read_bytes()==pathlib.Path('scripts/NavaCheck.wav').read_bytes()
+    adb('pull',path.splitlines()[0],'/tmp/CoverCheck.mp3')
+    assert pathlib.Path('/tmp/CoverCheck.mp3').read_bytes()==pathlib.Path('scripts/CoverCheck.mp3').read_bytes()
     print('Saved file matches original byte for byte',flush=True)
     tap('پخش')
     confirm_playback()
@@ -106,12 +106,12 @@ try:
     time.sleep(2)
     shell('uiautomator dump /sdcard/top.xml')
     xml=shell('cat /sdcard/top.xml')
-    assert 'NavaCheck' in xml, xml[-3000:]
+    assert 'CoverCheck' in xml, xml[-3000:]
     print('Play count survived a process restart',flush=True)
     rows=shell('content','query','--uri','content://media/external/audio/media','--projection','_id:_display_name')
-    media=next(line for line in rows.splitlines() if 'NavaCheck' in line)
+    media=next(line for line in rows.splitlines() if 'CoverCheck' in line)
     uri='content://media/external/audio/media/'+re.search(r'_id=(\d+)',media).group(1)
-    args=['-a','android.intent.action.VIEW','-d',uri,'-t','audio/wav','-p',package]
+    args=['-a','android.intent.action.VIEW','-d',uri,'-t','audio/mpeg','-p',package]
     assert package in shell('cmd','package','resolve-activity','--brief',*args)
     shell('am','force-stop',package)
     print(shell('am','start','-W','--grant-read-uri-permission',*args))

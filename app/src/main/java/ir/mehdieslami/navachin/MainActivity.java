@@ -36,6 +36,14 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
+                    if(name.startsWith("cover/")){
+                        Artwork art=Player.cover;
+                        if(art!=null&&name.equals("cover/"+art.token)){
+                            WebResourceResponse response=new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(art.jpeg));
+                            response.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
+                            return response;
+                        }
+                    }
                     if(name.matches("index.html|app.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,"UTF-8",getAssets().open(name));
@@ -71,6 +79,10 @@ public class MainActivity extends Activity {
             c.setReadTimeout(14000);
             c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
+            if(offset==-3){
+                c.setConnectTimeout(5000);c.setReadTimeout(5000);
+                c.setRequestProperty("Range","bytes=0-2097161");
+            }
             if(offset==-2)c.setRequestProperty("Range","bytes=0-4095");
             if(offset>0)c.setRequestProperty("Range","bytes="+offset+"-");
             int status=c.getResponseCode();
@@ -185,12 +197,14 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void stopMeter(){meter.close();}
 
-        @JavascriptInterface public void listen(String lang){
+        @JavascriptInterface public void listen(String lang){speech(lang,false);}
+        @JavascriptInterface public void findSong(String lang){speech(lang,true);}
+        private void speech(String lang,boolean search){
             runOnUiThread(()->{
                 Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"fa-IR".equals(lang)?"fa-IR":"en-US");
-                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,search?("fa-IR".equals(lang)?"اسم آهنگ یا خواننده رو بگو":"Say a track or artist name"):"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS,1);
                 try{startActivityForResult(i,VOICE);}catch(Exception e){callback("voiceResult","#missing");}
             });

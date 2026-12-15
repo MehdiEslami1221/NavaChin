@@ -269,3 +269,13 @@ html:has(.hasPlayer){scroll-padding-bottom:calc(var(--navHeight,84px) + 118px)}
 body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
 body.folded #toast{bottom:calc(var(--navHeight,84px) + 72px)}
 @media(prefers-reduced-motion:reduce){.meterBars i,.folded #dock .bubble{animation:none}}
+
+.shelfDialog [data-a=voiceSearch]{width:40px;height:40px;min-height:40px;padding:8px;flex-shrink:0}
+dialog.screen[data-cover]:not([data-cover=""]){isolation:isolate}
+dialog.screen[data-cover]:not([data-cover=""])::before{
+ content:'';position:absolute;inset:-28px;z-index:-1;pointer-events:none;
+ background:var(--art) center/cover no-repeat;opacity:.29;filter:blur(24px) saturate(1.2)
+}
+dialog.screen.driving[data-cover]:not([data-cover=""])::before{opacity:.17}
+dialog.screen[data-cover]:not([data-cover=""]) .sleeve{background:var(--art) center/cover no-repeat;border-radius:12%}
+dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}

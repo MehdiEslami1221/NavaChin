@@ -46,7 +46,7 @@ const empty=(i,t,desc='')=>`<section class="empty">${icon(i)}<b>${t}</b><p>${des
 const row=(a,i,t,desc='',v='')=>btn(a,`<span class="badge">${icon(i)}</span><span class="fill">${esc(t)}<small>${esc(desc)}</small></span>${icon('arrow')}`,'row card',v);
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3300)}
 function pop(t,body){
- dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
+ dialog.dataset.cover='';dialog.style.removeProperty('--art');dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
  dialog.innerHTML=`<div class="row"><h2>${t}</h2>${mini('close','close',L('بستن','Close'))}</div>${body}`;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;lockPage()
 }
@@ -89,7 +89,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1.1','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -161,12 +161,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.0')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.1')}
  ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 4.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 4.1.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -275,7 +275,8 @@ document.addEventListener('click',e=>{
  case 'drive':if(!dialog.classList.contains('driving')||!dialog.open)drive();break;
  case 'streamDrive':launchList(songList(),0);break;
  case 'normal':if(!car)break;car=false;save('car',false);showPlayer();break;
- case 'voice':Nava.listen(voiceLang);break;
+ case 'voiceSearch':searchVoice=true;Nava.findSong(en?'en-US':'fa-IR');break;
+ case 'voice':searchVoice=false;Nava.listen(voiceLang);break;
  case 'timer':openTimer();break;
  case 'setTimer':{
   const minutes=Number(digits($('#sleepMinutes').value,true));
@@ -396,14 +397,14 @@ function songList(localOnly=false){
 }
 function musicShelf(){
  pop(L('پخش‌کننده','Player'),`<div class="row shelfActions">${btn('files',icon('plus')+L('از گوشی','Add files'),'fill')}${btn('drive',icon('car')+L('ماشین','Car mode'),'fill')}</div>
- <div class="bar">${icon('search')}${field('shelfSearch',L('جستجو در آهنگ‌ها','Filter tracks'))}</div>
+ <div class="bar">${icon('search')}${field('shelfSearch',L('جستجو در آهنگ‌ها','Filter tracks'))}${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','accent')}</div>
  <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پراستماع','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
  <div id="shelfRows"></div>`);
  showShelf()
 }
 function showShelf(){
  const scores=historyStats(),term=$('#shelfSearch').value;
- shelf=songList(shelfMode==='offline').filter(t=>matches(term,t.title)&&(shelfMode!=='fav'||fav.has(t.key))&&(shelfMode!=='hits'||scores[t.key]>0));
+ shelf=songList(shelfMode==='offline').filter(t=>matches(digits(term,true),digits(t.title+' '+(tracks.get(t.key)?.artist||''),true))&&(shelfMode!=='fav'||fav.has(t.key))&&(shelfMode!=='hits'||scores[t.key]>0));
  $('#shelfRows').innerHTML=shelf.length?btn('playShelf',icon('play')+L('پخش از اول فهرست','Play from top')+' · '+num(shelf.length),'primary wide','0')+
  '<div class="shelfList">'+shelf.map((s,i)=>`<div class="row song">${mini('playShelf','play',L('پخش','Play'),i,'accent')}<button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${esc(s.title)}</b><small>${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${s.id?.startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`).join('')+'</div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
 }
@@ -437,7 +438,23 @@ function commandFor(raw){
  for(const [cmd,words] of Object.entries({play:['play','resume','play music','پخش','پخش کن','ادامه','ادامه بده'],pause:['pause','مکث','مکث کن'],rewind:['stop','stop music','توقف','توقف کن','قطع کن'],next:['next','next track','next song','بعدی','آهنگ بعدی','بعد'],prev:['previous','previous song','back','قبلی','آهنگ قبلی']}))if(words.includes(s))return cmd;
  return ''
 }
+let searchVoice=false;
 function voiceResult(raw){
+ const search=searchVoice;
+ searchVoice=false;
+ if(search){
+  if(!raw||raw==='#missing'){
+   const input=$('#shelfSearch');
+   if(input)input.placeholder=raw==='#missing'?L('تشخیص گفتار در دسترس نیست','Speech unavailable'):L('دوباره امتحان کن','Try again');
+   return
+  }
+  if(!dialog.open||!$('#shelfSearch'))return;
+  $('#shelfSearch').value=digits(raw.trim());
+  showShelf();$('#shelfRows').scrollTop=0;return
+ }
+ const query=raw.replace(/^(?:search for |search |find |جستجو کن |جستجو |بگرد دنبال )/i,'');
+ if(query!==raw&&query){shelfMode='all';musicShelf();$('#shelfSearch').value=digits(query);showShelf();return}
+
  const cmd=commandFor(raw);
  if(cmd){Nava.music(cmd,'');return}
  const msg=raw==='#missing'?L('سرویس تشخیص گفتار روی این گوشی در دسترس نیست.','Speech recognition is unavailable.'):L('دستور رو متوجه نشدم.','Command not recognized.');
@@ -601,7 +618,16 @@ function mount(s){
  $('#dock [data-v=toggle]').innerHTML=icon(s.playing?'pause':'play');
  paint(true)
 }
+function applyArt(){
+ const token=/^[a-f0-9-]{36}$/.test(now.cover||'')?now.cover:'';
+ const key=dialog.open&&dialog.classList.contains('screen')?token:'';
+ if(dialog.dataset.cover===key)return;
+ dialog.dataset.cover=key;
+ if(key)dialog.style.setProperty('--art','url("cover/'+key+'")');
+ else dialog.style.removeProperty('--art')
+}
 function paint(changed){
+ applyArt();
  syncClocks();
  if(!dialog.open||!dialog.classList.contains('screen')||!now.title||!changed)return;
  const body=$('.playerBody');
@@ -621,7 +647,7 @@ function paint(changed){
 function lockPage(){
  document.documentElement.classList.toggle('dialogOpen',dialog.open)
 }
-dialog.addEventListener('close',()=>{previewSeek=null;lockPage();syncClocks()});
+dialog.addEventListener('close',()=>{applyArt();previewSeek=null;lockPage();syncClocks()});
 function pollPlayer(){
  if(document.hidden||opening||!Nava.now)return;
  const json=Nava.now();
@@ -633,7 +659,7 @@ function pollPlayer(){
   if(s.error&&now.title)toast(L('پخش نشد. لینک یا فایل رو بررسی کن.','Could not play this track. Check the file or link.'));
   mount({});return
  }
- if(['key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
+ if(['cover','key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
  else {now=s;paint(false)}
 }
 

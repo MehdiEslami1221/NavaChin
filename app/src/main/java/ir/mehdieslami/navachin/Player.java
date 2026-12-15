@@ -20,6 +20,21 @@ public final class Player extends Service {
     private MediaSession session;
     private AudioFocusRequest focus;
     private AudioManager audio;
+    static volatile Artwork cover;
+    private final ExecutorService pictures=Executors.newSingleThreadExecutor();
+    private Future<?> artworkTask;
+    private void loadCover(String source,boolean local){
+        final int track=revision;
+        artworkTask=pictures.submit(()->{
+            Artwork art=Artwork.read(this,source,local);
+            if(art!=null)ui.post(()->{
+                if(!closed&&track==revision){
+                    cover=art;
+                    update(true);
+                }
+            });
+        });
+    }
     static volatile int audioId;
     static volatile Uri external;
     private Uri opened;
@@ -106,7 +121,7 @@ public final class Player extends Service {
         PendingIntent open=PendingIntent.getActivity(this,7,new Intent(this,MainActivity.class).setAction("player"),PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
             .setContentIntent(open).setContentTitle(title()).setContentText("NavaChin  •  mage.code")
-            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo))
+            .setLargeIcon(cover!=null?cover.bitmap:android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo))
             .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true).setOngoing(playing)
             .addAction(button(android.R.drawable.ic_media_previous,tr("قبلی","Previous"),"prev"))
             .addAction(button(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?tr("مکث","Pause"):tr("پخش","Play"),"toggle"))
@@ -120,13 +135,15 @@ public final class Player extends Service {
             boolean playing=ready&&mp.isPlaying();
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
             listenTime(playing,ms,duration);
-            snapshot=new JSONObject().put("single",single).put("index",index).put("count",songs.length())
+            snapshot=new JSONObject().put("cover",cover==null?"":cover.token).put("single",single).put("index",index).put("count",songs.length())
                 .put("stopAtEnd",stopAtEnd).put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
                 .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
                 .put("shuffle",shuffle).put("repeat",repeat).put("local",!song().optString("id").isEmpty()).toString();
             if(!announce)return;
-            session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
-                .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration).build());
+            MediaMetadata.Builder metadata=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
+                .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration);
+            if(cover!=null)metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,cover.bitmap);
+            session.setMetadata(metadata.build());
             session.setPlaybackState(new PlaybackState.Builder().setState(!ready?PlaybackState.STATE_BUFFERING:
                 playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,ms,playing?1:0)
                 .addCustomAction("quit",tr("خروج","Exit"),R.drawable.leave)
@@ -203,6 +220,8 @@ public final class Player extends Service {
         failed=true;ready=false;snapshot="{\"error\":true}";stopSelf();
     }
     private void load(){
+        cover=null;
+        if(artworkTask!=null)artworkTask.cancel(true);
         final int token=++revision;expired=false;gain=1f;
         ready=false;resumeAfterFocus=false;heard=0;counted=false;wasPlaying=false;
         audioId=0;if(mp!=null){mp.release();mp=null;}
@@ -257,10 +276,11 @@ public final class Player extends Service {
             }else mp.setDataSource(uri);
             audioId=mp.getAudioSessionId();
             mp.prepareAsync();
+            loadCover(uri,local);
         }catch(Exception e){failure();}
     }
     public void onDestroy(){
-        closed=true;ui.removeCallbacksAndMessages(null);io.shutdownNow();
+        closed=true;cover=null;pictures.shutdownNow();ui.removeCallbacksAndMessages(null);io.shutdownNow();
         audioId=0;if(mp!=null)mp.release();
         audio.abandonAudioFocusRequest(focus);unregisterReceiver(unplug);session.release();
         stopForeground(STOP_FOREGROUND_REMOVE);
