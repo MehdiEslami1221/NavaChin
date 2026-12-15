@@ -12,13 +12,14 @@ import java.util.concurrent.*;
 import org.json.*;
 
 public class MainActivity extends Activity {
+    static java.lang.ref.WeakReference<MainActivity> current=new java.lang.ref.WeakReference<>(null);
     private WebView web;
     private DownloadManager dm;
     private final ExecutorService pool = Executors.newFixedThreadPool(8);
     private static final String ORIGIN="https://navachin.invalid/";
 
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
+        super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
         dm=getSystemService(DownloadManager.class);
         web=new WebView(this);
         web.setBackgroundColor(0xff060b1b);
@@ -93,10 +94,6 @@ public class MainActivity extends Activity {
         setIntent(i);
         web.evaluateJavascript("window.receive && receive()",null);
     }
-    private android.media.MediaPlayer player;
-    private void stopPlayer(){
-        if(player!=null){ player.release();player=null; }
-    }
     public class Bridge{
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
         @JavascriptInterface public String jobs(){return Transfers.list(MainActivity.this);}
@@ -112,26 +109,32 @@ public class MainActivity extends Activity {
             }catch(Exception e){return -1;}
         }
         @JavascriptInterface public void action(String op,String id){
-            if(op.equals("play")){
-                String uri=Transfers.uri(MainActivity.this,id);
-                if(!uri.isEmpty())runOnUiThread(()->{
-                    stopPlayer();
-                    try{
-                        player=new android.media.MediaPlayer();
-                        player.setDataSource(MainActivity.this,Uri.parse(uri));
-                        player.setOnPreparedListener(p->p.start());
-                        player.setOnCompletionListener(p->{stopPlayer();web.evaluateJavascript("ended()",null);});
-                        player.setOnErrorListener((p,a,b)->{stopPlayer();web.evaluateJavascript("ended(true)",null);return true;});
-                        player.prepareAsync();
-                    }catch(Exception e){stopPlayer();web.evaluateJavascript("ended(true)",null);}
-                });
-            }else if(op.equals("stop"))runOnUiThread(()->stopPlayer());
-            else if(op.matches("pause|resume|cancel|retry|first|clear")){
+            if(op.matches("pause|resume|cancel|retry|first|clear")){
                 try{startForegroundService(new Intent(MainActivity.this,Transfers.class).setAction(op).putExtra("id",id));}catch(Exception ignored){}
             }
         }
+        @JavascriptInterface public void exit(boolean all){
+            runOnUiThread(()->{if(all)Exit.close(MainActivity.this);else finishAndRemoveTask();});
+        }
+        @JavascriptInterface public String now(){return Player.snapshot;}
+        @JavascriptInterface public void music(String command,String value){
+            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop"))return;
+            runOnUiThread(()->{
+                try{
+                    Intent i=new Intent(MainActivity.this,Player.class).setAction(command);
+                    if(command.equals("start")){
+                        Player.request=value;
+                        startForegroundService(i);
+                        if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
+                    }else if(command.equals("stop"))stopService(i);
+                    else startService(i.putExtra("value",value));
+                }catch(Exception e){Player.snapshot="{\"error\":true}";}
+            });
+        }
         @JavascriptInterface public String shared(){
             Intent i=getIntent();
+            if("player".equals(i.getAction())){i.setAction(null);return "#player";}
             if("queue".equals(i.getAction())){i.setAction(null);return "#queue";}
             if(Intent.ACTION_SEND.equals(i.getAction())){
                 String t=i.getStringExtra(Intent.EXTRA_TEXT);
@@ -195,7 +198,7 @@ public class MainActivity extends Activity {
             if(uri!=null)launch(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"audio/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
         }
         @JavascriptInterface public void open(String url){
-            if(url.matches("https://(github.com/MehdiEslami1221/NavaChin(/issues|/releases)?|instagram.com/mage.code|mehdieslami.ir)"))launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+            if(url.equals("https://t.me/Mr_MehdiEslami")||url.matches("https://(github.com/MehdiEslami1221/NavaChin(/issues|/releases)?|instagram.com/mage.code|mehdieslami.ir)"))launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
         }
         @JavascriptInterface public void share(){
             launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 https://github.com/MehdiEslami1221/NavaChin"),"نواچین"));
@@ -203,5 +206,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"برنامه‌ای برای باز کردنش پیدا نشد",0).show();}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){stopPlayer();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

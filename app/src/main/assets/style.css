@@ -97,3 +97,20 @@ input:checked{background:#6751dd}input:checked:before{transform:translateX(19px)
 @media(min-width:500px){.record,.rings{width:250px;top:-15%;inset-inline-end:-2%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #artistFilter{width:100%;margin-top:9px}.bar input:placeholder-shown{direction:inherit}.bar input{text-align:inherit}.bar{text-align:start}
+nav{isolation:isolate}
+nav:before{content:"";position:absolute;inset-inline-start:5px;width:calc((100% - 10px)/5);top:9px;bottom:max(11px,env(safe-area-inset-bottom));background:var(--wash);border-radius:16px;z-index:-1;transform:translateX(var(--nav-x,0%));transition:transform .28s cubic-bezier(.22,.72,.24,1)}
+nav button.active{background:transparent}
+#dock{display:flex;align-items:center;gap:4px;position:fixed;inset-inline:12px;bottom:calc(87px + env(safe-area-inset-bottom));max-width:640px;margin:auto;padding:7px;background:var(--card);border:1px solid var(--stroke);border-radius:19px;box-shadow:0 6px 25px #0004;z-index:4}
+#dock bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.hasPlayer{padding-bottom:176px}.hasPlayer #toast{bottom:165px}
+#player{text-align:center}
+.sleeve{position:relative;display:grid;place-items:center;margin:15px auto 18px;width:min(61vw,32vh,238px);aspect-ratio:1;border-radius:26%;background:radial-gradient(circle at 85% 12%,#50e5f6,transparent 58%),linear-gradient(134deg,#4c38bb,#b448d8 65%,#513795);overflow:hidden}
+.disc{width:85%;aspect-ratio:1;border-radius:50%;box-shadow:0 8px 20px #1117;animation:rotate 11s linear infinite paused;background:radial-gradient(circle,#111327 4%,#42ecec 4.5%,#7861f4 26%,#111327 27%,transparent 28%),repeating-radial-gradient(circle,#06071e55 0 1px,#ffffff15 2px 3px),conic-gradient(#10142f,#435998,#08091d,#070615,#533884,#1b1c3e,#10142f)}
+.spinning .disc{animation-play-state:running}
+#seek{accent-color:#8861ed;min-height:24px;padding:0;margin:20px auto 0}
+.time,.controls{display:flex;align-items:center;justify-content:space-between;font:13px Arial;color:var(--muted)}
+.controls{margin:14px auto;color:var(--ink)}
+.controls button{border:0;background-color:transparent}.controls .primary{border-radius:50%;width:58px;height:58px}
+.controls .active{color:var(--cyan);background:var(--teal)}
+#songtitle{max-height:3.4em;overflow:auto}
+@media(max-width:350px){.controls .mini{width:39px}.controls .primary{width:49px;height:49px}}

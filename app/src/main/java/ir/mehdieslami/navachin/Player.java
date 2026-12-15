@@ -1,0 +1,192 @@
+package ir.mehdieslami.navachin;
+
+import android.app.*;
+import android.content.*;
+import android.media.*;
+import android.media.session.*;
+import android.net.Uri;
+import android.os.*;
+import java.net.HttpURLConnection;
+import java.util.concurrent.*;
+import org.json.*;
+
+public final class Player extends Service {
+    static volatile String snapshot="{}",request="";
+    private static final String CHANNEL="playback";
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private final ExecutorService io=Executors.newFixedThreadPool(2);
+    private final AudioAttributes attributes=new AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+    private MediaSession session;
+    private AudioFocusRequest focus;
+    private AudioManager audio;
+    private MediaPlayer mp;
+    private JSONArray songs=new JSONArray();
+    private int index,revision;
+    private boolean ready,shuffle,repeat,en,resumeAfterFocus,failed,closed;
+    private final BroadcastReceiver unplug=new BroadcastReceiver(){
+        public void onReceive(Context c,Intent i){pause(false);}
+    };
+    public IBinder onBind(Intent intent){return null;}
+    public void onCreate(){
+        super.onCreate();
+        audio=getSystemService(AudioManager.class);
+        focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener(change->{
+                if(change==AudioManager.AUDIOFOCUS_GAIN){if(resumeAfterFocus)play();}
+                else pause(change!=AudioManager.AUDIOFOCUS_LOSS);
+            }).build();
+        IntentFilter filter=new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        if(Build.VERSION.SDK_INT>=33)registerReceiver(unplug,filter,RECEIVER_NOT_EXPORTED);
+        else registerReceiver(unplug,filter);
+        getSystemService(NotificationManager.class).createNotificationChannel(
+            new NotificationChannel(CHANNEL,"NavaChin • Player",NotificationManager.IMPORTANCE_LOW));
+        session=new MediaSession(this,"NavaChin");
+        session.setCallback(new MediaSession.Callback(){
+            public void onPlay(){play();}
+            public void onPause(){pause(false);}
+            public void onSeekTo(long ms){seek(ms);}
+            public void onSkipToPrevious(){step(-1);}
+            public void onSkipToNext(){step(1);}
+            public void onStop(){stopSelf();}
+            public void onCustomAction(String action,Bundle extra){
+                if("quit".equals(action))Exit.close(Player.this);
+            }
+        });
+        session.setActive(true);
+        ui.post(pulse);
+    }
+    private JSONObject song(){return songs.optJSONObject(index);}
+    private String tr(String fa,String english){return en?english:fa;}
+    private String title(){return song()==null?"NavaChin":song().optString("title");}
+    private final Runnable pulse=new Runnable(){
+        public void run(){if(!closed){update(false);ui.postDelayed(this,450);}}
+    };
+    private Notification.Action button(int icon,String text,String op){
+        return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
+            PendingIntent.getService(this,6,new Intent(this,Player.class).setAction(op),PendingIntent.FLAG_IMMUTABLE)).build();
+    }
+    private Notification notification(boolean playing){
+        PendingIntent open=PendingIntent.getActivity(this,7,new Intent(this,MainActivity.class).setAction("player"),PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
+            .setContentIntent(open).setContentTitle(title()).setContentText("NavaChin  •  mage.code")
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo))
+            .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true).setOngoing(playing)
+            .addAction(button(android.R.drawable.ic_media_previous,tr("قبلی","Previous"),"prev"))
+            .addAction(button(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?tr("مکث","Pause"):tr("پخش","Play"),"toggle"))
+            .addAction(button(android.R.drawable.ic_media_next,tr("بعدی","Next"),"next"))
+            .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,android.R.drawable.ic_menu_close_clear_cancel),tr("خروج","Exit"),Exit.button(this)).build())
+            .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2)).build();
+    }
+    private void update(boolean announce){
+        if(closed||song()==null)return;
+        try{
+            boolean playing=ready&&mp.isPlaying();
+            int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
+            snapshot=new JSONObject().put("title",title()).put("key",song().optString("key"))
+                .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
+                .put("shuffle",shuffle).put("repeat",repeat).put("local",!song().optString("id").isEmpty()).toString();
+            if(!announce)return;
+            session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
+                .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration).build());
+            session.setPlaybackState(new PlaybackState.Builder().setState(!ready?PlaybackState.STATE_BUFFERING:
+                playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,ms,playing?1:0)
+                .addCustomAction("quit",tr("خروج","Exit"),R.drawable.leave)
+                .setActions(PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|
+                    PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS|PlaybackState.ACTION_STOP).build());
+            startForeground(217,notification(playing));
+        }catch(Exception e){failure();}
+    }
+    public int onStartCommand(Intent intent,int flags,int id){
+        if(intent==null){stopSelf();return START_NOT_STICKY;}
+        String op=intent.getAction();
+        try{
+            if("start".equals(op)){
+                startForeground(217,notification(false));
+                JSONObject data=new JSONObject(request);
+                songs=data.getJSONArray("songs");index=data.getInt("index");en=data.optBoolean("en");
+                failed=false;load();
+            }else if(song()==null)stopSelf();
+            else switch(op){
+                case "toggle":if(ready&&mp.isPlaying())pause(false);else play();break;
+                case "next":step(1);break;
+                case "prev":step(-1);break;
+                case "shuffle":shuffle=!shuffle;update(false);break;
+                case "repeat":repeat=!repeat;update(false);break;
+                case "seek":seek(Long.parseLong(intent.getStringExtra("value")));break;
+            }
+        }catch(Exception e){failure();}
+        return START_NOT_STICKY;
+    }
+    private void seek(long ms){
+        if(ready){mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}
+    }
+    private void play(){
+        if(!ready||closed)return;
+        resumeAfterFocus=false;
+        if(audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED)mp.start();
+        update(true);
+    }
+    private void pause(boolean transientLoss){
+        if(!ready||closed)return;
+        resumeAfterFocus=transientLoss&&mp.isPlaying();
+        if(mp.isPlaying())mp.pause();
+        if(!transientLoss)audio.abandonAudioFocusRequest(focus);
+        update(true);
+    }
+    private void step(int dir){
+        if(songs.length()==0||closed)return;
+        int n=songs.length();
+        index=(index+(shuffle&&n>1?ThreadLocalRandom.current().nextInt(1,n):dir)+n)%n;
+        load();
+    }
+    private void failure(){
+        if(closed)return;
+        failed=true;ready=false;snapshot="{\"error\":true}";stopSelf();
+    }
+    private void load(){
+        final int token=++revision;
+        ready=false;resumeAfterFocus=false;
+        if(mp!=null){mp.release();mp=null;}
+        if(song()==null){failure();return;}
+        update(true);
+        String id=song().optString("id"),url=song().optString("url");
+        if(!id.isEmpty()){prepare(Transfers.uri(this,id),true);return;}
+        io.execute(()->{
+            HttpURLConnection c=null;
+            try{
+                c=MainActivity.connect(url,-2);
+                try(java.io.InputStream in=c.getInputStream()){Transfers.format(in);}
+                String link=c.getURL().toString();
+                ui.post(()->{if(!closed&&token==revision)prepare(link,false);});
+            }catch(Exception e){ui.post(()->{if(!closed&&token==revision)failure();});}
+            finally{if(c!=null)c.disconnect();}
+        });
+    }
+    private void prepare(String uri,boolean local){
+        try{
+            mp=new MediaPlayer();
+            mp.setAudioAttributes(attributes);
+            mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
+            mp.setOnPreparedListener(p->{if(p==mp){ready=true;play();}});
+            mp.setOnErrorListener((p,a,b)->{if(p==mp)failure();return true;});
+            mp.setOnSeekCompleteListener(p->{if(p==mp)update(true);});
+            mp.setOnCompletionListener(p->{
+                if(mp!=p)return;
+                if(repeat){mp.seekTo(0);play();}
+                else if(shuffle||index+1<songs.length())step(1);
+                else{mp.seekTo(0);pause(false);}
+            });
+            if(local)mp.setDataSource(this,Uri.parse(uri));else mp.setDataSource(uri);
+            mp.prepareAsync();
+        }catch(Exception e){failure();}
+    }
+    public void onDestroy(){
+        closed=true;ui.removeCallbacksAndMessages(null);io.shutdownNow();
+        if(mp!=null)mp.release();
+        audio.abandonAudioFocusRequest(focus);unregisterReceiver(unplug);session.release();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        snapshot=failed?"{\"error\":true}":"{}";request="";
+        super.onDestroy();
+    }
+}

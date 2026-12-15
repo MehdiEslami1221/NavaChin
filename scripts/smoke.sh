@@ -40,3 +40,4 @@ check_screen home 'کتابخانه'
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://example.org/music/ -n "$app/.MainActivity"
 check_screen share 'example.org'
 check_activity
+python3 scripts/audio_test.py

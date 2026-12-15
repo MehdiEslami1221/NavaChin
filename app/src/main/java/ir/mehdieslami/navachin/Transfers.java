@@ -27,6 +27,15 @@ public final class Transfers extends Service {
     private int completed,failed;
     private PowerManager.WakeLock wake;
     private boolean closed;
+    private static Transfers active;
+    static void pauseForExit(Context c){
+        load(c);
+        if(active!=null)active.control("pause",null);
+        else synchronized(Transfers.class){
+            for(Job j:jobs)if(j.state().equals("waiting"))j.set("state","paused");
+            persist();
+        }
+    }
     private static final class Job {
         final JSONObject data;
         volatile long bytes,total,speed;
@@ -106,7 +115,7 @@ public final class Transfers extends Service {
     }
     public IBinder onBind(Intent i){return null;}
     @Override public void onCreate(){
-        super.onCreate();
+        super.onCreate();active=this;
         load(this);
         NotificationManager m=getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(CHANNEL,"NavaChin • Music",NotificationManager.IMPORTANCE_LOW));
@@ -137,8 +146,10 @@ public final class Transfers extends Service {
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo));
         if(!end){
             b.setProgress(100,total>0?(int)Math.min(100,got*100/total):0,total==0);
-            b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.wave),
-                tr("مکث همه","Pause all"),PendingIntent.getForegroundService(this,1,new Intent(this,Transfers.class).setAction("pause"),flags)).build());
+            PendingIntent pause=PendingIntent.getForegroundService(this,1,new Intent(this,Transfers.class).setAction("pause"),flags);
+            b.setStyle(new Notification.DecoratedCustomViewStyle());
+            b.setCustomBigContentView(Exit.expanded(this,title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title,
+                String.format(Locale.US,"%.1f MB/s",speed/1048576.0),total>0?(int)Math.min(100,got*100/total):-1,english,pause));
         }
         return b.build();
     }
@@ -208,13 +219,17 @@ public final class Transfers extends Service {
             for(int i=0;i<3;i++){
                 try{transfer(j);break;}
                 catch(IOException ex){
-                    if(!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"format".equals(ex.getMessage())||"space".equals(ex.getMessage()))throw ex;
+                    if(j.committing||!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"format".equals(ex.getMessage())||"space".equals(ex.getMessage()))throw ex;
                     Thread.sleep(800L*(i+1));
                 }
             }
         }catch(Exception e){
             String m=e.getMessage();
-            error=m!=null&&m.matches("HTTP [0-9]+|format|space")?m:"network";
+            error=m!=null&&m.matches("HTTP [0-9]+|storage|format|space|unknown_size|incomplete")?m:
+                j.committing||e instanceof SecurityException?"storage":"network";
+            for(Throwable t=e;t!=null;t=t.getCause()){
+                if(String.valueOf(t.getMessage()).contains("ENOSPC"))error="space";
+            }
         }
         final String result=error;
         ui.post(()->{
@@ -245,10 +260,15 @@ public final class Transfers extends Service {
             if(c.getResponseCode()!=206)offset=0;
             else if(!String.valueOf(c.getHeaderField("Content-Range")).startsWith("bytes "+offset+"-")||
                     (offset>0&&!tag.equals(validator))){part.delete();throw new IOException();}
+            if(offset==0 && part.exists() && !part.delete())throw new IOException("storage");
             synchronized(Transfers.class){j.set("tag",validator);}
             long len=c.getContentLengthLong();
             j.total=len<0?-1:len+offset;
-            if(j.total>1024L*1024*1024||j.total>part.getUsableSpace()/2)throw new IOException("space");
+            // statvfs on a not-yet-created .part file can return zero.
+            // Account for remaining bytes and the MediaStore copy separately.
+            long available=new StatFs(getFilesDir().getAbsolutePath()).getAvailableBytes();
+            if(j.total>0 && (j.total>available || j.total-offset>available-j.total))
+                throw new IOException("space");
             j.bytes=offset;
             try(BufferedInputStream in=new BufferedInputStream(c.getInputStream(),65536)){
                 if(offset==0){in.mark(32);format(in);in.reset();}
@@ -257,7 +277,7 @@ public final class Transfers extends Service {
                     long last=SystemClock.elapsedRealtime(),base=offset;
                     for(int n;(n=in.read(buf))!=-1;){
                         if(!j.command.isEmpty()||Thread.currentThread().isInterrupted())throw new IOException();
-                        if(j.bytes+n>1073741824L)throw new IOException("space");
+                        if(j.total<0 && j.bytes+n>4294967296L)throw new IOException("unknown_size");
                         out.write(buf,0,n);j.bytes+=n;traffic.addAndGet(n);
                         long now=SystemClock.elapsedRealtime();
                         if(now-last>600){
@@ -267,7 +287,7 @@ public final class Transfers extends Service {
                     }
                 }
             }
-            if(j.total>0&&part.length()!=j.total)throw new IOException();
+            if(j.total>0&&part.length()!=j.total)throw new IOException("incomplete");
         }finally{c.disconnect();}
         synchronized(Transfers.class){
             if(!j.command.isEmpty())throw new IOException();
@@ -282,14 +302,14 @@ public final class Transfers extends Service {
             row.put(MediaStore.Audio.Media.IS_PENDING,1);
             ContentResolver cr=getContentResolver();
             Uri uri=cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,row);
-            if(uri==null)throw new IOException("space");
+            if(uri==null)throw new IOException("storage");
             try{
                 try(OutputStream out=cr.openOutputStream(uri)){
                     byte[] buf=new byte[131072];
                     for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
                 }
                 row.clear();row.put(MediaStore.Audio.Media.IS_PENDING,0);
-                if(cr.update(uri,row,null,null)<1)throw new IOException("space");
+                if(cr.update(uri,row,null,null)<1)throw new IOException("storage");
             }catch(Exception e){cr.delete(uri,null,null);throw e;}
             synchronized(Transfers.class){
                 j.total=part.length();j.set("size",j.total);j.set("uri",uri.toString());
@@ -298,7 +318,7 @@ public final class Transfers extends Service {
         }
     }
     @Override public void onDestroy(){
-        closed=true;ui.removeCallbacks(tick);pool.shutdownNow();
+        active=null;closed=true;ui.removeCallbacks(tick);pool.shutdownNow();
         if(wake.isHeld())wake.release();
         super.onDestroy();
     }
