@@ -1,16 +1,28 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 1.1 · نواچین
+# NavaChin 1.2 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۱٫۱ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۱٫۲ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
+
+### پیدا کردن خواننده
+
+روی ذره‌بین کنار «همه خواننده‌ها» بزن و چند حرف از اسم خواننده رو بنویس. کنار هر اسم تعداد آهنگ‌هاش رو می‌بینی. برای برگشت به فهرست کامل، «همه خواننده‌ها» رو انتخاب کن.
+
+### پخش‌کننده و حالت ماشین
+
+از خونه وارد پخش‌کننده شو. «از گوشی» فقط به فایل‌هایی دسترسی می‌ده که خودت انتخاب می‌کنی. حذف از فهرست، فایل اصلی رو پاک نمی‌کنه. برای پخش یک آهنگ، روی اسمش بزن و «فقط همین آهنگ رو پخش کن» رو انتخاب کن. صف پخش، تکرار، پخش تصادفی و تایمر خواب هم توی پلیر عادی در دسترسن.
+
+اگه به نصف یه آهنگ یا ۳۰ ثانیه از اون گوش بدی، هرکدوم زودتر برسه، یک بار پخش ثبت می‌شه. دفعه بعد آهنگ‌های پرشنونده بالاتر قرار می‌گیرن. اگه خودت آهنگی رو انتخاب کنی، صف با همون شروع می‌شه. این آمار روی گوشی می‌مونه و از تنظیمات می‌تونی پاکش کنی.
+
+قبل از حرکت حالت ماشین رو انتخاب کن. این حالت مخصوص صفحه گوشیه و به Android Auto وصل نمی‌شه. برای فرمان صوتی یک بار روی میکروفون بزن و یکی از دستورهای Play، Pause، Stop، Next یا Previous رو بگو. برای دستورهای «پخش»، «مکث»، «توقف»، «بعدی» و «قبلی»، توی تنظیمات زبان فرمان رو روی فارسی بذار. تشخیص صدا با سرویس گوشی انجام می‌شه و ممکنه صدا رو به سرور خودش بفرسته. نواچین همیشه گوش نمی‌ده. موقع رانندگی از کنترل‌های رسانه‌ای فرمان یا هندزفری سازگار استفاده کن و برای کار با صفحه در جای امن توقف کن.
 
 ### پخش موسیقی و خروج
 
@@ -40,7 +52,7 @@
 
 ## English
 
-**Free Android release 1.1 · Android 10 or later · Persian and English**
+**Free Android release 1.2 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -50,6 +62,14 @@ Search for an artist, share a public music page from your browser or paste its H
 - Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+
+### Artist search and listening history
+
+Use the magnifier next to All artists. Search by name and see the track count for each artist. Open Player from Home to add individual files from Android’s system picker, filter offline music, or start a ranked queue. Removing an imported song releases the app’s access without deleting the original. Listening to half a track or 30 seconds, whichever comes first, counts as a play. Counts stay on your device and can be cleared in Settings. A manually selected track always plays first.
+
+### Car mode and voice
+
+Select Car mode while parked. This is a simplified phone layout, not an Android Auto integration. Use compatible steering wheel or headset media controls while driving. Park safely before interacting with the screen. Tap the microphone for one command. Choose English or Persian in Settings. English commands include Play, Pause, Stop, Next and Previous. The system speech provider may use a network service. NavaChin does not continuously listen or record audio. Normal mode includes a single-track option, queue selection, shuffle, repeat and a sleep timer.
 
 ### Player and exit
 

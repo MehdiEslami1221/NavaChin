@@ -11,7 +11,7 @@ import java.util.concurrent.*;
 import org.json.*;
 
 public final class Player extends Service {
-    static volatile String snapshot="{}",request="";
+    static volatile String snapshot="{}",request="",queueView="[]";
     private static final String CHANNEL="playback";
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newFixedThreadPool(2);
@@ -23,6 +23,23 @@ public final class Player extends Service {
     private MediaPlayer mp;
     private JSONArray songs=new JSONArray();
     private int index,revision;
+    private boolean single,counted,wasPlaying;
+    private long heard,lastSample,due;
+    private int lastPosition;
+    private void listenTime(boolean playing,int position,int duration){
+        long time=SystemClock.elapsedRealtime();
+        if(wasPlaying&&!counted&&ready){
+            long delta=position-lastPosition;
+            if(delta>0&&delta<=time-lastSample+250)heard+=Math.min(delta,time-lastSample+80);
+            if(heard>=(duration>0?Math.min(30000,Math.max(1000,duration/2)):30000)){
+                SharedPreferences prefs=getSharedPreferences("plays",MODE_PRIVATE);
+                String key=song().optString("key");
+                prefs.edit().putInt(key,prefs.getInt(key,0)+1).apply();
+                counted=true;
+            }
+        }
+        wasPlaying=playing;lastPosition=position;lastSample=time;
+    }
     private boolean ready,shuffle,repeat,en,resumeAfterFocus,failed,closed;
     private final BroadcastReceiver unplug=new BroadcastReceiver(){
         public void onReceive(Context c,Intent i){pause(false);}
@@ -60,7 +77,7 @@ public final class Player extends Service {
     private String tr(String fa,String english){return en?english:fa;}
     private String title(){return song()==null?"NavaChin":song().optString("title");}
     private final Runnable pulse=new Runnable(){
-        public void run(){if(!closed){update(false);ui.postDelayed(this,450);}}
+        public void run(){if(!closed){if(due>0&&SystemClock.elapsedRealtime()>=due){due=0;pause(false);}update(false);ui.postDelayed(this,450);}}
     };
     private Notification.Action button(int icon,String text,String op){
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
@@ -83,7 +100,9 @@ public final class Player extends Service {
         try{
             boolean playing=ready&&mp.isPlaying();
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
-            snapshot=new JSONObject().put("title",title()).put("key",song().optString("key"))
+            listenTime(playing,ms,duration);
+            snapshot=new JSONObject().put("single",single).put("index",index).put("count",songs.length())
+                .put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
                 .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
                 .put("shuffle",shuffle).put("repeat",repeat).put("local",!song().optString("id").isEmpty()).toString();
             if(!announce)return;
@@ -105,21 +124,35 @@ public final class Player extends Service {
                 startForeground(217,notification(false));
                 JSONObject data=new JSONObject(request);
                 songs=data.getJSONArray("songs");index=data.getInt("index");en=data.optBoolean("en");
-                failed=false;load();
+                single=data.optBoolean("single");repeat=false;shuffle=false;
+                JSONArray view=new JSONArray();
+                for(int k=0;k<songs.length();k++)view.put(songs.getJSONObject(k).optString("title"));
+                queueView=view.toString();failed=false;load();
             }else if(song()==null)stopSelf();
             else switch(op){
+                case "play":play();break;
+                case "pause":pause(false);break;
+                case "rewind":pause(false);seek(0);break;
+                case "jump":
+                    int idx=Integer.parseInt(intent.getStringExtra("value"));
+                    if(idx>=0&&idx<songs.length()){index=idx;load();}break;
+                case "sleep":
+                    long mins=Long.parseLong(intent.getStringExtra("value"));
+                    due=mins>0?SystemClock.elapsedRealtime()+Math.min(180,mins)*60000:0;
+                    update(false);break;
+                case "single":single=!single;repeat=false;shuffle=false;update(false);break;
                 case "toggle":if(ready&&mp.isPlaying())pause(false);else play();break;
                 case "next":step(1);break;
                 case "prev":step(-1);break;
-                case "shuffle":shuffle=!shuffle;update(false);break;
-                case "repeat":repeat=!repeat;update(false);break;
+                case "shuffle":shuffle=!shuffle;single=false;repeat=false;update(false);break;
+                case "repeat":repeat=!repeat;single=false;shuffle=false;update(false);break;
                 case "seek":seek(Long.parseLong(intent.getStringExtra("value")));break;
             }
         }catch(Exception e){failure();}
         return START_NOT_STICKY;
     }
     private void seek(long ms){
-        if(ready){mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}
+        if(ready){wasPlaying=false;mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}
     }
     private void play(){
         if(!ready||closed)return;
@@ -146,11 +179,16 @@ public final class Player extends Service {
     }
     private void load(){
         final int token=++revision;
-        ready=false;resumeAfterFocus=false;
+        ready=false;resumeAfterFocus=false;heard=0;counted=false;wasPlaying=false;
         if(mp!=null){mp.release();mp=null;}
         if(song()==null){failure();return;}
         update(true);
         String id=song().optString("id"),url=song().optString("url");
+        if(id.startsWith("file:")){
+            try{prepare(new JSONObject(getSharedPreferences("pickedAudio",MODE_PRIVATE).getString(id,"{}")).getString("uri"),true);}
+            catch(Exception e){failure();}
+            return;
+        }
         if(!id.isEmpty()){prepare(Transfers.uri(this,id),true);return;}
         io.execute(()->{
             HttpURLConnection c=null;
@@ -173,7 +211,10 @@ public final class Player extends Service {
             mp.setOnSeekCompleteListener(p->{if(p==mp)update(true);});
             mp.setOnCompletionListener(p->{
                 if(mp!=p)return;
-                if(repeat){mp.seekTo(0);play();}
+                listenTime(false,mp.getDuration(),mp.getDuration());
+                heard=0;counted=false;
+                if(single){mp.seekTo(0);pause(false);}
+                else if(repeat){mp.seekTo(0);play();}
                 else if(shuffle||index+1<songs.length())step(1);
                 else{mp.seekTo(0);pause(false);}
             });
@@ -186,7 +227,7 @@ public final class Player extends Service {
         if(mp!=null)mp.release();
         audio.abandonAudioFocusRequest(focus);unregisterReceiver(unplug);session.release();
         stopForeground(STOP_FOREGROUND_REMOVE);
-        snapshot=failed?"{\"error\":true}":"{}";request="";
+        snapshot=failed?"{\"error\":true}":"{}";request="";queueView="[]";
         super.onDestroy();
     }
 }

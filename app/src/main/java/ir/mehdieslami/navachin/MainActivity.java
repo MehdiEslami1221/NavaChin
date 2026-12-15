@@ -94,7 +94,89 @@ public class MainActivity extends Activity {
         setIntent(i);
         web.evaluateJavascript("window.receive && receive()",null);
     }
+    private static final int PICK_AUDIO=181,VOICE=182;
+    private static final String FILES="pickedAudio";
+    private void callback(String fn,String arg){
+        if(!isDestroyed())web.evaluateJavascript(fn+"("+JSONObject.quote(arg)+")",null);
+    }
+    private void importFiles(Intent data){
+        java.util.ArrayList<Uri> uris=new java.util.ArrayList<>();
+        if(data.getClipData()!=null){
+            ClipData items=data.getClipData();
+            for(int i=0;i<items.getItemCount();i++)uris.add(items.getItemAt(i).getUri());
+        }else if(data.getData()!=null)uris.add(data.getData());
+        pool.execute(()->{
+            SharedPreferences prefs=getSharedPreferences(FILES,MODE_PRIVATE);
+            int added=0;
+            for(Uri uri:uris){
+                if(uri==null||!"content".equals(uri.getScheme()))continue;
+                try{
+                    ContentResolver resolver=getContentResolver();
+                    String mime=resolver.getType(uri);
+                    if(mime==null||!mime.startsWith("audio/"))continue;
+                    String title="Music";
+                    try(Cursor c=resolver.query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){
+                        if(c!=null&&c.moveToFirst()&&!c.isNull(0))title=c.getString(0);
+                    }
+                    String key="file:"+java.util.UUID.nameUUIDFromBytes(uri.toString().getBytes("UTF-8"));
+                    if(prefs.contains(key))continue;
+                    resolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    JSONObject item=new JSONObject().put("key",key).put("title",title).put("uri",uri.toString());
+                    prefs.edit().putString(key,item.toString()).apply();
+                    added++;
+                }catch(Exception ignored){}
+            }
+            String count=String.valueOf(added);
+            runOnUiThread(()->callback("imported",count));
+        });
+    }
+    @Override protected void onActivityResult(int code,int status,Intent data){
+        super.onActivityResult(code,status,data);
+        if(code==PICK_AUDIO&&status==RESULT_OK&&data!=null)importFiles(data);
+        if(code==VOICE){
+            java.util.ArrayList<String> words=data==null?null:data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            callback("voiceResult",status==RESULT_OK&&words!=null&&!words.isEmpty()?words.get(0):"");
+        }
+    }
     public class Bridge{
+        @JavascriptInterface public void listen(String lang){
+            runOnUiThread(()->{
+                Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"fa-IR".equals(lang)?"fa-IR":"en-US");
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS,1);
+                try{startActivityForResult(i,VOICE);}catch(Exception e){callback("voiceResult","#missing");}
+            });
+        }
+        @JavascriptInterface public void pick(){
+            runOnUiThread(()->{
+                Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("audio/*").addCategory(Intent.CATEGORY_OPENABLE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+                try{startActivityForResult(i,PICK_AUDIO);}catch(Exception e){callback("imported","0");}
+            });
+        }
+        @JavascriptInterface public String local(){
+            JSONArray a=new JSONArray();
+            for(Object entry:getSharedPreferences(FILES,MODE_PRIVATE).getAll().values())try{
+                JSONObject o=new JSONObject(entry.toString());o.remove("uri");a.put(o);
+            }catch(Exception ignored){}
+            return a.toString();
+        }
+        @JavascriptInterface public void forgetFile(String key){
+            if(!key.startsWith("file:"))return;
+            SharedPreferences prefs=getSharedPreferences(FILES,MODE_PRIVATE);
+            try{
+                Uri u=Uri.parse(new JSONObject(prefs.getString(key,"{}")).getString("uri"));
+                getContentResolver().releasePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }catch(Exception ignored){}
+            prefs.edit().remove(key).apply();
+        }
+        @JavascriptInterface public String stats(){return new JSONObject(getSharedPreferences("plays",MODE_PRIVATE).getAll()).toString();}
+        @JavascriptInterface public void clearStats(){getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
+        @JavascriptInterface public String queueView(){return Player.queueView;}
+
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
         @JavascriptInterface public String jobs(){return Transfers.list(MainActivity.this);}
         @JavascriptInterface public int add(String batch){
@@ -118,7 +200,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String now(){return Player.snapshot;}
         @JavascriptInterface public void music(String command,String value){
-            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop"))return;
+            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|jump"))return;
             runOnUiThread(()->{
                 try{
                     Intent i=new Intent(MainActivity.this,Player.class).setAction(command);

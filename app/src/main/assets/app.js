@@ -46,6 +46,7 @@ const empty=(i,t,desc='')=>`<section class="empty">${icon(i)}<b>${t}</b><p>${des
 const row=(a,i,t,desc='',v='')=>btn(a,`<span class="badge">${icon(i)}</span><span class="fill">${esc(t)}<small>${esc(desc)}</small></span>${icon('arrow')}`,'row card',v);
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3300)}
 function pop(t,body){
+ dialog.classList.toggle('driveDialog',body.includes('id="carPlayer"'));
  dialog.innerHTML=`<div class="row"><h2>${t}</h2>${mini('close','close',L('بستن','Close'))}</div>${body}`;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
@@ -84,10 +85,11 @@ function home(){
  <div class="grid">${btn('go',icon('globe')+'<b>'+L('آهنگ‌های سایت','Scan a site')+'</b><small>'+L('با لینک صفحه','Paste a link')+'</small>','tile',2)}
  ${btn('profile',icon('flash')+'<b>'+L('برای فلش ماشین','Car playlist')+'</b><small>'+L('پوشه و شماره‌گذاری','Folders & numbering')+'</small>','tile')}</div>
  ${title(L('موسیقی من','My music'),btn('go',L('همه آهنگ‌ها','View all'),'text',4))}
+ <div class="row launchMusic">${btn('shelf',icon('play')+L('پخش‌کننده','Player'),'primary fill')}${btn('drive',icon('car')+L('حالت ماشین','Car mode'),'fill')}</div>
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 1.1','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 1.2','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -122,7 +124,7 @@ function results(){
  const artists=[...new Set(all.map(t=>t.artist).filter(Boolean))].sort();
  const queued=new Map(jobs.map(j=>[j.key,j]));
  $('#results').innerHTML=`<div class="chips">${['','★',...cats].map(c=>btn('mode',c==='★'?icon('heart'):esc(c||L('همه','All')),mode===c?'active':'',c,c==='★'?L('محبوب‌ها','Favorites'):'')).join('')}</div>
- ${artists.length>1?select("artistFilter",[[ "",L("همه خواننده‌ها","All artists")],...artists.map(a=>[a,a])],artistFilter):""}
+ ${artistButton(artists)}
  ${albums.length?select('album',[[ '',L('همه آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
  <div class="row heading"><b class="fill">${num(list.length)} ${L('آهنگ','tracks')}</b>${btn('sort',sort==='new'?L('جدیدترین ↓','Newest ↓'):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>
  ${list.length?btn('batch',icon('down')+(selected.size?L('دانلود انتخاب‌ها','Download selected'):L('دانلود همه','Download all'))+' · '+num(selected.size||list.length),'primary wide'):empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):L('آهنگی پیدا نشد','No matching tracks'),run?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}
@@ -144,6 +146,8 @@ function check(id,text,v){return `<label class="row option"><span class="fill">$
 function settings(){
  pop(L('تنظیمات','Settings'),`
  ${setting('lang','زبان / Language',[[0,'فارسی'],[1,'English']],+en)}
+ ${setting('voiceLang',L('زبان فرمان صوتی','Voice language'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)}
+ <p>${L('با لمس میکروفون، سرویس گفتار گوشی برای یک فرمان باز می‌شه. ممکنه به اینترنت نیاز داشته باشه و صدا رو برای پردازش بفرسته.','The microphone opens the system recognizer for one command. It may send audio to its provider.')}</p>
  ${setting('theme',L('ظاهر','Theme'),[['dark',L('تیره','Dark')],['light',L('روشن','Light')],['system',L('مثل گوشی','System')]],opt.theme)}
  ${setting('quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)}
  ${setting('parallel',L('دانلود هم‌زمان','Parallel files'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)}
@@ -155,11 +159,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 1.1.0')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 1.2.0')}
+ ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 1.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 1.2',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -232,6 +237,7 @@ function review(list){
 function details(t){
  pop(esc(t.title),`<p dir="auto">${esc([t.artist,t.album,t.source].filter(Boolean).join(' · '))}</p>
  <div class="row">${btn('listen',icon('play')+L('پخش آهنگ','Play track'),'fill',t.key)}${btn('like',icon('heart')+L('محبوب','Favorite'),fav.has(t.key)?'liked':'',t.key)}</div>
+ ${btn('only',L('فقط همین آهنگ رو پخش کن','Play only this track'),'wide',t.key)}
  ${Object.keys(t.links).map(q=>btn('quality',icon('down')+' '+quality(t,q)+' '+bytes(t.sizes[q]),'primary wide',q)).join('')}
  ${field('category',L('دسته دلخواه','Custom category'),cat(t))}${btn('category',L('ذخیره دسته','Save category'),'wide')}`);
  dialog.dataset.key=t.key
@@ -244,7 +250,8 @@ document.addEventListener('input',e=>{
  if(x.id==='filter'){filter=x.value;selected.clear();results()}
  if(x.id==='q')query=x.value;
  if(x.id==='site')site=x.value.trim();
- if(x.id==='artistFilter'){artistFilter=x.value;selected.clear();results()}
+ if(x.id==='findArtist')paintArtists(x.value);
+ if(x.id==='shelfSearch')showShelf()
  if(x.id==='album'){album=x.value;selected.clear();results()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['q','site'].includes(e.target.id)){e.target.blur();begin(e.target.id==='q')}});
@@ -253,11 +260,27 @@ document.addEventListener('click',e=>{
  const {a,v}=el.dataset,i=+v,t=tracks.get(v);
  switch(a){
  case 'go':go(i);break;
+ case 'artists':case 'artistSearch':artistPicker(a==='artistSearch');break;
+ case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
+ case 'artistChoice':artistFilter=v;album='';mode='';filter='';if($('#filter'))$('#filter').value='';selected.clear();limit=40;dialog.close();results();break;
+ case 'shelf':shelfMode='all';musicShelf();break;
+ case 'files':Nava.pick();break;
+ case 'removeFile':Nava.forgetFile(v);showShelf();break;
+ case 'shelfMode':shelfMode=v;musicShelf();break;
+ case 'playShelf':launchList(shelf,i);break;
+ case 'drive':drive();break;
+ case 'streamDrive':launchList(songList(),0);break;
+ case 'normal':car=false;save('car',false);showPlayer();break;
+ case 'voice':Nava.listen(voiceLang);break;
+ case 'extras':playerExtras();break;
+ case 'jump':case 'single':case 'sleep':Nava.music(a,v);showPlayer();break;
+ case 'clearStats':pop(L('آمار شنیدن پاک بشه؟','Clear play counts?'),btn('yesStats',L('پاک کن','Clear'),'wide'));break;
+ case 'yesStats':Nava.clearStats();dialog.close();break;
  case 'close':dialog.close();break;
  case 'profile':settings();break;
  case 'about':about();break;
  case 'save':
-  en=!!+$('#lang').value;save('en',en);
+  voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);
   for(const k of ['theme','quality','group','folder'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered'])opt[k]=$('#'+k).checked;
   for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
@@ -289,6 +312,7 @@ document.addEventListener('click',e=>{
   selected=new Set(visible().slice(0,a==='all'?Infinity:a==='none'?0:Math.max(0,+$('#count').value)).map(t=>t.key));dialog.close();results();break;
  case 'old':Nava.play(+v);break;
  case 'play':startMusic(v,true);break;
+ case 'only':startMusic(v,false,true);break;
  case 'listen':startMusic(v,false);break;
  case 'like':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);el.classList.toggle('liked',fav.has(v));results();break;
  case 'support':Nava.open(support);break;
@@ -317,6 +341,118 @@ function refresh(){
   if(Date.now()-lastRefresh>12000){lastRefresh=Date.now();persist()}
  }
 }
+Object.assign(paths,{
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
+ car:'M3 11l2-6q.4-1 2-1h10q1.6 0 2 1l2 6M2 12q0-2 2-2h16q2 0 2 2v6H2ZM5 18v2M19 18v2M6 14h2M16 14h2',
+ artist:'M8 6a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2',
+ chevron:'M6 9l6 6 6-6',plus:'M4 12h16M12 4v16'
+});
+let car=get('car',false),voiceLang=get('voiceLang','en-US'),artistRows=[],shelf=[],shelfMode='all';
+const historyStats=()=>JSON.parse(Nava.stats?Nava.stats():'{}');
+function artistButton(artists){
+ if(!artists.length)return '';
+ const name=artistFilter||L('همه خواننده‌ها','All artists');
+ return `<div class="artistBar">${btn('artists',icon('artist')+'<bdi>'+esc(name)+'</bdi><small>'+num(artists.length)+'</small>'+icon('chevron'),'fill')}${mini('artistSearch','search',L('جستجوی خواننده','Find artist'))}</div>`
+}
+function artistPicker(focus){
+ const rows=tab===4?[...tracks.values()]:[...(scope||[])].map(k=>tracks.get(k)).filter(Boolean);
+ const counts=new Map();
+ for(const t of rows)if(t.artist)counts.set(t.artist,(counts.get(t.artist)||0)+1);
+ artistRows=[...counts].sort((a,b)=>a[0].localeCompare(b[0],en?'en':'fa',{sensitivity:'base'}));
+ pop(L('انتخاب خواننده','Choose artist'),`<div class="bar">${icon('search')}${field('findArtist',L('اسم خواننده رو بنویس','Search artists'))}${mini('resetArtist','close',L('پاک‌کردن','Clear'))}</div><div id="artistRows"></div>`);
+ paintArtists('');
+ if(focus)$('#findArtist').focus()
+}
+function paintArtists(value){
+ const found=artistRows.filter(([name])=>matches(value,name));
+ const list=$('#artistRows');
+ list.innerHTML=btn('artistChoice',icon('list')+L('همه خواننده‌ها','All artists')+(!artistFilter?icon('check'):''),'allArtists wide')+
+ (found.map(([name,count],i)=>btn('artistChoice',`<span class="avatar shade${i%4}">${esc(Array.from(name.trim())[0]?.toUpperCase()||'♪')}</span><span class="fill"><bdi>${esc(name)}</bdi><small>${num(count)} ${L('آهنگ','tracks')}</small></span>${artistFilter===name?icon('check'):''}`,'artistRow '+(artistFilter===name?'active':''),name)).join('')||empty('search',L('خواننده‌ای پیدا نشد','No matching artist')));
+ list.scrollTop=0
+}
+function ranked(songs){
+ const stats=historyStats();
+ return songs.slice().sort((a,b)=>(Number(stats[b.key])||0)-(Number(stats[a.key])||0))
+}
+function songList(localOnly=false){
+ const saved=JSON.parse(Nava.jobs()).filter(j=>j.state==='done').map(j=>({id:j.id,title:j.title,key:j.key}));
+ const files=JSON.parse(Nava.local?Nava.local():'[]').map(t=>({...t,id:t.key}));
+ const songs=new Map([...saved,...files].map(t=>[t.key,t]));
+ if(!localOnly)for(const t of tracks.values())if(!songs.has(t.key))songs.set(t.key,{key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),url:t.links[best(t)]});
+ return ranked([...songs.values()])
+}
+function musicShelf(){
+ pop(L('پخش‌کننده','Player'),`<div class="row">${btn('files',icon('plus')+L('از گوشی','Add files'),'fill')}${btn('drive',icon('car')+L('ماشین','Car mode'),'fill')}</div>
+ <div class="bar">${icon('search')}${field('shelfSearch',L('جستجو در آهنگ‌ها','Filter tracks'))}</div>
+ <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پراستماع','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
+ <div id="shelfRows"></div>`);
+ showShelf()
+}
+function showShelf(){
+ const scores=historyStats(),term=$('#shelfSearch').value;
+ shelf=songList(shelfMode==='offline').filter(t=>matches(term,t.title)&&(shelfMode!=='fav'||fav.has(t.key))&&(shelfMode!=='hits'||scores[t.key]>0));
+ $('#shelfRows').innerHTML=shelf.length?btn('playShelf',icon('play')+L('پخش از اول فهرست','Play from top')+' · '+num(shelf.length),'primary wide','0')+
+ '<div class="shelfList">'+shelf.map((s,i)=>`<div class="row song">${mini('playShelf','play',L('پخش','Play'),i,'accent')}<button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${esc(s.title)}</b><small>${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${s.id?.startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`).join('')+'</div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
+}
+function imported(count){
+ shelfMode='offline';musicShelf();
+ if(!+count)$('#shelfRows').insertAdjacentHTML('afterbegin','<p>'+L('فایل تازه‌ای اضافه نشد.','No new files added.')+'</p>')
+}
+function launchList(songs,i,single=false){
+ if(!songs.length||!songs[i])return;
+ if(now.key===songs[i].key&&now.title&&!single){if(!now.playing)Nava.music('play','');showPlayer();return}
+ const first=songs[i],offlineNow=Nava.network()==='offline';
+ songs=[first,...ranked(songs.filter(s=>s.key!==first.key&&(!offlineNow||s.id)))];
+ opening=true;lastPlayer='';dragging=false;
+ mount({...first,local:!!first.id,ms:0,duration:0});
+ showPlayer();
+ Nava.music('start',JSON.stringify({songs,index:0,en,single}));
+ setTimeout(()=>{opening=false;pollPlayer()},450)
+}
+function drive(){
+ car=true;save('car',true);
+ if(now.title)showPlayer();
+ else{
+  const local=songList(true);
+  if(local.length)launchList(local,0);
+  else if(songList().length)pop(L('حالت ماشین','Car mode'),'<p>'+L('آهنگ آفلاین نداری. از اینترنت فعلی برای پخش استفاده بشه؟','No offline tracks. Stream on the current connection?')+'</p>'+btn('streamDrive',L('پخش آنلاین','Stream'),'primary wide')+btn('files',L('افزودن از گوشی','Add files'),'wide'));
+  else pop(L('حالت ماشین','Car mode'),'<p>'+L('قبل از حرکت آهنگ‌هات رو انتخاب کن.','Choose music while parked.')+'</p>'+btn('files',L('افزودن از گوشی','Add files'),'primary wide'))
+ }
+}
+function carView(){
+ pop(L('حالت ماشین','Car mode'),`<section id="carPlayer">
+ <div class="driveInfo"><h2 dir="auto"></h2><small></small></div>
+ <div class="driveControls" dir="ltr">${musicBtn('prev','prev',L('قبلی','Previous'))}${musicBtn('toggle','play',L('پخش یا مکث','Play or pause'),'primary')}${musicBtn('next','next',L('بعدی','Next'))}</div>
+ <div class="driveTools">${btn('voice',icon('mic')+L('فرمان صوتی','Voice'),'voiceKey')}${btn('normal',L('حالت عادی','Normal mode'))}</div>
+ <p class="voiceHint"></p></section>`);
+ paint(true)
+}
+function paintCar(){
+ const el=$('#carPlayer');
+ el.querySelector('h2').textContent=now.title;
+ el.querySelector('small').textContent=!now.ready?L('در حال آماده‌سازی…','Loading…'):now.playing?L('در حال پخش','Playing'):L('مکث','Paused');
+ el.querySelector('[data-v=toggle]').innerHTML=icon(now.playing?'pause':'play');
+ el.querySelector('.voiceHint').textContent=voiceLang==='fa-IR'?'پخش · توقف · بعدی · قبلی':'Play  ·  Stop  ·  Next  ·  Previous'
+}
+function commandFor(raw){
+ const s=norm(raw).replace(/[.!?،؟]/g,'').trim();
+ for(const [cmd,words] of Object.entries({play:['play','resume','play music','پخش','پخش کن','ادامه','ادامه بده'],pause:['pause','مکث','مکث کن'],rewind:['stop','stop music','توقف','توقف کن','قطع کن'],next:['next','next track','next song','بعدی','آهنگ بعدی','بعد'],prev:['previous','previous song','back','قبلی','آهنگ قبلی']}))if(words.includes(s))return cmd;
+ return ''
+}
+function voiceResult(raw){
+ const cmd=commandFor(raw);
+ if(cmd){Nava.music(cmd,'');return}
+ const msg=raw==='#missing'?L('سرویس تشخیص گفتار روی این گوشی در دسترس نیست.','Speech recognition is unavailable.'):L('دستور رو متوجه نشدم.','Command not recognized.');
+ if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
+}
+function playerExtras(){
+ const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
+ pop(L('صف پخش','Up next'),`${btn('fullPlayer',icon('arrow')+L('برگشت به پخش','Back to player'),'wide')}
+ ${btn('single',L('فقط همین آهنگ','Play only this track')+(now.single?' ✓':''),'wide '+(now.single?'active':''))}
+ <small>${L('تایمر خواب','Sleep timer')}</small><div class="chips">${[0,15,30,60].map(n=>btn('sleep',n?num(n)+L(' دقیقه',' min'):L('خاموش','Off'),'',n)).join('')}</div>
+ <div class="shelfList">${list.map((t,i)=>btn('jump','<bdi>'+esc(t)+'</bdi>','wide '+(i===now.index?'active':''),i)).join('')}</div>`)
+}
+
 const support='https://t.me/Mr_MehdiEslami';
 Object.assign(paths,{
  prev:'M5 5v14M19 5 8 12l11 7z',next:'M19 5v14M5 5l11 7-11 7z',
@@ -331,24 +467,19 @@ function exitPrompt(){
  ${active?btn('dismiss',L('ادامه در پس‌زمینه','Keep running in background'),'primary wide'):''}
  ${btn('quit',L('خروج کامل','Exit app'),'wide')}${btn('close',L('برگشت به برنامه','Stay here'),'wide text')}`)
 }
-function startMusic(v,offline){
+function startMusic(v,offline,single=false){
  const done=JSON.parse(Nava.jobs()).filter(j=>j.state==='done');
  const map=new Map(done.map(j=>[j.key,j]));
  const asLocal=j=>({id:j.id,title:j.title,key:j.key});
  let songs=offline?done.map(asLocal):visible().map(t=>map.has(t.key)?asLocal(map.get(t.key)):{key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),url:t.links[best(t)]});
  const index=songs.findIndex(s=>offline?s.id===v:s.key===v);
- if(index<0)return;
- if(now.key===songs[index].key&&now.title){showPlayer();return}
- opening=true;lastPlayer='';dragging=false;
- mount({...songs[index],local:!!songs[index].id,ms:0,duration:0});
- showPlayer();
- Nava.music('start',JSON.stringify({songs,index,en}));
- setTimeout(()=>{opening=false;pollPlayer()},450)
+ launchList(songs,index,single)
 }
 const musicBtn=(op,i,t,c='')=>mini('music',i,t,op,c);
 const clock=n=>Math.floor((n||0)/60000)+':'+String(Math.floor((n||0)/1000)%60).padStart(2,'0');
 function showPlayer(){
  if(!now.title)return;
+ if(car)return carView();
  pop(L('در حال پخش','Now playing'),`<section id="player">
  <div class="sleeve"><div class="disc"></div></div>
  <h2 id="songtitle" dir="auto"></h2><small id="source"></small>
@@ -360,7 +491,7 @@ function showPlayer(){
  ${musicBtn('toggle','play',L('پخش یا مکث','Play or pause'),'primary')}
  ${musicBtn('next','next',L('بعدی','Next'))}
  ${musicBtn('repeat','repeat',L('تکرار آهنگ','Repeat track'))}
- </div><div id="saveSong"></div>
+ </div><div class="playerTools">${mini('voice','mic',L('فرمان صوتی','Voice command'))}${btn('drive',icon('car')+L('ماشین','Car'))}${btn('extras',icon('list')+L('صف','Queue'))}</div><small class="voiceHint"></small><div id="saveSong"></div>
  ${btn('music',L('توقف پخش','Stop playback'),'text wide','stop')}</section>`);
  $('#seek').oninput=e=>{dragging=true;$('#elapsed').textContent=clock(e.target.value)};
  $('#seek').onchange=e=>{dragging=false;Nava.music('seek',String(e.target.value))};
@@ -375,7 +506,9 @@ function mount(s){
  paint(true)
 }
 function paint(changed){
+ if(dialog.open&&$('#carPlayer')&&now.title){if(changed)paintCar();return}
  if(!dialog.open||!$('#player')||!now.title)return;
+ if(changed)$('#player .voiceHint').textContent=[now.single?L('فقط این آهنگ','Single track'):'',now.sleep?L('تایمر خواب','Sleep timer')+' '+num(Math.ceil(now.sleep/60000))+' min':''].filter(Boolean).join(' · ');
  if(changed){
   $('#songtitle').textContent=now.title;
   $('#source').textContent=!now.ready?L('در حال آماده‌سازی…','Buffering…'):now.local?L('از حافظه گوشی','On this device'):L('پخش آنلاین','Streaming');
@@ -397,11 +530,11 @@ function pollPlayer(){
  lastPlayer=json;
  const s=JSON.parse(json);
  if(s.error||!s.title){
-  if($('#player'))dialog.close();
+  if($('#player')||$('#carPlayer'))dialog.close();
   if(s.error&&now.title)toast(L('پخش نشد. لینک یا فایل رو بررسی کن.','Could not play this track. Check the file or link.'));
   mount({});return
  }
- if(['key','title','playing','ready','repeat','shuffle','local'].some(k=>now[k]!==s[k]))mount(s);
+ if(['key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
  else {now=s;paint(false)}
 }
 dialog.addEventListener('close',()=>dragging=false);

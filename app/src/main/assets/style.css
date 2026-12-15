@@ -120,3 +120,48 @@ html{scroll-padding-bottom:102px}
  .status{margin:5px 0;padding:8px 13px}h1{font-size:21px;margin:6px 0 8px}
  .song{padding:9px 0}.wide{margin:6px 0}
 }
+.artistBar,.playerTools{display:flex;align-items:center;gap:8px;margin:12px 0}
+.artistBar .fill{min-height:54px;padding-inline:14px;gap:9px}
+.artistBar button>svg:first-child,.playerTools svg{color:var(--purple)}
+.artistBar bdi{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artistBar small{padding:1px 9px;border-radius:20px;color:var(--cyan);background:var(--teal)}
+.artistBar .mini{width:54px;height:54px;background:var(--wash);border-color:transparent}
+.artistBar .fill svg:last-child{width:16px;color:var(--muted)}
+#artistRows,.shelfList{max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain}
+.artistRow{width:100%;border:0;border-bottom:1px solid var(--stroke);border-radius:0;text-align:start;background:none;padding:11px 6px;gap:13px}
+.artistRow.active,.allArtists{border-radius:16px;background:var(--wash);color:var(--purple);border:0}
+.artistRow bdi{display:block;font-weight:bold;text-align:start;overflow-wrap:anywhere}
+.artistRow small{font-size:12px}
+.avatar{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;font:bold 17px iran,Arial,sans-serif}
+.shade0{background:#2b2350;color:#d4beff}.shade1{background:#123d4c;color:#8efaff}.shade2{background:#452746;color:#ffaecf}.shade3{background:#26365a;color:#aecaff}
+.launchMusic button,.playerTools button{min-height:52px;padding:8px;gap:7px}
+.playerTools{justify-content:center}.playerTools button{flex:1}
+#player .sleeve{width:min(54vw,26vh,228px)}
+.voiceHint{min-height:12px}
+dialog.driveDialog{padding:clamp(8px,3vw,26px);width:100vw;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#070e20;color:#fff;--card:#18233b;--stroke:#304465;--muted:#c0cfe7;--purple:#c3afff;--cyan:#62eee1}
+.driveDialog[open]{display:flex;flex-direction:column;gap:5px}
+.driveDialog>.row:first-child{margin:0;padding-inline:4px;color:#c5d5ef}
+.driveDialog>.row:first-child .mini{width:78px;height:78px;border:0;background:transparent}
+.driveDialog>.row:first-child svg{width:32px;height:32px}
+#carPlayer{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:clamp(14px,4vh,40px);padding-bottom:4vh}
+.driveInfo{text-align:center;width:100%;min-width:0}
+.driveInfo h2{font-size:clamp(24px,6.6vw,42px);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.driveInfo small{font-size:18px;color:var(--cyan);margin-top:8px}
+.driveControls,.driveTools{display:flex;gap:clamp(8px,3vw,22px);width:min(100%,570px);justify-content:center;align-items:center}
+.driveControls button{width:clamp(78px,24vw,128px);height:clamp(78px,24vw,128px);border-radius:32%}
+.driveControls button.primary{width:clamp(94px,31vw,166px);height:clamp(94px,31vw,166px);background:#69f1e0;color:#062831;border-radius:50%}
+.driveControls svg{width:39px;height:39px;stroke-width:2.4}
+.driveControls .primary svg{width:48px;height:48px;fill:currentColor;stroke-width:3}
+.driveTools button{min-height:80px;flex:1;padding:8px;font-size:17px;font-weight:bold;border-radius:22px}
+.driveTools .voiceKey{background:#39306c;color:#f8f6ff}.voiceKey svg{width:30px;height:30px}
+#carPlayer .voiceHint{font-size:16px;margin:0;text-align:center;direction:ltr}
+@media (orientation:landscape) and (max-height:540px){
+ dialog.driveDialog{padding:5px 14px}
+ .driveDialog>.row:first-child{position:absolute;inset-inline:14px;top:3px}
+ .driveDialog>.row:first-child h2{visibility:hidden}
+ #carPlayer{display:grid;grid-template-columns:1fr 1.4fr;grid-template-rows:auto 84px;gap:8px 18px;align-content:center;padding:46px 0 0}
+ .driveInfo h2{font-size:22px}.driveInfo small{font-size:15px;margin-top:3px}
+ .driveTools{grid-column:2;grid-row:2}.driveControls{gap:9px}
+ .driveControls button{width:78px;height:78px}.driveControls button.primary{width:96px;height:96px}
+ #carPlayer .voiceHint{font-size:13px}
+}
