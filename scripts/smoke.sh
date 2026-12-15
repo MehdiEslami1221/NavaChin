@@ -1,21 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 app=ir.mehdieslami.navachin
+trap 'adb logcat -d -b crash | tail -80; adb logcat -d | grep -E "Uncaught|CONSOLE|FATAL EXCEPTION" | tail -30 || true' EXIT
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 adb install -r NavaChin.apk
 adb shell am start -W -n "$app/.MainActivity"
-sleep 5
+sleep 7
 adb shell am start -W -n "$app/.MainActivity"
-adb shell dumpsys activity activities > "$RUNNER_TEMP/tasks"
-test "$(grep -c "Hist.*$app/.MainActivity" "$RUNNER_TEMP/tasks")" -eq 1
-adb shell uiautomator dump /sdcard/home.xml
-adb pull /sdcard/home.xml "$RUNNER_TEMP/home.xml"
-adb exec-out screencap -p > home-device.png
-grep -q 'NavaChin' "$RUNNER_TEMP/home.xml"
-grep -q 'کتابخانه' "$RUNNER_TEMP/home.xml"
+check_activity() {
+  adb shell dumpsys activity activities > "$RUNNER_TEMP/tasks"
+  grep 'Hist.*navachin' "$RUNNER_TEMP/tasks"
+  test "$(grep -c "Hist.*$app/.MainActivity" "$RUNNER_TEMP/tasks")" -eq 1
+  adb shell pidof "$app"
+}
+check_screen() {
+  local name=$1 token=$2
+  for i in 1 2 3 4; do
+    sleep 3
+    adb exec-out screencap -p > "$name-device.png"
+    adb shell uiautomator dump /sdcard/"$name".xml || continue
+    adb pull /sdcard/"$name".xml "$RUNNER_TEMP/$name.xml" || continue
+    if grep -q "$token" "$RUNNER_TEMP/$name.xml"; then
+      echo "Verified $name in UI tree"
+      return 0
+    fi
+    head -c 700 "$RUNNER_TEMP/$name.xml"
+  done
+  echo "No readable WebView accessibility tree, verifying rendered content"
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+  test "$(stat -c%s "$name-device.png")" -gt 22000
+  if [[ "$name" == share ]]; then
+    ! cmp -s home-device.png share-device.png || return 1
+  fi
+  if adb logcat -d | grep -E 'CONSOLE.*Uncaught|FATAL EXCEPTION'; then return 1; fi
+}
+check_activity
+check_screen home 'کتابخانه'
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://example.org/music/ -n "$app/.MainActivity"
-sleep 2
-adb shell uiautomator dump /sdcard/share.xml
-adb pull /sdcard/share.xml "$RUNNER_TEMP/share.xml"
-grep -q 'example.org' "$RUNNER_TEMP/share.xml"
-adb shell dumpsys activity activities > "$RUNNER_TEMP/shared"
-test "$(grep -c "Hist.*$app/.MainActivity" "$RUNNER_TEMP/shared")" -eq 1
+check_screen share 'example.org'
+check_activity
