@@ -18,6 +18,7 @@ public final class Transfers extends Service {
     private static final int NOTICE=107;
     private static final List<Job> jobs=new ArrayList<>();
     private static SharedPreferences prefs;
+    private static long revision=1,structure=1;
     private static int parallel;
     private static boolean english;
     private final ExecutorService pool=Executors.newFixedThreadPool(5);
@@ -39,12 +40,18 @@ public final class Transfers extends Service {
     private static final class Job {
         final JSONObject data;
         volatile long bytes,total,speed;
+        long changed=revision;
+        String serialized;
+        String stored(){
+            if(serialized==null)serialized=data.toString();
+            return serialized;
+        }
         volatile String command="";
         volatile boolean committing;
         Job(JSONObject o){data=o;total=o.optLong("size",-1);}
         String get(String k){return data.optString(k);}
         String state(){return get("state");}
-        void set(String k,Object v){try{data.put(k,v);}catch(Exception ignored){}}
+        void set(String k,Object v){try{data.put(k,v);serialized=null;changed=++revision;}catch(Exception ignored){}}
         File file(Context c){return new File(c.getFilesDir(),get("id")+".part");}
     }
     private static synchronized void load(Context c){
@@ -63,9 +70,12 @@ public final class Transfers extends Service {
         }catch(JSONException ignored){}
     }
     private static synchronized void persist(){
-        JSONArray a=new JSONArray();
-        for(Job j:jobs)a.put(j.data);
-        prefs.edit().putString("rows",a.toString()).putBoolean("en",english).putInt("parallel",parallel).apply();
+        StringBuilder rows=new StringBuilder("[");
+        for(Job j:jobs){
+            if(rows.length()>1)rows.append(',');
+            rows.append(j.stored());
+        }
+        prefs.edit().putString("rows",rows.append(']').toString()).putBoolean("en",english).putInt("parallel",parallel).apply();
     }
     static synchronized int enqueue(Context c,JSONObject batch)throws Exception{
         load(c);
@@ -83,6 +93,7 @@ public final class Transfers extends Service {
             j.set("state","waiting");
             jobs.add(j);n++;
         }
+        if(n>0)structure=++revision;
         persist();
         return n;
     }
@@ -91,12 +102,31 @@ public final class Transfers extends Service {
         for(Job j:jobs)if(j.get("id").equals(id))return j.get("uri");
         return "";
     }
+    // A structural edit invalidates row positions. Otherwise return only changed
+    // jobs and live byte counters since this particular WebView last polled.
+    static synchronized String changes(Context c,long since){
+        load(c);
+        boolean full=since<structure||since>revision;
+        JSONArray result=new JSONArray();
+        for(int i=0;i<jobs.size();i++){
+            Job j=jobs.get(i);
+            if(!full&&j.changed<=since&&!"running".equals(j.state()))continue;
+            try{
+                JSONObject o=new JSONObject().put("position",i);
+                for(String k:COLUMNS)o.put(k,j.get(k));
+                result.put(o.put("bytes",j.bytes).put("size",j.total).put("speed",j.speed));
+            }catch(JSONException ignored){}
+        }
+        if(!full&&result.length()==0&&since==revision)return "";
+        return "["+revision+","+full+","+result.toString()+"]";
+    }
+    private static final String[] COLUMNS={"id","title","key","state","error","folder","quality"};
     static synchronized String list(Context c){
         load(c);
         JSONArray result=new JSONArray();
         for(Job j:jobs)try{
             JSONObject o=new JSONObject();
-            for(String k:new String[]{"id","title","key","state","error","folder","quality"})o.put(k,j.get(k));
+            for(String k:COLUMNS)o.put(k,j.get(k));
             o.put("bytes",j.bytes).put("size",j.total).put("speed",j.speed);
             result.put(o);
         }catch(Exception ignored){}
@@ -162,15 +192,19 @@ public final class Transfers extends Service {
     }
     private void control(String op,String id){
         synchronized(Transfers.class){
+            if(op.equals("clear")){
+                if(jobs.removeIf(j->j.state().equals("done")))structure=++revision;
+                persist();return;
+            }
             for(Job j:new ArrayList<>(jobs)){
                 if(id!=null&&!id.isEmpty()&&!j.get("id").equals(id))continue;
                 String s=j.state();
-                if(op.equals("clear")&&s.equals("done"))jobs.remove(j);
+
                 if(s.equals("done")||j.committing)continue;
-                if(op.equals("first")&&s.equals("waiting")){jobs.remove(j);jobs.add(0,j);}
+                if(op.equals("first")&&s.equals("waiting")){jobs.remove(j);structure=++revision;jobs.add(0,j);}
                 if(op.equals("pause")||op.equals("cancel")){
                     if(s.equals("running"))j.command=op;
-                    else if(op.equals("cancel")){jobs.remove(j);j.file(this).delete();}
+                    else if(op.equals("cancel")){jobs.remove(j);structure=++revision;j.file(this).delete();}
                     else if(s.equals("waiting"))j.set("state","paused");
                 }
                 if((op.equals("resume")&&s.equals("paused"))||(op.equals("retry")&&s.equals("failed"))){
@@ -236,7 +270,7 @@ public final class Transfers extends Service {
             synchronized(Transfers.class){
                 j.speed=0;j.committing=false;
                 if(!j.get("uri").isEmpty()){j.set("state","done");completed++;}
-                else if(j.command.equals("cancel")){jobs.remove(j);j.file(this).delete();}
+                else if(j.command.equals("cancel")){jobs.remove(j);structure=++revision;j.file(this).delete();}
                 else if(j.command.equals("pause"))j.set("state","paused");
                 else if(!online(j.data.optBoolean("wifi")))j.set("state","waiting");
                 else{j.set("state","failed");j.set("error",result);failed++;}

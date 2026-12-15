@@ -1,16 +1,20 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 4.1.2 · نواچین
+# NavaChin 4.1.3 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۲ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۴٫۱٫۳ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
+
+### فهرست‌های بزرگ در ۴٫۱٫۳
+
+پلیر، صف پخش و فهرست خواننده‌ها فقط ردیف‌های نزدیک صفحه رو می‌سازن. اگه آلبوم زیاد داری، از جست‌وجوی آلبوم کمک بگیر. توی کتابخانه و دانلودها، هر صفحه ۴۰ آهنگ داره. انتخاب‌ها با عوض کردن صفحه حفظ می‌شن و «دانلود همه» تمام نتیجه‌های فیلترشده رو در نظر می‌گیره.
 
 ### صدای ماشین در ۴٫۱٫۲
 
@@ -82,7 +86,7 @@
 
 ## English
 
-**Free Android release 4.1.2 · Android 10 or later · Persian and English**
+**Free Android release 4.1.3 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -92,6 +96,12 @@ Search for an artist, share a public music page from your browser or paste its H
 - Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+
+### Large libraries in 4.1.3
+
+The player, artist list and playback queue render a small window of rows. Large album collections are searchable. Library and download pages show 40 entries each. Selections persist across pages and Download all still includes the full filtered result. Queue preparation runs off the Android main thread.
+
+Run the 10,000-track UI regression check with Python and Playwright installed using `python scripts/large_library.py`. It uses local synthetic data and a Chromium browser. Set `CHROME` to an existing Chromium binary or install one with `playwright install chromium`.
 
 ### Car audio in 4.1.2
 

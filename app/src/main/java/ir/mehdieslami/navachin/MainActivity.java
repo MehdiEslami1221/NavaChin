@@ -241,6 +241,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
+        @JavascriptInterface public String changes(long revision){return Transfers.changes(MainActivity.this,revision);}
+        @JavascriptInterface public void addBatch(String batch){
+            pool.execute(()->{
+                int added=add(batch);
+                runOnUiThread(()->callback("batchResult",String.valueOf(added)));
+            });
+        }
         @JavascriptInterface public String jobs(){return Transfers.list(MainActivity.this);}
         @JavascriptInterface public int add(String batch){
             try{
@@ -248,7 +255,7 @@ public class MainActivity extends Activity {
                 if(count>0){
                     startForegroundService(new Intent(MainActivity.this,Transfers.class));
                     if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-                        runOnUiThread(()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7));
+                        MainActivity.this.runOnUiThread(()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7));
                 }
                 return count;
             }catch(Exception e){return -1;}

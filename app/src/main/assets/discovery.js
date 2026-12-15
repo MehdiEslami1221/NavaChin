@@ -101,6 +101,7 @@ async function inspect(r,t){
  try{
   const [ext,size]=(await rpc(t.url,true)).split('|');
   if(run!==r||!ext)return;
+  libraryDirty=true;
   let row=tracks.get(t.key);
   if(!row){
    row={key:t.key,title:t.title,artist:t.artist,album:t.album,source:t.source,date:t.date,cat:t.cat,links:{},sizes:{}};

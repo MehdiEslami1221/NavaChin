@@ -40,7 +40,8 @@ public final class Player extends Service {
     private Uri opened;
     private MediaPlayer mp;
     private JSONArray songs=new JSONArray();
-    private int index,revision;
+    private int index,revision,pendingList;
+    private boolean building;
     private boolean single,counted,wasPlaying;
     private long heard,lastSample,due;
     private boolean stopAtEnd,expired;
@@ -132,7 +133,7 @@ public final class Player extends Service {
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2)).build();
     }
     private void update(boolean announce){
-        if(closed||song()==null)return;
+        if(closed||building||song()==null)return;
         try{
             boolean playing=ready&&mp.isPlaying();
             inspectOutput(playing);
@@ -167,12 +168,33 @@ public final class Player extends Service {
         try{
             if("start".equals(op)){
                 startForeground(217,notification(false));
-                JSONObject data=new JSONObject(request);
-                opened=external;songs=data.getJSONArray("songs");index=data.getInt("index");en=data.optBoolean("en");
-                single=data.optBoolean("single");repeat=false;shuffle=false;
-                JSONArray view=new JSONArray();
-                for(int k=0;k<songs.length();k++)view.put(songs.getJSONObject(k).optString("title"));
-                queueView=view.toString();failed=false;load();
+                final String payload=request;
+                if(payload.isEmpty())return START_NOT_STICKY;
+                request="";
+                snapshot="{\"building\":true}";
+                final Uri source=external;
+                final int generation=++pendingList;
+                building=true;
+                revision++;
+                if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
+                cover=null;queueView="[]";
+
+                // Metadata parsing and building the queue index must never run on the main looper.
+                io.execute(()->{
+                    try{
+                        JSONObject data=new JSONObject(payload);
+                        JSONArray next=data.getJSONArray("songs"),titles=new JSONArray();
+                        for(int k=0;k<next.length();k++)titles.put(next.getJSONObject(k).optString("title"));
+                        final String names=titles.toString();
+                        ui.post(()->{
+                            if(closed||pendingList!=generation)return;
+                            building=false;opened=source;songs=next;index=data.optInt("index");
+                            en=data.optBoolean("en");single=data.optBoolean("single");
+                            repeat=false;shuffle=false;queueView=names;failed=false;load();
+                        });
+                    }catch(Exception e){ui.post(()->{if(!closed&&generation==pendingList)failure();});}
+                });
+            }else if(building){return START_NOT_STICKY;
             }else if(song()==null)stopSelf();
             else switch(op){
                 case "play":play();break;

@@ -57,6 +57,5 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v4.1.2 >/dev/null 2>&1; then
-            gh release create v4.1.2 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.2" --notes "اتصال ضبط ماشین، نمایش خروجی صدا، کنترل رسانه، کاور و جست‌وجوی صوتی • Bluetooth settings, live audio route, transport controls, artwork and voice search • mage.code"
-          fi
+          if ! gh release view v4.1.3 >/dev/null 2>&1; then
+            gh release create v4.1.3 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.3" --notes "بهبود سرعت فهرست‌های بزرگ، جست‌وجو و صف پخش و دانلود • Faster large libraries, search, playback and download queues • mage.code"
