@@ -57,6 +57,6 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v4.1.1 >/dev/null 2>&1; then
-            gh release create v4.1.1 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.1" --notes "جست‌وجوی صوتی در پلیر، کاور آهنگ در پس‌زمینه و اعلان، مینی‌پلیر شناور و اعداد فارسی • Voice search, embedded artwork in player and media notifications, floating mini player and localized digits • mage.code"
+          if ! gh release view v4.1.2 >/dev/null 2>&1; then
+            gh release create v4.1.2 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.2" --notes "اتصال ضبط ماشین، نمایش خروجی صدا، کنترل رسانه، کاور و جست‌وجوی صوتی • Bluetooth settings, live audio route, transport controls, artwork and voice search • mage.code"
           fi

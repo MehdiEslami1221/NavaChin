@@ -1,16 +1,22 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 4.1.1 · نواچین
+# NavaChin 4.1.2 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۱ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۴٫۱٫۲ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
+
+### صدای ماشین در ۴٫۱٫۲
+
+قبل از حرکت روی دکمه بلوتوث بالای پلیر بزن. «تنظیمات بلوتوث» رو باز کن، ضبط رو جفت کن و مطمئن شو «صدای رسانه» فعاله. ورودی ضبط رو روی Bluetooth Audio بذار. موقع پخش، نام نوع خروجی رو زیر عنوان آهنگ می‌بینی. وقتی صدا از بلوتوث پخش بشه، دکمه روشن می‌شه. برنامه خودش به دنبال دستگاه‌های اطراف نمی‌گرده.
+
+روی ضبط‌های سازگار، دکمه‌های پخش، مکث، قبلی و بعدی کار می‌کنن. اگه ضبط فرمان جلو یا عقب بفرسته، پلیر ۱۰ ثانیه جابه‌جا می‌شه. اگه مسیر صدا از بلوتوث به گوشی برگرده، پخش مکث می‌کنه. نمایش عنوان، شماره آهنگ و تصویر به امکانات ضبط بستگی داره.
 
 ### جست‌وجوی صوتی و تصویر آهنگ در ۴٫۱٫۱
 
@@ -76,7 +82,7 @@
 
 ## English
 
-**Free Android release 4.1.1 · Android 10 or later · Persian and English**
+**Free Android release 4.1.2 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -86,6 +92,12 @@ Search for an artist, share a public music page from your browser or paste its H
 - Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+
+### Car audio in 4.1.2
+
+While parked, tap Bluetooth in either player layout and open Android Bluetooth settings. Pair your stereo, enable Media audio and select Bluetooth Audio on the stereo. The player displays the current output type during playback. Its Bluetooth button lights up when Android routes media over Bluetooth. The app does not scan for nearby devices.
+
+Compatible receivers can control playback and track selection. Fast-forward and rewind commands skip ten seconds. Playback pauses when the detected route changes from Bluetooth to the phone speaker. Track metadata and artwork display depend on the receiver.
 
 ### Voice search and artwork in 4.1.1
 

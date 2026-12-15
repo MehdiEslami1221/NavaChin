@@ -96,6 +96,8 @@ public final class Player extends Service {
         session.setCallback(new MediaSession.Callback(){
             public void onPlay(){play();}
             public void onPause(){pause(false);}
+            public void onFastForward(){skipSeconds(10000);}
+            public void onRewind(){skipSeconds(-10000);}
             public void onSeekTo(long ms){seek(ms);}
             public void onSkipToPrevious(){step(-1);}
             public void onSkipToNext(){step(1);}
@@ -133,21 +135,28 @@ public final class Player extends Service {
         if(closed||song()==null)return;
         try{
             boolean playing=ready&&mp.isPlaying();
+            inspectOutput(playing);
+            playing=ready&&mp.isPlaying();
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
             listenTime(playing,ms,duration);
-            snapshot=new JSONObject().put("cover",cover==null?"":cover.token).put("single",single).put("index",index).put("count",songs.length())
+            snapshot=new JSONObject().put("route",route).put("cover",cover==null?"":cover.token).put("single",single).put("index",index).put("count",songs.length())
                 .put("stopAtEnd",stopAtEnd).put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
                 .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
                 .put("shuffle",shuffle).put("repeat",repeat).put("local",!song().optString("id").isEmpty()).toString();
             if(!announce)return;
             MediaMetadata.Builder metadata=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
                 .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration);
+            metadata.putLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER,index+1)
+                .putLong(MediaMetadata.METADATA_KEY_NUM_TRACKS,songs.length());
+            String artist=song().optString("artist"),album=song().optString("album");
+            if(!artist.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ARTIST,Exit.digits(artist,en));
+            if(!album.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ALBUM,Exit.digits(album,en));
             if(cover!=null)metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,cover.bitmap);
             session.setMetadata(metadata.build());
             session.setPlaybackState(new PlaybackState.Builder().setState(!ready?PlaybackState.STATE_BUFFERING:
                 playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,ms,playing?1:0)
                 .addCustomAction("quit",tr("خروج","Exit"),R.drawable.leave)
-                .setActions(PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|
+                .setActions(PlaybackState.ACTION_FAST_FORWARD|PlaybackState.ACTION_REWIND|PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|
                     PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS|PlaybackState.ACTION_STOP).build());
             startForeground(217,notification(playing));
         }catch(Exception e){failure();}
@@ -188,6 +197,36 @@ public final class Player extends Service {
             }
         }catch(Exception e){failure();}
         return START_NOT_STICKY;
+    }
+    private void skipSeconds(int delta){
+        if(!closed&&ready&&mp.getDuration()>0)seek((long)mp.getCurrentPosition()+delta);
+    }
+    private String route="";
+    private void inspectOutput(boolean playing){
+        if(!playing){route="";return;}
+        try{
+            AudioDeviceInfo device=mp.getRoutedDevice();
+            if(device==null)return;
+            String before=route;
+            switch(device.getType()){
+                case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
+                case AudioDeviceInfo.TYPE_BLUETOOTH_SCO:
+                case AudioDeviceInfo.TYPE_BLE_HEADSET:
+                case AudioDeviceInfo.TYPE_BLE_SPEAKER:
+                case AudioDeviceInfo.TYPE_BLE_BROADCAST:
+                case AudioDeviceInfo.TYPE_HEARING_AID:route="bt";break;
+                case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER:
+                case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE:
+                case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE:route="phone";break;
+                case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+                case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+                case AudioDeviceInfo.TYPE_AUX_LINE:route="wire";break;
+                case AudioDeviceInfo.TYPE_USB_HEADSET:
+                case AudioDeviceInfo.TYPE_USB_DEVICE:route="usb";break;
+                default:route="other";
+            }
+            if("bt".equals(before)&&"phone".equals(route))pause(false);
+        }catch(RuntimeException ignored){route="";}
     }
     private void seek(long ms){
         if(ready){wasPlaying=false;mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}

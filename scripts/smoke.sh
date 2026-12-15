@@ -3,6 +3,7 @@ set -euo pipefail
 app=ir.mehdieslami.navachin
 trap 'adb logcat -d -b crash | tail -80; adb logcat -d | grep -E "Uncaught|CONSOLE|FATAL EXCEPTION" | tail -30 || true' EXIT
 adb shell input keyevent KEYCODE_WAKEUP
+adb shell settings put system screen_off_timeout 1200000
 adb shell wm dismiss-keyguard
 adb install -r NavaChin.apk
 adb shell am start -W -n "$app/.MainActivity"

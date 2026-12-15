@@ -2,6 +2,7 @@
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog');
 const git='https://github.com/MehdiEslami1221/NavaChin';
 const paths={
+ bluetooth:'M6 6l12 12-6 4V2l6 4L6 18',
  home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
@@ -89,7 +90,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1.1','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1.2','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -161,12 +162,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.1')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.2')}
  ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 4.1.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 4.1.2',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -275,6 +276,8 @@ document.addEventListener('click',e=>{
  case 'drive':if(!dialog.classList.contains('driving')||!dialog.open)drive();break;
  case 'streamDrive':launchList(songList(),0);break;
  case 'normal':if(!car)break;car=false;save('car',false);showPlayer();break;
+ case 'bluetooth':outputPanel();break;
+ case 'pair':Nava.bluetoothSettings();break;
  case 'voiceSearch':searchVoice=true;Nava.findSong(en?'en-US':'fa-IR');break;
  case 'voice':searchVoice=false;Nava.listen(voiceLang);break;
  case 'timer':openTimer();break;
@@ -420,7 +423,8 @@ function launchList(songs,i,single=false){
  opening=true;lastPlayer='';
  mount({...first,local:!!first.id,ms:0,duration:0});
  showPlayer();
- Nava.music('start',JSON.stringify({songs,index:0,en,single}));
+  const withTags=songs.map(s=>{const t=tracks.get(s.key);return t?{...s,artist:t.artist,album:t.album}:s});
+ Nava.music('start',JSON.stringify({songs:withTags,index:0,en,single}));
  setTimeout(()=>{opening=false;pollPlayer()},450)
 }
 function drive(){
@@ -585,10 +589,10 @@ function showPlayer(){
  </div>`;
  dialog.innerHTML=`<div class="playerHead">
  ${mini('close','chevron',L('کوچک کردن','Minimize'))}${mode}
- <span class="playOrder" dir="ltr"></span></div>
+ ${mini('bluetooth','bluetooth',L('صدای ماشین','Car audio'))}</div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
  ${car?'':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
- <div class="trackInfo"><h2 id="songtitle" dir="auto"></h2><small id="source"></small></div>
+ <div class="trackInfo"><h2 id="songtitle" dir="auto"></h2><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small></section>`;
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
@@ -618,6 +622,21 @@ function mount(s){
  $('#dock [data-v=toggle]').innerHTML=icon(s.playing?'pause':'play');
  paint(true)
 }
+function outputName(){
+ return ({bt:L('بلوتوث','Bluetooth'),phone:L('گوشی','Phone'),wire:L('کابل صدا','Wired'),usb:'USB',other:L('خروجی دیگر','Other output')})[now.route]||''
+}
+function outputPanel(){
+ pop(L('صدای ماشین','Car audio'),`<p id="routeState"></p>
+ ${btn('pair',icon('bluetooth')+L('تنظیمات بلوتوث','Bluetooth settings'),'wide primary')}
+ <p>${L('قبل از حرکت، گوشی رو با ضبط جفت کن. صدای رسانه رو در تنظیمات دستگاه روشن کن و روی ضبط، ورودی بلوتوث رو انتخاب کن.','While parked, pair your stereo, enable Media audio for that device and select Bluetooth audio on the stereo.')}</p>
+ <p>${L('اگه ضبط پشتیبانی کنه، از دکمه‌های پخش، مکث، قبلی و بعدی استفاده کن. فرمان جلو و عقب، آهنگ رو ۱۰ ثانیه جابه‌جا می‌کنه.','Compatible media buttons control playback and track selection. Fast forward and rewind skip 10 seconds.')}</p>
+ ${btn('fullPlayer',L('برگشت به پخش','Back to player'),'wide')}`);
+ updateRoute()
+}
+function updateRoute(){
+ const state=$('#routeState');
+ if(state)state.textContent=outputName()?L('خروجی صدا · ','Audio output · ')+outputName():L('برای دیدن خروجی، آهنگ رو پخش کن.','Start playback to check the output.');
+}
 function applyArt(){
  const token=/^[a-f0-9-]{36}$/.test(now.cover||'')?now.cover:'';
  const key=dialog.open&&dialog.classList.contains('screen')?token:'';
@@ -627,13 +646,14 @@ function applyArt(){
  else dialog.style.removeProperty('--art')
 }
 function paint(changed){
- applyArt();
+ applyArt();updateRoute();
  syncClocks();
  if(!dialog.open||!dialog.classList.contains('screen')||!now.title||!changed)return;
  const body=$('.playerBody');
  $('#songtitle').textContent=now.title;
  const status=!now.ready?L('در حال آماده‌سازی…','Loading…'):!now.playing?L('مکث','Paused'):car?L('در حال پخش','Playing'):now.local?L('از حافظه گوشی','On device'):L('پخش آنلاین','Streaming');
- $('#source').textContent=status;
+ $('#source').textContent=[status,outputName()].filter(Boolean).join(' · ');
+ $('.playerHead [data-a=bluetooth]').classList.toggle('linked',now.route==='bt');
  $('.playOrder').textContent=now.count?(now.index+1)+' / '+now.count:'';
  body.classList.toggle('spinning',!!now.playing);
  body.querySelector('[data-v=toggle]').innerHTML=icon(now.playing?'pause':'play');
@@ -659,7 +679,7 @@ function pollPlayer(){
   if(s.error&&now.title)toast(L('پخش نشد. لینک یا فایل رو بررسی کن.','Could not play this track. Check the file or link.'));
   mount({});return
  }
- if(['cover','key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
+ if(['route','cover','key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
  else {now=s;paint(false)}
 }
 

@@ -209,6 +209,9 @@ public class MainActivity extends Activity {
                 try{startActivityForResult(i,VOICE);}catch(Exception e){callback("voiceResult","#missing");}
             });
         }
+        @JavascriptInterface public void bluetoothSettings(){
+            launch(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+        }
         @JavascriptInterface public void pick(){
             runOnUiThread(()->{
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("audio/*").addCategory(Intent.CATEGORY_OPENABLE)

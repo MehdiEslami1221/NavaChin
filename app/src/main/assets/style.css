@@ -279,3 +279,14 @@ dialog.screen[data-cover]:not([data-cover=""])::before{
 dialog.screen.driving[data-cover]:not([data-cover=""])::before{opacity:.17}
 dialog.screen[data-cover]:not([data-cover=""]) .sleeve{background:var(--art) center/cover no-repeat;border-radius:12%}
 dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}
+.playerHead>.mini[data-a=bluetooth]{justify-self:end;background:var(--card);border:1px solid var(--stroke);color:var(--muted);width:46px;height:46px;border-radius:50%}
+.playerHead>.mini[data-a=bluetooth].linked{color:var(--cyan);background:var(--teal);border-color:var(--cyan)}
+.driving .playerHead>.mini{width:53px;height:53px}
+.trackInfo #source{display:inline}
+.playOrder{display:inline-block;margin-inline:4px}
+@media(max-width:375px),(max-height:430px){
+ .playerHead>.mini,.driving .playerHead>.mini{width:42px;height:42px;min-height:42px;padding:7px}
+ .switcher button,.driving .switcher button{padding-inline:6px;gap:3px}
+ #carPlayer .trackInfo small{font-size:14px}
+}
+@media(max-width:345px){.switcher svg{display:none}}
