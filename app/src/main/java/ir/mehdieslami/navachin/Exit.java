@@ -30,12 +30,21 @@ public final class Exit extends BroadcastReceiver {
         new Canvas(bitmap).drawText(TextUtils.ellipsize(text,p,w-8,TextUtils.TruncateAt.END).toString(),w/2f,43,p);
         return bitmap;
     }
+    static String digits(String text,boolean en){
+        StringBuilder out=new StringBuilder();
+        for(char c:text.toCharArray()){
+            int d=Character.digit(c,10);
+            out.append(d<0?c:(char)((en?'0':'۰')+d));
+        }
+        return out.toString();
+    }
     static RemoteViews expanded(Context c,String title,String speed,int percent,boolean en,PendingIntent pause){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.transfer);
         int[] ids={R.id.title,R.id.speed,R.id.quit,R.id.pause};
         String[] names={title,speed,en?"Exit":"خروج",en?"Pause all":"مکث همه"};
         int[] widths={740,260,150,210};
         for(int i=0;i<ids.length;i++){
+            names[i]=digits(names[i],en);
             v.setImageViewBitmap(ids[i],label(c,names[i],widths[i],i==0?Color.WHITE:i==2?0xffffbcae:0xff68ede5));
             v.setContentDescription(ids[i],names[i]);
         }

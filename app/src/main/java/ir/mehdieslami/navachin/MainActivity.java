@@ -138,7 +138,53 @@ public class MainActivity extends Activity {
             callback("voiceResult",status==RESULT_OK&&words!=null&&!words.isEmpty()?words.get(0):"");
         }
     }
+    private final Meter meter=new Meter();
+    private volatile boolean visible;
+    @Override protected void onResume(){super.onResume();visible=true;}
+    @Override protected void onPause(){visible=false;meter.close();super.onPause();}
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
+        super.onRequestPermissionsResult(code,names,results);
+        if(code==41)callback("meterPermission",results.length>0&&results[0]==0?"yes":"no");
+    }
+    private int openSequence;
+    private void openAudio(Uri uri,String type){
+        int seq=++openSequence;
+        pool.execute(()->{
+            String result="";
+            try{
+                if(uri==null||!"content".equals(uri.getScheme())||uri.getAuthority()==null)throw new IllegalArgumentException();
+                String mime=getContentResolver().getType(uri);
+                if(mime==null||mime.equals("application/octet-stream"))mime=type;
+                if(mime==null||!mime.startsWith("audio/"))throw new IllegalArgumentException();
+                String title="NavaChin";
+                try(Cursor c=getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){
+                    if(c!=null&&c.moveToFirst()&&!c.isNull(0))title=c.getString(0);
+                }catch(Exception ignored){}
+                if(title.trim().isEmpty())title="NavaChin";
+                String id="view:"+java.util.UUID.nameUUIDFromBytes(uri.toString().getBytes("UTF-8"));
+                result=new JSONObject().put("key",id).put("id",id).put("title",title.substring(0,Math.min(256,title.length()))).toString();
+            }catch(Exception ignored){}
+            String json=result;
+            runOnUiThread(()->{
+                if(seq!=openSequence||isDestroyed())return;
+                Player.external=uri;
+                callback("openedAudio",json);
+            });
+        });
+    }
     public class Bridge{
+        @JavascriptInterface public void enableMeter(){
+            runOnUiThread(()->{
+                if(checkSelfPermission("android.permission.RECORD_AUDIO")==0)callback("meterPermission","yes");
+                else requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},41);
+            });
+        }
+        @JavascriptInterface public int level(){
+            if(!visible||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)return -1;
+            return meter.sample(Player.audioId);
+        }
+        @JavascriptInterface public void stopMeter(){meter.close();}
+
         @JavascriptInterface public void listen(String lang){
             runOnUiThread(()->{
                 Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -218,6 +264,11 @@ public class MainActivity extends Activity {
             Intent i=getIntent();
             if("player".equals(i.getAction())){i.setAction(null);return "#player";}
             if("queue".equals(i.getAction())){i.setAction(null);return "#queue";}
+            if(Intent.ACTION_VIEW.equals(i.getAction())){
+                i.setAction(null);
+                openAudio(i.getData(),i.getType());
+                return "";
+            }
             if(Intent.ACTION_SEND.equals(i.getAction())){
                 String t=i.getStringExtra(Intent.EXTRA_TEXT);
                 i.setAction(null);return t==null?"":t;

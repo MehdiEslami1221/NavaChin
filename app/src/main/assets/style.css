@@ -247,3 +247,25 @@ dialog.screen.driving{background:#070e20;color:#fff;--card:#18233b;--stroke:#304
 .hasPlayer{padding-bottom:calc(var(--navHeight,84px) + 130px)}
 .hasPlayer #toast{bottom:calc(var(--navHeight,84px) + 115px)}
 html:has(.hasPlayer){scroll-padding-bottom:calc(var(--navHeight,84px) + 118px)}
+
+/* A compact transport stays above navigation and inside the app. */
+#dock{background:rgba(16,24,44,.84);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);border-color:#a9c1ff40}
+[data-theme=light] #dock{background:rgba(254,254,255,.86);border-color:#63589c40}
+.railWrap{position:relative}
+.wave{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;color:var(--progress)}
+.scrubber{position:relative}
+#dock .bubble{display:none}
+.folded #dock{inset-inline-start:auto;inset-inline-end:12px;width:57px;height:57px;border-radius:50%;padding:0;box-shadow:0 6px 20px #0004}
+.folded #dock .dockRow,.folded #dock .timeline{display:none}
+.folded #dock .bubble{display:flex;position:relative;width:100%;height:100%;border-radius:50%;padding:0;background:transparent;border:0;animation:foldIn .26s ease-out}
+.bubble::before{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(var(--cyan),var(--purple) var(--played),#808ab244 var(--played));-webkit-mask:radial-gradient(closest-side,transparent 87%,black 90%)}
+.meterBars{display:flex;align-items:center;gap:3px;direction:ltr}
+.meterBars i{background:var(--cyan);width:3px;height:21px;border-radius:5px;animation:bounceBar .68s ease-in-out infinite alternate}
+.meterBars i:nth-child(even){animation-delay:-.43s;height:17px;background:var(--purple)}
+.meterBars i:nth-child(3){animation-delay:-.25s;height:27px}
+.meterBars i:last-child{animation-delay:-.54s;height:13px}
+@keyframes bounceBar{to{transform:scaleY(.28)}}
+@keyframes foldIn{from{transform:scale(.7);opacity:.25}}
+body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
+body.folded #toast{bottom:calc(var(--navHeight,84px) + 72px)}
+@media(prefers-reduced-motion:reduce){.meterBars i,.folded #dock .bubble{animation:none}}

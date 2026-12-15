@@ -108,5 +108,14 @@ try:
     xml=shell('cat /sdcard/top.xml')
     assert 'NavaCheck' in xml, xml[-3000:]
     print('Play count survived a process restart',flush=True)
+    rows=shell('content','query','--uri','content://media/external/audio/media','--projection','_id:_display_name')
+    media=next(line for line in rows.splitlines() if 'NavaCheck' in line)
+    uri='content://media/external/audio/media/'+re.search(r'_id=(\d+)',media).group(1)
+    args=['-a','android.intent.action.VIEW','-d',uri,'-t','audio/wav','-p',package]
+    assert package in shell('cmd','package','resolve-activity','--brief',*args)
+    shell('am','force-stop',package)
+    print(shell('am','start','-W','--grant-read-uri-permission',*args))
+    confirm_playback()
+    print('Android VIEW playback passed',flush=True)
 finally:
     pathlib.Path('audio-device.png').write_bytes(adb('exec-out','screencap','-p'))

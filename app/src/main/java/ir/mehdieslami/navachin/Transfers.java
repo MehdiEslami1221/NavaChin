@@ -140,8 +140,8 @@ public final class Transfers extends Service {
         int flags=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("queue"),flags);
         Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
-            .setContentTitle(end?tr("پایان دانلودها","Downloads finished"):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title)
-            .setContentText(text).setColor(0xFF775AF9).setOnlyAlertOnce(true).setOngoing(!end)
+            .setContentTitle(end?tr("پایان دانلودها","Downloads finished"):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):Exit.digits(title,english))
+            .setContentText(Exit.digits(text,english)).setColor(0xFF775AF9).setOnlyAlertOnce(true).setOngoing(!end)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(end)
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo));
         if(!end){

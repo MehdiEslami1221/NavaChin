@@ -89,7 +89,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 1.3','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -148,6 +148,8 @@ function settings(){
  ${setting('lang','زبان / Language',[[0,'فارسی'],[1,'English']],+en)}
  ${setting('voiceLang',L('زبان فرمان صوتی','Voice language'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)}
  <p>${L('با لمس میکروفون، سرویس گفتار گوشی برای یک فرمان باز می‌شه. ممکنه به اینترنت نیاز داشته باشه و صدا رو برای پردازش بفرسته.','The microphone opens the system recognizer for one command. It may send audio to its provider.')}</p>
+ ${check('reactAudio',L('موج هماهنگ با موسیقی','Audio-reactive waveform'),reactAudio)}
+ <p>${L('برای تحلیل صدای خود پلیر، اندروید مجوز میکروفون می‌خواد. صدای محیط ضبط نمی‌شه. بدون مجوز، موج ساده می‌بینی.','Android requests microphone access to analyze player output. No ambient audio is recorded. Without access a simple wave plays.')}</p>
  ${setting('theme',L('ظاهر','Theme'),[['dark',L('تیره','Dark')],['light',L('روشن','Light')],['system',L('مثل گوشی','System')]],opt.theme)}
  ${setting('quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)}
  ${setting('parallel',L('دانلود هم‌زمان','Parallel files'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)}
@@ -159,12 +161,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 1.3.0')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.0')}
  ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 1.3',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 4.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -276,14 +278,15 @@ document.addEventListener('click',e=>{
  case 'voice':Nava.listen(voiceLang);break;
  case 'timer':openTimer();break;
  case 'setTimer':{
-  const minutes=Number($('#sleepMinutes').value);
-  if(!Number.isInteger(minutes)||minutes<1||minutes>720){$('#sleepError').hidden=false;$('#sleepMinutes').focus();break}
+  const minutes=Number(digits($('#sleepMinutes').value,true));
+  if(!/^[0-9]+$/.test(digits($('#sleepMinutes').value,true))||!Number.isInteger(minutes)||minutes<1||minutes>720){$('#sleepError').hidden=false;$('#sleepMinutes').focus();break}
   Nava.music('sleep',String(minutes));showPlayer();break
  }
  case 'extras':playerExtras();break;
  case 'jump':case 'single':case 'sleep':Nava.music(a,v);showPlayer();break;
  case 'clearStats':pop(L('آمار شنیدن پاک بشه؟','Clear play counts?'),btn('yesStats',L('پاک کن','Clear'),'wide'));break;
  case 'yesStats':Nava.clearStats();dialog.close();break;
+ case 'expandDock':expandDock();break;
  case 'close':dialog.close();break;
  case 'profile':settings();break;
  case 'about':about();break;
@@ -292,7 +295,9 @@ document.addEventListener('click',e=>{
   for(const k of ['theme','quality','group','folder'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered'])opt[k]=$('#'+k).checked;
   for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
-  save('options',opt);dialog.close();reset();draw();break;
+  if($('#reactAudio').checked&&!reactAudio)Nava.enableMeter?.();
+  else if(!$('#reactAudio').checked){reactAudio=false;save('reactAudio',false)}
+  save('options',opt);dialog.close();reset();draw();translateNumbers(document.body);break;
  case 'link':Nava.open([git,'https://instagram.com/mage.code','https://mehdieslami.ir',git+'/releases',support][i]);break;
  case 'share':Nava.share();break;
  case 'clearHistory':historyList=[];save('history',[]);dialog.close();draw();break;
@@ -315,9 +320,9 @@ document.addEventListener('click',e=>{
  case 'savePlaying':submit([t]);break;
  case 'one':submit([t]);break;
  case 'batch':review(visible().filter(t=>!selected.size||selected.has(t.key)));break;
- case 'pick':pop(L('چند آهنگ اول؟','How many from the top?'),'<input id="count" type="number" min="1" value="100">'+btn('select',L('انتخاب','Select'),'wide primary')+btn('all',L('همه','All'),'wide')+btn('none',L('لغو انتخاب','Clear selection'),'wide'));break;
+ case 'pick':pop(L('چند آهنگ اول؟','How many from the top?'),'<input id="count" type="text" inputmode="numeric" min="1" value="100">'+btn('select',L('انتخاب','Select'),'wide primary')+btn('all',L('همه','All'),'wide')+btn('none',L('لغو انتخاب','Clear selection'),'wide'));break;
  case 'select':case 'all':case 'none':
-  selected=new Set(visible().slice(0,a==='all'?Infinity:a==='none'?0:Math.max(0,+$('#count').value)).map(t=>t.key));dialog.close();results();break;
+  selected=new Set(visible().slice(0,a==='all'?Infinity:a==='none'?0:Math.max(0,Number(digits($('#count').value,true)))).map(t=>t.key));dialog.close();results();break;
  case 'old':Nava.play(+v);break;
  case 'play':startMusic(v,true);break;
  case 'only':startMusic(v,false,true);break;
@@ -474,7 +479,7 @@ function openTimer(){
  <div class="timerState" id="timerState"></div>
  <div class="presets">${options.map(n=>btn('sleep',num(n)+L(' دقیقه',' min'),n===30?'primary':'',n)).join('')}</div>
  <label for="sleepMinutes">${L('زمان دلخواه به دقیقه','Custom minutes')}</label>
- <div class="row"><input class="fill" type="number" inputmode="numeric" id="sleepMinutes" min="1" max="720" placeholder="1 – 720">${btn('setTimer',L('تنظیم','Set'),'primary')}</div>
+ <div class="row"><input class="fill" type="text" inputmode="numeric" id="sleepMinutes" min="1" max="720" placeholder="1 – 720">${btn('setTimer',L('تنظیم','Set'),'primary')}</div>
  <p hidden id="sleepError" class="warning">${L('یه عدد بین ۱ تا ۷۲۰ وارد کن.','Enter 1 to 720 minutes.')}</p>
  ${btn('sleep',L('پایان همین آهنگ','End of this track'),'wide',-1)}
  <p>${L('در حالت زمان‌دار، صدا توی ۸ ثانیه آخر آروم کم می‌شه و پخش مکث می‌کنه.','Timed playback fades over the final 8 seconds, then pauses.')}</p>
@@ -495,7 +500,7 @@ const clock=ms=>{
 let previewSeek=null,seekPending=null;
 function timeline(id){
  return `<div class="timeline" dir="ltr">
- <input id="${id}" class="scrubber" type="range" dir="ltr" min="0" max="1" value="0" step="1" disabled aria-label="${L('موقعیت پخش','Playback position')}">
+ <div class="railWrap"><canvas class="wave" aria-hidden="true"></canvas><input id="${id}" class="scrubber" type="range" dir="ltr" min="0" max="1" value="0" step="1" disabled aria-label="${L('موقعیت پخش','Playback position')}"></div>
  <div class="readout"><span class="passed">0:00</span><span class="length">–:––</span><span class="remaining">–:––</span></div></div>`
 }
 function syncClocks(){
@@ -511,7 +516,8 @@ function syncClocks(){
  const wait=seekPending&&seekPending.key===now.key&&performance.now()<seekPending.until;
  if(!wait||Math.abs(now.ms-seekPending.ms)<750)seekPending=null;
  const position=Math.max(0,Math.min(length,previewSeek??seekPending?.ms??now.ms??0));
- const formatted=clock(position),total=clock(length);
+ const formatted=digits(clock(position)),total=digits(clock(length));
+ dockPanel.style.setProperty('--played',(length?position*100/length:0)+'%');
  for(const box of document.querySelectorAll('.timeline')){
   const slider=box.querySelector('input');
   slider.disabled=!length||!now.ready;
@@ -580,11 +586,13 @@ function showPlayer(){
 }
 function mount(s){
  if(now.key!==s.key){previewSeek=null;seekPending=null}
+ const resetDock=now.playing!==s.playing||!s.title||!now.title;
  now=s;
+ if(resetDock)expandDock();
  const dock=$('#dock');
  dock.hidden=!s.title;document.body.classList.toggle('hasPlayer',!!s.title);
  if(!s.title){dock.innerHTML='';return}
- if(!$('#miniSeek'))dock.innerHTML=`<div class="dockRow">
+ if(!$('#miniSeek'))dock.innerHTML=`${btn('expandDock','<span class="meterBars"><i></i><i></i><i></i><i></i><i></i></span>','bubble','',L('باز کردن مینی‌پلیر','Expand mini player'))}<div class="dockRow">
  ${musicBtn('toggle','play',L('پخش یا مکث','Play or pause'),'primary')}
  <span id="dockTimer" hidden>${icon('clock')}</span>${btn('fullPlayer','<bdi></bdi>','text fill')}
  ${musicBtn('next','next',L('بعدی','Next'))}
@@ -635,6 +643,93 @@ if(Nava.api()<31&&!sessionStorage.shown){
  if(en)$('#splash span').textContent='Your music, in one place';
  setTimeout(()=>$('#splash').remove(),1050)
 }
+// Keep machine values, links and file paths intact. Localize the displayed text only.
+function digits(text,english=en){
+ return text.replace(/[0-9۰-۹٠-٩]/g,d=>String.fromCharCode((english?48:1776)+(d.charCodeAt(0)&15)))
+}
+function translateNumbers(root){
+ if(root.nodeType===3){
+  const value=digits(root.data);
+  if(value!==root.data)root.data=value;
+  return
+ }
+ if(root.nodeType!==1||root.matches('script,style,textarea'))return;
+ for(const attr of ['aria-label','placeholder','title']){
+  if(root.hasAttribute(attr))root.setAttribute(attr,digits(root.getAttribute(attr)))
+ }
+ if(root.matches('#count,#sleepMinutes'))root.value=digits(root.value);
+ for(const child of root.childNodes)translateNumbers(child)
+}
+new MutationObserver(records=>{
+ for(const change of records){
+  if(change.type==='characterData')translateNumbers(change.target);
+  else for(const node of change.addedNodes)translateNumbers(node)
+ }
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
+document.addEventListener('input',e=>{
+ const field=e.target;
+ if(!field.matches('#count,#sleepMinutes')||e.isComposing)return;
+ const pos=field.selectionStart;
+ field.value=digits(field.value);
+ field.setSelectionRange(pos,pos)
+});
+function openedAudio(json){
+ if(!json){toast(L('این فایل صوتی قابل باز کردن نیست.','Cannot open this audio file.'));return}
+ launchList([JSON.parse(json)],0,true)
+}
+const dockPanel=$('#dock');
+let foldId,holding=false;
+function expandDock(){
+ clearTimeout(foldId);
+ document.body.classList.remove('folded');
+ if(now.playing&&!holding&&!dialog.open&&!document.hidden)foldId=setTimeout(()=>{
+  if(now.playing&&!holding&&!dialog.open&&!dockPanel.querySelector(':focus-visible'))
+   document.body.classList.add('folded')
+ },5000)
+}
+dockPanel.addEventListener('pointerdown',()=>{holding=true;clearTimeout(foldId)});
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{
+ if(holding){holding=false;if(!document.body.classList.contains('folded'))expandDock()}
+});
+dockPanel.addEventListener('focusout',expandDock);
+dialog.addEventListener('close',expandDock);
+document.addEventListener('visibilitychange',expandDock);
+let reactAudio=get('reactAudio',false),capturing=false;
+function meterPermission(value){
+ reactAudio=value==='yes';save('reactAudio',reactAudio);
+ if(!reactAudio)toast(L('موج ساده فعاله.','Using the animated wave.'))
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let phase=0,amplitude=0,previous=null;
+function animateWave(){
+ const active=now.playing&&!document.hidden&&!reduced.matches&&
+  (dialog.open?dialog.classList.contains('screen'):!document.body.classList.contains('folded'));
+ const canvas=active?$(dialog.open?'dialog canvas.wave':'#dock canvas.wave'):null;
+ if(capturing&&(!canvas||!reactAudio)){Nava.stopMeter?.();capturing=false}
+ if(!canvas){
+  if(previous){previous.width=previous.width;previous=null}
+  return
+ }
+ previous=canvas;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ if(canvas.width!==2*w||canvas.height!==2*h){canvas.width=w*2;canvas.height=h*2}
+ let level=-1;
+ if(reactAudio&&Nava.level){level=Nava.level();capturing=true}
+ phase+=.33;
+ amplitude+=((level<0 ? .46+.15*Math.sin(phase*.6):Math.min(1,level/70))-amplitude)*.55;
+ const ctx=canvas.getContext('2d');
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,w,h);
+ const pos=+canvas.nextElementSibling.value/+canvas.nextElementSibling.max;
+ ctx.fillStyle=getComputedStyle(canvas).color;
+ for(let x=2;x<w;x+=5){
+  const size=amplitude*(h-2)*(.16+.48*Math.abs(Math.sin(x*.13+phase))+.36*Math.sin(x*.045-phase)**2);
+  ctx.globalAlpha=x<w*pos ? .72:.25;
+  ctx.fillRect(x,(h-size)/2,2.4,size)
+ }
+}
+setInterval(animateWave,65);
+
 draw();receive();setInterval(refresh,850);
 setInterval(pollPlayer,500);
 document.addEventListener('visibilitychange',refresh);
