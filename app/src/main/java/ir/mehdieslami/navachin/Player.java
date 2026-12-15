@@ -25,6 +25,22 @@ public final class Player extends Service {
     private int index,revision;
     private boolean single,counted,wasPlaying;
     private long heard,lastSample,due;
+    private boolean stopAtEnd,expired;
+    private float gain=1f;
+    private void volume(float level){
+        if(!ready||mp==null||gain==level)return;
+        mp.setVolume(level,level);gain=level;
+    }
+    private void checkTimer(){
+        if(due==0)return;
+        long remaining=due-SystemClock.elapsedRealtime();
+        if(remaining<=0){
+            due=0;expired=true;resumeAfterFocus=false;
+            pause(false);volume(1f);
+        }else if(remaining<8000&&ready&&mp.isPlaying()){
+            volume(remaining/8000f);
+        }
+    }
     private int lastPosition;
     private void listenTime(boolean playing,int position,int duration){
         long time=SystemClock.elapsedRealtime();
@@ -77,7 +93,7 @@ public final class Player extends Service {
     private String tr(String fa,String english){return en?english:fa;}
     private String title(){return song()==null?"NavaChin":song().optString("title");}
     private final Runnable pulse=new Runnable(){
-        public void run(){if(!closed){if(due>0&&SystemClock.elapsedRealtime()>=due){due=0;pause(false);}update(false);ui.postDelayed(this,450);}}
+        public void run(){if(!closed){checkTimer();update(false);ui.postDelayed(this,450);}}
     };
     private Notification.Action button(int icon,String text,String op){
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
@@ -102,7 +118,7 @@ public final class Player extends Service {
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
             listenTime(playing,ms,duration);
             snapshot=new JSONObject().put("single",single).put("index",index).put("count",songs.length())
-                .put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
+                .put("stopAtEnd",stopAtEnd).put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
                 .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
                 .put("shuffle",shuffle).put("repeat",repeat).put("local",!song().optString("id").isEmpty()).toString();
             if(!announce)return;
@@ -138,7 +154,9 @@ public final class Player extends Service {
                     if(idx>=0&&idx<songs.length()){index=idx;load();}break;
                 case "sleep":
                     long mins=Long.parseLong(intent.getStringExtra("value"));
-                    due=mins>0?SystemClock.elapsedRealtime()+Math.min(180,mins)*60000:0;
+                    stopAtEnd=mins==-1;
+                    due=mins>0?SystemClock.elapsedRealtime()+Math.min(720,mins)*60000:0;
+                    volume(1f);
                     update(false);break;
                 case "single":single=!single;repeat=false;shuffle=false;update(false);break;
                 case "toggle":if(ready&&mp.isPlaying())pause(false);else play();break;
@@ -157,7 +175,11 @@ public final class Player extends Service {
     private void play(){
         if(!ready||closed)return;
         resumeAfterFocus=false;
-        if(audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED)mp.start();
+        expired=false;
+        if(audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
+            if(due>0&&due<=SystemClock.elapsedRealtime()){checkTimer();return;}
+            mp.start();checkTimer();
+        }
         update(true);
     }
     private void pause(boolean transientLoss){
@@ -178,7 +200,7 @@ public final class Player extends Service {
         failed=true;ready=false;snapshot="{\"error\":true}";stopSelf();
     }
     private void load(){
-        final int token=++revision;
+        final int token=++revision;expired=false;gain=1f;
         ready=false;resumeAfterFocus=false;heard=0;counted=false;wasPlaying=false;
         if(mp!=null){mp.release();mp=null;}
         if(song()==null){failure();return;}
@@ -206,14 +228,16 @@ public final class Player extends Service {
             mp=new MediaPlayer();
             mp.setAudioAttributes(attributes);
             mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
-            mp.setOnPreparedListener(p->{if(p==mp){ready=true;play();}});
+            mp.setOnPreparedListener(p->{if(p==mp){ready=true;checkTimer();if(!expired)play();else update(true);}});
             mp.setOnErrorListener((p,a,b)->{if(p==mp)failure();return true;});
             mp.setOnSeekCompleteListener(p->{if(p==mp)update(true);});
             mp.setOnCompletionListener(p->{
                 if(mp!=p)return;
                 listenTime(false,mp.getDuration(),mp.getDuration());
                 heard=0;counted=false;
-                if(single){mp.seekTo(0);pause(false);}
+                checkTimer();
+                if(single||stopAtEnd||expired){stopAtEnd=false;mp.seekTo(0);pause(false);}
+
                 else if(repeat){mp.seekTo(0);play();}
                 else if(shuffle||index+1<songs.length())step(1);
                 else{mp.seekTo(0);pause(false);}

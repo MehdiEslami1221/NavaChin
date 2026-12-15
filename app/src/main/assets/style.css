@@ -100,20 +100,9 @@ input:checked{background:#6751dd}input:checked:before{transform:translateX(19px)
 nav{isolation:isolate}
 nav:before{content:"";position:absolute;inset-inline-start:5px;width:calc((100% - 10px)/5);top:9px;bottom:max(11px,env(safe-area-inset-bottom));background:var(--wash);border-radius:16px;z-index:-1;transform:translateX(var(--nav-x,0%));transition:transform .28s cubic-bezier(.22,.72,.24,1)}
 nav button.active{background:transparent}
-#dock{display:flex;align-items:center;gap:4px;position:fixed;inset-inline:12px;bottom:calc(87px + env(safe-area-inset-bottom));max-width:640px;margin:auto;padding:7px;background:var(--card);border:1px solid var(--stroke);border-radius:19px;box-shadow:0 6px 25px #0004;z-index:4}
-#dock bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.hasPlayer{padding-bottom:176px}.hasPlayer #toast{bottom:165px}
-#player{text-align:center}
 .sleeve{position:relative;display:grid;place-items:center;margin:15px auto 18px;width:min(61vw,32vh,238px);aspect-ratio:1;border-radius:26%;background:radial-gradient(circle at 85% 12%,#50e5f6,transparent 58%),linear-gradient(134deg,#4c38bb,#b448d8 65%,#513795);overflow:hidden}
 .disc{width:85%;aspect-ratio:1;border-radius:50%;box-shadow:0 8px 20px #1117;animation:rotate 11s linear infinite paused;background:radial-gradient(circle,#111327 4%,#42ecec 4.5%,#7861f4 26%,#111327 27%,transparent 28%),repeating-radial-gradient(circle,#06071e55 0 1px,#ffffff15 2px 3px),conic-gradient(#10142f,#435998,#08091d,#070615,#533884,#1b1c3e,#10142f)}
 .spinning .disc{animation-play-state:running}
-#seek{accent-color:#8861ed;min-height:24px;padding:0;margin:20px auto 0}
-.time,.controls{display:flex;align-items:center;justify-content:space-between;font:13px Arial;color:var(--muted)}
-.controls{margin:14px auto;color:var(--ink)}
-.controls button{border:0;background-color:transparent}.controls .primary{border-radius:50%;width:58px;height:58px}
-.controls .active{color:var(--cyan);background:var(--teal)}
-#songtitle{max-height:3.4em;overflow:auto}
-@media(max-width:350px){.controls .mini{width:39px}.controls .primary{width:49px;height:49px}}
 html{scroll-padding-bottom:102px}
 @media(max-height:700px){
  header{height:58px}.heading{margin:8px 0}.chips{padding-top:6px}
@@ -135,33 +124,126 @@ html{scroll-padding-bottom:102px}
 .avatar{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;font:bold 17px iran,Arial,sans-serif}
 .shade0{background:#2b2350;color:#d4beff}.shade1{background:#123d4c;color:#8efaff}.shade2{background:#452746;color:#ffaecf}.shade3{background:#26365a;color:#aecaff}
 .launchMusic button,.playerTools button{min-height:52px;padding:8px;gap:7px}
-.playerTools{justify-content:center}.playerTools button{flex:1}
-#player .sleeve{width:min(54vw,26vh,228px)}
-.voiceHint{min-height:12px}
-dialog.driveDialog{padding:clamp(8px,3vw,26px);width:100vw;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#070e20;color:#fff;--card:#18233b;--stroke:#304465;--muted:#c0cfe7;--purple:#c3afff;--cyan:#62eee1}
-.driveDialog[open]{display:flex;flex-direction:column;gap:5px}
-.driveDialog>.row:first-child{margin:0;padding-inline:4px;color:#c5d5ef}
-.driveDialog>.row:first-child .mini{width:78px;height:78px;border:0;background:transparent}
-.driveDialog>.row:first-child svg{width:32px;height:32px}
-#carPlayer{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:clamp(14px,4vh,40px);padding-bottom:4vh}
-.driveInfo{text-align:center;width:100%;min-width:0}
-.driveInfo h2{font-size:clamp(24px,6.6vw,42px);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.driveInfo small{font-size:18px;color:var(--cyan);margin-top:8px}
-.driveControls,.driveTools{display:flex;gap:clamp(8px,3vw,22px);width:min(100%,570px);justify-content:center;align-items:center}
-.driveControls button{width:clamp(78px,24vw,128px);height:clamp(78px,24vw,128px);border-radius:32%}
-.driveControls button.primary{width:clamp(94px,31vw,166px);height:clamp(94px,31vw,166px);background:#69f1e0;color:#062831;border-radius:50%}
-.driveControls svg{width:39px;height:39px;stroke-width:2.4}
-.driveControls .primary svg{width:48px;height:48px;fill:currentColor;stroke-width:3}
-.driveTools button{min-height:80px;flex:1;padding:8px;font-size:17px;font-weight:bold;border-radius:22px}
-.driveTools .voiceKey{background:#39306c;color:#f8f6ff}.voiceKey svg{width:30px;height:30px}
-#carPlayer .voiceHint{font-size:16px;margin:0;text-align:center;direction:ltr}
-@media (orientation:landscape) and (max-height:540px){
- dialog.driveDialog{padding:5px 14px}
- .driveDialog>.row:first-child{position:absolute;inset-inline:14px;top:3px}
- .driveDialog>.row:first-child h2{visibility:hidden}
- #carPlayer{display:grid;grid-template-columns:1fr 1.4fr;grid-template-rows:auto 84px;gap:8px 18px;align-content:center;padding:46px 0 0}
- .driveInfo h2{font-size:22px}.driveInfo small{font-size:15px;margin-top:3px}
- .driveTools{grid-column:2;grid-row:2}.driveControls{gap:9px}
- .driveControls button{width:78px;height:78px}.driveControls button.primary{width:96px;height:96px}
- #carPlayer .voiceHint{font-size:13px}
+/* One scroll container for the player library. */
+html.dialogOpen,html.dialogOpen body{overflow:hidden;overscroll-behavior:none}
+.shelfDialog[open]{display:flex;flex-direction:column;gap:12px;width:min(95%,560px);height:min(88vh,780px);height:min(88dvh,780px);overflow:hidden}
+dialog.shelfDialog>.row:first-child,.shelfDialog .wide{margin:0}
+.shelfDialog .chips{padding:0;flex-shrink:0}
+.shelfDialog .bar,.shelfActions{flex:none}
+.shelfDialog .chips button{font-size:13px;padding:7px 12px}
+#shelfRows{min-height:0;flex:1;display:flex;flex-direction:column;gap:8px}
+#shelfRows>.wide{flex:none}
+#shelfRows .shelfList{min-height:0;max-height:none;overflow-y:auto;flex:1;padding-bottom:14px}
+#shelfRows .song{gap:10px}
+#shelfRows .track b{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#shelfRows .empty{overflow:auto}
+@media(max-height:540px){
+ dialog.shelfDialog[open]{height:96vh;max-height:96vh;padding:10px;overflow:auto;gap:7px}
+ #shelfRows{min-height:145px}
+ .shelfDialog:focus-within .shelfActions{display:none}
 }
+@media(max-width:365px){.shelfDialog[open]{padding:12px;gap:9px}.shelfDialog .chips button{font-size:12px;padding:6px 9px}}
+/* The same transport and timeline drive both full-screen layouts. */
+dialog.screen{margin:0;inset:0;position:fixed;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;border:0;border-radius:0;padding:10px clamp(14px,5vw,36px);background:radial-gradient(ellipse at 50% 20%,#7458ed24,transparent 58%),var(--bg);overflow:hidden;overscroll-behavior:none}
+dialog.screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;animation:none}
+.playerHead{width:min(100%,650px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px}
+.playerHead>.mini{background:none;border:none;justify-self:start}
+.playOrder{color:var(--muted);justify-self:end;white-space:nowrap;font:12px Arial}
+.switcher{background:var(--card);border-radius:24px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:3px;border:1px solid var(--stroke)}
+.switcher button{font-weight:bold;font-size:13px;gap:6px;color:var(--muted);padding:6px 12px;border:0;min-height:39px;border-radius:19px;background:none;white-space:nowrap}
+.switcher svg{width:18px;height:18px}
+.switcher .chosenMode{background:#694bdd;color:white;box-shadow:0 2px 6px #0002}
+.playerBody{min-width:0;width:min(100%,510px);height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto auto;gap:clamp(10px,2.1vh,26px);align-items:center;text-align:center;padding:clamp(8px,2vh,24px) 0}
+.playerBody>*{min-width:0}
+.artBox{height:100%;display:grid;place-items:center;container-type:size}
+.artBox .sleeve{width:min(65vw,31vh,304px);width:min(82cqw,94cqh,330px);margin:0;border-radius:25%;box-shadow:0 20px 38px #0003}
+.trackInfo h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(19px,5.3vw,26px);line-height:1.55}
+.trackInfo small{margin-top:5px;font-size:14px;color:var(--cyan)}
+.timeline{--rail:6px;--knob:16px;--progress:var(--purple);min-width:0;width:100%;direction:ltr}
+input.scrubber{appearance:none;-webkit-appearance:none;display:block;width:100%;min-height:0;height:36px;border:none;border-radius:0;background:transparent;margin:0;padding:0;touch-action:pan-y;cursor:pointer}
+.scrubber::-webkit-slider-runnable-track{height:var(--rail);background:linear-gradient(to right,var(--progress) 0 var(--pos,0%),#8192b345 var(--pos,0%) 100%);border-radius:99px}
+.scrubber::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--progress);margin-top:calc((var(--rail) - var(--knob))/2);box-shadow:0 0 0 5px #9288fc20}
+.scrubber:active::-webkit-slider-thumb{box-shadow:0 0 0 9px #978bfc40}
+.scrubber:disabled{opacity:.42}
+.readout{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font:14px/1.3 Arial;font-variant-numeric:tabular-nums;color:var(--muted)}
+.passed{text-align:left}.remaining{text-align:right;color:var(--progress)}
+.transport,.playerTools{display:flex;align-items:center;justify-content:space-between;margin:0;gap:4px}
+.transport button{background:none;border:0;width:48px;height:48px;border-radius:50%}
+.transport button.active{background:var(--teal);color:var(--cyan)}
+.transport button.primary{width:74px;height:74px;background:var(--purple);color:var(--bg)}
+.transport svg{width:26px;height:26px}
+.transport .primary svg{height:32px;width:32px;fill:currentColor;stroke-width:3}
+.playerTools{gap:7px}
+.playerTools button{min-height:46px;padding:7px;width:46px;border-radius:16px}
+.playerTools .timerKey{flex:1;white-space:nowrap;font-size:13px;gap:5px}
+.timerKey.active{background:var(--teal);color:var(--cyan)}
+#saveSong:empty,.voiceHint:empty{display:none}
+.voiceHint{color:var(--muted);font-size:13px;line-height:1.5}
+.sleepPanel .timerState{text-align:center;background:var(--teal);color:var(--cyan);font-size:20px;padding:14px;border-radius:16px}
+.presets{margin:15px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{padding:9px 3px}
+.sleepPanel label{display:block;color:var(--muted);margin:10px 0 6px}
+dialog.screen.driving{background:#070e20;color:#fff;--card:#18233b;--stroke:#304465;--muted:#c0cfe7;--purple:#c3afff;--cyan:#62eee1}
+.driving .chosenMode{background:var(--teal);color:#89fff0}
+.driving .switcher button{min-height:53px;padding:9px 15px}
+#carPlayer{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(15px,4.4vh,42px);width:min(100%,570px)}
+#carPlayer .trackInfo h2{font-size:clamp(24px,6.8vw,40px)}
+#carPlayer .trackInfo small{font-size:18px}
+#carPlayer .timeline{--progress:#68efdf;--rail:8px;--knob:22px}
+#carPlayer .scrubber{height:48px}
+#carPlayer .readout{font-size:18px}
+#carPlayer .transport{justify-content:space-evenly;gap:7px}
+#carPlayer .transport button{width:clamp(78px,23vw,126px);height:clamp(78px,23vw,126px);border-radius:31%;background:var(--card);border:1px solid var(--stroke)}
+#carPlayer .transport .primary{width:clamp(92px,29vw,154px);height:clamp(92px,29vw,154px);border-radius:50%;background:#68efdf;color:#062831}
+#carPlayer .transport svg{width:38px;height:38px}
+#carPlayer .primary svg{width:45px;height:45px}
+.voiceKey{background:#302862;min-height:78px;border:0;border-radius:24px;font-size:20px;font-weight:bold}
+.voiceKey svg{width:30px;height:30px}
+#carPlayer .voiceHint{direction:ltr;font-size:16px}
+@media(max-width:365px){
+ dialog.screen{padding-inline:10px}.switcher button,.driving .switcher button{padding-inline:8px;font-size:12px}
+ .playerTools{gap:5px}.playerTools button{width:42px}
+ .playerTools .timerKey{font-size:12px}.playOrder{font-size:10px}
+}
+@media(max-height:650px){
+ dialog.screen{padding-block:5px}.playerBody{gap:8px;padding:6px 0}
+ #carPlayer{gap:clamp(10px,3vh,17px)}
+ .transport button.primary{height:58px;width:58px}
+ .trackInfo h2{font-size:18px}.trackInfo small{margin-top:1px;font-size:13px}
+}
+@media(max-height:520px) and (orientation:portrait){
+ .artBox{display:none}#player{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+ #carPlayer .trackInfo h2,.trackInfo h2{-webkit-line-clamp:1}
+ #carPlayer .voiceHint{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+ dialog.screen{padding:4px 14px}
+ .switcher button,.driving .switcher button{min-height:36px;padding:5px 11px}
+ .playerHead{width:100%}
+ .playerBody,#carPlayer{display:grid;width:min(100%,1040px);grid-template-columns:minmax(0,1fr) minmax(280px,1.3fr);column-gap:20px;align-content:center;row-gap:6px;padding:0}
+ #player{grid-template-rows:auto auto auto auto;grid-template-areas:'art name' 'art time' 'art keys' 'art tools'}
+ .artBox{grid-area:art}.trackInfo{grid-area:name}.timeline{grid-area:time}.transport{grid-area:keys}.playerTools{grid-area:tools}
+ .playerBody .voiceHint{display:none}
+ #carPlayer{grid-template-areas:'name keys' 'time voice';grid-template-rows:auto auto;row-gap:18px}
+ #carPlayer .trackInfo h2{font-size:21px}
+ #carPlayer .voiceKey{grid-area:voice}
+ #carPlayer .transport button{width:78px;height:78px}
+ #carPlayer .transport .primary{width:96px;height:96px}
+ #carPlayer .readout{font-size:15px}
+ .artBox .sleeve{width:min(75cqw,80cqh,256px)}
+}
+@media(orientation:landscape) and (max-height:355px){
+ .trackInfo h2{-webkit-line-clamp:1}.playerBody .scrubber{height:27px}
+ .trackInfo small{margin-top:0}.playerBody{row-gap:3px}
+}
+#dock{position:fixed;inset-inline:10px;bottom:calc(var(--navHeight,84px) + 7px);max-width:640px;margin:auto;padding:7px 11px 9px;background:var(--card);border:1px solid var(--stroke);border-radius:19px;box-shadow:0 5px 24px #0004;z-index:4}
+.dockRow{display:flex;align-items:center;gap:4px}
+#dock bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+#dock .text{justify-content:flex-start;padding-inline:8px}
+#dock .mini{width:40px;height:40px;min-height:40px;border:0}
+#dock .timeline{--rail:4px;--knob:12px}
+#dock .scrubber{height:25px}#dock .readout{font-size:12px}
+#dockTimer svg{width:16px;height:16px;color:var(--cyan)}
+.hasPlayer{padding-bottom:calc(var(--navHeight,84px) + 130px)}
+.hasPlayer #toast{bottom:calc(var(--navHeight,84px) + 115px)}
+html:has(.hasPlayer){scroll-padding-bottom:calc(var(--navHeight,84px) + 118px)}

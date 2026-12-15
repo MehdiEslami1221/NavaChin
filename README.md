@@ -1,12 +1,12 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 1.2 · نواچین
+# NavaChin 1.3 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۱٫۲ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۱٫۳ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
@@ -16,7 +16,15 @@
 
 روی ذره‌بین کنار «همه خواننده‌ها» بزن و چند حرف از اسم خواننده رو بنویس. کنار هر اسم تعداد آهنگ‌هاش رو می‌بینی. برای برگشت به فهرست کامل، «همه خواننده‌ها» رو انتخاب کن.
 
-### پخش‌کننده و حالت ماشین
+### پلیر تمام‌صفحه و تایمر خواب
+
+بالای پلیر بین «حالت عادی» و «ماشین» جابه‌جا شو. آهنگ از همون‌جایی که هست ادامه پیدا می‌کنه. حالت ماشین دکمه‌های بزرگ داره و برای دسترسی به کنترل‌ها لازم نیست صفحه رو بالا و پایین کنی. توی هر دو حالت و حتی روی مینی‌پلیر پایین صفحه، زمان سپری‌شده، مدت آهنگ و زمان باقی‌مونده رو می‌بینی. اگه مدت آهنگ معلوم باشه، می‌تونی نوار زمان رو هم جابه‌جا کنی.
+
+برای شب‌هایی که می‌خوای با موسیقی بخوابی، توی حالت عادی روی **تایمر خواب** بزن و **۳۰ دقیقه** رو انتخاب کن. شمارش معکوس روی همون دکمه میاد. می‌تونی گوشی رو قفل کنی. صدا توی ۸ ثانیه آخر آروم کم می‌شه و آهنگ مکث می‌کنه. اگه زمان دیگه‌ای می‌خوای، بین ۱ تا ۷۲۰ دقیقه وارد کن یا «پایان همین آهنگ» رو بزن. برای لغو، دوباره روی شمارنده بزن و «خاموش کردن تایمر» رو انتخاب کن.
+
+<img src="docs/normal.png" width="29%" alt="پلیر عادی"> <img src="docs/car.png" width="29%" alt="حالت ماشین"> <img src="docs/timer.png" width="29%" alt="تایمر خواب">
+
+### انتخاب آهنگ و فرمان صوتی
 
 از خونه وارد پخش‌کننده شو. «از گوشی» فقط به فایل‌هایی دسترسی می‌ده که خودت انتخاب می‌کنی. حذف از فهرست، فایل اصلی رو پاک نمی‌کنه. برای پخش یک آهنگ، روی اسمش بزن و «فقط همین آهنگ رو پخش کن» رو انتخاب کن. صف پخش، تکرار، پخش تصادفی و تایمر خواب هم توی پلیر عادی در دسترسن.
 
@@ -52,7 +60,7 @@
 
 ## English
 
-**Free Android release 1.2 · Android 10 or later · Persian and English**
+**Free Android release 1.3 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -67,13 +75,19 @@ Search for an artist, share a public music page from your browser or paste its H
 
 Use the magnifier next to All artists. Search by name and see the track count for each artist. Open Player from Home to add individual files from Android’s system picker, filter offline music, or start a ranked queue. Removing an imported song releases the app’s access without deleting the original. Listening to half a track or 30 seconds, whichever comes first, counts as a play. Counts stay on your device and can be cleared in Settings. A manually selected track always plays first.
 
+### Full-screen player and sleep timer
+
+Switch between Normal and Car at the top without restarting playback. Car mode keeps large controls on one screen. Both layouts and the mini player show elapsed time, duration and time left. Drag the timeline to seek when the track duration is available.
+
+In Normal mode, tap **Sleep timer → 30 min** to listen for half an hour, even in the background. The button counts down. Volume fades over the final eight seconds and playback pauses. Choose a custom duration from 1 to 720 minutes or **End of this track**. Tap the countdown to change or cancel the timer.
+
 ### Car mode and voice
 
 Select Car mode while parked. This is a simplified phone layout, not an Android Auto integration. Use compatible steering wheel or headset media controls while driving. Park safely before interacting with the screen. Tap the microphone for one command. Choose English or Persian in Settings. English commands include Play, Pause, Stop, Next and Previous. The system speech provider may use a network service. NavaChin does not continuously listen or record audio. Normal mode includes a single-track option, queue selection, shuffle, repeat and a sleep timer.
 
 ### Player and exit
 
-Stream from a result or play a saved file offline in Downloads. Expand the mini player for seek, previous, next, shuffle and repeat. Streaming uses the current connection. Choose background mode to keep your queue running, or Exit to pause transfers and stop playback. If an earlier download failed with a storage warning, tap Retry after updating.
+Stream from a result or play a saved file offline in Downloads. Expand the mini player for previous, next, shuffle and repeat. Streaming uses the current connection. Choose background mode to keep your queue running, or Exit to pause transfers and stop playback. If an earlier download failed with a storage warning, tap Retry after updating.
 
 ### Privacy and permissions · حریم خصوصی
 
