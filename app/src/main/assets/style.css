@@ -114,3 +114,9 @@ nav button.active{background:transparent}
 .controls .active{color:var(--cyan);background:var(--teal)}
 #songtitle{max-height:3.4em;overflow:auto}
 @media(max-width:350px){.controls .mini{width:39px}.controls .primary{width:49px;height:49px}}
+html{scroll-padding-bottom:102px}
+@media(max-height:700px){
+ header{height:58px}.heading{margin:8px 0}.chips{padding-top:6px}
+ .status{margin:5px 0;padding:8px 13px}h1{font-size:21px;margin:6px 0 8px}
+ .song{padding:9px 0}.wide{margin:6px 0}
+}

@@ -27,17 +27,23 @@ def tap(label, tries=6):
         if not xml:
             continue
         nodes = list(ET.fromstring(xml).iter('node'))
+        navtop = min([int(re.findall(r'\d+',n.get('bounds'))[1]) for n in nodes
+                      if n.get('text') == 'خانه' and len(re.findall(r'\d+',n.get('bounds')))==4] or [9999])
         for node in nodes:
             if label in (node.get('text'),node.get('content-desc')):
                 x,y,r,b = map(int,re.findall(r'\d+',node.get('bounds')))
                 if r<=x or b<=y:
                     continue
+                if label in ('دانلود','پخش') and b > navtop-48:
+                    print('Scroll above bottom navigation:', label, node.get('bounds'), navtop, flush=True)
+                    shell('input','swipe','160',str(navtop-90),'160','150','420')
+                    break
                 print('Tap',label,node.get('bounds'),flush=True)
                 shell('input','tap',str((x+r)//2),str((y+b)//2))
                 return
         print('Screen:',[n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')][:35],flush=True)
         if label == 'دانلود' and attempt in (1,3):
-            shell('input','swipe','250','750','250','320','350')
+            shell('input','swipe','160','480','160','250','380')
     raise AssertionError('Control missing: ' + label)
 
 
@@ -64,6 +70,7 @@ try:
         time.sleep(1)
     tap('دانلودها')
     if not path:
+        print(shell("logcat -d | grep -E 'NavaChin|JavaBinder|MediaProvider|SecurityException' | tail -65"))
         print(shell('uiautomator dump /sdcard/error.xml && cat /sdcard/error.xml')[-5500:])
         raise AssertionError('File missing')
     adb('pull',path.splitlines()[0],'/tmp/NavaCheck.wav')

@@ -58,7 +58,7 @@ function go(i){
  const prev=tab;
  tab=i;reset();window.scrollTo(0,0);draw();
  if(prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const x=Math.sign(i-prev)*(en?1:-1)*19;
+ const x=Math.sign(i-prev)*(en?1:-1)*10;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
  const target=$('nav .active');
  target.animate([{backgroundColor:'transparent',transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
