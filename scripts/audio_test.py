@@ -117,5 +117,11 @@ try:
     print(shell('am','start','-W','--grant-read-uri-permission',*args))
     confirm_playback()
     print('Android VIEW playback passed',flush=True)
+    time.sleep(3)
+    pathlib.Path('cover-device.png').write_bytes(adb('exec-out','screencap','-p'))
+    shell('cmd','statusbar','expand-notifications')
+    time.sleep(2)
+    pathlib.Path('media-device.png').write_bytes(adb('exec-out','screencap','-p'))
+    shell('cmd','statusbar','collapse')
 finally:
     pathlib.Path('audio-device.png').write_bytes(adb('exec-out','screencap','-p'))
