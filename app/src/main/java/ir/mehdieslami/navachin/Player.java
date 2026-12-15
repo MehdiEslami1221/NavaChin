@@ -315,7 +315,14 @@ public final class Player extends Service {
             mp=new MediaPlayer();
             mp.setAudioAttributes(attributes);
             mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
-            mp.setOnPreparedListener(p->{if(p==mp){ready=true;checkTimer();if(!expired)play();else update(true);}});
+            mp.setOnPreparedListener(p->{if(p==mp){
+                if(!local&&Uri.parse(uri).getPath().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")){
+                    boolean audioFound=false;
+                    for(MediaPlayer.TrackInfo track:p.getTrackInfo())
+                        if(track.getTrackType()==MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO)audioFound=true;
+                    if(!audioFound){failure();return;}
+                }
+                ready=true;checkTimer();if(!expired)play();else update(true);}});
             mp.setOnErrorListener((p,a,b)->{if(p==mp)failure();return true;});
             mp.setOnSeekCompleteListener(p->{if(p==mp)update(true);});
             mp.setOnCompletionListener(p->{

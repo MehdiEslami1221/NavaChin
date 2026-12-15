@@ -111,7 +111,7 @@ async function inspect(r,t){
   if(!row.cat)row.cat=t.cat;
   row.links[t.q]=t.url;row.sizes[t.q]=Number(size);row.ext=ext;
   r.hits.add(t.key);r.changed=true
- }catch{r.dead++}
+ }catch(e){r.dead++;if(e.message==='network'||e.message==='HTTP 403'||e.message==='HTTP 451')r.errors++}
 }
 async function catalog(r){
  const q=r.query;
@@ -159,6 +159,10 @@ async function crawl(r){
   await Promise.all(batch.map(async url=>{
    r.pages++;
    if(audio.test(url))return candidate(r,{title:nameOf(url),links:{auto:url}});
+   if(!r.query&&r.pages===1&&/\.mp4$/i.test(new URL(url).pathname)){
+    r.video=true;
+    return candidate(r,{title:nameOf(url).replace(/\.mp4$/i,'')||'Video',artist:'MP4',links:{auto:url}})
+   }
    try{
     const html=await rpc(url);if(run!==r)return;
     const {found,pages}=pageTracks(html,url,r.query);

@@ -1,16 +1,22 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 4.1.3 · نواچین
+# NavaChin 4.1.4 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۳ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۴٫۱٫۴ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
+
+### صدای ویدیو در ۴٫۱٫۴
+
+لینک مستقیم HTTPS به فایل با پسوند MP4 رو توی کادر جست‌وجو یا بخش منابع بذار. برای شنیدن صدا دکمه پخش رو بزن. برای دانلود، برنامه کل فایل رو موقتاً دریافت می‌کنه و اولین ترک AAC بدون رمزگذاری رو بدون تبدیل مجدد در قالب M4A ذخیره می‌کنه. حجم اولیه مربوط به ویدیوی کامله. فقط فایل‌هایی رو بگیر که اجازه ذخیره‌شون رو داری.
+
+لینک صفحه یوتیوب، ویدیوهای محافظت‌شده و پخش زنده پشتیبانی نمی‌شن. اگه سایتی در دسترس نباشه، برنامه درباره احتمال نیاز به VPN هشدار می‌ده. خطای شبکه به‌تنهایی دلیل قطعی مسدود بودن سایت نیست.
 
 ### فهرست‌های بزرگ در ۴٫۱٫۳
 
@@ -86,7 +92,7 @@
 
 ## English
 
-**Free Android release 4.1.3 · Android 10 or later · Persian and English**
+**Free Android release 4.1.4 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -96,6 +102,12 @@ Search for an artist, share a public music page from your browser or paste its H
 - Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+
+### Audio from direct MP4 links in 4.1.4
+
+Paste a direct HTTPS URL with a .mp4 path into Search or Sites. Play streams the audio without a video surface. Download transfers the whole file temporarily and exports the first unencrypted AAC audio track to M4A without re-encoding. The initial download estimate includes the video. Only save media you have permission to download.
+
+YouTube pages, protected video and live streams are unsupported. Network failures can trigger a connection or VPN hint. A failed request alone does not establish that a site is blocked.
 
 ### Large libraries in 4.1.3
 

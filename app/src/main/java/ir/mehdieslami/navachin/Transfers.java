@@ -259,7 +259,7 @@ public final class Transfers extends Service {
             }
         }catch(Exception e){
             String m=e.getMessage();
-            error=m!=null&&m.matches("HTTP [0-9]+|storage|format|space|unknown_size|incomplete")?m:
+            error=m!=null&&m.matches("HTTP [0-9]+|storage|format|no_audio|space|unknown_size|incomplete")?m:
                 j.committing||e instanceof SecurityException?"storage":"network";
             for(Throwable t=e;t!=null;t=t.getCause()){
                 if(String.valueOf(t.getMessage()).contains("ENOSPC"))error="space";
@@ -329,6 +329,9 @@ public final class Transfers extends Service {
         }
         try(FileInputStream in=new FileInputStream(part)){
             String ext=format(in);in.getChannel().position(0);
+            boolean video=Uri.parse(j.get("url")).getPath().toLowerCase(Locale.ROOT).endsWith(".mp4");
+            if(video&&!"m4a".equals(ext))throw new IOException("format");
+            long exported=part.length();
             ContentValues row=new ContentValues();
             row.put(MediaStore.Audio.Media.DISPLAY_NAME,MainActivity.clean(j.get("title"))+"."+ext);
             row.put(MediaStore.Audio.Media.MIME_TYPE,ext.equals("mp3")?"audio/mpeg":ext.equals("m4a")?"audio/mp4":"audio/"+ext);
@@ -338,15 +341,25 @@ public final class Transfers extends Service {
             Uri uri=cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,row);
             if(uri==null)throw new IOException("storage");
             try{
-                try(OutputStream out=cr.openOutputStream(uri)){
+                if(video){
+                    try(ParcelFileDescriptor fd=cr.openFileDescriptor(uri,"rw")){
+                        if(fd==null)throw new IOException("storage");
+                        exported=AudioExport.write(part,fd);
+                        if(exported<=0)throw new IOException("incomplete");
+                    }
+                }else try(OutputStream out=cr.openOutputStream(uri)){
                     byte[] buf=new byte[131072];
                     for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
                 }
                 row.clear();row.put(MediaStore.Audio.Media.IS_PENDING,0);
                 if(cr.update(uri,row,null,null)<1)throw new IOException("storage");
-            }catch(Exception e){cr.delete(uri,null,null);throw e;}
+            }catch(Exception e){
+                cr.delete(uri,null,null);
+                if(video)part.delete();
+                throw e;
+            }
             synchronized(Transfers.class){
-                j.total=part.length();j.set("size",j.total);j.set("uri",uri.toString());
+                j.total=exported;j.bytes=exported;j.set("size",j.total);j.set("uri",uri.toString());
             }
             part.delete();
         }

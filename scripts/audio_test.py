@@ -22,7 +22,11 @@ def tap(label, tries=6):
     for attempt in range(tries):
         time.sleep(1.5)
         shell('rm', '-f', '/sdcard/audio.xml')
-        shell('uiautomator', 'dump', '/sdcard/audio.xml')
+        try:
+            shell('uiautomator', 'dump', '/sdcard/audio.xml')
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            print('Retrying failed Android accessibility snapshot', exc, flush=True)
+            continue
         xml = shell('cat /sdcard/audio.xml 2>/dev/null || true')
         if not xml:
             continue
@@ -131,5 +135,20 @@ try:
     time.sleep(1)
     assert 'PAUSED' in shell('dumpsys','media_session')
     print('Media play and pause keys passed',flush=True)
+    shell('am','force-stop',package)
+    video=url.replace('CoverCheck.mp3','VideoCheck.mp4')
+    shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',video,'-n',package+'/.MainActivity')
+    tap('بررسی سایت')
+    tap('دانلود',10)
+    for _ in range(35):
+        path=shell('find /sdcard/Music/NavaChin -name "*VideoCheck*.m4a" 2>/dev/null || true')
+        if path:
+            break
+        time.sleep(1)
+    assert path, shell('uiautomator dump /sdcard/error.xml && cat /sdcard/error.xml')[-2000:]
+    adb('pull',path.splitlines()[0],'/tmp/VideoCheck.m4a')
+    exported=pathlib.Path('/tmp/VideoCheck.m4a').read_bytes()
+    assert b'soun' in exported and b'vide' not in exported and b'mp4a' in exported
+    print('MP4 to audio-only M4A verified',flush=True)
 finally:
     pathlib.Path('audio-device.png').write_bytes(adb('exec-out','screencap','-p'))

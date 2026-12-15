@@ -111,7 +111,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1.3','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1.4','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -120,7 +120,7 @@ function search(){
 }
 function sites(){
  return `<h1>${L('آهنگ‌های سایت','Scan a site')}</h1>${searchBar('site')}
- <p>${L('لینک سایت، صفحه آلبوم یا فایل صوتی رو وارد کن.','Paste an HTTPS site, album or audio link.')}</p>
+ <p>${L('لینک سایت، فایل صوتی یا لینک مستقیم MP4 با صدای AAC رو وارد کن. برای ذخیره صدا، کل ویدیو دریافت می‌شه.','Paste a site, audio link or direct HTTPS MP4 with AAC audio. Saving audio transfers the entire video.')}</p>
  <div id="results"></div>${title(L('سایت‌های ذخیره‌شده','Saved sites'))}
  ${sources.map((s,i)=>`<div class="row card">${btn('source',icon('globe')+'<bdi>'+esc(new URL(s).hostname)+'</bdi>','fill text',i)}${mini('forget','close',L('حذف','Remove'),i)}</div>`).join('')||empty('globe',L('هنوز سایتی ذخیره نکردی','No sites yet'))}`
 }
@@ -206,6 +206,7 @@ function updateLive(){
  const text=run?L('در حال بررسی','Scanning'):L('نتیجه بررسی','Results');
  $('#live').innerHTML=`<div class="row status ${run?'busy':''}"><span class="fill"><b>${text} · ${num(r.hits.size)} ${L('آهنگ','tracks')}</b><small>${num(r.pages)} ${L('صفحه','pages')} · ${num(r.fresh)} ${L('تازه','new')}${r.dead?' · '+num(r.dead)+L(' لینک نامعتبر',' unavailable'):''}</small></span>
  ${run?btn('stop',L('توقف','Stop')):(r.todo.length||r.probes.length)?btn('continue',L('ادامه','Continue')):''}</div>
+ ${r.video&&!r.errors?'<p>'+L('پخش صوتی ویدیو · ذخیره به صورت M4A به دریافت کل ویدیو نیاز داره.','Audio playback · Saving M4A transfers the entire video.')+'</p>':''}
  ${!run&&r.errors?'<p class="warning">'+L('بعضی منابع پاسخ ندادن. اتصال رو بررسی کن. شاید به VPN نیاز باشه.','Some sources were unreachable. Check your connection or VPN.')+'</p>':''}`
 }
 let resultCount=0;
@@ -256,12 +257,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.3')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.4')}
  ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 4.1.3',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 4.1.4',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -280,7 +281,7 @@ function downloads(){
  <div class="chips">${active?btn('pause',L('مکث همه','Pause all')):''}${count('paused')?btn('resume',L('ادامه همه','Resume all')):''}${count('failed')?btn('retry',L('تلاش مجدد','Retry failed')):''}${btn('profile',icon('settings')+L('تنظیمات','Settings'))}${count('done')?btn('clear',L('پاک‌کردن سابقه','Clear finished')):''}</div>
  ${jobs.slice(limit-40,limit).map(j=>{
  const s=j.state,pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
- const err=({space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
+ const err=({no_audio:L('فایل صدای AAC قابل ذخیره نداره','No supported AAC track'),space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
  return `<div class="card transfer"><div class="row"><div class="fill"><b dir="auto">${esc(j.title)}</b>
  <small>${labels[s]} ${esc(err)} · ${esc(j.folder)}</small></div>
  ${s==='waiting'?mini('first','up',L('اول صف','Move up'),j.id):''}
@@ -292,7 +293,17 @@ function downloads(){
 }
 function begin(isSearch,more=false){
  if(run)return toast(L('اول بررسی قبلی رو متوقف کن','Stop the current scan first'));
- const q=isSearch?query.trim():'';
+ const raw=(isSearch?query:site).trim();
+ if(!more){
+  let link;
+  try{link=new URL(raw.includes('://')?raw:'https://'+raw)}catch{}
+  if(link&&/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(link.hostname)){
+   pop(L('لینک یوتیوب','YouTube link'),'<p>'+L('این لینک صفحهٔ یوتیوبه. نواچین نمی‌تونه صدای ویدیوهای یوتیوب رو جدا یا دانلود کنه. تغییر VPN هم این قابلیت رو فعال نمی‌کنه.','NavaChin cannot extract or download audio from YouTube pages. Changing VPN settings will not enable this feature.')+'</p><p>'+L('اگه لینک مستقیم فایل مجاز MP4 با صدای AAC یا فایل صوتی رو داری، همون رو اینجا وارد کن.','Paste a direct HTTPS link to an authorized MP4 with AAC audio or an audio file instead.')+'</p>');
+   return
+  }
+  if(isSearch&&/^https:\/\//i.test(raw)){site=raw;isSearch=false}
+ }
+ const q=isSearch?raw:'';
  let seeds=[],todo=[];
  if(more){todo=result.todo.slice();seeds=[...result.seeds]}
  else if(isSearch){
@@ -303,7 +314,8 @@ function begin(isSearch,more=false){
  }else{
   const url=cleanURL(site.includes('://')?site:'https://'+site);
   if(!url)return toast(L('آدرس HTTPS معتبر وارد کن','Enter a valid HTTPS address'));
-  site=url;todo=[url];sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)
+  site=url;todo=[url];
+  if(!/\.mp4$/i.test(new URL(url).pathname))sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)
  }
  const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),max:isSearch?48:opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
  run=r;
