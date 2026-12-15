@@ -1,0 +1,41 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NavaChin-debug
+          path: app/build/outputs/apk/debug/*.apk
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish signed build once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
+          if ! gh release view v0.1.0 >/dev/null 2>&1; then
+            gh release create v0.1.0 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 0.1.0" --notes "نسخه آزمایشی نواچین برای اندروید ۱۰ به بالا • mage.code"
+          fi

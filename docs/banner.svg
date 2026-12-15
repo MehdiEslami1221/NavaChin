@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250">
+ <defs>
+ <linearGradient id="wave"><stop stop-color="#9a36ff"/><stop offset="1" stop-color="#00eaff"/></linearGradient>
+ <radialGradient id="bg"><stop stop-color="#332165"/><stop offset="1" stop-color="#060b1b"/></radialGradient>
+ </defs>
+ <rect width="1000" height="250" fill="#060b1b" rx="28"/>
+ <circle cx="765" cy="125" r="125" fill="url(#bg)"/>
+ <path d="M553 125h38m27 0h30V86l42 94V46l43 153V81l41 91V39l44 159V75l38 90v-40h62" stroke="url(#wave)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <g font-family="Arial, sans-serif"><text x="60" y="130" font-weight="bold" font-size="82" fill="#f3f5ff">NavaChin</text>
+ <text x="66" y="185" fill="#51e1ee" font-size="24" letter-spacing="3">ANDROID   /   mage.code</text></g>
+</svg>

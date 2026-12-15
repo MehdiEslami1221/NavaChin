@@ -1,0 +1,35 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--bg:#060b1b;--panel:#11192d;--line:#25314b;--muted:#a9b5d1;--cyan:#51e1ee;--accent:#af9aff}
+body{background:var(--bg);color:#f5f6ff;font:15px/1.8 Tahoma,Arial,sans-serif;max-width:680px;margin:auto;padding:0 19px 108px;overflow-wrap:anywhere}
+header,nav,.row,strong,button,.item{display:flex;align-items:center;gap:10px}
+header{height:74px}strong{margin-right:auto;font: bold 21px Arial;letter-spacing:-.8px;gap:5px}strong img{width:44px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:10px 14px;min-height:44px;min-width:0}
+button{justify-content:center;cursor:pointer;font-size:14px;line-height:1.55}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+svg{width:22px;height:22px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#info,.square{width:44px;padding:0}#net{color:var(--cyan);font-size:12px}
+h1,h2,p{margin:0}h1{font-size:23px;margin:10px 0}h2{font-size:17px;margin:24px 0 11px}p,small,.muted{color:var(--muted);font-size:13px}small{display:block}
+.hero{isolation:isolate;position:relative;overflow:hidden;padding:24px 19px 19px;border-radius:26px;background:radial-gradient(circle at 8% 30%,#7155de,transparent 58%),linear-gradient(140deg,#382466,#131f42);border:1px solid #625698}
+.hero h1{font-size:22px;line-height:1.5;margin:10px 0 22px}.hero small{color:#c5f8ff;letter-spacing:.3px}
+.disc{position:absolute;z-index:-1;left:-42px;top:-7px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#161031 3%,#69f6ff 4%,#7763fa 27%,#0d0925 28%,transparent 29%),repeating-radial-gradient(circle,#06071e55 0 2px,#ffffff12 3px 4px),conic-gradient(from 25deg,#0d0e25,#639dae,#17142e,#07051b,#7457ba,#101127,#0d0e25);box-shadow:0 10px 32px #05082ccc;border:2px solid #918be788}
+.hero button{background:#f6f7ff;color:#151732;font-weight:bold;border:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile,.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.tile{display:block;text-align:right;font-size:15px;font-weight:bold}.tile small{margin-top:5px;font-weight:400}.tile svg,.badge{display:flex;padding:10px;width:42px;height:42px;border-radius:14px;color:var(--cyan);background:#123343;margin-bottom:12px}
+.tile:nth-child(even) svg,.badge{color:var(--accent);background:#282348}
+.item,.panel{margin:10px 0}.item{padding:13px;gap:9px}.item b{font-size:14px}.badge{flex-shrink:0;margin:0}
+nav{position:fixed;bottom:0;right:0;left:0;max-width:680px;margin:auto;background:#0d1426f7;border-top:1px solid var(--line);padding:10px 6px 13px;gap:0;z-index:2}
+nav button{flex:1;flex-direction:column;border:0;border-radius:14px;background:none;color:var(--muted);font-size:12px;padding:6px 1px;gap:4px}
+.on{background:#29254e;color:#c0afff;border-color:#7560d3}
+.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}.full,input:not([type=checkbox]){width:100%}.primary{background:linear-gradient(110deg,#5845d9,#7951df);border:0;font-weight:bold;color:white}
+.row{margin:10px 0}.chips{display:flex;gap:7px;overflow:auto;padding:5px 0}.chips button{white-space:nowrap;min-height:36px;border-radius:22px;padding:6px 14px}
+input[type=checkbox]{accent-color:#8565ff;width:21px;height:21px;flex-shrink:0}
+a,.cyan{color:var(--cyan)}.warn{color:#ffcb83}progress{width:100%;accent-color:var(--cyan)}
+dialog{background:var(--panel);color:white;border:1px solid var(--line);border-radius:24px;width:min(92%,460px);max-height:85vh;padding:20px}
+dialog::backdrop{background:#010413ca}dialog button{background:#1b2540}
+#toast{position:fixed;bottom:102px;left:5%;right:5%;background:#e2e8ff;color:#14132d;padding:12px;border-radius:16px;text-align:center;z-index:5}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);z-index:9;direction:ltr}
+#splash img{width:162px;animation:intro .65s ease-out}#splash b{font:bold 36px Arial;letter-spacing:-1px;margin:-20px 0 8px}#splash small{position:absolute;bottom:7%;letter-spacing:1px}
+@keyframes intro{from{transform:scale(.72);opacity:0}}
+@media(max-width:365px){body{padding-inline:12px}.disc{left:-78px}.tile{padding:11px}.item{padding:9px}.hero h1{font-size:20px}}
+h2{margin-top:16px}.tile{padding:13px}.tile svg{margin-bottom:8px}.hero{padding-top:19px}.hero h1{margin-bottom:17px}

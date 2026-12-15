@@ -1,0 +1,9 @@
+<resources>
+ <color name="ink">#060B1B</color>
+ <style name="Nava" parent="android:style/Theme.Material.NoActionBar">
+  <item name="android:windowBackground">@color/ink</item>
+  <item name="android:statusBarColor">@color/ink</item>
+  <item name="android:navigationBarColor">@color/ink</item>
+  <item name="android:fontFamily">sans</item>
+ </style>
+</resources>

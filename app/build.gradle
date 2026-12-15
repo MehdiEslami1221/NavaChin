@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'ir.mehdieslami.navachin'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ir.mehdieslami.navachin'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
