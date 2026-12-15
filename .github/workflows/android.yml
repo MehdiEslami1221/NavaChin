@@ -6,6 +6,27 @@ on:
 permissions:
   contents: read
 jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash scripts/smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-14-home
+          path: home-device.png
   build:
     runs-on: ubuntu-latest
     steps:
@@ -23,7 +44,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    needs: build
+    needs: [build, device]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -36,6 +57,6 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v0.1.0 >/dev/null 2>&1; then
-            gh release create v0.1.0 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 0.1.0" --notes "نسخه آزمایشی نواچین برای اندروید ۱۰ به بالا • mage.code"
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 1.0.0" --notes "نسخه نهایی و رایگان نواچین • Free Android release • mage.code"
           fi

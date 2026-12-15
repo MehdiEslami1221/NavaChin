@@ -14,7 +14,7 @@ import org.json.*;
 public class MainActivity extends Activity {
     private WebView web;
     private DownloadManager dm;
-    private final ExecutorService pool = Executors.newFixedThreadPool(3);
+    private final ExecutorService pool = Executors.newFixedThreadPool(8);
     private static final String ORIGIN="https://navachin.invalid/";
 
     @Override public void onCreate(Bundle state) {
@@ -27,15 +27,16 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setBlockNetworkLoads(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
         web.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){ return true; }
             public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
-                    if(name.matches("index.html|app.js|style.css|logo.png")) try{
-                        String mime=name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
+                    if(name.matches("index.html|app.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                        String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
                 }
@@ -44,6 +45,9 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(),"Nava");
         setContentView(web);
+        if(Build.VERSION.SDK_INT>=31){
+            getSplashScreen().setOnExitAnimationListener(v->v.animate().alpha(0f).scaleX(1.09f).scaleY(1.09f).setDuration(320).withEndAction(v::remove).start());
+        }
         web.loadUrl(ORIGIN+"index.html");
     }
     private static URL checked(String input)throws Exception{
@@ -51,21 +55,23 @@ public class MainActivity extends Activity {
         if(!"https".equals(url.getProtocol()) || url.getUserInfo()!=null || url.getHost().isEmpty()
             || (url.getPort()!=-1 && url.getPort()!=443)) throw new IOException("HTTPS");
         for(InetAddress a:InetAddress.getAllByName(url.getHost())){
-            if(a.isAnyLocalAddress()||a.isLoopbackAddress()||a.isSiteLocalAddress()||a.isLinkLocalAddress()
+            if((a instanceof Inet4Address && (a.getAddress()[0]==0 || ((a.getAddress()[0]&255)==100 && (a.getAddress()[1]&192)==64)))||a.isAnyLocalAddress()||a.isLoopbackAddress()||a.isSiteLocalAddress()||a.isLinkLocalAddress()
                 ||a.isMulticastAddress()||(a instanceof Inet6Address && (a.getAddress()[0]&254)==252))
                 throw new IOException("address");
         }
         return url;
     }
-    private HttpURLConnection connect(String link,boolean sample)throws Exception{
+    static HttpURLConnection connect(String link,long offset)throws Exception{
         URL url=checked(link);
         for(int i=0;i<6;i++){
             HttpURLConnection c=(HttpURLConnection)url.openConnection();
             c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(10000);
+            c.setConnectTimeout(16000);
             c.setReadTimeout(14000);
-            c.setRequestProperty("User-Agent","NavaChin/0.1 (https://mehdieslami.ir)");
-            if(sample)c.setRequestProperty("Range","bytes=0-4095");
+            c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
+            c.setRequestProperty("Accept-Encoding","identity");
+            if(offset==-2)c.setRequestProperty("Range","bytes=0-4095");
+            if(offset>0)c.setRequestProperty("Range","bytes="+offset+"-");
             int status=c.getResponseCode();
             if(status>=200 && status<300)return c;
             String location=c.getHeaderField("Location");
@@ -78,16 +84,58 @@ public class MainActivity extends Activity {
     private void reply(int id,String val,String err){
         web.post(()->{if(!isDestroyed())web.evaluateJavascript("answer("+id+","+JSONObject.quote(val)+","+JSONObject.quote(err)+")",null);});
     }
-    private String clean(String name){
+    static String clean(String name){
         String n=name.replaceAll("[^\\p{L}\\p{N} _()-]"," ").trim();
         return n.length()==0?"NavaChin":n.substring(0,Math.min(68,n.length()));
     }
+    @Override protected void onNewIntent(Intent i){
+        super.onNewIntent(i);
+        setIntent(i);
+        web.evaluateJavascript("window.receive && receive()",null);
+    }
+    private android.media.MediaPlayer player;
+    private void stopPlayer(){
+        if(player!=null){ player.release();player=null; }
+    }
     public class Bridge{
+        @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
+        @JavascriptInterface public String jobs(){return Transfers.list(MainActivity.this);}
+        @JavascriptInterface public int add(String batch){
+            try{
+                int count=Transfers.enqueue(MainActivity.this,new JSONObject(batch));
+                if(count>0){
+                    startForegroundService(new Intent(MainActivity.this,Transfers.class));
+                    if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                        runOnUiThread(()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7));
+                }
+                return count;
+            }catch(Exception e){return -1;}
+        }
+        @JavascriptInterface public void action(String op,String id){
+            if(op.equals("play")){
+                String uri=Transfers.uri(MainActivity.this,id);
+                if(!uri.isEmpty())runOnUiThread(()->{
+                    stopPlayer();
+                    try{
+                        player=new android.media.MediaPlayer();
+                        player.setDataSource(MainActivity.this,Uri.parse(uri));
+                        player.setOnPreparedListener(p->p.start());
+                        player.setOnCompletionListener(p->{stopPlayer();web.evaluateJavascript("ended()",null);});
+                        player.setOnErrorListener((p,a,b)->{stopPlayer();web.evaluateJavascript("ended(true)",null);return true;});
+                        player.prepareAsync();
+                    }catch(Exception e){stopPlayer();web.evaluateJavascript("ended(true)",null);}
+                });
+            }else if(op.equals("stop"))runOnUiThread(()->stopPlayer());
+            else if(op.matches("pause|resume|cancel|retry|first|clear")){
+                try{startForegroundService(new Intent(MainActivity.this,Transfers.class).setAction(op).putExtra("id",id));}catch(Exception ignored){}
+            }
+        }
         @JavascriptInterface public String shared(){
             Intent i=getIntent();
+            if("queue".equals(i.getAction())){i.setAction(null);return "#queue";}
             if(Intent.ACTION_SEND.equals(i.getAction())){
                 String t=i.getStringExtra(Intent.EXTRA_TEXT);
-                return t==null?"":t;
+                i.setAction(null);return t==null?"":t;
             }
             return "";
         }
@@ -100,24 +148,15 @@ public class MainActivity extends Activity {
             pool.execute(()->{
                 HttpURLConnection c=null;
                 try{
-                    boolean download=!options.isEmpty();
-                    c=connect(url,download);
+                    boolean download=options.equals("probe");
+                    c=connect(url,download?-2:-1);
                     try(InputStream in=new BufferedInputStream(c.getInputStream())){
                         if(download){
-                            JSONObject o=new JSONObject(options);
-                            byte[] b=new byte[16];
-                            new DataInputStream(in).readFully(b);
-                            String sig=new String(b,"ISO-8859-1");
-                            String ext=sig.startsWith("ID3")||((b[0]&255)==255 && (b[1]&224)==224)?".mp3":
-                                sig.startsWith("fLaC")?".flac":sig.startsWith("OggS")?".ogg":
-                                sig.startsWith("RIFF")&&sig.contains("WAVE")?".wav":sig.startsWith("ftyp",4)?".m4a":null;
-                            if(ext==null)throw new IOException("format");
-                            String title=clean(o.getString("title"));
-                            DownloadManager.Request r=new DownloadManager.Request(Uri.parse(c.getURL().toString()));
-                            r.setTitle(title).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                             .setDestinationInExternalPublicDir(Environment.DIRECTORY_MUSIC,"NavaChin/"+clean(o.getString("folder"))+"/"+title+"-"+id+ext);
-                            if(o.optBoolean("wifi"))r.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI);
-                            reply(id,""+dm.enqueue(r),"");
+                            String ext=Transfers.format(in);
+                            long size=c.getContentLengthLong();
+                            String range=c.getHeaderField("Content-Range");
+                            if(range!=null && range.contains("/"))try{size=Long.parseLong(range.substring(range.lastIndexOf('/')+1));}catch(Exception ignored){}
+                            reply(id,ext+"|"+size,"");
                         }else{
                             ByteArrayOutputStream body=new ByteArrayOutputStream();
                             byte[] buf=new byte[16384];
@@ -156,7 +195,7 @@ public class MainActivity extends Activity {
             if(uri!=null)launch(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"audio/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
         }
         @JavascriptInterface public void open(String url){
-            if(url.startsWith("https://"))launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+            if(url.matches("https://(github.com/MehdiEslami1221/NavaChin(/issues|/releases)?|instagram.com/mage.code|mehdieslami.ir)"))launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
         }
         @JavascriptInterface public void share(){
             launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 https://github.com/MehdiEslami1221/NavaChin"),"نواچین"));
@@ -164,5 +203,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"برنامه‌ای برای باز کردنش پیدا نشد",0).show();}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){stopPlayer();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

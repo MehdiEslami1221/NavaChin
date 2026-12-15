@@ -1,47 +1,62 @@
 ![NavaChin](docs/banner.svg)
 
+# NavaChin 1.0 · نواچین
+
+**[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
+
 <div dir="rtl">
 
-# نواچین 🎧
+## نسخه نهایی و رایگان ۱٫۰ برای اندروید ۱۰ به بالا
 
-برای پر کردن یه فلش موسیقی، چرا باید صد بار روی «دانلود» بزنی؟ لینک صفحه رو به نواچین بده، آهنگ‌هایی که دوست داری انتخاب کن و بقیه‌ش رو بسپار به صف دانلود اندروید.
+اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
-**[دانلود مستقیم APK](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)** · [نسخه‌ها](https://github.com/MehdiEslami1221/NavaChin/releases) · [گزارش مشکل](https://github.com/MehdiEslami1221/NavaChin/issues)
+<img src="docs/home.png" alt="خانه نواچین" width="285">
 
-نسخه آزمایشی ۰٫۱٫۰ برای اندروید ۱۰ به بالا با WebView به‌روز. روی گوشی واقعی هنوز تست نشده. برای شروع با چند آهنگ امتحانش کن.
+### سه راه برای شروع
 
-<img src="docs/home.png" width="290" alt="خانه نواچین">
+- **اسم خواننده رو می‌دونی؟** توی صفحه اصلی جستجو کن. نواچین توی وب، آرشیوهای صوتی و سایت‌های موسیقی دنبال فایل می‌گرده. فقط لینک‌هایی که موقع بررسی پاسخ صوتی معتبر دارن وارد نتایج تازه می‌شن.
+- **یه سایت خوب پیدا کردی؟** آدرسش رو توی «منابع» بذار یا از مرورگر برای نواچین بفرست. وقتی بررسی تموم شد، می‌تونی همون‌جا آهنگ‌ها رو بر اساس خواننده، دسته و آلبوم فیلتر کنی. با «ادامه» صفحه‌های باقی‌مونده رو بررسی کن.
+- **برای ماشین آهنگ جمع می‌کنی؟** از تنظیمات، شماره‌گذاری و پوشه‌بندی رو روشن کن. فایل‌ها توی Music/NavaChin ذخیره می‌شن. پوشه رو با فایل‌منیجر روی فلش کپی کن.
 
-### از کجا شروع کنم؟
+برای انتخاب کیفیت روی اسم آهنگ بزن. برای انتخاب چندتا، آیکن کنار اسمشون رو لمس کن. اگه آهنگ تکراری باشه، دوباره توی صف نمی‌ره. اگه می‌خوای یه آهنگ دریافت‌شده رو دوباره بگیری، اول از بخش دانلودها سابقه موارد تکمیل‌شده رو پاک کن. فایل‌ها سر جاشون می‌مونن.
 
-۱. توی «منابع» لینک یه صفحه عمومی HTTPS رو وارد کن. از مرورگر هم می‌تونی لینک رو برای نواچین بفرستی.
+### چند نکته درباره دانلود
 
-۲. توی «کتابخانه» روی اسم آهنگ بزن تا لینک‌هاش رو ببینی یا دسته‌ش رو عوض کنی. با «انتخاب گروهی» تعداد دلخواهت رو مشخص کن. آهنگ‌هایی که تاریخ دارن اول میان.
+از تنظیمات می‌تونی زبان، تم، کیفیت و تعداد دانلودهای هم‌زمان رو عوض کنی. مجوز اعلان رو بده تا سرعت و وضعیت دانلود رو بیرون برنامه ببینی. وقتی سرور از ادامه دانلود پشتیبانی نکنه، فایل از اول گرفته می‌شه. برنامه تا پایان دانلود به فضای موقت نیاز داره. برای هر فایل حداکثر ۱ گیگابایت در نظر گرفته شده.
 
-۳. توی «برای فلش ماشین» کیفیت، پوشه و شماره‌گذاری رو تنظیم کن. تا وقتی فایل‌ها به صف اندروید سپرده بشن برنامه رو باز نگه دار. بعداً از پوشه Music/NavaChin روی فلش کپی‌شون کن.
-
-### جستجو چطور کار می‌کنه؟
-
-اسم خواننده به Apple و Internet Archive فرستاده می‌شه. لینک‌های Apple برای دیدن آلبوم هستن. از آرشیو، حداکثر ۱۲ نتیجه با مجوز کریتیو کامنز یا مالکیت عمومی بررسی می‌شن. اگه نتیجه کم بود، املای انگلیسی اسم یا جستجو در مرورگر رو امتحان کن. مجوز هر اثر رو در صفحه منبع بخون.
-
-برای هر سایت تا ۱۵ صفحه و لینک‌های مستقیم صوتی بررسی می‌شن. صفحه‌های نیازمند ورود یا اجرای جاوااسکریپت ممکنه نتیجه ندن. دسته و کیفیت از عنوان، متن و نشانی حدس زده می‌شن. تشخیص تکراری‌ها بر اساس لینک یا مشخصات آهنگه. مشکل اتصال همیشه به معنی فیلتر بودن نیست.
-
-برنامه حساب کاربری یا سرور اختصاصی نداره. اطلاعات کتابخانه و صف محلی‌ان. آدرس‌ها و عبارت جستجو به سرویس مربوط می‌رسن. لینک خصوصی یا دارای رمز رو وارد نکن. گزینه وای‌فای برای انتقال فایل در دانلود منیجره. جستجو و بررسی اولیه فایل ممکنه اینترنت سیم‌کارت مصرف کنن.
-
-اگه نواچین به کارت اومد، یه ستاره به پروژه بده تا بدونم ادامه‌ش بدم. 💜
-
-**مهدی اسلامی** · [وب‌سایت](https://mehdieslami.ir) · [اینستاگرام](https://instagram.com/mage.code)
+همه سایت‌ها ساختار یکسان ندارن. ممکنه آثاری که لینک مستقیم ندارن یا برای دیدنشون باید وارد حساب بشی پیدا نشن. خطای اتصال به‌تنهایی دلیل فیلتر بودن سایت نیست. فقط موسیقی‌ای رو بگیر که اجازه دانلودش رو داری.
 
 </div>
 
 ## English
 
-NavaChin is a Persian Android music organizer. Scan public HTTPS music pages, discover albums via Apple, find openly licensed recordings via Internet Archive, group tracks and queue permitted files with Android DownloadManager. The web search button opens your browser. A USB export is a manual copy from Music/NavaChin.
+**Free Android release 1.0 · Android 10 or later · Persian and English**
 
-### Build and verify
+Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
-Use Android Studio with JDK 17, Android SDK 35 and Gradle 8.9. Run `gradle :app:assembleDebug` from the repository root. Output is under `app/build/outputs/apk/debug/`. The debug certificate differs from the distributed APK. The signed preview was packaged locally using Android SDK 34 tools. Run `sha256sum -c SHA256SUMS` and `apksigner verify --print-certs NavaChin.apk` to check the packaged file. Keep release keys outside this repository.
+<img src="docs/english.png" width="285" alt="English home screen">
 
-The Java activity hosts bundled HTML/CSS/JS at a locally intercepted origin. Remote pages are parsed as inert HTML. Only use sources that allow automated access and downloads. No access controls are bypassed. Scan depth, metadata accuracy, service availability, and format detection are limited. Playback uses external apps. Device testing is pending.
+- Queue up to five simultaneous transfers. Pause, resume, prioritize, retry and play completed files. Android notifications show aggregate speed and progress.
+- Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
+- A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
+- Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. The limit per file is 1 GiB. Keep Android System WebView current.
 
-[MIT license](LICENSE) · [Mehdi Eslami](https://mehdieslami.ir)
+### Privacy and permissions · حریم خصوصی
+
+The library and download queue stay on device. Search terms go to the providers above. A site scan requests public pages and small audio samples. Wi-Fi only applies to transfers, not discovery. Never paste private URLs or credentials. Only scan sites that allow automated access and save recordings you have permission to download. No account or ads.
+
+<div dir="rtl">
+
+کتابخانه و صف روی گوشی ذخیره می‌شن. عبارت جستجو به بینگ، اوپن‌ورس، اینترنت آرشیو، به‌موزیک و حداکثر پنج سایت ذخیره‌شده می‌ره. بررسی لینک‌ها ممکنه از اینترنت سیم‌کارت استفاده کنه، حتی اگه دانلود رو فقط روی وای‌فای گذاشته باشی. لینک خصوصی یا رمزدار وارد نکن.
+
+</div>
+
+### Build
+
+Use JDK 17, Android SDK 35 and Gradle 8.9. Run `gradle :app:assembleDebug` at the project root. Debug builds use a separate signing identity and fall back to the device font. With your own license, put IRANSansX-Regular.ttf under app/src/main/assets before building. The distributed APK embeds the licensed font. The font is excluded from the MIT license. Keep signing keys private.
+
+Check the signed file with `sha256sum -c SHA256SUMS` and `apksigner verify --print-certs NavaChin.apk`. Signing certificate SHA-256 is `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296`. The workflow builds from source and runs an Android 14 startup and share-intent check before publishing the separately signed package.
+
+[MIT](LICENSE) · [Report an issue](https://github.com/MehdiEslami1221/NavaChin/issues) · [Mehdi Eslami / مهدی اسلامی](https://mehdieslami.ir) · [@mage.code](https://instagram.com/mage.code)
+
+اگه نواچین به کارت اومد، با یه ستاره به پروژه بهم خبر بده. 💜

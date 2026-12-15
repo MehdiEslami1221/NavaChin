@@ -1,0 +1,305 @@
+package ir.mehdieslami.navachin;
+
+import android.app.*;
+import android.content.*;
+import android.net.*;
+import android.os.*;
+import android.provider.MediaStore;
+import org.json.*;
+import java.util.*;
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
+
+/** Single writer for queue transitions. Worker threads only update transfer counters. */
+public final class Transfers extends Service {
+    private static final String CHANNEL="music_v1";
+    private static final int NOTICE=107;
+    private static final List<Job> jobs=new ArrayList<>();
+    private static SharedPreferences prefs;
+    private static int parallel;
+    private static boolean english;
+    private final ExecutorService pool=Executors.newFixedThreadPool(5);
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private final AtomicLong traffic=new AtomicLong();
+    private long lastTime;
+    private int completed,failed;
+    private PowerManager.WakeLock wake;
+    private boolean closed;
+    private static final class Job {
+        final JSONObject data;
+        volatile long bytes,total,speed;
+        volatile String command="";
+        volatile boolean committing;
+        Job(JSONObject o){data=o;total=o.optLong("size",-1);}
+        String get(String k){return data.optString(k);}
+        String state(){return get("state");}
+        void set(String k,Object v){try{data.put(k,v);}catch(Exception ignored){}}
+        File file(Context c){return new File(c.getFilesDir(),get("id")+".part");}
+    }
+    private static synchronized void load(Context c){
+        if(prefs!=null)return;
+        prefs=c.getSharedPreferences("transfers",MODE_PRIVATE);
+        english=prefs.getBoolean("en",false);
+        parallel=prefs.getInt("parallel",3);
+        try{
+            JSONArray a=new JSONArray(prefs.getString("rows","[]"));
+            for(int i=0;i<a.length();i++){
+                Job j=new Job(a.getJSONObject(i));
+                if(j.state().equals("running"))j.set("state","waiting");
+                j.bytes=j.state().equals("done")?j.total:j.file(c).length();
+                jobs.add(j);
+            }
+        }catch(JSONException ignored){}
+    }
+    private static synchronized void persist(){
+        JSONArray a=new JSONArray();
+        for(Job j:jobs)a.put(j.data);
+        prefs.edit().putString("rows",a.toString()).putBoolean("en",english).putInt("parallel",parallel).apply();
+    }
+    static synchronized int enqueue(Context c,JSONObject batch)throws Exception{
+        load(c);
+        parallel=Math.min(5,Math.max(1,batch.optInt("parallel",3)));
+        english=batch.optBoolean("en");
+        HashSet<String> keys=new HashSet<>();
+        for(Job j:jobs)keys.add(j.get("key"));
+        int n=0;
+        JSONArray items=batch.getJSONArray("items");
+        for(int i=0;i<items.length();i++){
+            JSONObject row=items.getJSONObject(i);
+            if(!keys.add(row.getString("key")))continue;
+            Job j=new Job(row);
+            j.set("id",UUID.randomUUID().toString());
+            j.set("state","waiting");
+            jobs.add(j);n++;
+        }
+        persist();
+        return n;
+    }
+    static synchronized String uri(Context c,String id){
+        load(c);
+        for(Job j:jobs)if(j.get("id").equals(id))return j.get("uri");
+        return "";
+    }
+    static synchronized String list(Context c){
+        load(c);
+        JSONArray result=new JSONArray();
+        for(Job j:jobs)try{
+            JSONObject o=new JSONObject();
+            for(String k:new String[]{"id","title","key","state","error","folder","quality"})o.put(k,j.get(k));
+            o.put("bytes",j.bytes).put("size",j.total).put("speed",j.speed);
+            result.put(o);
+        }catch(Exception ignored){}
+        return result.toString();
+    }
+    static String format(InputStream in)throws IOException{
+        byte[] b=new byte[16];
+        new DataInputStream(in).readFully(b);
+        String s=new String(b,"ISO-8859-1");
+        if(s.startsWith("ID3")||((b[0]&255)==255 && (b[1]&224)==224))return "mp3";
+        if(s.startsWith("fLaC"))return "flac";
+        if(s.startsWith("OggS"))return "ogg";
+        if(s.startsWith("RIFF")&&s.contains("WAVE"))return "wav";
+        if(s.startsWith("ftyp",4))return "m4a";
+        throw new IOException("format");
+    }
+    public IBinder onBind(Intent i){return null;}
+    @Override public void onCreate(){
+        super.onCreate();
+        load(this);
+        NotificationManager m=getSystemService(NotificationManager.class);
+        m.createNotificationChannel(new NotificationChannel(CHANNEL,"NavaChin • Music",NotificationManager.IMPORTANCE_LOW));
+        wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"NavaChin:music");
+        wake.setReferenceCounted(false);
+    }
+    private String tr(String fa,String en){return english?en:fa;}
+    private Notification notice(boolean end,long speed){
+        int pending=0,active=0;
+        long total=0,got=0;
+        String title="";
+        synchronized(Transfers.class){
+            for(Job j:jobs){
+                if(j.state().equals("running")){
+                    if(active++==0)title=j.get("title");
+                    total+=Math.max(0,j.total);got+=j.bytes;
+                }else if(j.state().equals("waiting"))pending++;
+            }
+        }
+        String text=end?completed+tr(" دریافت شد"," saved")+"  •  "+failed+tr(" ناموفق"," failed"):
+            active+tr(" فعال"," active")+"  ·  "+pending+tr(" در صف"," waiting")+"  ·  "+String.format(Locale.US,"%.1f MB/s",speed/1048576.0);
+        int flags=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
+        PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("queue"),flags);
+        Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
+            .setContentTitle(end?tr("پایان دانلودها","Downloads finished"):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title)
+            .setContentText(text).setColor(0xFF775AF9).setOnlyAlertOnce(true).setOngoing(!end)
+            .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(end)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo));
+        if(!end){
+            b.setProgress(100,total>0?(int)Math.min(100,got*100/total):0,total==0);
+            b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.wave),
+                tr("مکث همه","Pause all"),PendingIntent.getForegroundService(this,1,new Intent(this,Transfers.class).setAction("pause"),flags)).build());
+        }
+        return b.build();
+    }
+    public int onStartCommand(Intent intent,int flags,int startId){
+        startForeground(NOTICE,notice(false,0));
+        if(intent!=null && intent.getAction()!=null)control(intent.getAction(),intent.getStringExtra("id"));
+        ui.removeCallbacks(tick);
+        tick.run();
+        return START_STICKY;
+    }
+    private void control(String op,String id){
+        synchronized(Transfers.class){
+            for(Job j:new ArrayList<>(jobs)){
+                if(id!=null&&!id.isEmpty()&&!j.get("id").equals(id))continue;
+                String s=j.state();
+                if(op.equals("clear")&&s.equals("done"))jobs.remove(j);
+                if(s.equals("done")||j.committing)continue;
+                if(op.equals("first")&&s.equals("waiting")){jobs.remove(j);jobs.add(0,j);}
+                if(op.equals("pause")||op.equals("cancel")){
+                    if(s.equals("running"))j.command=op;
+                    else if(op.equals("cancel")){jobs.remove(j);j.file(this).delete();}
+                    else if(s.equals("waiting"))j.set("state","paused");
+                }
+                if((op.equals("resume")&&s.equals("paused"))||(op.equals("retry")&&s.equals("failed"))){
+                    j.set("state","waiting");j.set("error","");j.set("tries",0);
+                }
+            }
+            persist();
+        }
+    }
+    private boolean online(boolean wifi){
+        ConnectivityManager m=getSystemService(ConnectivityManager.class);
+        NetworkCapabilities n=m.getNetworkCapabilities(m.getActiveNetwork());
+        return n!=null && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            && (!wifi||n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI));
+    }
+    private final Runnable tick=new Runnable(){
+        public void run(){
+            if(closed)return;
+            int active=0,waiting=0;
+            boolean internet=online(false),wifi=online(true);
+            synchronized(Transfers.class){
+                for(Job j:jobs)if(j.state().equals("running"))active++;
+                for(Job j:jobs)if(j.state().equals("waiting")){
+                    if(active<parallel&&internet&&(!j.data.optBoolean("wifi")||wifi)){
+                        active++;j.command="";j.set("state","running");pool.execute(()->work(j));
+                    }else waiting++;
+                }
+            }
+            if(active+waiting==0){
+                stopForeground(STOP_FOREGROUND_REMOVE);
+                if(completed+failed>0)try{getSystemService(NotificationManager.class).notify(NOTICE+1,notice(true,0));}catch(Exception ignored){}
+                stopSelf();return;
+            }
+            if(active>0&&!wake.isHeld())wake.acquire(30*60*1000L);
+            if(active==0&&wake.isHeld())wake.release();
+            long now=SystemClock.elapsedRealtime();
+            long speed=traffic.getAndSet(0)*1000/Math.max(1,now-lastTime);
+            lastTime=now;
+            startForeground(NOTICE,notice(false,speed));
+            ui.postDelayed(this,active==0?4000:1000);
+        }
+    };
+    private void work(Job j){
+        String error="";
+        try{
+            for(int i=0;i<3;i++){
+                try{transfer(j);break;}
+                catch(IOException ex){
+                    if(!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"format".equals(ex.getMessage())||"space".equals(ex.getMessage()))throw ex;
+                    Thread.sleep(800L*(i+1));
+                }
+            }
+        }catch(Exception e){
+            String m=e.getMessage();
+            error=m!=null&&m.matches("HTTP [0-9]+|format|space")?m:"network";
+        }
+        final String result=error;
+        ui.post(()->{
+            synchronized(Transfers.class){
+                j.speed=0;j.committing=false;
+                if(!j.get("uri").isEmpty()){j.set("state","done");completed++;}
+                else if(j.command.equals("cancel")){jobs.remove(j);j.file(this).delete();}
+                else if(j.command.equals("pause"))j.set("state","paused");
+                else if(!online(j.data.optBoolean("wifi")))j.set("state","waiting");
+                else{j.set("state","failed");j.set("error",result);failed++;}
+                persist();
+            }
+        });
+    }
+    private void transfer(Job j)throws Exception{
+        File part=j.file(this);
+        if(!j.command.isEmpty())throw new IOException();
+        long offset=part.length();
+        String tag=j.get("tag");
+        if(tag.isEmpty())offset=0;
+        HttpURLConnection c;
+        try{c=MainActivity.connect(j.get("url"),offset);}
+        catch(IOException e){if("HTTP 416".equals(e.getMessage()))part.delete();throw e;}
+        try{
+            String validator=c.getHeaderField("ETag");
+            if(validator==null)validator=c.getHeaderField("Last-Modified");
+            if(validator==null)validator="";
+            if(c.getResponseCode()!=206)offset=0;
+            else if(!String.valueOf(c.getHeaderField("Content-Range")).startsWith("bytes "+offset+"-")||
+                    (offset>0&&!tag.equals(validator))){part.delete();throw new IOException();}
+            synchronized(Transfers.class){j.set("tag",validator);}
+            long len=c.getContentLengthLong();
+            j.total=len<0?-1:len+offset;
+            if(j.total>1024L*1024*1024||j.total>part.getUsableSpace()/2)throw new IOException("space");
+            j.bytes=offset;
+            try(BufferedInputStream in=new BufferedInputStream(c.getInputStream(),65536)){
+                if(offset==0){in.mark(32);format(in);in.reset();}
+                try(OutputStream out=new BufferedOutputStream(new FileOutputStream(part,offset>0),131072)){
+                    byte[] buf=new byte[65536];
+                    long last=SystemClock.elapsedRealtime(),base=offset;
+                    for(int n;(n=in.read(buf))!=-1;){
+                        if(!j.command.isEmpty()||Thread.currentThread().isInterrupted())throw new IOException();
+                        if(j.bytes+n>1073741824L)throw new IOException("space");
+                        out.write(buf,0,n);j.bytes+=n;traffic.addAndGet(n);
+                        long now=SystemClock.elapsedRealtime();
+                        if(now-last>600){
+                            j.speed=(j.bytes-base)*1000/(now-last);base=j.bytes;last=now;
+                            if(!online(j.data.optBoolean("wifi")))throw new IOException();
+                        }
+                    }
+                }
+            }
+            if(j.total>0&&part.length()!=j.total)throw new IOException();
+        }finally{c.disconnect();}
+        synchronized(Transfers.class){
+            if(!j.command.isEmpty())throw new IOException();
+            j.committing=true;
+        }
+        try(FileInputStream in=new FileInputStream(part)){
+            String ext=format(in);in.getChannel().position(0);
+            ContentValues row=new ContentValues();
+            row.put(MediaStore.Audio.Media.DISPLAY_NAME,MainActivity.clean(j.get("title"))+"."+ext);
+            row.put(MediaStore.Audio.Media.MIME_TYPE,ext.equals("mp3")?"audio/mpeg":ext.equals("m4a")?"audio/mp4":"audio/"+ext);
+            row.put(MediaStore.Audio.Media.RELATIVE_PATH,"Music/NavaChin/"+MainActivity.clean(j.get("folder")));
+            row.put(MediaStore.Audio.Media.IS_PENDING,1);
+            ContentResolver cr=getContentResolver();
+            Uri uri=cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,row);
+            if(uri==null)throw new IOException("space");
+            try{
+                try(OutputStream out=cr.openOutputStream(uri)){
+                    byte[] buf=new byte[131072];
+                    for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
+                }
+                row.clear();row.put(MediaStore.Audio.Media.IS_PENDING,0);
+                if(cr.update(uri,row,null,null)<1)throw new IOException("space");
+            }catch(Exception e){cr.delete(uri,null,null);throw e;}
+            synchronized(Transfers.class){
+                j.total=part.length();j.set("size",j.total);j.set("uri",uri.toString());
+            }
+            part.delete();
+        }
+    }
+    @Override public void onDestroy(){
+        closed=true;ui.removeCallbacks(tick);pool.shutdownNow();
+        if(wake.isHeld())wake.release();
+        super.onDestroy();
+    }
+}
