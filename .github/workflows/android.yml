@@ -21,6 +21,8 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          ram-size: 3072M
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/smoke.sh
       - if: always()
         uses: actions/upload-artifact@v4
