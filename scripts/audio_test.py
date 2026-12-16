@@ -51,6 +51,8 @@ def tap(label, tries=6):
                 shell('input','tap',str((x+r)//2),str((y+b)//2))
                 return
         print('Screen:',[n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')][:35],flush=True)
+        if label == 'تنظیمات':
+            shell('input','swipe','160','190','160','600','400')
         if label in ('دانلود','بررسی لینک','موج هماهنگ با موسیقی') and attempt in (1,3):
             shell('input','swipe','160','480','160','250','380')
     raise AssertionError('Control missing: ' + label)
@@ -74,7 +76,9 @@ try:
         shell('wm','density','200')
         time.sleep(2)
     shell('pm','grant',package,'android.permission.POST_NOTIFICATIONS')
-    shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',url,'-n',package+'/.MainActivity')
+    shell('am','force-stop',package)
+    shell('am','start','-W','-n',package+'/.MainActivity')
+    time.sleep(4)
     tap('تنظیمات')
     time.sleep(1)
     pathlib.Path('settings-device.png').write_bytes(adb('exec-out','screencap','-p'))
@@ -90,6 +94,7 @@ try:
     shell('input','keyevent','4')
     tap('ذخیره تنظیمات')
     print('Settings and microphone permission dialog passed',flush=True)
+    shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',url,'-n',package+'/.MainActivity')
     tap('بررسی لینک')
     tap('دانلود',10)
     for _ in range(45):
