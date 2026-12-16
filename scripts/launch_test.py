@@ -1,0 +1,67 @@
+"""Exercise the actual UI with touch input and a simulated download service."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
+    p = browser.new_page(viewport={'width': 360, 'height': 780},has_touch=True,is_mobile=True)
+    p.set_default_timeout(3900)
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.add_init_script("""if(!localStorage.history)localStorage.history=JSON.stringify(['داریوش','محسن چاوشی','ابی']);
+      window.rows=Array.from({length:85},(_,i)=>({id:String(i),title:'آهنگ '+i,
+       state:['waiting','running','done','paused','failed'][i%5],size:1230000,bytes:500000,speed:0,folder:'Music'}));
+      window.Nava={network:()=>'online',api:()=>34,showIntro:()=>true,jobs:()=>JSON.stringify(rows),shared:()=>'',
+        action:(op,id)=>{if(id!=='')throw Error('Missing global target');
+          for(const j of rows){
+            if(op==='pause'&&['waiting','running'].includes(j.state))j.state='paused';
+            if(op==='resume'&&j.state==='paused')j.state='waiting';
+          }}}""")
+    p.goto((root/'app/src/main/assets/index.html').as_uri())
+    p.wait_for_timeout(1250)
+    assert p.is_visible('#splash')
+    if os.getenv('PREVIEW'):p.screenshot(path='intro421.png')
+    p.wait_for_timeout(1650)
+    assert not p.is_visible('#splash')
+    client=p.context.new_cdp_session(p)
+    def hold(index,move=False):
+        el=p.locator('.recentItem').nth(index)
+        el.scroll_into_view_if_needed()
+        box=el.bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+        if move:client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+40,'y':y}]})
+        p.wait_for_timeout(1550)
+        client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        p.wait_for_timeout(100)
+    hold(1,True)
+    assert not p.is_visible('#accessDialog')
+    hold(1)
+    assert 'محسن' in p.inner_text('#accessDialog')
+    p.tap('[data-a=later]')
+    assert p.locator('.recentItem').count()==3
+    p.evaluate('go(1)')
+    hold(1)
+    p.tap('[data-a=allowAccess]')
+    p.reload()
+    assert not p.is_visible('#splash')
+    assert p.evaluate('historyList')==['داریوش','ابی']
+    p.evaluate('go(3)')
+    if os.getenv('PREVIEW'):p.screenshot(path='queue421.png')
+    for lang in (True,False):
+        p.evaluate('v=>{en=v;draw()}',lang)
+        p.set_viewport_size({'width':320,'height':590})
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.tap('.holdQueue')
+        p.wait_for_timeout(360)
+        assert not p.is_visible('.holdQueue')
+        assert p.evaluate("jobs.filter(j=>j.state==='paused').length")==51
+        p.tap('.runQueue')
+        p.wait_for_timeout(360)
+        assert p.evaluate("jobs.filter(j=>j.state==='waiting').length")==51
+        assert p.evaluate("jobs.filter(j=>j.state==='done'||j.state==='failed').length")==34
+    assert not errors,errors
+    print('Intro, long press, scroll, cancellation, reload and 85 queue items passed')
+    browser.close()

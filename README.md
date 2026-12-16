@@ -1,6 +1,6 @@
 ![NavaChin · mage.code](docs/banner.svg)
 
-# NavaChin 4.2.0 | نواچین
+# NavaChin 4.2.1 | نواچین
 
 **[دانلود مستقیم نسخه رایگان · Download APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk)**　 [نسخه‌ها · Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)　 [Build](#build)
 
@@ -10,7 +10,11 @@
 
 [نصب](#install-fa) · [امکانات](#features-fa) · [ماشین و صدا](#voice-fa) · [پشتیبان](#backup-fa) · [حریم خصوصی](#privacy-fa) · [راهنمای رفع مشکل](#help-fa) · [حقوق سازنده](#credit-fa)
 
-**تازه‌های نسخه ۴٫۲٫۰** پنل ماشین با کاور و راهنمای فرمان صوتی، مینی‌پلیر شیشه‌ای با انیمیشن جمع شدن، پشتیبان تنظیمات و منابع و صفحه حریم خصوصی داخل برنامه.
+### تازه‌های نسخه ۴٫۲٫۱
+
+- **شروع برنامه** لوگوی نواچین در شروع سرد حدود ۲٫۷ ثانیه با موج نور ظاهر می‌شه. موقع بازگشت از پس‌زمینه یا پخش مستقیم فایل منتظر نمی‌مونی.
+- **جست‌وجوهای اخیر** توی خانه یا جست‌وجو، انگشتت رو حدود یک‌ونیم ثانیه روی عبارت نگه دار و «حذف» رو بزن. برای حذف همه از تنظیمات به حریم خصوصی برو.
+- **دانلودها** زیر خلاصه صف، «توقف همه» رو بزن تا دریافت‌های فعال و منتظر در تمام صفحه‌ها متوقف بشن. «ادامه همه» تمام موارد متوقف رو برمی‌گردونه. فایل‌های کامل و ناموفق تغییری نمی‌کنن. ذخیره نهایی فایلی که کامل دریافت شده تموم می‌شه.
 
 </div>
 
@@ -112,11 +116,15 @@
 
 ## English
 
-**NavaChin 4.2.0** is a free, open-source music player and batch downloader for Android 10+. Play local files, search for music online or turn a public music page into an organized collection. No account or subscription required.
+**NavaChin 4.2.1** is a free, open-source music player and batch downloader for Android 10+. Play local files, search for music online or turn a public music page into an organized collection. No account or subscription required.
 
 [Install](#install) · [Features](#features) · [Car and voice](#car-and-voice) · [Backup](#backup) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [Credits](#credits) · [Build](#build)
 
-**New in 4.2.0** — a redesigned car dashboard, voice examples in the selected command language, a glass mini player with an animated fold, settings and site backups, and in-app privacy information.
+### New in 4.2.1
+
+- **Launch** shows a 2.7-second animated logo on cold starts. Returning from the background and opening files directly skip the introduction.
+- **Recent searches** on Home and Search support individual removal. Hold a phrase for about 1.5 seconds and confirm. Use Settings → Privacy to clear the entire history.
+- **Downloads** puts Pause all and Resume all below the summary. Pause applies to active and waiting transfers across pages. Resume includes all paused items. Completed and failed entries stay untouched. Files already being saved finish writing.
 
 ### Install
 
@@ -193,6 +201,6 @@ apksigner verify --print-certs NavaChin.apk
 
 Official certificate SHA-256 — `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296`
 
-For browser checks install Python Playwright and Chromium or set `CHROME` to a Chromium executable. Run `python scripts/backup_test.py`, `python scripts/settings_test.py`, `python scripts/navigation_test.py` and `python scripts/large_library.py`. The [Android workflow](https://github.com/MehdiEslami1221/NavaChin/actions/workflows/android.yml) builds from source and tests the separately signed package on Android 14 before publication.
+For browser checks install Python Playwright and Chromium or set `CHROME` to a Chromium executable. Run `python scripts/launch_test.py`, `python scripts/backup_test.py`, `python scripts/settings_test.py`, `python scripts/navigation_test.py` and `python scripts/large_library.py`. The [Android workflow](https://github.com/MehdiEslami1221/NavaChin/actions/workflows/android.yml) builds from source and tests the separately signed package on Android 14 before publication.
 
 [GitHub](https://github.com/MehdiEslami1221/NavaChin) · [Website](https://mehdieslami.ir) · [Instagram](https://instagram.com/mage.code) · [Telegram](https://t.me/Mr_MehdiEslami)

@@ -42,7 +42,13 @@ public final class Transfers extends Service {
         volatile long bytes,total,speed;
         long changed=revision;
         String serialized;
+        // Keep ownership of the worker until its streams close. Persist and
+        // display the requested pause immediately, even during a blocking read.
+        boolean pausing(){return "pause".equals(command)&&"running".equals(state());}
+        String displayed(String key){return "state".equals(key)&&pausing()?"paused":get(key);}
         String stored(){
+            if(pausing())try{return new JSONObject(data.toString()).put("state","paused").toString();}
+            catch(JSONException ignored){}
             if(serialized==null)serialized=data.toString();
             return serialized;
         }
@@ -113,8 +119,8 @@ public final class Transfers extends Service {
             if(!full&&j.changed<=since&&!"running".equals(j.state()))continue;
             try{
                 JSONObject o=new JSONObject().put("position",i);
-                for(String k:COLUMNS)o.put(k,j.get(k));
-                result.put(o.put("bytes",j.bytes).put("size",j.total).put("speed",j.speed));
+                for(String k:COLUMNS)o.put(k,j.displayed(k));
+                result.put(o.put("bytes",j.bytes).put("size",j.total).put("speed",j.pausing()?0:j.speed));
             }catch(JSONException ignored){}
         }
         if(!full&&result.length()==0&&since==revision)return "";
@@ -126,8 +132,8 @@ public final class Transfers extends Service {
         JSONArray result=new JSONArray();
         for(Job j:jobs)try{
             JSONObject o=new JSONObject();
-            for(String k:COLUMNS)o.put(k,j.get(k));
-            o.put("bytes",j.bytes).put("size",j.total).put("speed",j.speed);
+            for(String k:COLUMNS)o.put(k,j.displayed(k));
+            o.put("bytes",j.bytes).put("size",j.total).put("speed",j.pausing()?0:j.speed);
             result.put(o);
         }catch(Exception ignored){}
         return result.toString();
@@ -201,9 +207,12 @@ public final class Transfers extends Service {
                 String s=j.state();
 
                 if(s.equals("done")||j.committing)continue;
+                if(op.equals("resume")&&j.pausing())j.command="restart";
                 if(op.equals("first")&&s.equals("waiting")){jobs.remove(j);structure=++revision;jobs.add(0,j);}
                 if(op.equals("pause")||op.equals("cancel")){
-                    if(s.equals("running"))j.command=op;
+                    if(s.equals("running")){
+                        if(!"cancel".equals(j.command))j.command=op;
+                    }
                     else if(op.equals("cancel")){jobs.remove(j);structure=++revision;j.file(this).delete();}
                     else if(s.equals("waiting"))j.set("state","paused");
                 }
@@ -271,6 +280,7 @@ public final class Transfers extends Service {
                 j.speed=0;j.committing=false;
                 if(!j.get("uri").isEmpty()){j.set("state","done");completed++;}
                 else if(j.command.equals("cancel")){jobs.remove(j);structure=++revision;j.file(this).delete();}
+                else if(j.command.equals("restart"))j.set("state","waiting");
                 else if(j.command.equals("pause"))j.set("state","paused");
                 else if(!online(j.data.optBoolean("wifi")))j.set("state","waiting");
                 else{j.set("state","failed");j.set("error",result);failed++;}
@@ -286,8 +296,9 @@ public final class Transfers extends Service {
         if(tag.isEmpty())offset=0;
         HttpURLConnection c;
         try{c=MainActivity.connect(j.get("url"),offset);}
-        catch(IOException e){if("HTTP 416".equals(e.getMessage()))part.delete();throw e;}
+        catch(IOException e){if(j.command.isEmpty()&&"HTTP 416".equals(e.getMessage()))part.delete();throw e;}
         try{
+            if(!j.command.isEmpty())throw new IOException();
             String validator=c.getHeaderField("ETag");
             if(validator==null)validator=c.getHeaderField("Last-Modified");
             if(validator==null)validator="";

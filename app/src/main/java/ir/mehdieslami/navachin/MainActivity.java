@@ -18,8 +18,12 @@ public class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newFixedThreadPool(8);
     private static final String ORIGIN="https://navachin.invalid/";
 
+    private static boolean launched;
+    private boolean intro;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
+        intro=!launched && state==null && Intent.ACTION_MAIN.equals(getIntent().getAction());
+        launched=true;
         dm=getSystemService(DownloadManager.class);
         web=new WebView(this);
         web.setBackgroundColor(0xff060b1b);
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(),"Nava");
         setContentView(web);
         if(Build.VERSION.SDK_INT>=31){
-            getSplashScreen().setOnExitAnimationListener(v->v.animate().alpha(0f).scaleX(1.09f).scaleY(1.09f).setDuration(320).withEndAction(v::remove).start());
+            getSplashScreen().setOnExitAnimationListener(v->v.animate().alpha(0f).setDuration(170).withEndAction(v::remove).start());
         }
         web.loadUrl(ORIGIN+"index.html");
     }
@@ -315,6 +319,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void clearStats(){getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
+        @JavascriptInterface public boolean showIntro(){return intro;}
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
         @JavascriptInterface public String changes(long revision){return Transfers.changes(MainActivity.this,revision);}
         @JavascriptInterface public void addBatch(String batch){

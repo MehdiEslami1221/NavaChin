@@ -84,12 +84,35 @@ input[type=checkbox]{appearance:none;width:45px;min-height:26px;height:26px;padd
 input[type=checkbox]:before{display:block;content:'';width:18px;height:18px;background:var(--muted);border-radius:100%;transition:transform .2s}
 input:checked{background:#6751dd}input:checked:before{transform:translateX(19px);background:white}
 #toast{position:fixed;bottom:102px;inset-inline:5%;background:#dbfafa;color:#122142;text-align:center;padding:12px;z-index:8;border-radius:16px;animation:appear .22s}
-#splash{position:fixed;inset:0;background:#060b19;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;direction:ltr}
-#splash img{width:146px;mix-blend-mode:screen;animation:appear .6s}
-#splash b{font:bold 33px Arial;margin:-15px 0 9px}
-#splash small{position:absolute;bottom:6%;letter-spacing:1px}
-.halo{position:absolute;top:calc(50% - 130px);width:180px;height:180px;border-radius:50%;box-shadow:0 0 68px #6942ef88;animation:pulse 1s ease-out}
-@keyframes pulse{from{transform:scale(.65)}to{transform:scale(1.5);opacity:0}}
+#splash{position:fixed;inset:0;background:radial-gradient(ellipse at 42% 47%,#191938 0%,#060b1b 65%);color:white;overflow:hidden;z-index:10;direction:ltr;animation:introExit .42s 2.28s ease both}
+#splash>*{position:absolute;inset-inline:0;margin:auto;text-align:center}
+#splash img{top:50%;width:min(224px,62vw,52vh);-webkit-mask:radial-gradient(ellipse,#000 54%,transparent 71%);mix-blend-mode:screen;animation:markRise 1.65s cubic-bezier(.25,.68,.32,1) both}
+#splash b{top:calc(50% + min(55px,12vh));font:bold clamp(25px,8vw,36px) Arial;letter-spacing:-1px;animation:introText .68s .38s both}
+#splash span{top:calc(50% + min(104px,23vh));color:#c3caec;font-size:14px;animation:introText .65s .68s both}
+#splash small{bottom:5%;letter-spacing:1px;color:#a6badc;animation:introText .6s .91s both}
+#splash .halo{top:50%;width:min(240px,65vw,50vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 32% 50%,#8737ff40,transparent 58%),radial-gradient(ellipse at 68% 50%,#00e9ff35,transparent 58%);transform:translateY(-50%)}
+.halo:before,.halo:after{content:'';position:absolute;inset:0;border:1px solid #8571fc85;border-radius:50%;animation:ripple 1.7s .2s ease-out both}
+.halo:after{animation-delay:.58s;border-color:#45eaff72}
+@keyframes markRise{0%{transform:translateY(-50%) scale(1)}42%{transform:translateY(-50%) scale(1.1);filter:drop-shadow(0 0 14px #714cff88)}100%{transform:translateY(-50%) scale(.91)}}
+@keyframes ripple{0%{transform:scale(.38);opacity:0}25%{opacity:.83}100%{opacity:0;transform:scale(1.52)}}
+@keyframes introText{from{transform:translateY(12px);opacity:0}to{opacity:1;transform:none}}
+@keyframes introExit{from{opacity:1}to{opacity:0}}
+@media(max-height:360px){#splash small{display:none}}
+@media(prefers-reduced-motion:reduce){
+ #splash img{animation:none;transform:translateY(-50%)}
+ #splash b,#splash small,#splash span,.halo:before,.halo:after{animation:none}
+ #splash{animation-delay:.55s;animation-duration:.16s}
+}
+.recentItem{position:relative;overflow:hidden;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.recentItem.holding:after{content:'';position:absolute;inset:0;background:#f786a535;transform-origin:left;animation:holdSearch 1.4s linear both}
+[dir=rtl] .recentItem.holding:after{transform-origin:right}
+@keyframes holdSearch{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.recentTip{display:block;color:var(--muted);margin:7px 3px;font-size:12px}
+.queueActions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.queueActions button{flex:1 0 128px;min-height:50px;font-weight:bold;padding:8px;gap:5px}
+.queueActions svg{width:20px;height:20px}
+.holdQueue{background:var(--wash);color:var(--purple)}
+.runQueue{background:var(--teal);color:var(--cyan)}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 @keyframes rotate{to{transform:rotate(360deg)}}
 @keyframes move{to{transform:translateX(300%)}}

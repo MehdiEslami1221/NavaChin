@@ -111,9 +111,44 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.2.0','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.2.1','text')}</footer>`
 }
-function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
+function recent(){
+ if(!historyList.length)return '';
+ return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'recentItem',i)).join('')+'</div><small class="recentTip">'+L('برای حذف، روی عبارت نگه دار.','Hold a search to remove it.')+'</small>'
+}
+function removeRecent(button){
+ const term=historyList[+button.dataset.v];
+ if(!term||!button.isConnected)return;
+ explain('bins',L('از جست‌وجوهای اخیر حذف بشه؟','Remove this search?'),'<bdi>'+esc(term)+'</bdi>',L('حذف','Remove'),()=>{
+  const next=historyList.filter(t=>t!==term);
+  if(save('history',next)){historyList=next;draw();toast(L('از جست‌وجوهای اخیر حذف شد','Search removed'))}
+ })
+}
+let press;
+function releaseRecent(e){
+ if(!press||(e?.pointerId!=null&&press.id!==e.pointerId))return;
+ clearTimeout(press.timer);press.button.classList.remove('holding');press=null
+}
+document.addEventListener('pointerdown',e=>{
+ releaseRecent();
+ const button=e.target.closest('.recentItem');
+ if(!button||!e.isPrimary||e.button!==0)return;
+ button.classList.add('holding');
+ button.setPointerCapture(e.pointerId);
+ press={button,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>{
+  releaseRecent();removeRecent(button)
+ },1400)}
+});
+document.addEventListener('pointermove',e=>{
+ if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12)releaseRecent(e)
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture','visibilitychange'])document.addEventListener(event,releaseRecent);
+window.addEventListener('blur',releaseRecent);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.recentItem'))e.preventDefault()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Delete'&&e.target.matches('.recentItem')){e.preventDefault();removeRecent(e.target)}
+});
 function search(){
  return `<h1>${L('جستجوی موسیقی','Find music')}</h1>${searchBar('q')}
  <div id="results"></div>${!scope&&!run?title(L('جستجوهای اخیر','Recent searches'))+recent()+empty('search',L('اسم خواننده رو وارد کن','Start with an artist'),L('توی وب، آرشیوهای موسیقی و سایت‌های ذخیره‌شده می‌گردم. فقط فایل‌های قابل دانلود رو نشون می‌دم.','Search the web, audio archives and saved sites for direct downloads.')):''}`
@@ -327,7 +362,7 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 4.2.0</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 4.2.1</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -371,7 +406,7 @@ function about(){
  })
 }
 function aboutBody(show){
- show('NavaChin 4.2.0',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ show('NavaChin 4.2.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -387,7 +422,10 @@ function downloads(){
  <section class="summary"><small dir="ltr">Music / NavaChin</small><h2>${num(count('done'))} ${L('از','of')} ${num(jobs.length)} ${L('دریافت شد','saved')}</h2>
  <progress value="${count('done')}" max="${jobs.length||1}"></progress>
  <div class="row"><span class="fill">${num(active)} ${L('در جریان','active')}</span><bdi>${bytes(jobs.reduce((s,j)=>s+j.speed,0))||'0 KB'}/s</bdi></div></section>
- <div class="chips">${active?btn('pause',L('مکث همه','Pause all')):''}${count('paused')?btn('resume',L('ادامه همه','Resume all')):''}${count('failed')?btn('retry',L('تلاش مجدد','Retry failed')):''}${btn('profile',icon('settings')+L('تنظیمات','Settings'))}${count('done')?btn('clear',L('پاک‌کردن سابقه','Clear finished')):''}</div>
+ ${active||count('paused')?`<div class="queueActions">
+ ${active?btn('pauseAll',icon('pause')+L('توقف همه','Pause all')+' · '+num(active),'holdQueue'):''}
+ ${count('paused')?btn('resumeAll',icon('play')+L('ادامه همه','Resume all')+' · '+num(count('paused')),'runQueue'):''}</div>`:''}
+ <div class="chips">${count('failed')?btn('retry',L('تلاش مجدد','Retry failed')):''}${btn('profile',icon('settings')+L('تنظیمات','Settings'))}${count('done')?btn('clear',L('پاک‌کردن سابقه','Clear finished')):''}</div>
  ${jobs.slice(limit-40,limit).map(j=>{
  const s=j.state,pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
  const err=({no_audio:L('فایل صدای AAC قابل ذخیره نداره','No supported AAC track'),space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
@@ -549,7 +587,7 @@ document.addEventListener('click',e=>{
  case 'link':Nava.open([git,'https://instagram.com/mage.code','https://mehdieslami.ir',git+'/releases',support][i]);break;
  case 'share':Nava.share();break;
 
- case 'history':query=historyList[i];begin(true);break;
+ case 'history':if(!accessDialog.open&&historyList[i]){query=historyList[i];begin(true)}break;
  case 'scan':begin(false);break;
  case 'search':begin(true);break;
  case 'source':site=sources[i];begin(false);break;
@@ -591,6 +629,10 @@ document.addEventListener('click',e=>{
  case 'dismiss':case 'quit':persist();Nava.exit(a==='quit');break;
  case 'fullPlayer':showPlayer();break;
  case 'music':Nava.music(v,'');if(v==='stop'){dialog.close();mount({})}break;
+ case 'pauseAll':case 'resumeAll':
+  Nava.action(a==='pauseAll'?'pause':'resume','');
+  toast(a==='pauseAll'?L('در حال توقف دانلودها…','Pausing downloads…'):L('در حال ادامه دانلودها…','Resuming downloads…'));
+  setTimeout(refresh,240);break;
  case 'clear':case 'pause':case 'resume':case 'cancel':case 'retry':case 'first':Nava.action(a,v);setTimeout(refresh,240);break
  }
 });
@@ -953,11 +995,15 @@ function pollPlayer(){
 }
 
 
-if(Nava.api()<31&&!sessionStorage.shown){
- $('#splash').hidden=false;sessionStorage.shown='1';
- if(en)$('#splash span').textContent='Your music, in one place';
- setTimeout(()=>$('#splash').remove(),1050)
-}
+const intro=$('#splash');
+if(Nava.showIntro?.()&&!sessionStorage.shown){
+ sessionStorage.shown='1';
+ if(en)intro.querySelector('span').textContent='Your music, in one place';
+ intro.hidden=false;
+ const finish=()=>intro.remove();
+ intro.addEventListener('animationend',e=>{if(e.animationName==='introExit')finish()});
+ setTimeout(finish,matchMedia('(prefers-reduced-motion: reduce)').matches?710:3000)
+}else intro.remove()
 // Keep machine values, links and file paths intact. Localize the displayed text only.
 function digits(text,english=en){
  return text.replace(/[0-9۰-۹٠-٩]/g,d=>String.fromCharCode((english?48:1776)+(d.charCodeAt(0)&15)))

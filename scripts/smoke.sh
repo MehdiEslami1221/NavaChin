@@ -6,9 +6,9 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell settings put system screen_off_timeout 1200000
 adb shell wm dismiss-keyguard
 adb install -r NavaChin.apk
-adb shell am start -W -n "$app/.MainActivity"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$app/.MainActivity"
 sleep 7
-adb shell am start -W -n "$app/.MainActivity"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$app/.MainActivity"
 check_activity() {
   adb shell dumpsys activity activities > "$RUNNER_TEMP/tasks"
   grep 'Hist.*navachin' "$RUNNER_TEMP/tasks"
