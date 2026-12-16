@@ -1,20 +1,20 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 4.1.5 · نواچین
+# NavaChin 4.1.6 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۵ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۴٫۱٫۶ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
 
-### جابه‌جایی مینی‌پلیر در ۴٫۱٫۵
+### مینی‌پلیر مغناطیسی در ۴٫۱٫۶
 
-برای جابه‌جایی نوار پخش، اسم آهنگ رو بگیر و بالا یا پایین بکش. وقتی پلیر جمع شد، دکمه گرد رو هر جای صفحه که راحت‌تری بذار. جای هر دو حالت جداگانه ذخیره می‌شه. برای باز کردن دوباره، یک بار روی دکمه بزن. آیکن‌های پنج تب پایین هم به ترتیب اصلی برگشتن.
+برای جابه‌جایی نوار پخش، اسم آهنگ رو بگیر و بالا یا پایین بکش. نوار به بالای صفحه یا بالای منوی پایین می‌چسبه. وقتی پلیر جمع شد، دکمه گرد رو بکش و رها کن تا در همون ارتفاع به نزدیک‌ترین لبه چپ یا راست بچسبه. جای هر دو حالت جداگانه ذخیره می‌شه. برای باز کردن دوباره، یک بار روی دکمه بزن. آیکن‌های پنج تب پایین هم به ترتیب اصلی برگشتن.
 
 ### صدای ویدیو در ۴٫۱٫۴
 
@@ -96,7 +96,7 @@
 
 ## English
 
-**Free Android release 4.1.5 · Android 10 or later · Persian and English**
+**Free Android release 4.1.6 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -107,9 +107,9 @@ Search for an artist, share a public music page from your browser or paste its H
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
 
-### Movable mini player in 4.1.5
+### Magnetic mini player in 4.1.6
 
-Drag the track title to move the expanded bar, or drag the compact button anywhere above the navigation bar. Tap the button to expand it. Each layout remembers its position and stays within the screen after rotation. All five navigation tabs have their original icons again.
+Drag the track title to dock the expanded bar at the top or just above navigation. Drag the compact button to snap it to the nearest side at your chosen height. Tap the button to expand it. Each layout remembers its position and stays within the screen after rotation. All five navigation tabs have their original icons again.
 
 ### Audio from direct MP4 links in 4.1.4
 

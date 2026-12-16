@@ -111,7 +111,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1.5','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1.6','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -257,12 +257,12 @@ function settings(){
  ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
  ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
  ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.5')}
+ ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.6')}
  ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
  ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
 }
 function about(){
- pop('NavaChin 4.1.5',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ pop('NavaChin 4.1.6',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -870,10 +870,24 @@ function openedAudio(json){
 const dockPanel=$('#dock');
 let foldId,holding=false,drag=null,suppressTap=false;
 const positions=get('dockPositions',{});
+let glide;
+function magnet(mode){
+ const pos=positions[mode];
+ if(!pos)return;
+ if(mode==='bubble'){
+  pos.x=pos.x<.5?0:1;
+  pos.y=Math.max(0,Math.min(1,pos.y))
+ }else{
+  pos.x=.5;
+  pos.y=pos.y<.5?0:1
+ }
+}
+magnet('bar');magnet('bubble');
 const folded=()=>document.body.classList.contains('folded');
 function bounds(){
  const w=dockPanel.offsetWidth,h=dockPanel.offsetHeight;
- return {w,h,x:Math.max(0,innerWidth-w-16),y:Math.max(0,$('nav').getBoundingClientRect().top-h-16)}
+ const top=innerHeight>480?80:8;
+ return {w,h,top,x:Math.max(0,innerWidth-w-16),y:Math.max(0,$('nav').getBoundingClientRect().top-h-top-8)}
 }
 function placeDock(){
  if(dockPanel.hidden)return;
@@ -882,7 +896,7 @@ function placeDock(){
  if(!pos)return;
  const area=bounds();
  dockPanel.style.setProperty('--dockX',Math.round(8+pos.x*area.x)+'px');
- dockPanel.style.setProperty('--dockY',Math.round(8+pos.y*area.y)+'px')
+ dockPanel.style.setProperty('--dockY',Math.round(area.top+pos.y*area.y)+'px')
 }
 function expandDock(){
  clearTimeout(foldId);
@@ -900,6 +914,7 @@ dockPanel.addEventListener('pointerdown',e=>{
  const grip=e.target.closest('.bubble,[data-a=fullPlayer]');
  if(!grip)return;
  const rect=dockPanel.getBoundingClientRect();
+ glide?.cancel();
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,area:bounds(),mode:folded()?'bubble':'bar',moved:false};
  grip.setPointerCapture(e.pointerId)
 });
@@ -910,7 +925,7 @@ function moveDock(e){
  if(!d.moved&&Math.hypot(dx,dy)<7)return;
  d.moved=true;
  const fraction=(px,span)=>span?Math.max(0,Math.min(1,(px-8)/span)):0;
- positions[d.mode]={x:fraction(d.left+dx,d.area.x),y:fraction(d.top+dy,d.area.y)};
+ positions[d.mode]={x:fraction(d.left+dx,d.area.x),y:fraction(d.top+dy-d.area.top+8,d.area.y)};
  dockPanel.classList.add('moving');
  placeDock()
 }
@@ -918,11 +933,22 @@ dockPanel.addEventListener('pointermove',moveDock);
 function finishDock(e){
  if(!holding||!e.isPrimary||(drag&&drag.id!==e.pointerId))return;
  if(e.type==='pointerup')moveDock(e);
- const moved=drag?.moved;
+ const moved=drag?.moved,mode=drag?.mode;
  const tapped=drag&&!moved&&e.type==='pointerup'&&e.pointerType!=='mouse'?drag.mode:null;
  drag=null;holding=false;
  dockPanel.classList.remove('moving');
  if(moved){
+  const from=dockPanel.getBoundingClientRect();
+  magnet(mode);placeDock();
+  const to=dockPanel.getBoundingClientRect();
+  if(!reduced.matches){
+   const dx=from.left-to.left,dy=from.top-to.top;
+   const distance=Math.hypot(dx,dy);
+   if(distance>1)glide=dockPanel.animate([
+    {transform:'translate('+dx+'px,'+dy+'px)'},
+    {transform:'translate(0,0)'}
+   ],{duration:Math.min(310,165+distance*.5),easing:'cubic-bezier(.22,.85,.25,1)'})
+  }
   save('dockPositions',positions);
   suppressTap=true
  }

@@ -30,19 +30,24 @@ with sync_playwright() as pw:
         for i in range(1,9):
             touch('touchMove',[{'x':start[0]+(x-start[0])*i/8,'y':start[1]+(y-start[1])*i/8}])
         touch('touchEnd',[])
-        page.wait_for_timeout(230)
+        page.wait_for_timeout(400)
     drag('#dock [data-a=fullPlayer]',180,300)
-    assert page.locator('#dock').bounding_box()['y']<310 and not page.is_visible('dialog')
+    assert page.locator('#dock').bounding_box()['y']==80 and not page.is_visible('dialog')
     page.tap('#miniSeek')
     assert page.evaluate('action[0]')=='seek'
     page.wait_for_timeout(5400)
     drag('.bubble',265,248)
     r=page.locator('.bubble').bounding_box()
     print('After drag',r,flush=True)
-    assert abs(r['x']+r['width']/2-265)<4 and abs(r['y']+r['height']/2-248)<4
+    assert abs(r['x']+r['width']-351)<2 and abs(r['y']+r['height']/2-248)<4
+    drag('.bubble',132,456)
+    r=page.locator('.bubble').bounding_box()
+    assert abs(r['x']-9)<2 and abs(r['y']+r['height']/2-456)<4
     page.tap('.bubble')
     page.wait_for_timeout(330)
     assert page.is_visible('#miniSeek')
+    drag('#dock [data-a=fullPlayer]',187,590)
+    assert page.evaluate("Math.abs($('nav').getBoundingClientRect().top-$('#dock').getBoundingClientRect().bottom-8)<2")
     page.reload()
     page.evaluate("""()=>mount({key:'track',playing:true,ready:true,title:'NavaChin',ms:20000,duration:90000})""")
     page.wait_for_timeout(5400)
