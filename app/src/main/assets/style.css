@@ -299,3 +299,9 @@ dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}
 .albumItem{width:100%;height:56px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pages{margin:14px 0}
 .songs,.transfer{scroll-margin-top:12px}
+
+#dock.placed{inset:auto;left:var(--dockX);top:var(--dockY);margin:0;width:min(640px,calc(100% - 20px))}
+.folded #dock.placed{width:57px}
+#dock .bubble,#dock [data-a=fullPlayer]{touch-action:none;user-select:none;cursor:grab}
+#dock.moving{will-change:top,left;box-shadow:0 10px 24px #04092359,0 0 0 2px var(--cyan)}
+#dock.moving button{cursor:grabbing}
