@@ -46,7 +46,7 @@ def tap(label, tries=6):
                 shell('input','tap',str((x+r)//2),str((y+b)//2))
                 return
         print('Screen:',[n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')][:35],flush=True)
-        if label == 'دانلود' and attempt in (1,3):
+        if label in ('دانلود','بررسی لینک','موج هماهنگ با موسیقی') and attempt in (1,3):
             shell('input','swipe','160','480','160','250','380')
     raise AssertionError('Control missing: ' + label)
 
@@ -80,7 +80,7 @@ try:
     shell('input','keyevent','4')
     tap('ذخیره تنظیمات')
     print('Settings and microphone permission dialog passed',flush=True)
-    tap('بررسی سایت')
+    tap('بررسی لینک')
     tap('دانلود',10)
     for _ in range(45):
         path=shell('find /sdcard/Music/NavaChin -name "CoverCheck*.mp3" 2>/dev/null || true')
@@ -153,7 +153,7 @@ try:
     shell('am','force-stop',package)
     video=url.replace('CoverCheck.mp3','VideoCheck.mp4')
     shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',video,'-n',package+'/.MainActivity')
-    tap('بررسی سایت')
+    tap('بررسی لینک')
     tap('دانلود',10)
     for _ in range(35):
         path=shell('find /sdcard/Music/NavaChin -name "*VideoCheck*.m4a" 2>/dev/null || true')
