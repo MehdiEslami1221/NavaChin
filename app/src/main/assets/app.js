@@ -70,7 +70,7 @@ function go(i){
  const target=$('nav .active');
  target.animate([{backgroundColor:'transparent',transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
 }
-function back(){if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
+function back(){if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0;
 function syncJobs(){
  if(!Nava.changes){
@@ -111,7 +111,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1.6','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.1.7','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -237,32 +237,139 @@ function results(){
 function select(id,pairs,val){
  return `<select id="${id}">${pairs.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select>`
 }
-function setting(id,t,pairs,val){return `<label class="row option"><span class="fill">${t}</span>${select(id,pairs,val)}</label>`}
-function check(id,text,v){return `<label class="row option"><span class="fill">${text}</span><input id="${id}" type="checkbox" ${v?'checked':''}></label>`}
-function settings(){
- pop(L('تنظیمات','Settings'),`
- ${setting('lang','زبان / Language',[[0,'فارسی'],[1,'English']],+en)}
- ${setting('voiceLang',L('زبان فرمان صوتی','Voice language'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)}
- <p>${L('با لمس میکروفون، سرویس گفتار گوشی برای یک فرمان باز می‌شه. ممکنه به اینترنت نیاز داشته باشه و صدا رو برای پردازش بفرسته.','The microphone opens the system recognizer for one command. It may send audio to its provider.')}</p>
- ${check('reactAudio',L('موج هماهنگ با موسیقی','Audio-reactive waveform'),reactAudio)}
- <p>${L('برای تحلیل صدای خود پلیر، اندروید مجوز میکروفون می‌خواد. صدای محیط ضبط نمی‌شه. بدون مجوز، موج ساده می‌بینی.','Android requests microphone access to analyze player output. No ambient audio is recorded. Without access a simple wave plays.')}</p>
- ${setting('theme',L('ظاهر','Theme'),[['dark',L('تیره','Dark')],['light',L('روشن','Light')],['system',L('مثل گوشی','System')]],opt.theme)}
- ${setting('quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)}
- ${setting('parallel',L('دانلود هم‌زمان','Parallel files'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)}
- ${setting('depth',L('صفحه در هر بررسی','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)}
- ${check('wifi',L('دانلود فقط با وای‌فای','Download over Wi-Fi only'),opt.wifi)}
- <p>${L('برای دانلودهای بعدی اعمال می‌شه. بررسی اولیه لینک‌ها از اتصال فعلی استفاده می‌کنه.','Applies to new downloads. Link checks use your current connection.')}</p>
- ${check('numbered',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)}
- ${setting('group',L('پوشه‌بندی','Folders'),[['cat',L('سبک','Category')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)}
- ${field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)}
- ${btn('save',L('ذخیره تنظیمات','Save changes'),'primary wide')}
- ${row('support','info',L('گزارش مشکل در تلگرام','Report via Telegram'),'@Mr_MehdiEslami')}
- ${row('about','info',L('درباره نواچین','About NavaChin'),'mage.code · 4.1.6')}
- ${btn('clearStats',L('پاک‌کردن آمار شنیدن','Clear play counts'),'text wide')}
- ${btn('clearHistory',L('پاک‌کردن سابقه جستجو','Clear search history'),'text wide')}`)
+Object.assign(paths,{
+ palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3A3 3 0 0 0 21 10c0-4-4-7-9-7ZM7 11h.2M10 7h.2M15 7h.2M17 10h.2',
+ wave:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',
+ bell:'M5 10a7 7 0 1 1 14 0v4l2 3H3l2-3ZM10 20q2 2 4 0',
+ folder:'M3 5h7l2 3h9v12H3ZM3 10h18',
+ wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 20h.01',
+ stack:'M3 7l9-4 9 4-9 4ZM3 12l9 4 9-4M3 17l9 4 9-4',
+ paper:'M3 11l18-8-5 18-5-7-8-3ZM11 14L21 3',
+ bins:'M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7',
+ quality:'M3 6h18v12H3ZM7 10v4m4-4v4m-4-2h4m4-2v4q4 0 4-2t-4-2'
+});
+const accessDialog=document.createElement('dialog');
+accessDialog.id='accessDialog';accessDialog.setAttribute('aria-labelledby','accessHeading');
+document.body.append(accessDialog);
+let acceptAction=null,pendingWave=false;
+function closeAccess(){
+ acceptAction=null;accessDialog.close();accessDialog.replaceChildren();lockPage()
 }
+accessDialog.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
+function explain(symbol,heading,text,label,action){
+ if(accessDialog.open)return;
+ acceptAction=action;
+ accessDialog.innerHTML=`<div class="explainIcon">${icon(symbol)}</div>
+ <h2 id="accessHeading">${heading}</h2><p>${text}</p>
+ ${btn('allowAccess',label,'primary wide')}
+ ${btn('later',L('فعلاً نه','Not now'),'text wide')}`;
+ accessDialog.showModal();lockPage()
+}
+const permission=key=>Nava.permissionState?.(key)||'ask';
+function refreshAccess(){
+ const oldNotice=$('#prefsNotice');if(oldNotice)oldNotice.textContent='';
+ const mic=permission('mic');
+ if(mic!=='on'&&reactAudio&&Nava.permissionState){
+  reactAudio=false;save('reactAudio',false);Nava.stopMeter?.()
+ }
+ const toggle=$('#reactAudio');
+ if(toggle&&mic!=='on')toggle.checked=false;
+ if(pendingWave&&mic==='on'){
+  if(toggle)toggle.checked=true;
+  pendingWave=false
+ }
+ for(const key of ['mic','alerts']){
+  const status=$('#state-'+key);
+  if(!status)continue;
+  const enabled=permission(key)==='on';
+  status.classList.toggle('enabled',enabled);
+  status.textContent=enabled?L('مجاز','Allowed'):L('غیرفعال','Off')
+ }
+}
+function accessResult(key){
+ refreshAccess();
+ const note=$('#prefsNotice');
+ if(note)note.textContent=permission(key)==='on'?L('دسترسی فعال شد.','Permission granted.'):
+  L('مجوز داده نشد. از بخش دسترسی‌ها می‌تونی دوباره اقدام کنی.','Permission declined. Try again under Permissions.');
+ pendingWave=false
+}
+function askAccess(key,wave=false){
+ const mic=key==='mic',state=permission(key);
+ const text=mic?L('اندروید برای هماهنگ کردن موج با صدای آهنگ، مجوز میکروفون می‌خواد. نواچین فقط خروجی پلیر خودش رو تحلیل می‌کنه و صدای محیط رو ضبط نمی‌کنه. بدون این مجوز موج ساده نمایش داده می‌شه.','Android needs microphone permission for the reactive waveform. NavaChin analyzes its own playback and does not record your surroundings. Without access the simple wave stays available.'):
+ L('با اعلان‌ها می‌تونی پیشرفت دانلود رو ببینی و صف رو کنترل کنی. اگه اجازه ندی، پخش و دانلود داخل برنامه همچنان کار می‌کنن.','See download progress and control the queue in notifications. Playback and downloads still work inside the app if you decline.');
+ const hint=state==='settings'?L(' برای فعال‌سازی، دسترسی رو در تنظیمات اندروید روشن کن.',' Enable access in Android settings.'):state==='on'?L(' این مجوز فعاله. برای تغییرش تنظیمات اندروید رو باز کن.',' Access is allowed. Manage it in Android settings.'):'';
+ explain(mic?'mic':'bell',mic?L('دسترسی میکروفون','Microphone access'):L('اعلان‌های نواچین','NavaChin notifications'),text+hint,
+  state==='ask'?L('ادامه و درخواست مجوز','Continue to permission'):L('تنظیمات اندروید','Android settings'),()=>{
+   pendingWave=wave;Nava.managePermission?.(key)
+  })
+}
+function offerAlerts(){
+ if(!Nava.permissionState||get('alertsOffered',false)||permission('alerts')==='on'||accessDialog.open||document.hidden)return;
+ save('alertsOffered',true);askAccess('alerts')
+}
+function explainOnce(key,action){
+ if(get('intro-'+key,false)){action();return}
+ const file=key==='files';
+ explain(file?'folder':'mic',file?L('انتخاب از گوشی','Select music'):L('تشخیص گفتار','Speech recognition'),
+ file?L('در پنجره اندروید، آهنگ‌های دلخواهت رو انتخاب کن. نواچین فقط دسترسی به همون فایل‌ها رو برای پخش‌های بعدی نگه می‌داره. حذف از فهرست، فایل اصلی رو پاک نمی‌کنه.','Select tracks in Android’s picker. Only selected files stay accessible for playback. Removing them from the list leaves your originals intact.'):
+ L('برای هر جست‌وجو یا فرمان، سرویس گفتار گوشی باز می‌شه. ممکنه برای تشخیص، صدا رو به سرور خودش بفرسته. اگه نخواستی، از تایپ یا دکمه‌های پخش استفاده کن.','Your phone’s speech service handles one search or command at a time and may send audio to its provider. You can type or use playback buttons instead.'),
+ file?L('انتخاب آهنگ','Choose tracks'):L('شروع صحبت','Start speaking'),()=>{save('intro-'+key,true);action()})
+}
+function pref(iconName,label,control,hint=''){
+ return `<label class="pref"><span class="prefIcon">${icon(iconName)}</span><span class="prefName">${label}${hint?'<small>'+hint+'</small>':''}</span>${control}</label>`
+}
+const setting=(id,i,label,options,value)=>pref(i,label,select(id,options,value));
+const check=(id,i,label,value,hint='')=>pref(i,label,`<input type="checkbox" id="${id}" role="switch" aria-label="${esc(label)}" ${value?'checked':''}>`,hint);
+const section=(label,content,tone='')=>`<section class="prefGroup ${tone}"><h3>${label}</h3><div class="prefBox">${content}</div></section>`;
+function prefLink(action,i,label,key='',sub=''){
+ return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${key?'<span class="accessState" id="state-'+key+'"></span>':''}${icon('arrow')}`,'pref',key)
+}
+function settings(){
+ pendingWave=false;
+ dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 4.1.7</span></div>
+ <div id="prefScroll"><div class="prefInner">
+ ${section(L('زبان و ظاهر','Language & appearance'),
+ setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
+ setting('theme','palette',L('ظاهر برنامه','Theme'),[['system',L('مثل گوشی','System')],['dark',L('تیره','Dark')],['light',L('روشن','Light')]],opt.theme))}
+ ${section(L('پخش و صدا','Playback & sound'),
+ setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
+ check('reactAudio','wave',L('موج هماهنگ با موسیقی','Audio-reactive wave'),reactAudio,L('حرکت نوار با صدای آهنگ','Animate to the music')),'aqua')}
+ ${section(L('دسترسی‌ها','Permissions'),
+ prefLink('permission','bell',L('اعلان‌ها','Notifications'),'alerts')+prefLink('permission','mic',L('میکروفون','Microphone'),'mic')+
+ '<small role="status" id="prefsNotice"></small>','gold')}
+ ${section(L('دانلود و جست‌وجو','Downloads & search'),
+ setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+
+ setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)+
+ setting('depth','stack',L('صفحه در هر بررسی','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)+
+ check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('برای دانلودهای بعدی، جست‌وجو با اینترنت فعلی انجام می‌شه.','For new downloads. Search uses any connection.')))}
+ ${section(L('ذخیره‌سازی','Storage'),
+ check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)+
+ setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
+ '<div class="folderField">'+field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
+ ${section(L('حریم خصوصی','Privacy'),prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقه جستجو','Clear search history')),'rose')}
+ ${section(L('پشتیبانی','Support'),prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
+ </div></div>
+ <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;lockPage();refreshAccess()
+}
+document.addEventListener('change',event=>{
+ const field=event.target;
+ if(field.id==='reactAudio'&&field.checked&&permission('mic')!=='on'){
+  field.checked=false;askAccess('mic',true)
+ }
+});
 function about(){
- pop('NavaChin 4.1.6',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ if(!dialog.open||!dialog.classList.contains('preferences'))return aboutBody(pop);
+ aboutBody((t,body)=>{
+  acceptAction=null;
+  accessDialog.innerHTML=`<h2 id="accessHeading">${t}</h2>${body}${btn('later',L('بازگشت','Back'),'wide')}`;
+  accessDialog.showModal();accessDialog.scrollTop=0
+ })
+}
+function aboutBody(show){
+ show('NavaChin 4.1.7',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -344,6 +451,7 @@ function batchResult(count){
  const n=Number(count);
  syncJobs();
  if(tab===3)main.innerHTML=downloads();else results();
+ if(n>0)offerAlerts();
  toast(n<0?L('صف ثبت نشد','Could not save queue'):n?num(n)+L(' آهنگ رفت توی صف',' added to queue'):L('قبلاً توی صف ثبت شده','Already queued'))
 }
 function review(list){
@@ -386,7 +494,10 @@ document.addEventListener('click',e=>{
  case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
  case 'artistChoice':artistFilter=v;album='';mode='';filter='';if($('#filter'))$('#filter').value='';selected.clear();limit=40;dialog.close();results();break;
  case 'shelf':shelfMode='all';musicShelf();break;
- case 'files':Nava.pick();break;
+ case 'files':explainOnce('files',()=>Nava.pick());break;
+ case 'later':closeAccess();break;
+ case 'allowAccess':{const action=acceptAction;closeAccess();action?.();break}
+ case 'permission':askAccess(v);break;
  case 'removeFile':Nava.forgetFile(v);readShelf();showShelf();break;
  case 'shelfMode':shelfMode=v;
  dialog.querySelectorAll('[data-a=shelfMode]').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
@@ -397,8 +508,8 @@ document.addEventListener('click',e=>{
  case 'normal':if(!car)break;car=false;save('car',false);showPlayer();break;
  case 'bluetooth':outputPanel();break;
  case 'pair':Nava.bluetoothSettings();break;
- case 'voiceSearch':searchVoice=true;Nava.findSong(en?'en-US':'fa-IR');break;
- case 'voice':searchVoice=false;Nava.listen(voiceLang);break;
+ case 'voiceSearch':explainOnce('speech',()=>{searchVoice=true;Nava.findSong(en?'en-US':'fa-IR')});break;
+ case 'voice':explainOnce('speech',()=>{searchVoice=false;Nava.listen(voiceLang)});break;
  case 'timer':openTimer();break;
  case 'setTimer':{
   const minutes=Number(digits($('#sleepMinutes').value,true));
@@ -407,8 +518,14 @@ document.addEventListener('click',e=>{
  }
  case 'extras':playerExtras();break;
  case 'jump':case 'single':case 'sleep':Nava.music(a,v);showPlayer();break;
- case 'clearStats':pop(L('آمار شنیدن پاک بشه؟','Clear play counts?'),btn('yesStats',L('پاک کن','Clear'),'wide'));break;
- case 'yesStats':Nava.clearStats();dialog.close();break;
+ case 'clearStats':case 'clearHistory':{
+  const stats=a==='clearStats';
+  explain('bins',stats?L('آمار شنیدن پاک بشه؟','Clear play counts?'):L('سابقه جستجو پاک بشه؟','Clear search history?'),
+   L('این کار قابل برگشت نیست. فایل آهنگ‌ها دست‌نخورده می‌مونه.','This cannot be undone. Your music files will stay intact.'),L('پاک کن','Clear'),()=>{
+    if(stats)Nava.clearStats();else{historyList=[];save('history',[]);draw()}
+   });
+  break
+ }
  case 'expandDock':expandDock();break;
  case 'close':dialog.close();break;
  case 'profile':settings();break;
@@ -418,12 +535,12 @@ document.addEventListener('click',e=>{
   for(const k of ['theme','quality','group','folder'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered'])opt[k]=$('#'+k).checked;
   for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
-  if($('#reactAudio').checked&&!reactAudio)Nava.enableMeter?.();
-  else if(!$('#reactAudio').checked){reactAudio=false;save('reactAudio',false)}
+  reactAudio=$('#reactAudio').checked&&permission('mic')==='on';
+  save('reactAudio',reactAudio);pendingWave=false;
   save('options',opt);dialog.close();reset();draw();translateNumbers(document.body);break;
  case 'link':Nava.open([git,'https://instagram.com/mage.code','https://mehdieslami.ir',git+'/releases',support][i]);break;
  case 'share':Nava.share();break;
- case 'clearHistory':historyList=[];save('history',[]);dialog.close();draw();break;
+
  case 'history':query=historyList[i];begin(true);break;
  case 'scan':begin(false);break;
  case 'search':begin(true);break;
@@ -804,7 +921,7 @@ function paint(changed){
  $('#saveSong').innerHTML=!now.local&&tracks.has(now.key)&&!jobs.some(j=>j.key===now.key)?mini('savePlaying','down',L('دانلود این آهنگ','Download track'),now.key):''
 }
 function lockPage(){
- document.documentElement.classList.toggle('dialogOpen',dialog.open)
+ document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open)
 }
 dialog.addEventListener('close',()=>{
  if(!dialog.open){
@@ -971,10 +1088,6 @@ placeObserver.observe($('nav'));
 dialog.addEventListener('close',expandDock);
 document.addEventListener('visibilitychange',expandDock);
 let reactAudio=get('reactAudio',false),capturing=false;
-function meterPermission(value){
- reactAudio=value==='yes';save('reactAudio',reactAudio);
- if(!reactAudio)toast(L('موج ساده فعاله.','Using the animated wave.'))
-}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let phase=0,amplitude=0,previous=null;
 function animateWave(){

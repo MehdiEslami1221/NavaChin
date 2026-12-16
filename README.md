@@ -1,16 +1,22 @@
 ![NavaChin](docs/banner.svg)
 
-# NavaChin 4.1.6 · نواچین
+# NavaChin 4.1.7 · نواچین
 
 **[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۶ برای اندروید ۱۰ به بالا
+## نسخه نهایی و رایگان ۴٫۱٫۷ برای اندروید ۱۰ به بالا
 
 اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
 
 <img src="docs/home.png" alt="خانه نواچین" width="285">
+
+### تنظیمات و دسترسی‌ها در ۴٫۱٫۷
+
+از بالای صفحه وارد تنظیمات شو. زبان و ظاهر، صدا، دانلود، ذخیره‌سازی و حریم خصوصی هر کدوم بخش خودشون رو دارن. بعد از تغییر گزینه‌ها، «ذخیره تنظیمات» رو بزن.
+
+توی بخش «دسترسی‌ها» وضعیت اعلان‌ها و میکروفون رو می‌بینی. قبل از درخواست مجوز، برنامه دلیلش رو توضیح می‌ده. اگه «فعلاً نه» رو بزنی، پخش و دانلود معمولی همچنان کار می‌کنن. مجوز میکروفون برای موج هماهنگ با آهنگه. برای انتخاب فایل، فقط آهنگ‌هایی که در پنجره اندروید انتخاب می‌کنی در دسترس نواچین قرار می‌گیرن. جست‌وجو و فرمان صوتی از سرویس گفتار گوشی استفاده می‌کنن.
 
 ### مینی‌پلیر مغناطیسی در ۴٫۱٫۶
 
@@ -96,7 +102,7 @@
 
 ## English
 
-**Free Android release 4.1.6 · Android 10 or later · Persian and English**
+**Free Android release 4.1.7 · Android 10 or later · Persian and English**
 
 Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
 
@@ -106,6 +112,12 @@ Search for an artist, share a public music page from your browser or paste its H
 - Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
 - A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
 - Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+
+### Settings and permissions in 4.1.7
+
+Open Settings from the top bar. The full-screen view groups appearance, audio, downloads, storage and privacy. Tap Save changes to apply preferences.
+
+Permissions shows microphone and notification status. NavaChin explains each request before the Android prompt. Not now keeps playback and downloads available. Microphone permission is optional for the reactive waveform. The Android picker grants access to selected tracks only. Voice search and commands use the system speech service.
 
 ### Magnetic mini player in 4.1.6
 

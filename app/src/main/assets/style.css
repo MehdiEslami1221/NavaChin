@@ -305,3 +305,47 @@ dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}
 #dock .bubble,#dock [data-a=fullPlayer]{touch-action:none;user-select:none;cursor:grab}
 #dock.moving{will-change:top,left;box-shadow:0 10px 24px #04092359,0 0 0 2px var(--cyan)}
 #dock.moving button{cursor:grabbing}
+
+/* Settings occupy the viewport. Only the list scrolls. */
+dialog.preferences[open]{inset:0;position:fixed;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;border:0;border-radius:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--bg);animation:appear .18s ease-out}
+.prefTop,.prefBottom,.prefInner{margin-inline:auto;width:min(100%,660px);padding-inline:clamp(12px,4vw,24px)}
+.prefTop{display:flex;gap:12px;align-items:center;padding-block:12px;border-bottom:1px solid var(--stroke)}
+.prefTop h1{font-size:21px;margin:0;flex:1}
+.prefTop .mini{width:44px;height:44px;min-height:44px}
+[dir=rtl] .prefTop svg,[dir=ltr] .pref>svg{transform:scaleX(-1)}
+.prefVersion{color:var(--muted);font:12px iran,Arial}
+#prefScroll{min-height:0;overscroll-behavior:contain;overflow-y:auto;scroll-padding:16px}
+.prefInner{padding-block:1px 24px}
+.prefGroup{--accent:var(--purple);--tint:var(--wash);margin:18px 0 0}
+.prefGroup.aqua{--accent:var(--cyan);--tint:var(--teal)}
+.prefGroup.gold{--accent:#ffd18d;--tint:#392d24}
+.prefGroup.rose{--accent:#ffabbd;--tint:#3b2335}
+[data-theme=light] .prefGroup.gold{--accent:#955800;--tint:#fff1d2}
+[data-theme=light] .prefGroup.rose{--accent:#a62750;--tint:#ffe3ea}
+.prefGroup h3{margin:0 6px 8px;color:var(--accent);font-size:14px}
+.prefBox{background:var(--card);border-radius:21px;border:1px solid var(--stroke);padding-inline:13px}
+.pref{display:flex;text-align:start;align-items:center;gap:11px;width:100%;min-height:68px;padding:11px 0;background:none;border:0;border-radius:0;font:14px/1.6 iran,Arial}
+.pref+.pref{border-top:1px solid var(--stroke)}
+.prefName{flex:1;min-width:0;font-weight:600}
+.prefName small{display:block;color:var(--muted);margin:3px 0 0;font-size:12px;font-weight:400;text-align:start}
+.prefIcon,.explainIcon{flex:none;display:grid;place-items:center;background:var(--tint);color:var(--accent);width:38px;height:38px;border-radius:13px}
+.prefIcon svg{width:21px;height:21px}
+.pref>svg{color:var(--muted);width:17px}
+.pref select{font-size:13px;border:0;color:var(--purple);background:var(--bg);width:auto;max-width:45%;padding:5px 10px;min-height:41px;border-radius:12px}
+.pref input[type=checkbox]{flex:none}
+.folderField{padding-bottom:13px}
+.folderField input{background:var(--bg);font-size:13px}
+.accessState{padding:4px 10px;border-radius:24px;font-size:12px;color:var(--muted);background:var(--bg)}
+.accessState.enabled{background:var(--teal);color:var(--cyan)}
+#prefsNotice:not(:empty){display:block;padding:0 0 12px;color:var(--muted)}
+.prefBottom{padding-block:12px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--stroke)}
+.prefBottom button{margin:0;min-height:51px;border-radius:16px;font-size:15px}
+#accessDialog{background:var(--card);max-width:410px;width:91%;padding:22px;border-radius:25px;text-align:center;overscroll-behavior:contain}
+#accessDialog::backdrop{background:#01051bcc;backdrop-filter:blur(4px)}
+.explainIcon{background:var(--teal);color:var(--cyan);width:58px;height:58px;border-radius:20px;margin:0 auto 15px}
+.explainIcon svg{width:30px;height:30px}
+#accessDialog h2{margin:0;font-size:19px}
+#accessDialog p{font-size:14px;line-height:1.95;color:var(--muted);margin:10px 0 17px}
+#accessDialog .wide{margin:5px 0}
+@media(max-width:350px){.pref{gap:7px;font-size:13px}.prefBox{padding-inline:10px}.prefIcon{width:32px;height:32px}.pref select{font-size:12px;padding:4px 6px}.prefTop{gap:7px}}
+@media(max-height:460px){.prefTop,.prefBottom{padding-block:5px}.prefBottom button{min-height:42px}.prefGroup{margin-top:10px}}

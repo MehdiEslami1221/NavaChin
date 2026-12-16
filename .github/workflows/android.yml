@@ -57,6 +57,6 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v4.1.6 >/dev/null 2>&1; then
-            gh release create v4.1.6 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.6" --notes "مینی‌پلیر مغناطیسی، اصلاح آیکن‌های منو و بهینه‌سازی فهرست‌های بزرگ • Magnetic mini player, restored tab icons and large library fixes • mage.code"
+          if ! gh release view v4.1.7 >/dev/null 2>&1; then
+            gh release create v4.1.7 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.1.7" --notes "تنظیمات تمام‌صفحه، دسته‌بندی گزینه‌ها و مدیریت مجوزها • Full-screen settings, grouped controls and permission explanations • mage.code"
           fi

@@ -152,11 +152,19 @@ public class MainActivity extends Activity {
     }
     private final Meter meter=new Meter();
     private volatile boolean visible;
-    @Override protected void onResume(){super.onResume();visible=true;}
+    @Override protected void onResume(){super.onResume();visible=true;
+        if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
+    }
     @Override protected void onPause(){visible=false;meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
-        if(code==41)callback("meterPermission",results.length>0&&results[0]==0?"yes":"no");
+        if(code==41||code==7){
+            String key=code==41?"mic":"alerts";
+            boolean granted=results.length>0&&results[0]==0;
+            boolean blocked=!granted&&names.length>0&&!shouldShowRequestPermissionRationale(names[0]);
+            getSharedPreferences("access",MODE_PRIVATE).edit().putBoolean(key,blocked).apply();
+            callback("accessResult",key);
+        }
     }
     private int openSequence;
     private void openAudio(Uri uri,String type){
@@ -185,10 +193,30 @@ public class MainActivity extends Activity {
         });
     }
     public class Bridge{
-        @JavascriptInterface public void enableMeter(){
+        @JavascriptInterface public String permissionState(String key){
+            boolean mic="mic".equals(key);
+            if(!mic&&!"alerts".equals(key))return "unknown";
+            if(mic?checkSelfPermission("android.permission.RECORD_AUDIO")==0:
+                    getSystemService(NotificationManager.class).areNotificationsEnabled())return "on";
+            if(!mic&&(Build.VERSION.SDK_INT<33||checkSelfPermission("android.permission.POST_NOTIFICATIONS")==0))return "settings";
+            return getSharedPreferences("access",MODE_PRIVATE).getBoolean(key,false)?"settings":"ask";
+        }
+        @JavascriptInterface public void managePermission(String key){
+            if(!"mic".equals(key)&&!"alerts".equals(key))return;
             runOnUiThread(()->{
-                if(checkSelfPermission("android.permission.RECORD_AUDIO")==0)callback("meterPermission","yes");
-                else requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},41);
+                boolean mic="mic".equals(key);
+                if("ask".equals(permissionState(key))){
+                    String permission=mic?"android.permission.RECORD_AUDIO":"android.permission.POST_NOTIFICATIONS";
+                    requestPermissions(new String[]{permission},mic?41:7);
+                }else{
+                    Intent details=new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:"+getPackageName()));
+                    if(mic){launch(details);return;}
+                    try{
+                        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                    }catch(Exception e){launch(details);}
+                }
             });
         }
         @JavascriptInterface public int level(){
@@ -254,8 +282,6 @@ public class MainActivity extends Activity {
                 int count=Transfers.enqueue(MainActivity.this,new JSONObject(batch));
                 if(count>0){
                     startForegroundService(new Intent(MainActivity.this,Transfers.class));
-                    if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-                        MainActivity.this.runOnUiThread(()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7));
                 }
                 return count;
             }catch(Exception e){return -1;}
@@ -277,8 +303,6 @@ public class MainActivity extends Activity {
                     if(command.equals("start")){
                         Player.request=value;
                         startForegroundService(i);
-                        if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-                            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
                     }else if(command.equals("stop"))stopService(i);
                     else startService(i.putExtra("value",value));
                 }catch(Exception e){Player.snapshot="{\"error\":true}";}

@@ -65,6 +65,21 @@ def confirm_playback():
 try:
     shell('pm','grant',package,'android.permission.POST_NOTIFICATIONS')
     shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',url,'-n',package+'/.MainActivity')
+    tap('تنظیمات')
+    time.sleep(1)
+    pathlib.Path('settings-device.png').write_bytes(adb('exec-out','screencap','-p'))
+    tap('موج هماهنگ با موسیقی')
+    time.sleep(1)
+    pathlib.Path('rationale-device.png').write_bytes(adb('exec-out','screencap','-p'))
+    tap('فعلاً نه')
+    tap('موج هماهنگ با موسیقی')
+    tap('ادامه و درخواست مجوز')
+    time.sleep(2)
+    focus=shell('dumpsys window | grep mCurrentFocus')
+    assert 'permissioncontroller' in focus.lower(), focus
+    shell('input','keyevent','4')
+    tap('ذخیره تنظیمات')
+    print('Settings and microphone permission dialog passed',flush=True)
     tap('بررسی سایت')
     tap('دانلود',10)
     for _ in range(45):
