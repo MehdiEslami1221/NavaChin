@@ -1,194 +1,198 @@
-![NavaChin](docs/banner.svg)
+![NavaChin · mage.code](docs/banner.svg)
 
-# NavaChin 4.1.7 · نواچین
+# NavaChin 4.2.0 | نواچین
 
-**[Download the free APK  ·  دانلود مستقیم نسخه رایگان](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)**　 [Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)
+**[دانلود مستقیم نسخه رایگان · Download APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk)**　 [نسخه‌ها · Releases](https://github.com/MehdiEslami1221/NavaChin/releases)　 [English](#english)　 [Build](#build)
 
 <div dir="rtl">
 
-## نسخه نهایی و رایگان ۴٫۱٫۷ برای اندروید ۱۰ به بالا
+نواچین یه پخش‌کننده و دانلودمنجر رایگان و متن‌باز برای **اندروید ۱۰ به بالا**ست. می‌تونی آهنگ‌های گوشی‌ت رو گوش بدی، اسم خواننده رو جست‌وجو کنی یا لینک یه سایت رو بدی و آهنگ‌هاش رو یک‌جا برای فلش ماشین آماده کنی. ثبت‌نام و اشتراک هم نمی‌خواد.
 
-اگه برای پر کردن یه فلش مجبور شدی صد بار دکمه دانلود رو بزنی، نواچین رو برای تو ساختم. اسم خواننده رو بنویس یا لینک یه صفحه موسیقی رو بده. جلوی هر آهنگ دکمه دانلود هست. همه رو می‌خوای؟ «دانلود همه» رو بزن، تعداد و حجم رو ببین و تأیید کن.
+[نصب](#install-fa) · [امکانات](#features-fa) · [ماشین و صدا](#voice-fa) · [پشتیبان](#backup-fa) · [حریم خصوصی](#privacy-fa) · [راهنمای رفع مشکل](#help-fa) · [حقوق سازنده](#credit-fa)
 
-<img src="docs/home.png" alt="خانه نواچین" width="285">
+**تازه‌های نسخه ۴٫۲٫۰** پنل ماشین با کاور و راهنمای فرمان صوتی، مینی‌پلیر شیشه‌ای با انیمیشن جمع شدن، پشتیبان تنظیمات و منابع و صفحه حریم خصوصی داخل برنامه.
 
-### تنظیمات و دسترسی‌ها در ۴٫۱٫۷
+</div>
 
-از بالای صفحه وارد تنظیمات شو. زبان و ظاهر، صدا، دانلود، ذخیره‌سازی و حریم خصوصی هر کدوم بخش خودشون رو دارن. بعد از تغییر گزینه‌ها، «ذخیره تنظیمات» رو بزن.
+<p align="center">
+<img src="docs/home.png" width="23%" alt="خانه · Home">
+<img src="docs/normal.png" width="23%" alt="پخش · Player">
+<img src="docs/car.png" width="23%" alt="ماشین · Car">
+<img src="docs/guide.png" width="23%" alt="فرمان‌ها · Voice guide">
+</p>
 
-توی بخش «دسترسی‌ها» وضعیت اعلان‌ها و میکروفون رو می‌بینی. قبل از درخواست مجوز، برنامه دلیلش رو توضیح می‌ده. اگه «فعلاً نه» رو بزنی، پخش و دانلود معمولی همچنان کار می‌کنن. مجوز میکروفون برای موج هماهنگ با آهنگه. برای انتخاب فایل، فقط آهنگ‌هایی که در پنجره اندروید انتخاب می‌کنی در دسترس نواچین قرار می‌گیرن. جست‌وجو و فرمان صوتی از سرویس گفتار گوشی استفاده می‌کنن.
+<div dir="rtl">
 
-### مینی‌پلیر مغناطیسی در ۴٫۱٫۶
+<a id="install-fa"></a>
+## نصب و به‌روزرسانی
 
-برای جابه‌جایی نوار پخش، اسم آهنگ رو بگیر و بالا یا پایین بکش. نوار به بالای صفحه یا بالای منوی پایین می‌چسبه. وقتی پلیر جمع شد، دکمه گرد رو بکش و رها کن تا در همون ارتفاع به نزدیک‌ترین لبه چپ یا راست بچسبه. جای هر دو حالت جداگانه ذخیره می‌شه. برای باز کردن دوباره، یک بار روی دکمه بزن. آیکن‌های پنج تب پایین هم به ترتیب اصلی برگشتن.
+۱. از بالای همین صفحه فایل **NavaChin.apk** رو بگیر. فایل‌های Source code برای برنامه‌نویس‌هاست.
 
-### صدای ویدیو در ۴٫۱٫۴
+۲. فایل رو باز کن. اگه اندروید اجازه نصب خواست، فقط برای همون مرورگر یا فایل‌منیجر فعالش کن. بعد از نصب می‌تونی دوباره ببندیش.
 
-لینک مستقیم HTTPS به فایل با پسوند MP4 رو توی کادر جست‌وجو یا بخش منابع بذار. برای شنیدن صدا دکمه پخش رو بزن. برای دانلود، برنامه کل فایل رو موقتاً دریافت می‌کنه و اولین ترک AAC بدون رمزگذاری رو بدون تبدیل مجدد در قالب M4A ذخیره می‌کنه. حجم اولیه مربوط به ویدیوی کامله. فقط فایل‌هایی رو بگیر که اجازه ذخیره‌شون رو داری.
+۳. برای آپدیت، نسخه رسمی جدید رو روی نسخه قبلی نصب کن. اگه خطای ناسازگاری امضا دیدی، برنامه رو پاک نکن. اول از تنظیمات و منابع پشتیبان بگیر و امضای فایل رو با [مشخصات پایین صفحه](#build) مقایسه کن.
 
-لینک صفحه یوتیوب، ویدیوهای محافظت‌شده و پخش زنده پشتیبانی نمی‌شن. اگه سایتی در دسترس نباشه، برنامه درباره احتمال نیاز به VPN هشدار می‌ده. خطای شبکه به‌تنهایی دلیل قطعی مسدود بودن سایت نیست.
+<a id="features-fa"></a>
+## از کجا شروع کنم؟
 
-### فهرست‌های بزرگ در ۴٫۱٫۳
+| کاری که می‌خوای انجام بدی | از اینجا شروع کن |
+| --- | --- |
+| پخش آهنگ‌های گوشی | خانه ← پخش‌کننده ← از گوشی. یک یا چند فایل رو انتخاب کن یا از فایل‌منیجر «باز کردن با نواچین» رو بزن. |
+| پیدا کردن آهنگ | توی جست‌وجو اسم آهنگ، خواننده یا آلبوم رو بنویس. نتیجه‌های تازه از لینک‌های صوتی بررسی‌شده میان. |
+| جمع کردن آهنگ‌های یک سایت | لینک HTTPS صفحه، دسته یا آلبوم رو توی منابع بذار یا از مرورگر به نواچین بفرست. سقف هر بررسی ۳۰، ۱۰۰، ۳۰۰ یا ۱۰۰۰ صفحه‌ست. برای صفحه‌های باقی‌مونده «ادامه» رو بزن. |
+| انتخاب و دانلود | توی کتابخانه با ذره‌بین خواننده رو پیدا کن، سبک یا آلبوم رو فیلتر کن و روی عنوان بزن تا کیفیت‌ها رو ببینی. تکی، انتخابی یا کل نتیجه رو بگیر. «همه» شامل صفحه‌های بعدی هم می‌شه. |
+| آماده‌کردن فلش | توی تنظیمات، شماره‌گذاری رو فعال کن. پوشه‌بندی با سبک، خواننده، آلبوم یا اسم دلخواه انجام می‌شه. پوشه `Music/NavaChin` رو با فایل‌منیجر روی فلش کپی کن. |
 
-پلیر، صف پخش و فهرست خواننده‌ها فقط ردیف‌های نزدیک صفحه رو می‌سازن. اگه آلبوم زیاد داری، از جست‌وجوی آلبوم کمک بگیر. توی کتابخانه و دانلودها، هر صفحه ۴۰ آهنگ داره. انتخاب‌ها با عوض کردن صفحه حفظ می‌شن و «دانلود همه» تمام نتیجه‌های فیلترشده رو در نظر می‌گیره.
+### کتابخانه، دانلود و پخش
 
-### صدای ماشین در ۴٫۱٫۲
+- **کتابخانه** با جست‌وجو، مرتب‌سازی بر اساس تازگی، محبوب‌ها، شمارنده آهنگ‌های خواننده، دسته‌هایی مثل پاپ، مازندرانی، مداحی و ریمیکس. دقت دسته‌بندی به اطلاعات منبع بستگی داره.
+- **صف دانلود** با بررسی تکراری‌ها، نمایش حجم و سرعت، توقف موقت، ادامه، تلاش دوباره، اعلان، دانلود فقط با وای‌فای و ۱ تا ۵ دریافت هم‌زمان. کیفیت ترجیحی ۱۲۸، ۲۵۶ یا ۳۲۰ به فایل‌های موجود بستگی داره.
+- **پلیر تمام‌صفحه** با پخش آنلاین، آفلاین و پس‌زمینه، کاور در پلیر و اعلان در صورت موجود بودن، صف، پخش تکی، تصادفی، تکرار، زمان گذشته و باقی‌مونده و جابه‌جایی روی موج آهنگ.
+- **پراستماع‌ها** با شنیدن نصف آهنگ یا ۳۰ ثانیه، هر کدوم زودتر برسه، یک بار پخش ثبت می‌شه. آهنگی که خودت انتخاب می‌کنی اول پخش می‌شه.
+- **تایمر خواب** از حالت عادی، پایان همین آهنگ یا ۱ تا ۷۲۰ دقیقه رو انتخاب کن. در حالت زمان‌دار، صدا طی ۸ ثانیه آخر کم و پخش متوقف می‌شه. برای تغییر یا لغو، شمارنده رو بزن.
+- **مینی‌پلیر شیشه‌ای** بعد از ۵ ثانیه پخش بدون لمس جمع می‌شه. حلقه دور دکمه پیشرفت آهنگه. برای باز کردن روش بزن. عنوان رو به بالا یا پایین بکش یا دکمه جمع‌شده رو به نزدیک‌ترین لبه بچسبون. جای هر دو ذخیره می‌شه.
+- **ظاهر و خروج** با زبان و اعداد فارسی یا انگلیسی، تم روشن، تیره یا هماهنگ با گوشی. با برگشت از خانه می‌تونی پخش و دانلود رو در پس‌زمینه نگه داری یا با خروج کامل، پخش رو متوقف و صف رو موقتاً نگه داری.
+- **صدای ویدیو** با لینک مستقیم HTTPS که مسیرش به `.mp4` ختم می‌شه. برای خروجی M4A، ویدیو موقتاً کامل دریافت و اولین صدای AAC بدون رمزگذاری جدا می‌شه. لینک صفحه یوتیوب، پخش زنده و محتوای قفل‌شده پشتیبانی نمی‌شن.
 
-قبل از حرکت روی دکمه بلوتوث بالای پلیر بزن. «تنظیمات بلوتوث» رو باز کن، ضبط رو جفت کن و مطمئن شو «صدای رسانه» فعاله. ورودی ضبط رو روی Bluetooth Audio بذار. موقع پخش، نام نوع خروجی رو زیر عنوان آهنگ می‌بینی. وقتی صدا از بلوتوث پخش بشه، دکمه روشن می‌شه. برنامه خودش به دنبال دستگاه‌های اطراف نمی‌گرده.
+<a id="voice-fa"></a>
+## پنل ماشین و فرمان صوتی
 
-روی ضبط‌های سازگار، دکمه‌های پخش، مکث، قبلی و بعدی کار می‌کنن. اگه ضبط فرمان جلو یا عقب بفرسته، پلیر ۱۰ ثانیه جابه‌جا می‌شه. اگه مسیر صدا از بلوتوث به گوشی برگرده، پخش مکث می‌کنه. نمایش عنوان، شماره آهنگ و تصویر به امکانات ضبط بستگی داره.
+وقتی ماشین پارکه، از بالای پلیر «ماشین» رو انتخاب کن. جابه‌جایی بین دو حالت آهنگ رو از اول شروع نمی‌کنه. برای اتصال ضبط، دکمه بلوتوث رو بزن، گوشی رو جفت کن، صدای رسانه رو فعال کن و روی ضبط ورودی بلوتوث رو انتخاب کن. وقتی صدا از بلوتوث پخش بشه، آیکن روشن می‌شه. این پنل روی خود گوشی اجرا می‌شه و به Android Auto نیاز نداره.
 
-### جست‌وجوی صوتی و تصویر آهنگ در ۴٫۱٫۱
+از **تنظیمات ← پخش و صدا** زبان فرمان رو انتخاب کن. میکروفون رو بزن، صبر کن سرویس گفتار باز بشه و یکی از عبارت‌های زیر رو بگو. برای هر دستور دوباره میکروفون رو بزن. دکمه «راهنما» کنار میکروفون هم مثال‌های همون زبان رو نشون می‌ده.
 
-توی فهرست پخش‌کننده، روی میکروفون کنار کادر جست‌وجو بزن و اسم آهنگ یا خواننده رو بگو. زبان جست‌وجو با زبان برنامه یکیه. روی نتیجه دلخواه بزن تا پخش بشه. با دکمه فرمان صوتی هم می‌تونی بگی «جستجو کن محسن چاوشی». برای فرمان فارسی، زبان فرمان رو توی تنظیمات فارسی کن.
+| فارسی | English | نتیجه |
+| --- | --- | --- |
+| پخش کن | Play | شروع یا ادامه |
+| مکث | Pause | نگه‌داشتن جای آهنگ |
+| توقف | Stop | توقف و برگشت به اول |
+| بعدی / قبلی | Next / Previous | جابه‌جایی در صف |
+| جستجو کن داریوش | Search for Adele | پیدا کردن آهنگ در کتابخانه |
 
-اگه فایل کاور داشته باشه، تصویرش روی پلیر و به شکل محو پشت کنترل‌ها میاد. تصویر به اعلان پخش هم فرستاده می‌شه. نحوه نمایش اعلان به گوشی بستگی داره. برای پخش آنلاین، عکس‌های JPEG و PNG در تگ ID3 ابتدای آهنگ تا سقف ۲ مگابایت بررسی می‌شن.
+میکروفون داخل **کادر جست‌وجوی پلیر** با زبان برنامه کار می‌کنه. اونجا فقط اسم آهنگ یا خواننده رو بگو. دکمه‌های ضبط سازگار می‌تونن پخش و تعویض آهنگ رو کنترل کنن. با تغییر خروجی از بلوتوث به بلندگوی گوشی، پخش مکث می‌کنه. موقع رانندگی برای کار با صفحه توقف کن.
 
-### تازه‌های نسخه ۴٫۱
+</div>
 
-وقتی موسیقی در حال پخشه، مینی‌پلیر نیمه‌شفاف بعد از ۵ ثانیه به گوشه صفحه می‌ره. حلقه دور دکمه نشون می‌ده چقدر از آهنگ گذشته. یه بار روش بزن تا کنترل‌ها و نوار زمان برگردن. موقع جابه‌جایی روی آهنگ یا مکث، پلیر جمع نمی‌شه.
+<p align="center">
+<img src="docs/mini.png" width="28%" alt="مینی‌پلیر · Mini player">
+<img src="docs/corner.png" width="28%" alt="حالت جمع‌شده · Folded">
+<img src="docs/settings.png" width="28%" alt="تنظیمات · Settings">
+</p>
 
-<img src="docs/mini.png" width="32%" alt="مینی‌پلیر"> <img src="docs/corner.png" width="32%" alt="حالت جمع‌شده">
+<div dir="rtl">
 
-برای پخش مستقیم، توی فایل‌منیجر روی فایل صوتی بزن و از «باز کردن با» نواچین رو انتخاب کن. اگه همیشه یه برنامه دیگه باز می‌شه، از تنظیمات همون برنامه پیش‌فرضش رو پاک کن. برای نگه داشتن آهنگ در فهرست نواچین، از گزینه «از گوشی» استفاده کن.
+<a id="backup-fa"></a>
+## پشتیبان و بازیابی
 
-توی تنظیمات، «موج هماهنگ با موسیقی» رو روشن کن. اندروید برای تحلیل صدای خروجی پلیر مجوز میکروفون می‌خواد. نواچین صدا رو ذخیره یا ارسال نمی‌کنه. بدون مجوز یا روی گوشی‌های ناسازگار، موج ساده نمایش داده می‌شه. اعداد نمایشی با زبان برنامه تغییر می‌کنن و اسم فایل اصلی و آدرس لینک دست‌نخورده می‌مونن.
+اول تغییراتت رو ذخیره کن. از **تنظیمات ← پشتیبان** فایل JSON بگیر و جاش رو خودت انتخاب کن. فایل شامل زبان‌ها، ظاهر، ترجیحات دانلود و بررسی سایت، اسم زیرپوشه، شماره‌گذاری و آدرس منابع بدون قسمت بعد از علامت سؤال می‌شه. لینک‌هایی که به این قسمت وابسته‌ان ممکنه بعد از بازیابی نیاز به اصلاح داشته باشن.
 
-### پیدا کردن خواننده
+فایل رمزگذاری نشده و ممکنه آدرس‌های شخصی داشته باشه. فقط بکاپ مطمئن رو باز کن. قبل از تأیید، تعداد سایت‌های تازه رو می‌بینی. تنظیمات جایگزین و سایت‌ها تا سقف ۳۰ مورد به منابع قبلی اضافه می‌شن. مسیر اصلی دانلود عوض نمی‌شه و آهنگ‌ها جابه‌جا نمی‌شن. فایل‌های صوتی، کتابخانه، محبوب‌ها، صف، سوابق، دسترسی‌ها و گزینه موج واکنشی داخل بکاپ نیستن.
 
-روی ذره‌بین کنار «همه خواننده‌ها» بزن و چند حرف از اسم خواننده رو بنویس. کنار هر اسم تعداد آهنگ‌هاش رو می‌بینی. برای برگشت به فهرست کامل، «همه خواننده‌ها» رو انتخاب کن.
+<a id="privacy-fa"></a>
+## حریم خصوصی و دسترسی‌ها
 
-### پلیر تمام‌صفحه و تایمر خواب
+- کتابخانه، محبوب‌ها، منابع، سابقه جست‌وجو، آمار شنیدن و صف روی دستگاه ذخیره می‌شن. از تنظیمات می‌تونی سابقه جست‌وجو و آمار رو جدا پاک کنی. نواچین حساب، تبلیغات و سرویس تحلیل رفتار نداره.
+- جست‌وجوی اینترنتی ممکنه عبارت جست‌وجو رو به Bing، Openverse، Internet Archive و حداکثر ۶ دامنه از منابع ذخیره‌شده و به‌موزیک بفرسته. سرورها آدرس اینترنتی تو رو می‌بینن. بررسی سایت شامل درخواست صفحه و نمونه کوچکی از فایل‌هاست. لینک خصوصی یا رمزدار وارد نکن.
+- اعلان برای وضعیت پخش و دانلود کاربرد داره. مجوز میکروفون برای موج واکنشی اختیاریه. نواچین نمونه‌های موج رو ذخیره یا ارسال نمی‌کنه. سرویس گفتار گوشی ممکنه برای تشخیص فرمان، صدا رو به سرور خودش بفرسته. شنود دائمی وجود نداره.
+- انتخاب فایل از طریق خود اندرویده. حذف آهنگ واردشده از فهرست، اصل فایل رو پاک نمی‌کنه. حذف برنامه هم دانلودهای عمومی و پشتیبان‌های صادرشده رو پاک نمی‌کنه. برای بلوتوث، برنامه دستگاه‌های اطراف رو اسکن نمی‌کنه.
 
-بالای پلیر بین «حالت عادی» و «ماشین» جابه‌جا شو. آهنگ از همون‌جایی که هست ادامه پیدا می‌کنه. حالت ماشین دکمه‌های بزرگ داره و برای دسترسی به کنترل‌ها لازم نیست صفحه رو بالا و پایین کنی. توی هر دو حالت و حتی روی مینی‌پلیر پایین صفحه، زمان سپری‌شده، مدت آهنگ و زمان باقی‌مونده رو می‌بینی. اگه مدت آهنگ معلوم باشه، می‌تونی نوار زمان رو هم جابه‌جا کنی.
+<a id="help-fa"></a>
+## اگه چیزی کار نکرد
 
-برای شب‌هایی که می‌خوای با موسیقی بخوابی، توی حالت عادی روی **تایمر خواب** بزن و **۳۰ دقیقه** رو انتخاب کن. شمارش معکوس روی همون دکمه میاد. می‌تونی گوشی رو قفل کنی. صدا توی ۸ ثانیه آخر آروم کم می‌شه و آهنگ مکث می‌کنه. اگه زمان دیگه‌ای می‌خوای، بین ۱ تا ۷۲۰ دقیقه وارد کن یا «پایان همین آهنگ» رو بزن. برای لغو، دوباره روی شمارنده بزن و «خاموش کردن تایمر» رو انتخاب کن.
+- **نتیجه پیدا نشد؟** لینک مستقیم صفحه آهنگ رو امتحان کن. سایت‌های نیازمند ورود یا اجرای جاوااسکریپت ممکنه قابل بررسی نباشن. پیام VPN احتمال اختلال رو نشون می‌ده و دلیل قطعی فیلتر بودن نیست.
+- **دانلود متوقف شد؟** اینترنت، فضای خالی و گزینه وای‌فای رو بررسی کن و تلاش مجدد رو بزن. اگه سرور ادامه رو قبول نکنه، دریافت از اول شروع می‌شه. برای دریافت دوباره، سابقه دانلود تکمیل‌شده رو پاک کن.
+- **میکروفون جواب نمی‌ده؟** زبان فرمان و فعال بودن سرویس گفتار گوشی رو بررسی کن. برای گزارش مشکل، مدل گوشی، نسخه اندروید و مراحل خطا رو بدون اطلاعات خصوصی به [تلگرام مهدی](https://t.me/Mr_MehdiEslami) بفرست.
 
-<img src="docs/normal.png" width="29%" alt="پلیر عادی"> <img src="docs/car.png" width="29%" alt="حالت ماشین"> <img src="docs/timer.png" width="29%" alt="تایمر خواب">
+<a id="credit-fa"></a>
+## حقوق سازنده
 
-### انتخاب آهنگ و فرمان صوتی
-
-از خونه وارد پخش‌کننده شو. «از گوشی» فقط به فایل‌هایی دسترسی می‌ده که خودت انتخاب می‌کنی. حذف از فهرست، فایل اصلی رو پاک نمی‌کنه. برای پخش یک آهنگ، روی اسمش بزن و «فقط همین آهنگ رو پخش کن» رو انتخاب کن. صف پخش، تکرار، پخش تصادفی و تایمر خواب هم توی پلیر عادی در دسترسن.
-
-اگه به نصف یه آهنگ یا ۳۰ ثانیه از اون گوش بدی، هرکدوم زودتر برسه، یک بار پخش ثبت می‌شه. دفعه بعد آهنگ‌های پرشنونده بالاتر قرار می‌گیرن. اگه خودت آهنگی رو انتخاب کنی، صف با همون شروع می‌شه. این آمار روی گوشی می‌مونه و از تنظیمات می‌تونی پاکش کنی.
-
-قبل از حرکت حالت ماشین رو انتخاب کن. این حالت مخصوص صفحه گوشیه و به Android Auto وصل نمی‌شه. برای فرمان صوتی یک بار روی میکروفون بزن و یکی از دستورهای Play، Pause، Stop، Next یا Previous رو بگو. برای دستورهای «پخش»، «مکث»، «توقف»، «بعدی» و «قبلی»، توی تنظیمات زبان فرمان رو روی فارسی بذار. تشخیص صدا با سرویس گوشی انجام می‌شه و ممکنه صدا رو به سرور خودش بفرسته. نواچین همیشه گوش نمی‌ده. موقع رانندگی از کنترل‌های رسانه‌ای فرمان یا هندزفری سازگار استفاده کن و برای کار با صفحه در جای امن توقف کن.
-
-### پخش موسیقی و خروج
-
-دکمه پخش کنار آهنگ رو بزن تا قبل از دانلود گوش بدی. فایل‌هایی که گرفتی از بخش دانلودها بدون اینترنت پخش می‌شن. با لمس نوار پایین، پخش‌کننده باز می‌شه و می‌تونی آهنگ رو جلو ببری، به آهنگ بعدی بری یا پخش تصادفی و تکرار رو روشن کنی. پخش آنلاین از اتصال فعلی گوشی استفاده می‌کنه.
-
-اگه هنوز دانلود یا پخش داری، موقع خروج می‌تونی ادامه در پس‌زمینه رو انتخاب کنی. «خروج کامل» پخش رو قطع می‌کنه و دانلودها رو به حالت مکث می‌بره. برای دیدن کنترل‌های بیشتر اعلان دانلود رو باز کن.
-
-اگه نسخه قبلی به اشتباه پیغام کمبود فضا داده، بعد از به‌روزرسانی توی دانلودها «تلاش مجدد» رو بزن.
-
-**[گزارش مشکل در تلگرام · @Mr_MehdiEslami](https://t.me/Mr_MehdiEslami)**
-
-### سه راه برای شروع
-
-- **اسم خواننده رو می‌دونی؟** توی صفحه اصلی جستجو کن. نواچین توی وب، آرشیوهای صوتی و سایت‌های موسیقی دنبال فایل می‌گرده. فقط لینک‌هایی که موقع بررسی پاسخ صوتی معتبر دارن وارد نتایج تازه می‌شن.
-- **یه سایت خوب پیدا کردی؟** آدرسش رو توی «منابع» بذار یا از مرورگر برای نواچین بفرست. وقتی بررسی تموم شد، می‌تونی همون‌جا آهنگ‌ها رو بر اساس خواننده، دسته و آلبوم فیلتر کنی. با «ادامه» صفحه‌های باقی‌مونده رو بررسی کن.
-- **برای ماشین آهنگ جمع می‌کنی؟** از تنظیمات، شماره‌گذاری و پوشه‌بندی رو روشن کن. فایل‌ها توی Music/NavaChin ذخیره می‌شن. پوشه رو با فایل‌منیجر روی فلش کپی کن.
-
-برای انتخاب کیفیت روی اسم آهنگ بزن. برای انتخاب چندتا، آیکن کنار اسمشون رو لمس کن. اگه آهنگ تکراری باشه، دوباره توی صف نمی‌ره. اگه می‌خوای یه آهنگ دریافت‌شده رو دوباره بگیری، اول از بخش دانلودها سابقه موارد تکمیل‌شده رو پاک کن. فایل‌ها سر جاشون می‌مونن.
-
-### چند نکته درباره دانلود
-
-از تنظیمات می‌تونی زبان، تم، کیفیت و تعداد دانلودهای هم‌زمان رو عوض کنی. مجوز اعلان رو بده تا سرعت و وضعیت دانلود رو بیرون برنامه ببینی. وقتی سرور از ادامه دانلود پشتیبانی نکنه، فایل از اول گرفته می‌شه. برنامه تا پایان دانلود به فضای موقت نیاز داره. برای فایل‌هایی که حجمشون مشخص نیست، سقف دریافت ۴ گیگابایته.
-
-همه سایت‌ها ساختار یکسان ندارن. ممکنه آثاری که لینک مستقیم ندارن یا برای دیدنشون باید وارد حساب بشی پیدا نشن. خطای اتصال به‌تنهایی دلیل فیلتر بودن سایت نیست. فقط موسیقی‌ای رو بگیر که اجازه دانلودش رو داری.
+سازنده **مهدی اسلامی · mage.code** است. بازنشر نسخه رسمی یا استفاده از نام و هویت بصری نواچین بدون ذکر نام سازنده و برند ممنوعه. نسخه تغییر‌یافته رو به‌عنوان نسخه رسمی منتشر نکن. کد با [مجوز MIT](LICENSE) منتشر شده. در بازتوزیع کد، متن مجوز و حق نشر رو حفظ کن. فونت ایران‌سنس مجوز جدا داره. فقط سایت‌هایی رو بررسی کن که اجازه می‌دن و فقط آهنگ‌هایی رو بگیر که حق دانلودشون رو داری.
 
 </div>
 
 ## English
 
-**Free Android release 4.1.7 · Android 10 or later · Persian and English**
+**NavaChin 4.2.0** is a free, open-source music player and batch downloader for Android 10+. Play local files, search for music online or turn a public music page into an organized collection. No account or subscription required.
 
-Search for an artist, share a public music page from your browser or paste its HTTPS address. Tap the download icon on a track, or filter by artist, album or category and choose **Download all**. Tap a title to pick an available quality. The sliders in the header open settings. Choose English under Language and save.
+[Install](#install) · [Features](#features) · [Car and voice](#car-and-voice) · [Backup](#backup) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [Credits](#credits) · [Build](#build)
 
-<img src="docs/english.png" width="285" alt="English home screen">
+**New in 4.2.0** — a redesigned car dashboard, voice examples in the selected command language, a glass mini player with an animated fold, settings and site backups, and in-app privacy information.
 
-- Queue up to five simultaneous transfers. Pause, resume, prioritize, retry and play completed files. Android notifications show aggregate speed and progress.
-- Choose Wi-Fi only for new transfers, enable numbering and organize folders by artist, album or category. Copy Music/NavaChin to your USB drive using a file manager.
-- A scan covers 30–1,000 pages per pass. Use Continue for more. Search uses Bing RSS, Openverse, Internet Archive, BehMusics and up to five recently saved sites. Availability varies. Search results require a recognizable audio header. Links can expire. Dates, categories and duplicate detection depend on metadata.
-- Resume requires byte ranges and a server validator. Allow temporary storage for a second copy while saving. Streams without a known size are capped at 4 GiB. Keep Android System WebView current.
+### Install
 
-### Settings and permissions in 4.1.7
+1. [Download NavaChin.apk](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk) from the official release. The source archives are for developers.
+2. Open the APK. If prompted, allow installs for the browser or file manager you used. You can turn this off again after installation.
+3. Install updates over the existing official version. If Android reports a signature mismatch, keep your data intact, back up your settings and check the certificate below before proceeding.
 
-Open Settings from the top bar. The full-screen view groups appearance, audio, downloads, storage and privacy. Tap Save changes to apply preferences.
+### Features
 
-Permissions shows microphone and notification status. NavaChin explains each request before the Android prompt. Not now keeps playback and downloads available. Microphone permission is optional for the reactive waveform. The Android picker grants access to selected tracks only. Voice search and commands use the system speech service.
+| Goal | How to get started |
+| --- | --- |
+| Play local music | Open Player from Home and choose one or more files. You can also use Android’s **Open with → NavaChin** for audio content URIs. |
+| Search online | Enter an artist, song or album. New results rely on reachable audio links. Search coverage and metadata depend on the hosts. |
+| Collect a site | Paste a public HTTPS page, category or album URL into Sites or share it from a browser. Choose 30, 100, 300 or 1,000 pages per scan. Continue a scan if more pages are available. |
+| Download a collection | Search artists with the magnifier, filter by genre or album and tap a title for available qualities. Download one, select several or download the full filtered result across pages. |
+| Prepare a USB drive | Enable numbering and group files by genre, artist, album or custom folder. Copy `Music/NavaChin` to the drive using your file manager. |
 
-### Magnetic mini player in 4.1.6
+- **Library** supports favorites, newest-first sorting, searchable artists with track counts, albums and automatic categories such as pop, traditional and remix. Library and download lists show 40 rows per page. Long queues and artist lists render just the visible region and a buffer.
+- **Downloads** support duplicate checks, size estimates, speed, progress, pause, resume, retry, notifications, Wi-Fi-only transfers, 1–5 parallel downloads and preferred 128, 256 or 320 kbps where available.
+- **Playback** supports streaming, offline and background listening, embedded art in the player and notification where available, queue selection, single-track playback, shuffle and repeat. Both full-screen layouts and the mini player show elapsed time, duration and time left. Drag the waveform to seek when duration is known.
+- **Most played** ranks tracks on device. Half a track or 30 seconds, whichever comes first, counts as a play. A manually selected track always starts first.
+- **Sleep timer** offers presets, 1–720 custom minutes or the end of the current track. Timed playback fades over the final eight seconds. Tap the countdown to adjust or cancel it.
+- **Mini player** folds after five idle seconds of playback. Tap the progress ring to expand. Drag the title to dock at the top or bottom, or move the compact button to either edge. Each position is remembered. The fold respects reduced motion.
+- **Preferences** include Persian and English with localized digits, light, dark and system themes. On leaving Home, choose background operation or exit to stop playback and pause transfers.
+- **Direct MP4 audio** works with HTTPS paths ending in `.mp4`. Playback uses audio only. Saving temporarily downloads the entire video and extracts the first unencrypted AAC track as M4A without re-encoding. YouTube pages, live streams and protected video are unsupported.
 
-Drag the track title to dock the expanded bar at the top or just above navigation. Drag the compact button to snap it to the nearest side at your chosen height. Tap the button to expand it. Each layout remembers its position and stays within the screen after rotation. All five navigation tabs have their original icons again.
+### Car and voice
 
-### Audio from direct MP4 links in 4.1.4
+While parked, switch from Normal to Car without restarting playback. This is a phone dashboard. Use the Bluetooth button to open Android settings, pair your stereo, enable Media audio and select Bluetooth Audio on the receiver. The icon lights up when Bluetooth is the active output. Returning from Bluetooth to the phone speaker pauses playback. Compatible receivers can control playback and track selection. Fast-forward and rewind skip ten seconds. Cover art and metadata depend on the receiver. Pull over before interacting with the screen.
 
-Paste a direct HTTPS URL with a .mp4 path into Search or Sites. Play streams the audio without a video surface. Download transfers the whole file temporarily and exports the first unencrypted AAC audio track to M4A without re-encoding. The initial download estimate includes the video. Only save media you have permission to download.
+Choose the command language in **Settings → Playback & sound**. Tap the microphone, wait for the speech prompt and say one command. Tap again for another. Open **Guide** next to the car microphone for examples.
 
-YouTube pages, protected video and live streams are unsupported. Network failures can trigger a connection or VPN hint. A failed request alone does not establish that a site is blocked.
+| Say | Action |
+| --- | --- |
+| Play / Pause | Resume or pause in place |
+| Stop | Pause and return to the start |
+| Next / Previous | Change tracks |
+| Search for Adele | Search your library |
 
-### Large libraries in 4.1.3
+The mic in the player search field follows the app language. Say just an artist or title there, then select a match.
 
-The player, artist list and playback queue render a small window of rows. Large album collections are searchable. Library and download pages show 40 entries each. Selections persist across pages and Download all still includes the full filtered result. Queue preparation runs off the Android main thread.
+### Backup
 
-Run the 10,000-track UI regression check with Python and Playwright installed using `python scripts/large_library.py`. It uses local synthetic data and a Chromium browser. Set `CHROME` to an existing Chromium binary or install one with `playwright install chromium`.
+Save changes first. In **Settings → Backup**, choose a destination for a plain JSON file. It includes app and command languages, theme, scan and download preferences, numbering, grouping, custom subfolder and saved site URLs without query strings. Some links may need editing afterward. Store the file privately.
 
-### Car audio in 4.1.2
+Only open trusted backups. Review the number of additions before confirming. Preferences are replaced and sites merge up to 30 total. The base download path stays the same and existing files do not move. Audio, library entries, favorites, queue, history, grants and the reactive wave toggle are excluded.
 
-While parked, tap Bluetooth in either player layout and open Android Bluetooth settings. Pair your stereo, enable Media audio and select Bluetooth Audio on the stereo. The player displays the current output type during playback. Its Bluetooth button lights up when Android routes media over Bluetooth. The app does not scan for nearby devices.
+### Privacy
 
-Compatible receivers can control playback and track selection. Fast-forward and rewind commands skip ten seconds. Playback pauses when the detected route changes from Bluetooth to the phone speaker. Track metadata and artwork display depend on the receiver.
+- Library data, favorites, sites, search history, play counts and the queue stay on device. Clear searches and play counts separately in Settings. No ads or analytics SDK.
+- Online queries may reach Bing, Openverse, Internet Archive and up to six domains drawn from saved sites and BehMusics. Hosts see your IP address. Site scans request pages and audio samples. Streaming and downloads contact media hosts. Keep credentials and private URLs out of the app. Wi-Fi-only applies to new downloads, not discovery or streaming.
+- Notifications show playback and download activity. The optional audio-reactive wave uses the microphone permission to analyze the player’s output locally. No waveform samples are stored or uploaded. Without permission, the player uses a simple animation. Speech commands use the system provider on demand. It may send audio online. There is no continuous listening.
+- Android grants access to selected files. Removing an imported song releases access without deleting the original. Public downloads and exported backups survive uninstallation. NavaChin does not scan for nearby Bluetooth devices.
 
-### Voice search and artwork in 4.1.1
+### Troubleshooting
 
-Tap the microphone in the player search field and say an artist or song title. Search follows the app language and filters the current list. Select a match to start playback. You can also use a voice command like “Search for Mozart” with English commands enabled.
+- **No results** — try a direct track page. Login-only and JavaScript-rendered sites may be unavailable. A VPN hint indicates a possible connectivity problem and cannot confirm blocking.
+- **Download stalled** — check free space, connectivity and Wi-Fi-only mode, then retry. Hosts without resume support restart the transfer. Clear completed records to download again without deleting files.
+- **Voice unavailable** — check the command language and your Android speech provider. [Report an issue via Telegram](https://t.me/Mr_MehdiEslami) with your phone model, Android version and steps to reproduce. Omit private data.
 
-Embedded artwork appears on the sleeve, behind the controls and in Android media metadata. Notification presentation depends on the device. Local files use the Android metadata reader. Streams support JPEG and PNG in leading ID3 tags up to 2 MiB via an additional bounded request.
+### Credits
 
-### New in 4.1
-
-The translucent mini player folds into a corner after five idle seconds of playback. The ring shows progress. Tap it to restore the controls. Pausing or dragging the seek bar keeps it open. Display digits follow the app language.
-
-Choose **Open with → NavaChin** for an audio file shared by a file manager as an Android content URI. Clear another app’s default if necessary. Use the player’s file picker to keep tracks in your library.
-
-Turn on **Audio-reactive waveform** in Settings to use the current playback session’s amplitude. Android requires microphone permission for this optional effect. No audio samples are saved or uploaded. Without permission or device support, the seek bar uses a gentle animation. Reduced motion disables waveform animation.
-
-### Artist search and listening history
-
-Use the magnifier next to All artists. Search by name and see the track count for each artist. Open Player from Home to add individual files from Android’s system picker, filter offline music, or start a ranked queue. Removing an imported song releases the app’s access without deleting the original. Listening to half a track or 30 seconds, whichever comes first, counts as a play. Counts stay on your device and can be cleared in Settings. A manually selected track always plays first.
-
-### Full-screen player and sleep timer
-
-Switch between Normal and Car at the top without restarting playback. Car mode keeps large controls on one screen. Both layouts and the mini player show elapsed time, duration and time left. Drag the timeline to seek when the track duration is available.
-
-In Normal mode, tap **Sleep timer → 30 min** to listen for half an hour, even in the background. The button counts down. Volume fades over the final eight seconds and playback pauses. Choose a custom duration from 1 to 720 minutes or **End of this track**. Tap the countdown to change or cancel the timer.
-
-### Car mode and voice
-
-Select Car mode while parked. This is a simplified phone layout, not an Android Auto integration. Use compatible steering wheel or headset media controls while driving. Park safely before interacting with the screen. Tap the microphone for one command. Choose English or Persian in Settings. English commands include Play, Pause, Stop, Next and Previous. The system speech provider may use a network service. NavaChin does not continuously listen or record audio. Normal mode includes a single-track option, queue selection, shuffle, repeat and a sleep timer.
-
-### Player and exit
-
-Stream from a result or play a saved file offline in Downloads. Expand the mini player for previous, next, shuffle and repeat. Streaming uses the current connection. Choose background mode to keep your queue running, or Exit to pause transfers and stop playback. If an earlier download failed with a storage warning, tap Retry after updating.
-
-### Privacy and permissions · حریم خصوصی
-
-The library and download queue stay on device. Search terms go to the providers above. A site scan requests public pages and small audio samples. Wi-Fi only applies to transfers, not discovery. Never paste private URLs or credentials. Only scan sites that allow automated access and save recordings you have permission to download. No account or ads.
-
-<div dir="rtl">
-
-کتابخانه و صف روی گوشی ذخیره می‌شن. عبارت جستجو به بینگ، اوپن‌ورس، اینترنت آرشیو، به‌موزیک و حداکثر پنج سایت ذخیره‌شده می‌ره. بررسی لینک‌ها ممکنه از اینترنت سیم‌کارت استفاده کنه، حتی اگه دانلود رو فقط روی وای‌فای گذاشته باشی. لینک خصوصی یا رمزدار وارد نکن.
-
-</div>
+Developed by **[Mehdi Eslami](https://mehdieslami.ir) · [mage.code](https://instagram.com/mage.code)**. Do not redistribute the official build or use NavaChin branding without crediting Mehdi Eslami and mage.code. Do not present modified builds as official. The code remains under the [MIT license](LICENSE). Retain the copyright and license notices when redistributing it. Only scan sites that allow automated access and download recordings you have permission to save.
 
 ### Build
 
-Use JDK 17, Android SDK 35 and Gradle 8.9. Run `gradle :app:assembleDebug` at the project root. Debug builds use a separate signing identity and fall back to the device font. With your own license, put IRANSansX-Regular.ttf under app/src/main/assets before building. The distributed APK embeds the licensed font. The font is excluded from the MIT license. Keep signing keys private.
+Use JDK 17, Android SDK 35 and Gradle 8.9. Debug builds use a separate signing identity and fall back to the device font. The distributed APK embeds licensed IRANSansX, excluded from MIT. Supply your own licensed `app/src/main/assets/IRANSansX-Regular.ttf` if needed. Keep signing keys private.
 
-Check the signed file with `sha256sum -c SHA256SUMS` and `apksigner verify --print-certs NavaChin.apk`. Signing certificate SHA-256 is `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296`. The workflow builds from source and runs Android 14 startup, share, download integrity and playback checks before publishing the separately signed package.
+```sh
+gradle :app:assembleDebug
+sha256sum -c SHA256SUMS
+apksigner verify --print-certs NavaChin.apk
+```
 
-[MIT](LICENSE) · [Report an issue on Telegram · @Mr_MehdiEslami](https://t.me/Mr_MehdiEslami) · [Mehdi Eslami / مهدی اسلامی](https://mehdieslami.ir) · [@mage.code](https://instagram.com/mage.code)
+Official certificate SHA-256 — `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296`
 
-اگه نواچین به کارت اومد، با یه ستاره به پروژه بهم خبر بده. 💜
+For browser checks install Python Playwright and Chromium or set `CHROME` to a Chromium executable. Run `python scripts/backup_test.py`, `python scripts/settings_test.py`, `python scripts/navigation_test.py` and `python scripts/large_library.py`. The [Android workflow](https://github.com/MehdiEslami1221/NavaChin/actions/workflows/android.yml) builds from source and tests the separately signed package on Android 14 before publication.
+
+[GitHub](https://github.com/MehdiEslami1221/NavaChin) · [Website](https://mehdieslami.ir) · [Instagram](https://instagram.com/mage.code) · [Telegram](https://t.me/Mr_MehdiEslami)

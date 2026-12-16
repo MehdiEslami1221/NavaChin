@@ -1,0 +1,43 @@
+"""Exercise both guide languages and the JSON boundary without real user files."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
+    p = browser.new_page(viewport={'width': 360, 'height': 720})
+    p.set_default_timeout(3000)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.add_init_script("""window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',
+        shared:()=>'',stats:()=>'{}',backup:value=>window.payload=value}""")
+    p.goto((root/'app/src/main/assets/index.html').as_uri())
+    p.evaluate("sources=['https://example.org/music?secret=123'];opt.folder='Car';settings()")
+    for lang,phrase in [('en-US','Next'),('fa-IR','بعدی')]:
+        p.select_option('#voiceLang',lang)
+        p.click('[data-a=guide]')
+        assert phrase in p.inner_text('.phrases')
+        p.click('[data-a=later]')
+    p.click('[data-a=privacy]')
+    assert 'mage.code' in p.inner_text('#accessDialog')
+    p.click('[data-a=later]')
+    p.click('[data-a=exportPrefs]')
+    p.click('[data-a=allowAccess]')
+    assert 'secret' not in p.evaluate('payload')
+    p.evaluate("sources=['https://example.com/'];opt.folder='New'")
+    for invalid in ['{}','{"format":"wrong"}','bad json',p.evaluate("payload.replace('https:', 'javascript:')"),p.evaluate("payload.replace('Car','../other')")]:
+        p.evaluate('x=>backupResult(x)',invalid)
+        assert not p.is_visible('[data-a=allowAccess]')
+        p.click('[data-a=later]')
+    p.evaluate('backupResult(payload)')
+    p.click('[data-a=later]')
+    assert p.evaluate("opt.folder==='New'&&sources.length===1")
+    p.evaluate("backupResult(payload)")
+    p.click('[data-a=allowAccess]')
+    assert p.evaluate("opt.folder==='Car'&&sources.join(',')==='https://example.com/,https://example.org/music'")
+    p.reload()
+    assert p.evaluate("opt.folder==='Car'&&sources.length===2")
+    assert not errors,errors
+    print('Voice guide, privacy, sanitization, cancel, merge and reload passed')
+    browser.close()

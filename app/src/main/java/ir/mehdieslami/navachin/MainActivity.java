@@ -142,8 +142,44 @@ public class MainActivity extends Activity {
             runOnUiThread(()->callback("imported",count));
         });
     }
+    private static final int EXPORT=190, RESTORE=191, LIMIT=262144;
+    private String pendingBackup;
+    private void preferenceFile(Uri uri, String payload, boolean writing){
+        pool.execute(()->{
+            String result;
+            try{
+                if(!"content".equals(uri.getScheme()))throw new IOException();
+                if(writing){
+                    byte[] bytes=payload.getBytes("UTF-8");
+                    if(bytes.length>LIMIT)throw new IOException();
+                    try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                        out.write(bytes);
+                    }
+                    result="ok";
+                }else{
+                    try(InputStream in=getContentResolver().openInputStream(uri)){
+                        ByteArrayOutputStream out=new ByteArrayOutputStream();
+                        byte[] bytes=new byte[8192];
+                        for(int n;(n=in.read(bytes))!=-1;){
+                            if(out.size()+n>LIMIT)throw new IOException();
+                            out.write(bytes,0,n);
+                        }
+                        result=new JSONObject(out.toString("UTF-8")).toString();
+                    }
+                }
+            }catch(Exception e){result="error";}
+            final String answer=result;
+            runOnUiThread(()->callback("backupResult",answer));
+        });
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==EXPORT||code==RESTORE){
+            String payload=pendingBackup;
+            pendingBackup=null;
+            if(status==RESULT_OK&&data!=null)preferenceFile(data.getData(),payload,code==EXPORT);
+            return;
+        }
         if(code==PICK_AUDIO&&status==RESULT_OK&&data!=null)importFiles(data);
         if(code==VOICE){
             java.util.ArrayList<String> words=data==null?null:data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
@@ -239,6 +275,17 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void bluetoothSettings(){
             launch(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+        }
+        @JavascriptInterface public void backup(String payload){
+            runOnUiThread(()->{
+                boolean writing=!payload.isEmpty();
+                Intent i=new Intent(writing?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+                if(writing)i.putExtra(Intent.EXTRA_TITLE,"NavaChin-settings.json");
+                pendingBackup=payload;
+                try{startActivityForResult(i,writing?EXPORT:RESTORE);}
+                catch(Exception e){pendingBackup=null;callback("backupResult","error");}
+            });
         }
         @JavascriptInterface public void pick(){
             runOnUiThread(()->{

@@ -111,7 +111,7 @@ function home(){
  ${row('go','down',L('صف دانلود','Downloads'),num(active)+L(' در جریان',' in progress')+'  ·  '+num(jobs.filter(j=>j.state==='done').length)+L(' دریافت‌شده',' saved'),3)}
  ${row('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))}
  ${historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():''}
- <footer>${btn('about','mage.code  ·  NavaChin 4.1.7','text')}</footer>`
+ <footer>${btn('about','mage.code  ·  NavaChin 4.2.0','text')}</footer>`
 }
 function recent(){return '<div class="chips">'+historyList.map((t,i)=>btn('history',esc(t),'',i)).join('')+'</div>'}
 function search(){
@@ -327,13 +327,14 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 4.1.7</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 4.2.0</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
  setting('theme','palette',L('ظاهر برنامه','Theme'),[['system',L('مثل گوشی','System')],['dark',L('تیره','Dark')],['light',L('روشن','Light')]],opt.theme))}
  ${section(L('پخش و صدا','Playback & sound'),
  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
+ prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))+
  check('reactAudio','wave',L('موج هماهنگ با موسیقی','Audio-reactive wave'),reactAudio,L('حرکت نوار با صدای آهنگ','Animate to the music')),'aqua')}
  ${section(L('دسترسی‌ها','Permissions'),
  prefLink('permission','bell',L('اعلان‌ها','Notifications'),'alerts')+prefLink('permission','mic',L('میکروفون','Microphone'),'mic')+
@@ -347,7 +348,8 @@ function settings(){
  check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)+
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
  '<div class="folderField">'+field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
- ${section(L('حریم خصوصی','Privacy'),prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقه جستجو','Clear search history')),'rose')}
+ ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('ذخیره تنظیمات و منابع','Export settings & sites'))+prefLink('restorePrefs','folder',L('بازیابی از فایل','Restore from file')))}
+ ${section(L('حریم خصوصی','Privacy'),prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقه جستجو','Clear search history')),'rose')}
  ${section(L('پشتیبانی','Support'),prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
  </div></div>
  <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
@@ -369,7 +371,7 @@ function about(){
  })
 }
 function aboutBody(show){
- show('NavaChin 4.1.7',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ show('NavaChin 4.2.0',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -509,6 +511,11 @@ document.addEventListener('click',e=>{
  case 'bluetooth':outputPanel();break;
  case 'pair':Nava.bluetoothSettings();break;
  case 'voiceSearch':explainOnce('speech',()=>{searchVoice=true;Nava.findSong(en?'en-US':'fa-IR')});break;
+ case 'guide':voiceGuide();break;
+ case 'privacy':privacyPanel();break;
+ case 'exportPrefs':archivePrefs();break;
+ case 'restorePrefs':explain('folder',L('انتخاب پشتیبان','Choose backup'),L('فایل JSON نواچین رو انتخاب کن. قبل از تغییر تنظیمات ازت تأیید می‌گیریم.','Select a NavaChin JSON file. Review before applying.'),L('انتخاب فایل','Choose file'),()=>Nava.backup(''));break;
+ case 'tryVoice':closeAccess();
  case 'voice':explainOnce('speech',()=>{searchVoice=false;Nava.listen(voiceLang)});break;
  case 'timer':openTimer();break;
  case 'setTimer':{
@@ -531,6 +538,7 @@ document.addEventListener('click',e=>{
  case 'profile':settings();break;
  case 'about':about();break;
  case 'save':
+  if(!validFolder($('#folder').value.trim())){explain('folder',L('نام پوشه معتبر نیست','Invalid folder name'),L('یک نام ساده تا ۱۲۸ حرف وارد کن، بدون علامت مسیر.','Choose a single folder name, up to 128 characters.'),L('باشه','OK'),()=>$('#folder').focus());break}
   voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);
   for(const k of ['theme','quality','group','folder'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered'])opt[k]=$('#'+k).checked;
@@ -610,7 +618,7 @@ Object.assign(paths,{
  artist:'M8 6a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2',
  chevron:'M6 9l6 6 6-6',plus:'M4 12h16M12 4v16'
 });
-let car=get('car',false),voiceLang=get('voiceLang','en-US'),artistRows=[],shelf=[],shelfMode='all';
+let car=get('car',false),voiceLang=get('voiceLang',en?'en-US':'fa-IR'),artistRows=[],shelf=[],shelfMode='all';
 const historyStats=()=>JSON.parse(Nava.stats?Nava.stats():'{}');
 function artistButton(artists){
  if(!artists.length)return '';
@@ -715,9 +723,9 @@ function voiceResult(raw){
  if(query!==raw&&query){shelfMode='all';musicShelf();$('#shelfSearch').value=digits(query);showShelf();return}
 
  const cmd=commandFor(raw);
- if(cmd){Nava.music(cmd,'');return}
+ if(cmd){if($('.speak small'))$('.speak small').textContent=raw;Nava.music(cmd,'');return}
  const msg=raw==='#missing'?L('سرویس تشخیص گفتار روی این گوشی در دسترس نیست.','Speech recognition is unavailable.'):L('دستور رو متوجه نشدم.','Command not recognized.');
- if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
+ if($('.speak small'))$('.speak small').textContent=msg;else if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
 }
 function playerExtras(){
  const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
@@ -835,7 +843,7 @@ function showPlayer(){
  ${musicBtn('next','next',L('بعدی','Next'))}
  ${car?'':musicBtn('repeat','repeat',L('تکرار آهنگ','Repeat track'))}
  </div>`;
- const tools=car?btn('voice',icon('mic')+L('فرمان صوتی','Voice command'),'voiceKey'):
+ const tools=car?voicePanel():
  `<div class="playerTools">
  ${btn('timer',icon('clock')+'<span id="sleepLabel"></span>','timerKey')}
  ${mini('voice','mic',L('فرمان صوتی','Voice command'))}
@@ -847,7 +855,7 @@ function showPlayer(){
  ${mini('close','chevron',L('کوچک کردن','Minimize'))}${mode}
  ${mini('bluetooth','bluetooth',L('صدای ماشین','Car audio'))}</div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
- ${car?'':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
+ ${car?'<div class="roadArt" aria-hidden="true"><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
  <div class="trackInfo"><h2 id="songtitle" dir="auto"></h2><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small></section>`;
@@ -913,7 +921,7 @@ function paint(changed){
  $('.playOrder').textContent=now.count?(now.index+1)+' / '+now.count:'';
  body.classList.toggle('spinning',!!now.playing);
  body.querySelector('[data-v=toggle]').innerHTML=icon(now.playing?'pause':'play');
- if(car){$('.voiceHint').textContent=voiceLang==='fa-IR'?'پخش · توقف · بعدی · قبلی':'Play  ·  Stop  ·  Next  ·  Previous';return}
+ if(car)return;
  for(const name of ['shuffle','repeat']){
   const b=body.querySelector('[data-v='+name+']');b.classList.toggle('active',!!now[name]);b.setAttribute('aria-pressed',String(!!now[name]))
  }
@@ -1017,17 +1025,16 @@ function placeDock(){
 }
 function expandDock(){
  clearTimeout(foldId);
- document.body.classList.remove('folded');
- placeDock();
+ switchDock(false);
  if(now.playing&&!holding&&!dialog.open&&!document.hidden)foldId=setTimeout(()=>{
   if(now.playing&&!holding&&!dialog.open&&!dockPanel.querySelector(':focus-visible')){
-   document.body.classList.add('folded');placeDock()
+   switchDock(true)
   }
  },5000)
 }
 dockPanel.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0)return;
- holding=true;clearTimeout(foldId);suppressTap=false;
+ glide?.cancel();holding=true;clearTimeout(foldId);suppressTap=false;
  const grip=e.target.closest('.bubble,[data-a=fullPlayer]');
  if(!grip)return;
  const rect=dockPanel.getBoundingClientRect();
@@ -1057,7 +1064,8 @@ function finishDock(e){
  if(moved){
   const from=dockPanel.getBoundingClientRect();
   magnet(mode);placeDock();
-  const to=dockPanel.getBoundingClientRect();
+  glide?.cancel();
+ const to=dockPanel.getBoundingClientRect();
   if(!reduced.matches){
    const dx=from.left-to.left,dy=from.top-to.top;
    const distance=Math.hypot(dx,dy);
@@ -1125,3 +1133,86 @@ document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pagehide',persist);
 
 new ResizeObserver(()=>document.documentElement.style.setProperty('--navHeight',$('nav').offsetHeight+'px')).observe($('nav'));
+
+function detailsPanel(title,body){
+ accessDialog.innerHTML=`<h2 id="accessHeading">${title}</h2>${body}${btn('later',L('برگشت','Back'),'wide')}`;
+ accessDialog.showModal();accessDialog.scrollTop=0;lockPage()
+}
+function voicePanel(){
+ const fa=voiceLang==='fa-IR';
+ return `<div class="voiceKey">
+ ${btn('voice',icon('mic')+`<span>${L('لمس کن و بگو','Tap and say')}<small dir="auto" aria-live="polite">${fa?'«آهنگ بعدی»':'“Next track”'}</small></span>`,'speak','',L('فرمان صوتی','Voice command'))}
+ ${btn('guide',icon('info')+L('راهنما','Guide'),'guideKey')}</div>`
+}
+function voiceGuide(){
+ const fa=($('#voiceLang')?.value||voiceLang)==='fa-IR';
+ const examples=fa?['پخش کن','مکث','توقف','بعدی','قبلی','جستجو کن داریوش']:['Play','Pause','Stop','Next','Previous','Search for Adele'];
+ const meanings=en?['Play / resume','Pause here','Back to start','Next track','Previous track','Search library']:['پخش یا ادامه','مکث در همین نقطه','توقف و برگشت به اول','آهنگ بعدی','آهنگ قبلی','جست‌وجو در آهنگ‌ها'];
+ detailsPanel(L('با صدا کنترل کن','Voice controls'),`<p>${L('میکروفون رو بزن، منتظر نشانهٔ شنیدن بمون و یکی از این جمله‌ها رو بگو. برای هر فرمان دوباره میکروفون رو بزن.','Tap the mic, wait for the listening prompt and say one phrase. Tap again for each command.')}</p>
+ <div class="phrases">${examples.map((x,i)=>`<div><bdi>${x}</bdi>${meanings[i]}</div>`).join('')}</div>
+ <p>${L('زبان فرمان‌ها رو از تنظیمات، بخش «پخش و صدا» انتخاب کن. سرویس گفتار گوشی ممکنه صدات رو برای پردازش آنلاین بفرسته. راهنما رو وقتی ماشین پارکه بخون.','Set the command language in Settings → Playback & sound. Your speech provider may process audio online. Read this guide while parked.')}</p>`+
+ (dialog.classList.contains('screen')?btn('tryVoice',icon('mic')+L('امتحان کن','Try a command'),'primary wide'):''))
+}
+function privacyPanel(){
+ const items=en?[
+ ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
+ ['Online services','Search terms and your IP can reach search providers and saved sites. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
+ ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. The optional wave reads player output locally. The system picker grants access to selected files. Backups are plain JSON.'],
+ ['Credits & brand','Keep the MIT copyright and license in distributed copies. Do not publish the official NavaChin app or reuse its branding without crediting Mehdi Eslami / mage.code. Do not present forks as official.']
+ ]:[
+ ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقه جست‌وجو و آمار پخش رو جداگانه از تنظیمات پاک کن. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
+ ['ارتباط با اینترنت','موقع جست‌وجو، عبارت جست‌وجو و آدرس اینترنتی تو ممکنه به موتور جست‌وجو و سایت‌های ذخیره‌شده برسه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
+ ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. موج صدا خروجی پلیر رو روی گوشی تحلیل می‌کنه. دسترسی فایل‌ها با انتخاب خودته. فایل پشتیبان رمزگذاری نمی‌شه.'],
+ ['نام سازنده و برند','در نسخه‌های توزیع‌شده، متن مجوز MIT و حق نشر رو حفظ کن. بازنشر نسخه رسمی یا استفاده از هویت بصری نواچین بدون ذکر مهدی اسلامی و mage.code ممنوعه. نسخه تغییر‌یافته رو رسمی معرفی نکن.']];
+ detailsPanel(L('حریم خصوصی و حقوق سازنده','Privacy & credits'),items.map(([t,s])=>`<article><b>${t}</b><p>${s}</p></article>`).join(''))
+}
+function switchDock(next){
+ const animate=next!==folded()&&!dockPanel.hidden&&!dialog.open&&!reduced.matches;
+ const from=animate&&dockPanel.getBoundingClientRect();
+ document.body.classList.toggle('folded',next);placeDock();
+ if(!from||!from.width)return;
+ glide?.cancel();
+ const to=dockPanel.getBoundingClientRect();
+ if(!to.width)return;
+ const x=from.left-to.left+(from.width-to.width)/2,y=from.top-to.top+(from.height-to.height)/2;
+ for(const child of dockPanel.children)if(child.offsetWidth)child.animate([{opacity:0},{opacity:0,offset:.46},{opacity:1}],{duration:320});
+ glide=dockPanel.animate([{transform:`translate(${x}px,${y}px) scale(${from.width/to.width},${from.height/to.height})`,opacity:.88,borderRadius:'26px'},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'})
+}
+function backupSites(list){
+ return [...new Set(list.map(s=>{
+  if(typeof s!=='string'||!cleanURL(s))throw Error();
+  return cleanURL(s).split('?')[0]
+ }))]
+}
+function archivePrefs(){
+ explain('folder',L('ذخیره پشتیبان','Export backup'),L('تنظیمات ذخیره‌شده، نام پوشه و آدرس سایت‌ها بدون پارامترهای بعد از علامت سؤال، در فایل JSON بدون رمز ذخیره می‌شن. فایل رو خصوصی نگه دار. آهنگ، مجوز و سابقه پخش داخلش نیست.','Saved settings, folder name and site URLs without query strings go into a plain JSON file. Keep it private. No music, permissions or listening history.'),L('انتخاب محل ذخیره','Choose destination'),()=>{
+  Nava.backup(JSON.stringify({format:'NavaChin/1',opt,en,voiceLang,sites:backupSites(sources)}))
+ })
+}
+function backupResult(raw){
+ const notify=t=>detailsPanel(t,'');
+ if(raw==='ok')return notify(L('پشتیبان ذخیره شد','Backup saved'));
+ try{
+  const b=JSON.parse(raw),values={};
+  if(b.format!=='NavaChin/1'||typeof b.en!=='boolean'||!['fa-IR','en-US'].includes(b.voiceLang)||!Array.isArray(b.sites)||b.sites.length>30)throw Error();
+  for(const [k,allowed] of Object.entries({theme:['system','dark','light'],group:['cat','artist','album'],parallel:[1,2,3,4,5],quality:['128','256','320'],depth:[30,100,300,1000],numbered:[true,false],wifi:[true,false]})){
+   if(!allowed.includes(b.opt[k]))throw Error();
+   values[k]=b.opt[k]
+  }
+  if(!validFolder(b.opt.folder))throw Error();
+  values.folder=b.opt.folder;
+  const sites=backupSites(b.sites);
+  const merged=[...new Set([...sources,...sites])].slice(0,30);
+  const n=merged.length-sources.length;
+  explain('folder',L('برگردوندن تنظیمات','Restore preferences'),L(`فقط فایل مطمئن رو تأیید کن. تنظیمات و زبان فعلی جایگزین می‌شن. از ${sites.length} منبع، ${n} مورد تازه جا می‌گیره. جست‌وجوهای بعدی به این سایت‌ها هم فرستاده می‌شن. فایل‌های قبلی جابه‌جا نمی‌شن.`,`Only restore trusted files. Replace preferences and language, adding ${n} of ${sites.length} sources. Sites may receive future searches. Existing files stay in place.`),L('بازیابی','Restore'),()=>{
+   const entries={options:values,voiceLang:b.voiceLang,en:b.en,sources:merged};
+   const old=Object.keys(entries).map(k=>[k,localStorage.getItem(k)]);
+   try{for(const [k,v] of Object.entries(entries))localStorage.setItem(k,JSON.stringify(v))}
+   catch{for(const [k,v] of old)v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return notify(L('فضای کافی نیست','Storage full'))}
+   Object.assign(opt,values);voiceLang=b.voiceLang;en=b.en;sources=merged;
+   dialog.close();reset();draw();translateNumbers(document.body);toast(L('تنظیمات برگشت','Settings restored'))
+  })
+ }catch{notify(L('فایل نامعتبره یا دسترسی بهش ممکن نیست','Invalid or inaccessible backup'))}
+}
+
+function validFolder(name){return !(typeof name!=='string'||name.length>128||/[\\/<>\x00-\x1f]/.test(name)||/^\.\.?$/.test(name))}
