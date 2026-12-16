@@ -33,11 +33,16 @@ def tap(label, tries=6):
         nodes = list(ET.fromstring(xml).iter('node'))
         navtop = min([int(re.findall(r'\d+',n.get('bounds'))[1]) for n in nodes
                       if n.get('text') == 'خانه' and len(re.findall(r'\d+',n.get('bounds')))==4] or [9999])
+        if label == 'موج هماهنگ با موسیقی':
+            nodes.sort(key=lambda n: n.get('checkable')!='true')
         for node in nodes:
             if label in (node.get('text'),node.get('content-desc')):
                 x,y,r,b = map(int,re.findall(r'\d+',node.get('bounds')))
                 if r<=x or b<=y:
                     continue
+                if label == 'موج هماهنگ با موسیقی' and b > 1020:
+                    shell('input','swipe','220','820','220','520','420')
+                    break
                 if label in ('دانلود','پخش') and b > navtop-48:
                     print('Scroll above bottom navigation:', label, node.get('bounds'), navtop, flush=True)
                     shell('input','swipe','160',str(navtop-90),'160','150','420')
@@ -63,6 +68,11 @@ def confirm_playback():
 
 
 try:
+    # Keep the switch above the sticky save bar on the CI emulator.
+    if shell('getprop','ro.kernel.qemu').strip()=='1' or shell('getprop','ro.boot.qemu').strip()=='1':
+        shell('wm','size','540x1200')
+        shell('wm','density','200')
+        time.sleep(2)
     shell('pm','grant',package,'android.permission.POST_NOTIFICATIONS')
     shell('am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',url,'-n',package+'/.MainActivity')
     tap('تنظیمات')
