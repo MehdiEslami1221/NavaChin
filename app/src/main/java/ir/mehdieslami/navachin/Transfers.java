@@ -103,6 +103,60 @@ public final class Transfers extends Service {
         persist();
         return n;
     }
+    // Work on a snapshot of exact IDs. Never put a large selection in an Intent.
+    static int manage(Context context,String op,String json)throws Exception{
+        if(!op.matches("pause|resume|retry|remove|front"))throw new IllegalArgumentException();
+        JSONObject request=new JSONObject(json);
+        HashSet<String> ids=new HashSet<>(),keep=new HashSet<>();
+        JSONArray selected=request.getJSONArray("ids"),saved=request.getJSONArray("keep");
+        for(int i=0;i<selected.length();i++)ids.add(selected.getString(i));
+        for(int i=0;i<saved.length();i++)keep.add(saved.getString(i));
+        if(ids.isEmpty())return 0;
+        ArrayList<Job> deleted=new ArrayList<>(),first=new ArrayList<>();
+        int count=0;
+        synchronized(Transfers.class){
+            load(context);
+            SharedPreferences.Editor library=context.getSharedPreferences("pickedAudio",MODE_PRIVATE).edit();
+            for(Job j:jobs){
+                String id=j.get("id");
+                if(!ids.contains(id)||j.committing)continue;
+                String state=j.state();
+                if(op.equals("remove")){
+                    if("done".equals(state)&&keep.contains(id)&&!j.get("uri").isEmpty()){
+                        String localId="file:"+UUID.nameUUIDFromBytes(j.get("uri").getBytes("UTF-8"));
+                        JSONObject track=new JSONObject().put("id",localId).put("key",j.get("key"))
+                            .put("title",j.get("title")).put("uri",j.get("uri"));
+                        library.putString(localId,track.toString());
+                    }
+                    if(state.equals("running"))j.command="cancel";
+                    deleted.add(j);
+                }else if(op.equals("front")&&state.equals("waiting")){
+                    first.add(j);
+                }else if(op.equals("pause")&&state.equals("waiting")){
+                    j.set("state","paused");
+                }else if(op.equals("pause")&&state.equals("running")&&!j.command.equals("cancel")&&!j.pausing()){
+                    j.command="pause";
+                }else if(op.equals("resume")&&j.pausing()){
+                    j.command="restart";
+                }else if((op.equals("resume")&&state.equals("paused"))||(op.equals("retry")&&state.equals("failed"))){
+                    j.set("state","waiting");j.set("error","");j.set("tries",0);
+                }else continue;
+                count++;
+            }
+            if(!deleted.isEmpty()||!first.isEmpty()){
+                library.apply();
+                HashSet<Job> moving=new HashSet<>(deleted);
+                moving.addAll(first);
+                jobs.removeAll(moving);
+                jobs.addAll(0,first);
+                structure=++revision;
+            }
+            if(count>0)persist();
+        }
+        // Only private partial files. MediaStore audio is never removed.
+        for(Job j:deleted)j.file(context).delete();
+        return count;
+    }
     static synchronized String uri(Context c,String id){
         load(c);
         for(Job j:jobs)if(j.get("id").equals(id))return j.get("uri");
@@ -160,32 +214,41 @@ public final class Transfers extends Service {
     }
     private String tr(String fa,String en){return english?en:fa;}
     private Notification notice(boolean end,long speed){
-        int pending=0,active=0;
+        int pending=0,active=0;boolean known=true;
         long total=0,got=0;
         String title="";
         synchronized(Transfers.class){
             for(Job j:jobs){
-                if(j.state().equals("running")){
+                if(j.state().equals("running")&&!j.pausing()){
+                    if(j.total<=0)known=false;
                     if(active++==0)title=j.get("title");
                     total+=Math.max(0,j.total);got+=j.bytes;
                 }else if(j.state().equals("waiting"))pending++;
             }
         }
-        String text=end?completed+tr(" دریافت شد"," saved")+"  •  "+failed+tr(" ناموفق"," failed"):
-            active+tr(" فعال"," active")+"  ·  "+pending+tr(" در صف"," waiting")+"  ·  "+String.format(Locale.US,"%.1f MB/s",speed/1048576.0);
+        int percent=known&&total>0?(int)Math.min(100,got*100/total):-1;
+        String rate=speed>=1048576?String.format(Locale.US,"%.1f MB/s",speed/1048576.0):(speed/1024)+" KB/s";
+        String headline=end?(failed==0?tr("دانلود کامل شد","Download complete"):tr("گزارش دانلودها","Download report")):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title;
+        String saved=completed+tr(" آهنگ ذخیره شد"," track"+(completed==1?"":"s")+" saved");
+        String errors=failed+tr(" دانلود ناموفق"," failed");
+        String text=end?(failed==0?saved:completed==0?errors:saved+"   ·   "+errors):
+            active+tr(" فعال"," active")+"  ·  "+pending+tr(" در صف"," queued")+"  ·  "+rate+(percent<0?"":"  ·  "+percent+"%");
         int flags=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("queue"),flags);
         Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
-            .setContentTitle(end?tr("پایان دانلودها","Downloads finished"):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):Exit.digits(title,english))
+            .setContentTitle(Exit.digits(headline,english))
             .setContentText(Exit.digits(text,english)).setColor(0xFF775AF9).setOnlyAlertOnce(true).setOngoing(!end)
-            .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(end)
-            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo));
-        if(!end){
-            b.setProgress(100,total>0?(int)Math.min(100,got*100/total):0,total==0);
+            .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(end);
+        if(end){
+            b.setCustomContentView(Exit.compact(this,headline,text,-2,english));
+            if(completed>0&&failed>0)b.setStyle(new Notification.InboxStyle()
+                .addLine(Exit.digits(saved,english)).addLine(Exit.digits(errors,english)));
+        }else{
+            b.setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(Exit.compact(this,headline,text,percent,english));
+            b.setProgress(100,Math.max(0,percent),percent<0);
             PendingIntent pause=PendingIntent.getForegroundService(this,1,new Intent(this,Transfers.class).setAction("pause"),flags);
-            b.setStyle(new Notification.DecoratedCustomViewStyle());
-            b.setCustomBigContentView(Exit.expanded(this,title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title,
-                String.format(Locale.US,"%.1f MB/s",speed/1048576.0),total>0?(int)Math.min(100,got*100/total):-1,english,pause));
+            b.setCustomBigContentView(Exit.expanded(this,headline,text,percent,english,pause));
         }
         return b.build();
     }

@@ -10,6 +10,8 @@
  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
  <queries><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries>
+ <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+ <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
  <application android:allowBackup="false" android:label="NavaChin" android:icon="@mipmap/icon" android:theme="@style/Nava" android:usesCleartextTraffic="false" android:supportsRtl="true">
   <service android:name=".Transfers" android:exported="false" android:foregroundServiceType="dataSync"/>
   <service android:name=".Player" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
@@ -23,5 +25,17 @@
     <data android:scheme="content" android:mimeType="audio/*"/>
    </intent-filter>
   </activity>
+  <receiver android:name=".Widgets$Voice" android:label="NavaChin · Voice" android:exported="false">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_voice"/>
+  </receiver>
+  <receiver android:name=".Widgets$Deck" android:label="NavaChin · Player" android:exported="false">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_deck"/>
+  </receiver>
+  <receiver android:name=".Widgets$Lists" android:label="NavaChin · Playlists" android:exported="false">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lists"/>
+  </receiver>
  </application>
 </manifest>

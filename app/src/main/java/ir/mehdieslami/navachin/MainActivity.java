@@ -28,6 +28,8 @@ public class MainActivity extends Activity {
         web=new WebView(this);
         web.setBackgroundColor(0xff060b1b);
         WebSettings s=web.getSettings();
+        s.setSupportZoom(false);s.setBuiltInZoomControls(false);s.setDisplayZoomControls(false);
+        s.setUseWideViewPort(false);s.setLoadWithOverviewMode(false);web.setHorizontalScrollBarEnabled(false);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
@@ -48,9 +50,9 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index.html|app.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                    if(name.matches("index.html|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
-                        return new WebResourceResponse(mime,"UTF-8",getAssets().open(name));
+                        return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
                 }
                 return new WebResourceResponse("text/plain","UTF-8",null);
@@ -81,6 +83,7 @@ public class MainActivity extends Activity {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(16000);
             c.setReadTimeout(14000);
+            if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
             c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){
@@ -114,6 +117,39 @@ public class MainActivity extends Activity {
     private static final String FILES="pickedAudio";
     private void callback(String fn,String arg){
         if(!isDestroyed())web.evaluateJavascript(fn+"("+JSONObject.quote(arg)+")",null);
+    }
+    private static String audioPermission(){
+        return Build.VERSION.SDK_INT>=33?"android.permission.READ_MEDIA_AUDIO":"android.permission.READ_EXTERNAL_STORAGE";
+    }
+    private final java.util.concurrent.atomic.AtomicInteger scanId=new java.util.concurrent.atomic.AtomicInteger();
+    private volatile java.util.Map<String,JSONObject> scanned=java.util.Collections.emptyMap();
+    private void scanMusic(int seq){
+        java.util.Map<String,JSONObject> items=new java.util.LinkedHashMap<>();
+        Uri base=android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        String[] columns={"_id","title","artist","album","duration","_size","_display_name","relative_path","date_added","mime_type"};
+        try(Cursor c=getContentResolver().query(base,columns,"is_music != 0",null,"title COLLATE NOCASE")){
+            if(c==null)throw new IOException();
+            JSONArray page=new JSONArray();
+            while(c.moveToNext()){
+                if(seq!=scanId.get()||Thread.currentThread().isInterrupted())return;
+                Uri uri=ContentUris.withAppendedId(base,c.getLong(0));
+                String key="file:"+java.util.UUID.nameUUIDFromBytes(uri.toString().getBytes("UTF-8"));
+                JSONObject item=new JSONObject().put("key",key).put("title",c.isNull(1)?c.getString(6):c.getString(1))
+                    .put("filename",c.getString(6)).put("folder",c.getString(7)).put("added",c.getLong(8)).put("mime",c.getString(9))
+                    .put("duration",c.getLong(4)).put("size",c.getLong(5));
+                for(int i=2;i<=3;i++)if(!c.isNull(i)&&!"<unknown>".equals(c.getString(i)))item.put(columns[i],c.getString(i));
+                items.put(key,new JSONObject(item.toString()).put("uri",uri.toString()));
+                page.put(item);
+                if(page.length()==200){sendPage(seq,page,false);page=new JSONArray();}
+            }
+            if(seq!=scanId.get())return;
+            scanned=items;
+            sendPage(seq,page,true);
+        }catch(Exception e){if(seq==scanId.get())runOnUiThread(()->{if(seq==scanId.get())callback("phonePage","error");});}
+    }
+    private void sendPage(int seq,JSONArray page,boolean last){
+        String data="["+last+","+page.toString()+"]";
+        runOnUiThread(()->{if(seq==scanId.get())callback("phonePage",data);});
     }
     private void importFiles(Intent data){
         java.util.ArrayList<Uri> uris=new java.util.ArrayList<>();
@@ -193,13 +229,14 @@ public class MainActivity extends Activity {
     private final Meter meter=new Meter();
     private volatile boolean visible;
     @Override protected void onResume(){super.onResume();visible=true;
+        applyScreenPreference();
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
     }
-    @Override protected void onPause(){visible=false;meter.close();super.onPause();}
+    @Override protected void onPause(){checkOnReturn=true;visible=false;web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
-        if(code==41||code==7){
-            String key=code==41?"mic":"alerts";
+        if(code==41||code==7||code==42){
+            String key=code==42?"audio":code==41?"mic":"alerts";
             boolean granted=results.length>0&&results[0]==0;
             boolean blocked=!granted&&names.length>0&&!shouldShowRequestPermissionRationale(names[0]);
             getSharedPreferences("access",MODE_PRIVATE).edit().putBoolean(key,blocked).apply();
@@ -232,9 +269,88 @@ public class MainActivity extends Activity {
             });
         });
     }
+    private boolean keepPlayingScreen;
+    private void applyScreenPreference(){
+        boolean playing=false;
+        if(visible && keepPlayingScreen){
+            try{playing=new JSONObject(Player.snapshot).optBoolean("playing");}
+            catch(Exception ignored){}
+        }
+        if(web!=null)web.setKeepScreenOn(playing);
+    }
+
+    // Foreground, one-shot reads only. Never resolve a clipboard URI through a content provider.
+    private boolean checkOnReturn;
+    private long offeredClip=-1;
+    private int untimedLinkHash;
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        if(focused&&visible&&checkOnReturn&&web!=null){
+            checkOnReturn=false;
+            web.evaluateJavascript("window.suggestSite && suggestSite()",null);
+        }
+    }
+    private static boolean sensitive(ClipDescription d){
+        return d!=null&&d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false);
+    }
+    private static final java.util.regex.Pattern WEB_LINK=java.util.regex.Pattern.compile(
+        "(?i)(?<![\\w@])https?://[^\\s<>\"\\p{Z}]+");
+    private static String firstLink(ClipData data){
+        if(data==null||data.getItemCount()==0||sensitive(data.getDescription()))return "";
+        ClipData.Item item=data.getItemAt(0);
+        CharSequence plain=item.getText();
+        if(plain==null&&item.getUri()!=null)plain=item.getUri().toString();
+        if(plain==null||plain.length()>8192)return "";
+        String text=plain.toString().trim();
+        java.util.regex.Matcher m=WEB_LINK.matcher(text);
+        if(m.find()){
+            String value=m.group();
+            if(value.length()!=text.length()){
+                value=value.replaceFirst("[،؛»”.,!]+$","");
+                if(value.endsWith(")")&&!value.contains("("))value=value.substring(0,value.length()-1);
+            }
+            return value;
+        }
+        // Also allow a bare host copied from the address bar.
+        if(text.length()<=3000&&text.matches("(?iu)(?:[\\p{L}\\p{N}-]+\\.)+[\\p{L}]{2,63}(?:[/?#]\\S*)?"))
+            return "https://"+text;
+        return "";
+    }
+    private void readSiteClip(int ticket,boolean manual){
+        if(!visible||!hasWindowFocus()||isDestroyed()||isFinishing())return;
+        String link="";
+        try{
+            ClipboardManager manager=getSystemService(ClipboardManager.class);
+            ClipDescription desc=manager.getPrimaryClipDescription();
+            if(desc!=null&&!sensitive(desc)&&(manual||desc.getTimestamp()==0||desc.getTimestamp()!=offeredClip)){
+                ClipData data=manager.getPrimaryClip();
+                link=firstLink(data);
+                if(!link.isEmpty()){
+                    long stamp=data.getDescription().getTimestamp();
+                    if(!manual&&stamp==0&&offeredClip==0&&link.hashCode()==untimedLinkHash)link="";
+                    else {offeredClip=stamp;untimedLinkHash=stamp==0?link.hashCode():0;}
+                }
+            }
+        }catch(RuntimeException ignored){}
+        if(link.length()>3000)link="";
+        web.evaluateJavascript("window.siteClipResult && siteClipResult("+ticket+","+JSONObject.quote(link)+")",null);
+    }
+
     public class Bridge{
+        @JavascriptInterface public void siteClipboard(int ticket,boolean manual){
+            runOnUiThread(()->readSiteClip(ticket,manual));
+        }
+        @JavascriptInterface public void screenDuringPlayback(boolean enabled){
+            runOnUiThread(()->{
+                keepPlayingScreen=enabled;
+                applyScreenPreference();
+            });
+        }
+
         @JavascriptInterface public String permissionState(String key){
             boolean mic="mic".equals(key);
+            if("audio".equals(key))return checkSelfPermission(audioPermission())==0?"on":
+                getSharedPreferences("access",MODE_PRIVATE).getBoolean(key,false)?"settings":"ask";
             if(!mic&&!"alerts".equals(key))return "unknown";
             if(mic?checkSelfPermission("android.permission.RECORD_AUDIO")==0:
                     getSystemService(NotificationManager.class).areNotificationsEnabled())return "on";
@@ -242,16 +358,16 @@ public class MainActivity extends Activity {
             return getSharedPreferences("access",MODE_PRIVATE).getBoolean(key,false)?"settings":"ask";
         }
         @JavascriptInterface public void managePermission(String key){
-            if(!"mic".equals(key)&&!"alerts".equals(key))return;
+            if(!"mic".equals(key)&&!"audio".equals(key)&&!"alerts".equals(key))return;
             runOnUiThread(()->{
                 boolean mic="mic".equals(key);
                 if("ask".equals(permissionState(key))){
-                    String permission=mic?"android.permission.RECORD_AUDIO":"android.permission.POST_NOTIFICATIONS";
-                    requestPermissions(new String[]{permission},mic?41:7);
+                    String permission="audio".equals(key)?audioPermission():mic?"android.permission.RECORD_AUDIO":"android.permission.POST_NOTIFICATIONS";
+                    requestPermissions(new String[]{permission},"audio".equals(key)?42:mic?41:7);
                 }else{
                     Intent details=new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.parse("package:"+getPackageName()));
-                    if(mic){launch(details);return;}
+                    if(mic||"audio".equals(key)){launch(details);return;}
                     try{
                         startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
@@ -259,8 +375,8 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public int level(){
-            if(!visible||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)return -1;
+        @JavascriptInterface public String audioFrame(){
+            if(!visible||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)return "";
             return meter.sample(Player.audioId);
         }
         @JavascriptInterface public void stopMeter(){meter.close();}
@@ -272,7 +388,7 @@ public class MainActivity extends Activity {
                 Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"fa-IR".equals(lang)?"fa-IR":"en-US");
-                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,search?("fa-IR".equals(lang)?"اسم آهنگ یا خواننده رو بگو":"Say a track or artist name"):"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,search?("fa-IR".equals(lang)?"اسم آهنگ، آلبوم یا خواننده رو بگو":"Say a song, album or artist name"):"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS,1);
                 try{startActivityForResult(i,VOICE);}catch(Exception e){callback("voiceResult","#missing");}
             });
@@ -299,6 +415,35 @@ public class MainActivity extends Activity {
                 try{startActivityForResult(i,PICK_AUDIO);}catch(Exception e){callback("imported","0");}
             });
         }
+        @JavascriptInterface public void scanPhone(){
+            int seq=scanId.incrementAndGet();
+            pool.execute(()->scanMusic(seq));
+        }
+        @JavascriptInterface public void endScan(){
+            scanId.incrementAndGet();
+            scanned=java.util.Collections.emptyMap();
+        }
+        @JavascriptInterface public void savePhone(String keys){
+            final java.util.Map<String,JSONObject> records=scanned;
+            int seq=scanId.get();
+            pool.execute(()->{
+                boolean ok=false;
+                try{
+                    if(checkSelfPermission(audioPermission())!=0)throw new SecurityException();
+                    JSONArray a=new JSONArray(keys);
+                    SharedPreferences.Editor edit=getSharedPreferences(FILES,MODE_PRIVATE).edit();
+                    for(int i=0;i<a.length();i++){
+                        String key=a.getString(i);
+                        JSONObject item=records.get(key);
+                        if(item==null)throw new IOException();
+                        edit.putString(key,item.toString());
+                    }
+                    if(seq==scanId.get())ok=edit.commit();
+                }catch(Exception ignored){}
+                String result=ok?"ok":"error";
+                runOnUiThread(()->{if(seq==scanId.get())callback("phoneSaved",result);});
+            });
+        }
         @JavascriptInterface public String local(){
             JSONArray a=new JSONArray();
             for(Object entry:getSharedPreferences(FILES,MODE_PRIVATE).getAll().values())try{
@@ -316,6 +461,7 @@ public class MainActivity extends Activity {
             prefs.edit().remove(key).apply();
         }
         @JavascriptInterface public String stats(){return new JSONObject(getSharedPreferences("plays",MODE_PRIVATE).getAll()).toString();}
+        @JavascriptInterface public void dropStat(String key){getSharedPreferences("plays",MODE_PRIVATE).edit().remove(key).apply();}
         @JavascriptInterface public void clearStats(){getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
@@ -338,17 +484,29 @@ public class MainActivity extends Activity {
                 return count;
             }catch(Exception e){return -1;}
         }
+        @JavascriptInterface public void manageQueue(String op,String request){
+            pool.execute(()->{
+                int changed=-1;
+                try{
+                    changed=Transfers.manage(MainActivity.this,op,request);
+                    if(changed>0&&("resume".equals(op)||"retry".equals(op)||"front".equals(op)))
+                        startForegroundService(new Intent(MainActivity.this,Transfers.class));
+                }catch(Exception e){changed=-1;}
+                final String count=Integer.toString(changed);
+                runOnUiThread(()->callback("queueResult",count));
+            });
+        }
         @JavascriptInterface public void action(String op,String id){
             if(op.matches("pause|resume|cancel|retry|first|clear")){
                 try{startForegroundService(new Intent(MainActivity.this,Transfers.class).setAction(op).putExtra("id",id));}catch(Exception ignored){}
             }
         }
         @JavascriptInterface public void exit(boolean all){
-            runOnUiThread(()->{if(all)Exit.close(MainActivity.this);else finishAndRemoveTask();});
+            runOnUiThread(()->{if(all)Exit.close(MainActivity.this);else if(!moveTaskToBack(true))finish();});
         }
         @JavascriptInterface public String now(){return Player.snapshot;}
         @JavascriptInterface public void music(String command,String value){
-            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|jump"))return;
+            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|loopMark|sound|dropQueue|jump"))return;
             runOnUiThread(()->{
                 try{
                     Intent i=new Intent(MainActivity.this,Player.class).setAction(command);
@@ -360,8 +518,28 @@ public class MainActivity extends Activity {
                 }catch(Exception e){Player.snapshot="{\"error\":true}";}
             });
         }
+        @JavascriptInterface public void widgetLists(boolean en,String data){
+            Widgets.publish(MainActivity.this,en,data);
+        }
+        @JavascriptInterface public void pin(String type){
+            runOnUiThread(()->{
+                try{
+                    android.appwidget.AppWidgetManager wm=android.appwidget.AppWidgetManager.getInstance(MainActivity.this);
+                    Class<?> provider="voice".equals(type)?Widgets.Voice.class:"deck".equals(type)?Widgets.Deck.class:Widgets.Lists.class;
+                    if(wm.isRequestPinAppWidgetSupported()&&wm.requestPinAppWidget(new ComponentName(MainActivity.this,provider),null,null))return;
+                }catch(Exception ignored){}
+                callback("pinHelp","");
+            });
+        }
+        @JavascriptInterface public void googleMusic(String term){
+            if(term==null||term.trim().isEmpty()||term.length()>500)return;
+            Uri search=Uri.parse("https://www.google.com/search").buildUpon().appendQueryParameter("q",term.trim()+" mp3").build();
+            launch(new Intent(Intent.ACTION_VIEW,search));
+        }
         @JavascriptInterface public String shared(){
             Intent i=getIntent();
+            String widget=Widgets.consume(MainActivity.this,i);
+            if(!widget.isEmpty())return widget;
             if("player".equals(i.getAction())){i.setAction(null);return "#player";}
             if("queue".equals(i.getAction())){i.setAction(null);return "#queue";}
             if(Intent.ACTION_VIEW.equals(i.getAction())){
@@ -371,7 +549,7 @@ public class MainActivity extends Activity {
             }
             if(Intent.ACTION_SEND.equals(i.getAction())){
                 String t=i.getStringExtra(Intent.EXTRA_TEXT);
-                i.setAction(null);return t==null?"":t;
+                i.setAction(null);return t==null?"":"shared "+t;
             }
             return "";
         }
@@ -436,7 +614,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void share(){
             launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 https://github.com/MehdiEslami1221/NavaChin"),"نواچین"));
         }
-        private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"برنامه‌ای برای باز کردنش پیدا نشد",0).show();}});}
+        private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
     @Override protected void onDestroy(){if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}

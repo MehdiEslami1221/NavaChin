@@ -1,0 +1,71 @@
+"""Simulated media amplitude, touch gestures and non-destructive scan result removal."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
+ p=b.new_page(viewport={'width':378,'height':790},has_touch=True,is_mobile=True)
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.set_default_timeout(2800)
+ p.add_init_script("""window.amp=0;window.Nava={network:()=>'online',api:()=>34,shared:()=>'',jobs:()=>'[]',stats:()=>'{}',local:()=>'[]',level:()=>amp,permissionState:()=>'on'}""")
+ p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ ev=p.evaluate
+ def shot(name):
+  if os.getenv('PREVIEW'):p.screenshot(path=name+'490.png')
+ ev("""()=>{
+ for(let i=0;i<77;i++)tracks.set('k'+i,{key:'k'+i,title:'آهنگ '+i,artist:'داریوش',cat:1,date:i,sizes:{auto:4000000},links:{auto:'https://example.org/'+i+'.mp3'}});
+ scope=new Set(tracks.keys());result={hits:scope,tab:2,pages:3,fresh:77,probes:[],todo:[],ranks:new Map(),hiddenKeys:new Set()};lists=[{name:'saved',keys:['k76']}];go(2)
+ }""")
+ p.wait_for_timeout(380)
+ p.evaluate('window.scrollTo(0,420)');p.wait_for_timeout(350)
+ shot('results')
+ p.click('.songs [data-a=details]')
+ p.click('dialog [data-a=removeHits]')
+ p.click('[data-a=allowAccess]')
+ assert ev("scope.size===76&&!scope.has('k76')&&tracks.size===77&&lists[0].keys.length===1")
+ for k in ['k75','k74']:p.click('[data-a=toggle][data-v='+k+']')
+ p.click('.groupActions .removeHits')
+ p.click('[data-a=allowAccess]')
+ assert ev("scope.size===74&&selected.size===0")
+ p.click('.groupActions .removeHits')
+ p.click('[data-a=later]')
+ assert ev('scope.size===74')
+ p.click('.groupActions .removeHits')
+ p.click('[data-a=allowAccess]')
+ assert ev('!scope&&!result&&tracks.size===77&&lists[0].keys.length===1')
+ ev("""reactAudio=true;mount({title:'شب‌های روشن',artist:'داریوش',duration:272000,playing:true,key:'k75',local:true,index:0,count:4,ms:75000,ready:true,eqOk:true,bassOk:true,hz:[60,230,910,3600,14000],sound:{on:true,bands:[3,1,4,-3,5]},pointA:-1,pointB:-1,sleep:0});car=false;showPlayer()""")
+ p.wait_for_timeout(360)
+ el=p.locator('#player .sleeve')
+ el.tap()
+ assert not ev('accessDialog.open')
+ rect=el.bounding_box()
+ touch=p.context.new_cdp_session(p)
+ def finger(what,dx=0):
+  touch.send('Input.dispatchTouchEvent',{'type':what,'touchPoints':[] if what=='touchEnd' else [{'x':rect['x']+rect['width']/2+dx,'y':rect['y']+rect['height']/2}]})
+ finger('touchStart');finger('touchMove',35);finger('touchEnd')
+ p.wait_for_timeout(1300)
+ assert not ev('accessDialog.open')
+ finger('touchStart');p.wait_for_timeout(1450);finger('touchEnd')
+ assert ev('accessDialog.open') and p.locator('.coverChoices button').count()==9,(errors,ev("dialog.open"))
+ shot('picker')
+ p.tap('[data-a=coverStyle][data-v=notes]')
+ p.tap("#accessDialog [data-a=later]")
+ p.wait_for_timeout(350)
+ assert ev("get('skin')==='notes'&&!accessDialog.open&&!$('.spark')")
+ ev('amp=86')
+ p.wait_for_timeout(420)
+ assert ev("document.querySelectorAll('.spark').length>=3"),errors
+ shot('notes')
+ ev("amp=0;mount({...now,playing:false})")
+ assert not ev("!!$('.spark')")
+ ev("mount({...now,playing:true});coverMenu()")
+ p.tap('[data-a=coverStyle][data-v=aurora]')
+ p.tap("#accessDialog [data-a=later]")
+ p.wait_for_timeout(280)
+ ev('amp=88')
+ p.wait_for_timeout(320)
+ shot('aurora')
+ assert not errors,errors
+ print('77 results, clear, cancel, selection, touch hold, drag cancellation, real level simulation and pause passed')
+ b.close()

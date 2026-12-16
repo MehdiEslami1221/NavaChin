@@ -5,28 +5,34 @@ import android.media.audiofx.Visualizer;
 // Only the current, nonzero MediaPlayer session. Never attach to the global mix.
 final class Meter {
     private Visualizer effect;
-    private int session, unsupported;
+    private int session;
     private byte[] wave;
+    private long retryAt;
     synchronized void close(){
         if(effect!=null)try{effect.release();}catch(RuntimeException ignored){}
         effect=null;
         session=0;
     }
-    synchronized int sample(int id){
+    synchronized String sample(int id){
         if(session!=id)close();
-        if(id<=0||unsupported==id)return -1;
+        if(id<=0||android.os.SystemClock.elapsedRealtime()<retryAt)return "";
         try{
             if(effect==null){
                 effect=new Visualizer(id);
+                // Preserve quiet passages instead of normalizing each captured frame.
+                effect.setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED);
                 session=id;
-                wave=new byte[Visualizer.getCaptureSizeRange()[0]];
+                int[] sizes=Visualizer.getCaptureSizeRange();
+                wave=new byte[Math.max(sizes[0],Math.min(1024,sizes[1]))];
                 if(effect.setCaptureSize(wave.length)!=Visualizer.SUCCESS||
                    effect.setEnabled(true)!=Visualizer.SUCCESS)throw new IllegalStateException();
             }
-            if(effect.getWaveForm(wave)!=Visualizer.SUCCESS)return -1;
-            double power=0;
-            for(byte b:wave){int v=(b&255)-128;power+=v*v;}
-            return Math.min(100,(int)(Math.sqrt(power/wave.length)*1.6));
-        }catch(RuntimeException | LinkageError e){unsupported=id;close();return -1;}
+            if(effect.getWaveForm(wave)!=Visualizer.SUCCESS)throw new IllegalStateException();
+            return (effect.getSamplingRate()/1000)+":"+android.util.Base64.encodeToString(wave,android.util.Base64.NO_WRAP);
+        }catch(RuntimeException | LinkageError e){
+            close();
+            retryAt=android.os.SystemClock.elapsedRealtime()+2500;
+            return "";
+        }
     }
 }

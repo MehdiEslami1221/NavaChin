@@ -1,0 +1,2 @@
+<?xml version="1.0" ?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="132dp" android:minResizeWidth="250dp" android:minResizeHeight="132dp" android:targetCellWidth="4" android:targetCellHeight="2" android:previewImage="@drawable/preview_deck" android:previewLayout="@layout/preview_deck" android:initialLayout="@layout/widget_deck" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0" android:widgetCategory="home_screen"/>

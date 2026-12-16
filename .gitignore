@@ -7,3 +7,4 @@ build/
 *.keystore
 *.idsig
 IRANSansX-Regular.ttf
+app/src/main/res/font/iran.ttf

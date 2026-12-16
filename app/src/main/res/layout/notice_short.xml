@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="48dp" android:paddingHorizontal="8dp" android:background="@drawable/notice_panel">
+ <ImageView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="23dp" android:scaleType="fitCenter"/>
+ <ImageView android:id="@+id/speed" android:layout_width="match_parent" android:layout_height="20dp" android:scaleType="fitCenter"/>
+ <ProgressBar android:id="@+id/bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:progressTint="#65F1DC"/>
+</LinearLayout>

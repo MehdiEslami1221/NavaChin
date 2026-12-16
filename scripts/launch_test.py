@@ -23,7 +23,9 @@ with sync_playwright() as pw:
     p.wait_for_timeout(1250)
     assert p.is_visible('#splash')
     if os.getenv('PREVIEW'):p.screenshot(path='intro421.png')
-    p.wait_for_timeout(1650)
+    p.wait_for_timeout(2200)
+    assert p.is_visible("#splash")
+    p.wait_for_timeout(1500)
     assert not p.is_visible('#splash')
     client=p.context.new_cdp_session(p)
     def hold(index,move=False):

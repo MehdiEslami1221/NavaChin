@@ -7,7 +7,6 @@ permissions:
   contents: read
 jobs:
   device:
-    if: github.event.before != 'd5f1cdda97e9eb569b7bca7bb74775dcfa25e9df'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -48,12 +47,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build, device]
-    # The owner will test the already built 4.2.1 APK on a physical device.
-    if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success' &&
-      (needs.device.result == 'success' ||
-       (github.event.before == 'd5f1cdda97e9eb569b7bca7bb74775dcfa25e9df' && needs.device.result == 'skipped'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -63,11 +57,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ needs.device.result }}" = skipped ]; then
-            echo "355ebf3b87781a1034c9c1b3eda1be4cfe645308a0f63bf8f652644ca4d17d99  NavaChin.apk" | sha256sum -c -
-          fi
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v4.2.1 >/dev/null 2>&1; then
-            gh release create v4.2.1 NavaChin.apk SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 4.2.1" --notes "شروع متحرک، حذف تکی جست‌وجوهای اخیر و توقف و ادامه کل صف • Animated launch, long-press search removal and one-tap queue controls • mage.code"
+          if ! gh release view v5.1.0 >/dev/null 2>&1; then
+            gh release create v5.1.0 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.1.0" --notes "پخش‌کنندهٔ تمام‌صفحه، مینی‌پلیر تازه و جلوه‌های هماهنگ با موسیقی | Full-screen library, redesigned mini player and audio-reactive visuals."
           fi

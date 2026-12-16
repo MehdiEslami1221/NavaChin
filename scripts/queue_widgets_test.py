@@ -1,0 +1,78 @@
+"""Simulated Android bridge for queue management, widget intents and voice matching."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
+ p=b.new_page(viewport={'width':378,'height':801},is_mobile=True,has_touch=True)
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.set_default_timeout(3400)
+ p.add_init_script("""window.rows=Array.from({length:2723},(_,i)=>({id:String(i),key:'k'+i,state:['paused','waiting','done','failed','running'][i%5],
+ title:['داریوش – یاور همیشه مؤمن','محسن چاوشی – رود سوخته','ایران','شب','ترانه'][i%5]+' '+i,size:3000000+i*1000,
+ folder:i%2?'پاپ':'سنتی',speed:i%5===4?57000:0,bytes:1024000,quality:'320'}));
+ window.events=[];window.requests=[];window.msg='';
+ window.Nava={network:()=>'online',api:()=>34,shared:()=>msg,jobs:()=>JSON.stringify(rows),local:()=>JSON.stringify([{key:'file:3',title:'لالایی',artist:'داریوش'}]),
+ manageQueue:(op,s)=>{const a=JSON.parse(s);events.push([op,a.ids.length,a.keep]);const ids=new Set(a.ids);
+ if(op==='remove')rows=rows.filter(j=>!ids.has(j.id));else if(op==='front')rows.sort((a,b)=>ids.has(b.id)-ids.has(a.id));
+ else for(const j of rows)if(ids.has(j.id))j.state=op==='pause'?'paused':'waiting';queueResult(a.ids.length+'')},
+ widgetLists:(e,l)=>window.widgetList=l,pin:k=>window.pinKey=k,findSong:lang=>window.lang=lang,music:(k,s)=>window.payload=JSON.parse(s),
+ request:(id,url,probe)=>{requests.push(url);setTimeout(()=>answer(id,probe?'mp3|4200000':url.includes('openverse.org')?JSON.stringify({results:[{title:'مهتاب',creator:'خواننده',url:'https://example.org/song.mp3'}]}):'{}',''),10)}}""")
+ p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ ev=p.evaluate
+ def shot(name):
+  if os.getenv('PREVIEW'):
+   p.wait_for_timeout(270)
+   p.screenshot(path=name+'450.png')
+ ev("go(3)")
+ shot('summary')
+ p.tap('.queueEntry')
+ shot('manager')
+ assert ev('managerRows.length===2723') and p.locator('.qItem').count()<40
+ p.tap('#qFilters [data-v=waiting]')
+ p.tap('.qPick')
+ p.tap('.qOp.front')
+ assert ev('events[0][0]')=='front'
+ p.tap('#qFilters [data-v=paused]')
+ p.fill('#qSearch','پاپ')
+ p.wait_for_timeout(200)
+ p.tap('[data-a=qAll]')
+ shot('selected')
+ assert ev('managerPicked.size===272')
+ p.tap('.qOp.remove')
+ p.tap('[data-a=later]')
+ assert ev('rows.length===2723')
+ p.tap('.qOp.remove')
+ p.tap('[data-a=allowAccess]')
+ assert ev('rows.length===2451')
+ p.fill('#qSearch','')
+ p.wait_for_timeout(200)
+ p.tap('#qFilters [data-v=all]')
+ p.select_option('#qSort','name')
+ for english in (True,False):
+  ev("e=>{en=e;openManager()}",english)
+  for w,h in [(320,550),(640,320),(390,820)]:
+   p.set_viewport_size({'width':w,'height':h})
+   p.wait_for_timeout(60)
+   assert ev("dialog.scrollWidth<=innerWidth+2&&$('#qRows').clientHeight>=85"),(w,h)
+ ev("lists=[{name:'سفر',keys:['k2','file:3']}];publishWidgets()")
+ p.tap('dialog [data-a=wipe]')
+ shot('confirm')
+ p.tap('[data-a=allowAccess]')
+ assert ev("!rows.length&&events.at(-1)[2].join()==='2'")
+ ev("dialog.close();msg='#widget:play:سفر';receive()")
+ assert ev("payload.songs[0].id==='file:3'")
+ ev("msg='#widget:voice';receive()")
+ assert p.is_visible('#accessDialog')
+ p.tap('[data-a=allowAccess]')
+ ev("voiceResult('لالایی')")
+ assert ev("lang==='fa-IR'&&payload.songs[0].id==='file:3'&&!requests.length")
+ ev("receive();voiceResult('مهتاب')")
+ p.wait_for_timeout(800)
+ assert ev("payload.songs[0].url==='https://example.org/song.mp3'"),(errors,ev("requests"),ev("payload"))
+ ev("settings()")
+ p.tap('[data-a=pinWidget][data-v=deck]')
+ assert ev('pinKey')=='deck'
+ assert not errors,errors
+ print('Queue (2,723), filter, selection, cancellation, clearing, playlist, voice local/web and pinning passed')
+ b.close()

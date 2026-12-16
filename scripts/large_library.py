@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(250)
     page.eval_on_selector('#shelfRows .shelfList','box=>box.scrollTop=box.scrollHeight')
     page.click('#shelfRows .song [data-a=playShelf][data-v="9999"]')
-    assert page.evaluate("""()=>{const p=JSON.parse(action[1]);return p.songs.length===10000&&p.songs[0].key==='k9999'}""")
+    assert page.evaluate("""()=>{const p=JSON.parse(action[1]);return p.songs.length===10000&&p.index===9999&&p.songs[p.index].key==='k9999'}""")
     assert page.evaluate("""()=>{
         const rows=Array.from({length:10000},(_,i)=>({id:String(i),position:i,state:'waiting',key:'k'+i}));
         let changes=[[1,true,rows],[2,false,[{...rows[500],state:'done'}]],[3,true,[]]];
