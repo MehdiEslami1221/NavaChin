@@ -857,16 +857,26 @@ button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shri
 .savedPanel>.heading{flex-wrap:wrap;gap:5px}
 .savedPanel>.heading h2{font-size:15px}
 #choicePane[open]{display:flex;flex-direction:column;gap:14px;width:min(92vw,420px);height:auto;overflow:auto}
-#choicePane .sheetHead{display:flex;gap:12px;align-items:center;margin:0;padding:0;flex:none;position:static;background:none}
+#choicePane .sheetHead{height:auto;min-height:44px;display:flex;gap:12px;align-items:center;margin:0;padding:0;flex:none;position:static;background:none}
 .sheetHead>span{display:grid;place-items:center;width:42px;height:42px;color:var(--cyan);background:var(--teal);border-radius:15px}
-.sheetHead h2{font-size:17px;flex:1;margin:0}
+.sheetHead h2{font-size:17px;line-height:1.55;flex:1;min-width:0;overflow-wrap:anywhere;margin:0}.sheetHead>span,.sheetHead .mini{flex:none}
 .sheetHead button,#accessDialog [data-a=later]{background:var(--bg);color:var(--muted)}
 .optionRows{display:block;min-height:56px;max-height:54dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.optionRows [role=option],.optionRows .bulkRow{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:52px;margin:2px 0;padding:0 14px;border:1px solid transparent;border-radius:15px;color:var(--ink);background:var(--bg);font-size:14px}
-.optionRows bdi{flex:1;min-width:0;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.optionRows [role=option] svg{visibility:hidden}
+/* Keep the 56px virtual row stride. The label box follows the interface,
+   while the isolated text inside it retains its own reading direction. */
+.optionRows [role=option],.optionRows .bulkRow{
+ box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:48px;min-height:48px;
+ margin:0 0 8px;padding:0 14px;border:1px solid var(--stroke);border-radius:14px;
+ color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55}
+.optionRows > :is([role=option],.bulkRow):last-child{margin-bottom:0}
+.optionRows .choiceLabel{flex:1;min-width:0;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.optionRows .choiceMark{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:50%}
+.optionRows .choiceMark svg{visibility:hidden;width:15px;height:15px;stroke-width:2.6}
 .optionRows [aria-selected=true],.bulkRow:has(:checked){background:var(--wash);border-color:var(--purple);color:var(--purple)}
-.optionRows [aria-selected=true] svg{visibility:visible;width:20px}
+.optionRows [aria-selected=true] .choiceMark{background:var(--purple);border-color:var(--purple);color:var(--bg)}
+.optionRows [aria-selected=true] svg{visibility:visible}
+.optionRows [role=option]:disabled{opacity:.55}
+#choicePane .choiceSearch{text-align:start;width:100%}
 #choicePane .hintCopy{margin:2px 0;color:var(--muted);line-height:2;font-size:15px}
 #choicePane .wide,#choicePane .choiceSearch{flex:none;margin:0}
 .bulkTop,.bulkTop label{display:flex;align-items:center;justify-content:space-between;gap:12px}

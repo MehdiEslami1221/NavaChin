@@ -238,7 +238,7 @@ function home(){
  tile('go','down',L('دانلودها','Downloads'),active?num(active)+L(' در جریان',' active'):num(done.length)+L(' ذخیره‌شده',' saved'),3)+
  btn('topShelf',icon('wave')+'<b>'+L('بیشترین پخش','Most played')+'</b>','collection topPlays')+'</div>'+
  (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.1','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.2','text')+'</footer></div>'
 }
 function coverModes(){
  return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
@@ -1113,7 +1113,7 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.1</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.2</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -1165,7 +1165,7 @@ function about(){
  })
 }
 function aboutBody(show){
- show('NavaChin 5.2.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ show('NavaChin 5.2.2',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جست‌وجو به موتور جست‌وجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -2370,11 +2370,12 @@ function optionsFor(s){
  if(s.disabled||pane.open)return;
  const name=optionNames()[s.id]||s.getAttribute('aria-label')||L('انتخاب','Select');
  const rows=Array.from(s.options,(o,i)=>({i,label:o.textContent,disabled:o.disabled}));
- openPane(name,'list',(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
+ const symbol={lang:'globe',voiceLang:'mic',theme:'palette',exitMode:'arrow',quality:'quality',parallel:'down',depth:'stack',group:'folder',phoneFolder:'folder',album:'note'}[s.id]||'list';
+ openPane(name,symbol,(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
  const list=pane.querySelector('.optionRows');
  const render=(q='')=>{
   const items=rows.filter(o=>norm(o.label).includes(norm(q)));
-  windowRows(list,items,56,o=>'<button type="button" role="option" aria-selected="'+(s.selectedIndex===o.i)+'" data-option="'+o.i+'" '+(o.disabled?'disabled':'')+'><bdi>'+esc(o.label)+'</bdi>'+icon('check')+'</button>',Math.max(0,items.findIndex(o=>o.i===s.selectedIndex)));
+  windowRows(list,items,56,o=>'<button type="button" role="option" aria-selected="'+(s.selectedIndex===o.i)+'" data-option="'+o.i+'" '+(o.disabled?'disabled':'')+'><span class="choiceLabel"><bdi>'+esc(o.label)+'</bdi></span><span class="choiceMark" aria-hidden="true">'+icon('check')+'</span></button>',Math.max(0,items.findIndex(o=>o.i===s.selectedIndex)));
   if(!items.length)list.textContent=L('گزینه‌ای پیدا نشد','No matching options')
  };
  render();
@@ -2445,7 +2446,7 @@ function bulkEdit(kind){
   pane.querySelector('small').textContent=num(chosen.size)+L(' از ',' of ')+num(rows.length);
   remove.disabled=!chosen.size
  }
- windowRows(list,rows,56,(row,i)=>'<label class="bulkRow"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><bdi>'+esc(row.label)+'</bdi></label>');
+ windowRows(list,rows,56,(row,i)=>'<label class="bulkRow"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><span class="choiceLabel"><bdi>'+esc(row.label)+'</bdi></span></label>');
  paint();
  list.onchange=e=>{const id=rows[+e.target.dataset.index].id;if(e.target.checked)chosen.add(id);else chosen.delete(id);paint()};
  all.onchange=()=>{chosen.clear();if(all.checked)rows.forEach(r=>chosen.add(r.id));for(const c of list.querySelectorAll('input'))c.checked=all.checked;paint()};
