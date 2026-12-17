@@ -47,7 +47,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build, device]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '90f3e880cb4a4c3f1fc1b15150e2d5d717e78bc5'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2b6ea010c5408537ea5276e8c7594b27b11ce5df'
     runs-on: ubuntu-latest
     permissions:
       contents: write

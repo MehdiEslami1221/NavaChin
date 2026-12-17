@@ -46,4 +46,16 @@ check_screen home 'کتابخانه'
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://example.org/music/ -n "$app/.MainActivity"
 check_screen share 'example.org'
 check_activity
-python3 scripts/audio_test.py
+# A new Google APIs image can restart GMS during first-boot provisioning.
+# Repeat the entire test only if Android killed us for the GMS font provider.
+if ! python3 scripts/audio_test.py; then
+  exits="$(adb shell dumpsys activity exit-info "$app")"
+  if ! grep -Fq 'depends on provider com.google.android.gms/.fonts.provider.FontsProvider' <<< "$exits"; then
+    exit 1
+  fi
+  echo 'GMS font provider restarted. Reinstalling for a complete clean smoke test.'
+  sleep 10
+  adb uninstall "$app"
+  adb install -r NavaChin.apk
+  python3 scripts/audio_test.py
+fi
