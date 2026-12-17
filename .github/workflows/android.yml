@@ -46,8 +46,9 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    needs: [build, device]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2b6ea010c5408537ea5276e8c7594b27b11ce5df'
+    # Owner will test this pinned build on hardware. Run emulator checks in parallel.
+    needs: [build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2146c61f52a4b084f754dcbf0abd4bd6f5d9d9a0'
     runs-on: ubuntu-latest
     permissions:
       contents: write
