@@ -630,11 +630,30 @@ public class MainActivity extends Activity {
             Uri uri=dm.getUriForDownloadedFile(id);
             if(uri!=null)launch(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"audio/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
         }
+        private String storeUrl(){
+            return "https://cafebazaar.ir/app/" + getPackageName();
+        }
+        private boolean openStore(Intent intent){
+            try { startActivity(intent); return true; }
+            catch(ActivityNotFoundException | SecurityException unavailable){ return false; }
+        }
+        @JavascriptInterface public void rateBazaar(){
+            runOnUiThread(()->{
+                if(isFinishing() || isDestroyed())return;
+                Uri page=Uri.parse("bazaar://details?id=" + getPackageName());
+                String market="com.farsitel.bazaar";
+                if(openStore(new Intent(Intent.ACTION_EDIT,page).setPackage(market)))return;
+                if(openStore(new Intent(Intent.ACTION_VIEW,page).setPackage(market)))return;
+                if(!openStore(new Intent(Intent.ACTION_VIEW,Uri.parse(storeUrl()))))
+                    callback("bazaarUnavailable",storeUrl());
+            });
+        }
         @JavascriptInterface public void open(String url){
-            if(url.equals("https://t.me/Mr_MehdiEslami")||url.matches("https://(github.com/MehdiEslami1221/NavaChin(/issues|/releases)?|instagram.com/mage.code|mehdieslami.ir)"))launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+            if("https://t.me/Mr_MehdiEslami".equals(url)||"https://instagram.com/mage.code".equals(url)||"https://mehdieslami.ir".equals(url))
+                launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
         }
         @JavascriptInterface public void share(){
-            launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 https://github.com/MehdiEslami1221/NavaChin"),"نواچین"));
+            launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 "+storeUrl()),"نواچین"));
         }
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }

@@ -1,12 +1,18 @@
-![NavaChin](docs/banner.svg)
+![NavaChin](docs/bazaar/NavaChin-Cover.jpg)
 
 <div dir="rtl">
 
-# نواچین | نسخهٔ ۵.۲.۲
+# نواچین | نسخهٔ ۵.۲.۳
 
 نواچین برای وقتیه که می‌خوای آهنگ‌های گوشی و موسیقی‌ای رو که توی وب پیدا کردی، توی یک پخش‌کننده گوش بدی. می‌تونی اسم آهنگ رو بگی، لینک یک آلبوم رو وارد کنی یا از پوشه‌های گوشی برای مسیر برگشت به خونه پلی‌لیست بسازی.
 
-**[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
+**[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
+
+### نسخهٔ کافه‌بازار
+
+[صفحهٔ نواچین در بازار پس از انتشار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [تصاویر، توضیحات و دسترسی‌ها](docs/bazaar/README.md)
+
+برای ثبت نظر، در تنظیمات «امتیاز و نظر در بازار» رو بزن. از همین بخش می‌تونی لینک برنامه رو برای دوستات بفرستی. پیشنهاد خودکار لینک‌های کپی‌شده در نصب تازه خاموشه و از تنظیمات حریم خصوصی فعال می‌شه.
 
 ### از کجا شروع کنم؟
 
@@ -33,9 +39,11 @@
 
 </div>
 
-## NavaChin for Android
+## NavaChin for Android 5.2.3
 
-[Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.zip)
+[Cafe Bazaar listing, screenshots and permissions](docs/bazaar/README.md) · [GitHub releases](https://github.com/MehdiEslami1221/NavaChin/releases)
+
+[Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.zip)
 
 Play local music and accessible web audio together. Search by voice or text, import album links, build playlists, manage offline downloads and use large controls in car mode. The player supports Bluetooth media controls, home screen widgets, a sleep timer and sound effects.
 
@@ -44,3 +52,4 @@ Hold an option for a short guide. Use the checkboxes to select entries and revie
 **Platform** Android 10+ (API 29), Java, WebView and MediaPlayer. Persian and English. Build with JDK 17, Android SDK 35 and Gradle 8.9 using `gradle :app:assembleDebug`. The public source uses system font fallback. Licensed IRANSansX files are excluded from the source.
 
 **Privacy** Library and playback history stay on the device. Online searches share terms with search services and music sites. The device speech service may process speech online. Reactive effects use the app’s playback session locally. Only download permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing the project.
+

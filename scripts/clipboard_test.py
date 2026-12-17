@@ -15,6 +15,7 @@ with sync_playwright() as pw:
  def reply(u):
   ev("u=>siteClipResult(reads.at(-1)[0],u)",u)
  assert ev("reads.length===0")
+ ev("save('suggestSite',true)")
  p.tap('nav [data-v="2"]')
  assert ev('reads.length===1&&!reads[0][1]')
  reply(url)

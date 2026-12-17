@@ -933,3 +933,13 @@ html[dir=ltr] body select,#shelfOrder:dir(ltr),body .pref select:dir(ltr),body .
 dialog .bar:has(#findArtist,#findAlbum){margin:0}
 dialog .bar [data-a=resetArtist]{color:var(--muted);border:0}
 @media(max-height:570px){.queuePanel .shelfList,#artistRows,#albumRows{max-height:42dvh}.queueButtons button{min-height:40px}}
+
+.marketIntro{display:grid;justify-items:center;gap:4px;text-align:center}
+.marketIntro img{border-radius:20px}
+.marketIntro b{font-size:19px}
+.marketIntro p{font-size:14px;line-height:1.9;margin:6px 0}
+.marketContact{display:flex;justify-content:space-evenly;flex-wrap:wrap;direction:ltr}
+.marketURL{overflow-wrap:anywhere}
+dialog button.marketRate.wide,dialog[class=""] button.marketRate.wide{background:linear-gradient(115deg,#07594f,#12655d);color:white;border:1px solid #61dbbe80;font-weight:bold;min-height:50px}
+.marketRate svg,[data-a=rateBazaar] .prefIcon svg{fill:#ffdc84;color:#ffdc84}
+.pref[data-a=rateBazaar] .prefIcon{background:#14443e}

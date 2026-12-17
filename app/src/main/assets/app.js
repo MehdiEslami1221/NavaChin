@@ -1,6 +1,6 @@
 'use strict';
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog');
-const git='https://github.com/MehdiEslami1221/NavaChin';
+
 const paths={
  refresh:'M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3M4 13a8 8 0 0 0 15 3',
  bluetooth:'M6 6l12 12-6 4V2l6 4L6 18',
@@ -238,7 +238,7 @@ function home(){
  tile('go','down',L('دانلودها','Downloads'),active?num(active)+L(' در جریان',' active'):num(done.length)+L(' ذخیره‌شده',' saved'),3)+
  btn('topShelf',icon('wave')+'<b>'+L('بیشترین پخش','Most played')+'</b>','collection topPlays')+'</div>'+
  (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.2','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.3','text')+'</footer></div>'
 }
 function coverModes(){
  return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
@@ -583,7 +583,7 @@ Object.assign(paths,{
 });
 let pasteTicket=0,clipRequest=null;
 function suggestSite(){
- if(tab!==2||!get('suggestSite',true)||run||dialog.open||accessDialog.open||!$('#site')||document.activeElement===$('#site'))return;
+ if(tab!==2||!get('suggestSite',false)||run||dialog.open||accessDialog.open||!$('#site')||document.activeElement===$('#site'))return;
  requestSiteClip(false)
 }
 function requestSiteClip(manual){
@@ -602,7 +602,7 @@ function siteClipResult(ticket,raw){
  clipRequest=null;
  const {input,manual,initial}=req;
  if(tab!==2||document.hidden||dialog.open||accessDialog.open||input!==$('#site')||input.value!==initial)return;
- if(!manual&&(run||document.activeElement===input||!get('suggestSite',true)))return;
+ if(!manual&&(run||document.activeElement===input||!get('suggestSite',false)))return;
  const url=typeof raw==='string'&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\\]/.test(raw)?cleanURL(raw):'';
  if(!url||!new URL(url).hostname.includes('.')){
   if(manual)siteWarning(/^http:\/\//i.test(raw)?L('برای بررسی، لینک HTTPS رو کپی کن.','Copy an HTTPS link to scan.'):L('لینک قابل استفاده‌ای پیدا نشد. لینک رو کپی کن یا روی کادر نگه دار.','No usable link found. Copy a link or press and hold the field.'));
@@ -1113,7 +1113,7 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.2</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.3</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -1143,8 +1143,8 @@ function settings(){
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
  '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
  ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('ذخیره تنظیمات و منابع','Export settings & sites'))+prefLink('restorePrefs','folder',L('بازیابی از فایل','Restore from file')))}
- ${section(L('حریم خصوصی','Privacy'),check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',true),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
- ${section(L('پشتیبانی','Support'),prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
+ ${section(L('حریم خصوصی','Privacy'),check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
+ ${section(L('نظر و پشتیبانی','Feedback & support'),prefLink('rateBazaar','star',rateText(),'',L('تجربه‌ات از نواچین رو بنویس','Share your experience with NavaChin'))+prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
  </div></div>
  <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
  if(!dialog.open)dialog.showModal();
@@ -1164,11 +1164,19 @@ function about(){
   accessDialog.showModal();accessDialog.scrollTop=0
  })
 }
+function rateText(){return L('امتیاز و نظر در بازار','Rate on Cafe Bazaar')}
+function bazaarUnavailable(url){
+ detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
+}
 function aboutBody(show){
- show('NavaChin 5.2.2',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
- ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
- ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
- <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جست‌وجو به موتور جست‌وجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
+ show('NavaChin 5.2.3',`<div class="marketIntro"><img width="66" height="66" src="logo.png" alt=""><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
+ ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
+ ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
+ ${btn('privacy',icon('info')+L('حریم خصوصی و حقوق سازنده','Privacy & credits'),'wide')}
+ ${btn('support',L('گزارش مشکل در تلگرام','Report via Telegram'),'wide')}
+ <div class="marketContact">${btn('link','@mage.code','text',0)}${btn('link','mehdieslami.ir','text',1)}</div>
+ <small>${L('فقط آهنگ‌هایی رو پخش یا دانلود کن که اجازهٔ استفاده ازشون رو داری.','Only play or download music you have permission to use.')}</small>`)
 }
 const jobError=j=>({no_audio:L('فایل صدای AAC قابل ذخیره نداره','No supported AAC track'),space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
 let managerFilter='all',managerRows=[],managerPicked=new Set(),pendingBatch=null;
@@ -1565,7 +1573,8 @@ document.addEventListener('click',e=>{
   reactAudio=$('#reactAudio').checked&&permission('mic')==='on';
   save('reactAudio',reactAudio);pendingWave=false;
   save('options',opt);syncScreen();dialog.close();reset();draw();translateNumbers(document.body);break;
- case 'link':Nava.open([git,'https://instagram.com/mage.code','https://mehdieslami.ir',git+'/releases',support][i]);break;
+ case 'rateBazaar':Nava.rateBazaar();break;
+ case 'link':Nava.open(['https://instagram.com/mage.code','https://mehdieslami.ir'][i]);break;
  case 'share':Nava.share();break;
 
  case 'history':if(!accessDialog.open&&historyList[i]){query=historyList[i];begin(true)}break;
@@ -2459,6 +2468,7 @@ function hintFor(target){
  const control=target.querySelector('input,select')||target;
  const a=control.id||control.dataset.fxp||target.dataset.a||target.id;
  const guide={
+ rateBazaar:['صفحهٔ ثبت نظر در کافه‌بازار باز می‌شه. تعداد ستاره‌ها و متن نظر رو خودت انتخاب می‌کنی.','Open Cafe Bazaar to choose your rating and write a review.'],
  single:['با روشن کردن این گزینه، وقتی آهنگ فعلی تموم بشه، آهنگ بعدی پخش نمی‌شه. برای ادامهٔ پخش صف، دوباره روی همین گزینه بزن.','Stop at the end of the current track. Tap again to resume automatic playback.'],
  topShelf:['آهنگ‌هایی که بیشتر گوش دادی، بالای فهرست قرار می‌گیرن.','See your most frequently played tracks first.'],
  voice:['روی میکروفون بزن و بگو «آهنگ بعدی» یا «مکث».','Say a command such as “Next track” when the prompt opens.'],
@@ -2587,16 +2597,18 @@ function privacyPanel(){
  const items=en?[
  ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
  ['Clipboard','When suggestions are enabled, opening or returning to Sites checks the current clip locally. You can also tap Paste. A suggested address is not saved or sent by the suggestion. Scanning contacts the site and may save the address.'],
- ['Online services','Search terms and your IP can reach search providers and saved sites. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
- ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. The optional wave reads player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
+ ['Online services','Search terms, related spellings and your IP may reach music sites, saved sources, Bing, Openverse and Internet Archive. Choosing Google search opens the query in your browser. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
+ ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. With microphone permission, the optional wave analyzes player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
  ['Home screen widgets','Playlist names and counts are cached locally for display. Widgets can show track names and covers on your home screen. With your consent, voice search uses web sources if the library has no match.'],
+ ['Cafe Bazaar','Ratings and reviews are submitted in Bazaar. When you tap Share, Android offers to send the public app link to an app you choose.'],
  ['Credits & brand','Keep the MIT copyright and license in distributed copies. Do not publish the official NavaChin app or reuse its branding without crediting Mehdi Eslami / mage.code. Do not present forks as official.']
  ]:[
- ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقه جست‌وجو و آمار پخش رو جداگانه از تنظیمات پاک کن. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
+ ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقهٔ جست‌وجو و آمار پخش رو می‌تونی جداگانه در تنظیمات پاک کنی. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
  ['کلیپ‌بورد','اگر پیشنهاد لینک روشن باشه، موقع ورود یا برگشت به منابع، محتوای فعلی کلیپ‌بورد روی گوشی بررسی می‌شه. پیشنهاد و جای‌گذاری، لینک رو ذخیره یا ارسال نمی‌کنن. با بررسی لینک، برنامه به سایت وصل می‌شه و ممکنه آدرس ذخیره بشه.'],
- ['ارتباط با اینترنت','موقع جست‌وجو، عبارت جست‌وجو و آدرس اینترنتی تو ممکنه به موتور جست‌وجو و سایت‌های ذخیره‌شده برسه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
- ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. موج صدا خروجی پلیر رو روی گوشی تحلیل می‌کنه. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
+ ['ارتباط با اینترنت','برای جست‌وجوی آنلاین، عبارت تو و شکل‌های مشابهش به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive فرستاده می‌شه. این سایت‌ها آدرس IP تو رو می‌بینن. با انتخاب جست‌وجو در گوگل، عبارت در مرورگر باز می‌شه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
+ ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. جلوه‌های صوتی با مجوز میکروفون، صدای پخش‌کننده رو روی گوشی تحلیل می‌کنن. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
  ['ویجت‌های صفحه اصلی','اسم و تعداد قطعه‌های هر پلی‌لیست برای ویجت روی گوشی ذخیره می‌شن. نام آهنگ و کاور ممکنه روی صفحه اصلی دیده بشن. اگه آهنگ پیدا نشه، ویجت صوتی با اجازهٔ تو از جست‌وجوی وب استفاده می‌کنه.'],
+ ['کافه‌بازار','امتیاز و نظر رو در بازار ثبت می‌کنی. با زدن دکمهٔ اشتراک‌گذاری، لینک عمومی نواچین به برنامه‌ای که خودت انتخاب می‌کنی فرستاده می‌شه.'],
  ['نام سازنده و برند','در نسخه‌های توزیع‌شده، متن مجوز MIT و حق نشر رو حفظ کن. بازنشر نسخه رسمی یا استفاده از هویت بصری نواچین بدون ذکر مهدی اسلامی و mage.code ممنوعه. نسخه تغییر‌یافته رو رسمی معرفی نکن.']];
  detailsPanel(L('حریم خصوصی و حقوق سازنده','Privacy & credits'),items.map(([t,s])=>`<article><b>${t}</b><p>${s}</p></article>`).join(''))
 }
