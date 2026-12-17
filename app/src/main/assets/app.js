@@ -81,11 +81,11 @@ function toast(text,heading='',symbol='info'){
 }
 function toolInfo(b){
  const [symbol,detail]={
-  timer:['clock',L('زمان بده یا پایان آهنگ رو انتخاب کن تا پخش خودکار متوقف بشه.','Stop playback after a delay or at the end of the track.')],
+  timer:['clock',L('انتخاب کن موسیقی چند دقیقهٔ دیگه یا در پایان همین آهنگ قطع بشه.','Stop playback after a delay or at the end of the track.')],
   voice:['mic',L('روی میکروفون بزن و یک فرمان مثل «بعدی» یا «مکث» بگو. زبان فرمان رو از تنظیمات عوض کن.','Tap and say a command like “Next” or “Pause”. Change the voice language in Settings.')],
-  extras:['list',L('آهنگ‌های بعدی رو ببین، به یه آهنگ دیگه برو یا فقط همین آهنگ رو پخش کن.','See upcoming tracks, jump to a song or play only this track.')],
+  extras:['list',L('صف پخش رو باز کن. برای پخش یک آهنگ روی اسمش بزن یا با سطل زباله از صف حذفش کن.','See upcoming tracks, jump to a song or play only this track.')],
   savePlaying:['down',L('این آهنگ رو به صف دانلود اضافه کن تا بعداً آفلاین گوش بدی.','Queue this track for download to listen offline.')],
-  music:['close',L('پخش رو متوقف می‌کنه و پلیر رو می‌بنده. برای مکث، دکمهٔ وسط رو بزن.','Stops playback and closes the player. Use the center button to pause.')]
+  music:['close',L('پخش رو متوقف می‌کنه و پخش‌کننده رو می‌بنده. برای مکث، دکمهٔ وسط رو بزن.','Stops playback and closes the player. Use the center button to pause.')]
  }[b.dataset.a];
  toast(detail,b.getAttribute('aria-label'),symbol)
 }
@@ -236,9 +236,9 @@ function home(){
  '<div class="collections">'+tile('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))+
  tile('lists','list',L('پلی‌لیست‌ها','Playlists'),num(lists.length)+L(' فهرست',' lists'))+
  tile('go','down',L('دانلودها','Downloads'),active?num(active)+L(' در جریان',' active'):num(done.length)+L(' ذخیره‌شده',' saved'),3)+
- tile('topShelf','wave',L('پراستماع','Top plays'),L('بیشترین پخش','Play counts'))+'</div>'+
- (historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.0','text')+'</footer></div>'
+ btn('topShelf',icon('wave')+'<b>'+L('بیشترین پخش','Most played')+'</b>','collection topPlays')+'</div>'+
+ (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'))+recent():'')+
+ '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.1','text')+'</footer></div>'
 }
 function coverModes(){
  return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
@@ -574,7 +574,7 @@ document.addEventListener('keydown',e=>{
 });
 function search(){
  return `<h1>${L('جستجوی موسیقی','Find music')}</h1>${searchBar()}${heardLabel()}
- <div id="results"></div>${!scope&&!run?title(L('جستجوهای اخیر','Recent searches'))+recent()+empty('search',L('اسم خواننده رو وارد کن','Start with an artist'),L('توی وب، آرشیوهای موسیقی و سایت‌های ذخیره‌شده می‌گردم. فقط فایل‌های قابل دانلود رو نشون می‌دم.','Search the web, audio archives and saved sites for direct downloads.')):''}`
+ <div id="results"></div>${!scope&&!run?title(L('جست‌وجوهای اخیر','Recent searches'))+recent()+empty('search',L('اسم خواننده رو وارد کن','Start with an artist'),L('توی وب، آرشیوهای موسیقی و سایت‌های ذخیره‌شده می‌گردم. فقط فایل‌های قابل دانلود رو نشون می‌دم.','Search the web, audio archives and saved sites for direct downloads.')):''}`
 }
 Object.assign(paths,{
  paste:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6',
@@ -637,7 +637,7 @@ function siteRow(raw,index){
 function sites(){
  const hint=L('آدرس سایت یا لینک مستقیم','Website or direct link');
  return '<div class="sourceHub"><h1>'+L('تمام دنیا رو بگرد','Explore the web')+'</h1>'+
- '<div class="exploreHelp"><p>'+L('اسم آهنگ یا خواننده رو می‌دونی؟ با جست‌وجو چند سایت رو هم‌زمان بگرد. اگه لینک صفحهٔ آهنگ یا آلبوم رو داری، همین‌جا بذار تا قطعه‌های قابل پخش رو ببینی.','Search by artist or title across music sites, or paste a song or album link here to find playable tracks.')+'</p>'+btn('go',icon('search')+L('جست‌وجو با نام','Search by name'),'text',1)+'</div>'+
+ '<div class="exploreHelp"><p>'+L('اگه اسم آهنگ یا خواننده رو می‌دونی، روی «جست‌وجو با نام» بزن تا نواچین هم‌زمان چند سایت رو بگرده. اگه لینک آهنگ یا آلبوم رو داری، پایین همین صفحه واردش کن.','Search by artist or title across music sites, or paste a song or album link here to find playable tracks.')+'</p>'+btn('go',icon('search')+L('جست‌وجو با نام','Search by name'),'text',1)+'</div>'+
  '<section class="sourcePanel"><div class="row"><span class="sourceIcon">'+icon('chain')+'</span><div class="fill"><label for="site">'+L('دریافت از لینک','Import from a link')+'</label><small>'+L('صفحهٔ آهنگ، آلبوم یا فایل مستقیم','Song page, album or direct file')+'</small></div></div>'+
  '<div class="sourceField"><input id="site" type="url" inputmode="url" enterkeyhint="go" dir="ltr" spellcheck="false" autocapitalize="none" autocomplete="off" aria-label="'+hint+'" aria-describedby="siteWarning" placeholder="'+hint+'" value="'+esc(site)+'">'+
  mini('clearLink','close',L('پاک کردن آدرس','Clear address'),'','text')+
@@ -715,7 +715,7 @@ function albumPicker(){
 }
 function paintAlbums(term){
  const rows=['',...albumNames.filter(a=>!term||matches(digits(term,true),digits(a,true)))];
- windowRows($('#albumRows'),rows,60,a=>btn('chooseAlbum',esc(a||L('همه آلبوم‌ها','All albums')),'albumItem '+(album===a?'active':''),a))
+ windowRows($('#albumRows'),rows,60,a=>btn('chooseAlbum',esc(a||L('همهٔ آلبوم‌ها','All albums')),'albumItem '+(album===a?'active':''),a))
 }
 function pager(total){
  if(total<=40)return '';
@@ -781,7 +781,7 @@ function startPhone(){
  clearPhone();phoneAction=null;phoneMode='all';phoneScores=historyStats();
  pop(L('آهنگ‌های گوشی','Phone music'),`<div class="bar">${icon('search')}${field('phoneSearch',L('نام آهنگ، خواننده یا آلبوم','Title, artist or album'))}${mini('phoneRefresh','refresh',L('بازخوانی','Refresh'))}</div>
  <div class="phoneMenus"><select id="phoneFolder" aria-label="${L('پوشه','Folder')}"></select>
- ${select('phoneSort',[['title',L('نام آهنگ','Title')],['new',L('تازه‌ها','Newest')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')],['duration',L('طولانی‌ترین','Longest')],['size',L('حجم بیشتر','Largest')],['plays',L('پراستماع','Most played')]],'title')}</div>
+ ${select('phoneSort',[['title',L('نام آهنگ','Title')],['new',L('تازه‌ها','Newest')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')],['duration',L('طولانی‌ترین','Longest')],['size',L('حجم بیشتر','Largest')],['plays',L('بیشترین پخش','Most played')]],'title')}</div>
  <div class="chips phoneChips">${[['all',L('همه','All')],['liked',L('محبوب‌ها','Favorites')],['chosen',L('انتخاب‌ها','Selected')],['long',L('بالای یک دقیقه','Over 1 min')]].map(([k,t])=>btn('phoneMode',t,k==='all'?'active':'',k)).join('')}</div>
  <div class="row phoneHeader"><small id="phoneCount" aria-live="polite"></small>${btn('phoneAll','','text')}</div>
  <div id="phoneRows" class="shelfList"></div>
@@ -1000,7 +1000,7 @@ function results(){
  ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
  ${mode==='★'&&tab===4&&fav.size?btn('clearFav',icon('bins')+(selected.size?L('حذف انتخاب‌ها','Remove selected'):L('حذف همهٔ محبوب‌ها','Clear all favorites')),'bulkKey'):''}
  ${artistButton(artists)}
- ${albums.length>80?btn('albums',icon('list')+esc(album||L('همه آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length?select('album',[[ '',L('همه آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
+ ${albums.length>80?btn('albums',icon('list')+esc(album||L('همهٔ آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length?select('album',[[ '',L('همهٔ آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
  <div class="row heading"><b class="fill">${num(list.length)} ${L('آهنگ','tracks')}</b>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>
  ${list.length?groupActions():empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):L('آهنگی پیدا نشد','No matching tracks'),run?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}
  <div class="songs">${list.slice(limit-40,limit).map(t=>{
@@ -1113,7 +1113,7 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.0</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.1</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -1126,7 +1126,7 @@ function settings(){
  check('reactAudio','wave',L('موج هماهنگ با موسیقی','Audio-reactive wave'),reactAudio,L('حرکت نوار با صدای آهنگ','Animate to the music')),'aqua')}
  ${section(L('ویجت‌های صفحه اصلی','Home screen widgets'),
  prefLink('pinWidget','mic',L('جست‌وجوی صوتی','Voice search'),'voice',L('۳×۱ · اول کتابخانه، بعد جست‌وجوی وب','3×1 · Library first, then web'))+
- prefLink('pinWidget','play',L('پلیر موسیقی','Music player'),'deck',L('۴×۲ · روی موج بزن تا آهنگ جلو یا عقب بره. برای تایمر ارتفاع ویجت رو بیشتر کن.','4×2 · Tap the wave to seek. Resize taller for the timer.'))+
+ prefLink('pinWidget','play',L('پخش‌کنندهٔ موسیقی','Music player'),'deck',L('۴×۲ · روی موج بزن تا آهنگ جلو یا عقب بره. برای تایمر ارتفاع ویجت رو بیشتر کن.','4×2 · Tap the wave to seek. Resize taller for the timer.'))+
  prefLink('pinWidget','list',L('پلی‌لیست‌ها','Playlists'),'lists',L('۴×۱ · ورق بزن و پخش کن','4×1 · Browse and play'))+
  check('widgetConsent','globe',L('جست‌وجوی خودکار وب','Automatic web search'),get('widgetVoiceConsent',false),L('فقط برای ویجت صوتی. اگر خاموش باشه، قبل از استفاده دوباره اجازه می‌گیرم.','Voice widget only. When off, ask before using this feature.')),'aqua')}
  ${section(L('دسترسی‌ها','Permissions'),
@@ -1136,14 +1136,14 @@ function settings(){
  ${section(L('دانلود و جست‌وجو','Downloads & search'),
  setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+
  setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)+
- setting('depth','stack',L('صفحه در هر بررسی','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)+
- check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('برای دانلودهای بعدی، جست‌وجو با اینترنت فعلی انجام می‌شه.','For new downloads. Search uses any connection.')))}
+ setting('depth','stack',L('حداکثر تعداد صفحات','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)+
+ check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('جست‌وجو با اینترنت موبایل هم امکان‌پذیره.','For new downloads. Search uses any connection.')))}
  ${section(L('ذخیره‌سازی','Storage'),
  check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)+
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
- '<div class="folderField">'+field('folder',L('پوشه دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
+ '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
  ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('ذخیره تنظیمات و منابع','Export settings & sites'))+prefLink('restorePrefs','folder',L('بازیابی از فایل','Restore from file')))}
- ${section(L('حریم خصوصی','Privacy'),check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',true),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقه جستجو','Clear search history')),'rose')}
+ ${section(L('حریم خصوصی','Privacy'),check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',true),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
  ${section(L('پشتیبانی','Support'),prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
  </div></div>
  <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
@@ -1165,10 +1165,10 @@ function about(){
  })
 }
 function aboutBody(show){
- show('NavaChin 5.2.0',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ show('NavaChin 5.2.1',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
- <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
+ <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جست‌وجو به موتور جست‌وجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
 }
 const jobError=j=>({no_audio:L('فایل صدای AAC قابل ذخیره نداره','No supported AAC track'),space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
 let managerFilter='all',managerRows=[],managerPicked=new Set(),pendingBatch=null;
@@ -1546,7 +1546,7 @@ document.addEventListener('click',e=>{
  case 'dropStat':Nava.dropStat(v);readShelf();showShelf();break;
  case 'clearStats':case 'clearHistory':{
   const stats=a==='clearStats';
-  explain('bins',stats?L('آمار شنیدن پاک بشه؟','Clear play counts?'):L('سابقه جستجو پاک بشه؟','Clear search history?'),
+  explain('bins',stats?L('آمار شنیدن پاک بشه؟','Clear play counts?'):L('سابقهٔ جست‌وجو پاک بشه؟','Clear search history?'),
    L('این کار قابل برگشت نیست. فایل آهنگ‌ها دست‌نخورده می‌مونه.','This cannot be undone. Your music files will stay intact.'),L('پاک کن','Clear'),()=>{
     if(stats){Nava.clearStats();if($('#shelfRows')){readShelf();showShelf()}}else{if(save('history',[])){historyList=[];draw()}}
    });
@@ -1772,7 +1772,7 @@ function artistPicker(focus){
  for(const t of rows)if(t.artist)counts.set(t.artist,(counts.get(t.artist)||0)+1);
  const cmp=new Intl.Collator(en?'en':'fa',{sensitivity:'base'}).compare;
  artistRows=[...counts].sort((a,b)=>cmp(a[0],b[0]));
- pop(L('انتخاب خواننده','Choose artist'),`<div class="bar">${icon('search')}${field('findArtist',L('اسم خواننده رو بنویس','Search artists'))}${mini('resetArtist','close',L('پاک‌کردن','Clear'))}</div><div id="artistRows"></div>`);
+ pop(L('انتخاب خواننده','Choose artist'),`<div class="bar">${icon('search')}${field('findArtist',L('جست‌وجوی خواننده','Search artists'))}${mini('resetArtist','close',L('پاک‌کردن','Clear'))}</div><div id="artistRows"></div>`);
  paintArtists('');
  if(focus)$('#findArtist').focus()
 }
@@ -1781,9 +1781,9 @@ function paintArtists(value){
  const found=value?artistRows.filter(([name])=>matches(q,digits(name,true))):artistRows;
  const list=$('#artistRows');
  if(!found.length){list.onscroll=null;list.innerHTML=empty('search',L('خواننده‌ای پیدا نشد','No matching artist'));return}
- windowRows(list,[null,...found],78,(item,i)=>!item?btn('artistChoice',icon('list')+L('همه خواننده‌ها','All artists')+(!artistFilter?icon('check'):''),'allArtists wide'):artistItem(item,i));
+ windowRows(list,[null,...found],66,(item,i)=>!item?btn('artistChoice','<span class="avatar">'+icon('list')+'</span><span class="fill">'+L('همهٔ خواننده‌ها','All artists')+'</span>'+(!artistFilter?icon('check'):''),'artistRow allArtists '+(!artistFilter?'active':'')):artistItem(item,i));
 }
-function artistItem([name,count],i=0){return btn('artistChoice',`<span class="avatar shade${i%4}">${esc(Array.from(name.trim())[0]?.toUpperCase()||'♪')}</span><span class="fill"><bdi>${esc(name)}</bdi><small>${num(count)} ${L('آهنگ','tracks')}</small></span>${artistFilter===name?icon('check'):''}`,'artistRow '+(artistFilter===name?'active':''),name)}
+function artistItem([name,count],i=0){return btn('artistChoice',`<span class="avatar shade${i%4}">${esc(name.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase()||'♪')}</span><span class="fill"><bdi>${esc(name)}</bdi><small>${num(count)} ${L('آهنگ','tracks')}</small></span>${artistFilter===name?icon('check'):''}`,'artistRow '+(artistFilter===name?'active':''),name)}
 function ranked(songs,stats=historyStats()){
  return songs.slice().sort((a,b)=>(Number(stats[b.key])||0)-(Number(stats[a.key])||0))
 }
@@ -1802,8 +1802,8 @@ function readShelf(){
 function musicShelf(){
  readShelf();
  pop(L('پخش‌کننده','Player'),`<div class="row shelfActions">${mini("lists","list",L("پلی‌لیست‌ها","Playlists"))}${btn('files',icon('plus')+L('از گوشی','Add files'),'fill')}${btn('drive',icon('car')+L('ماشین','Car mode'),'fill')}</div>
- <div class="bar">${icon('search')}${field('shelfSearch',L('جستجو در آهنگ‌ها','Filter tracks'))}${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','accent')}</div>
- <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پراستماع','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
+ <div class="bar">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','accent')}</div>
+ <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('بیشترین پخش','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
  <div class="shelfSort"><b id="shelfCount" aria-live="polite"></b><label>${L('ترتیب','Sort')}${select('shelfOrder',[['plays',L('بیشترین پخش','Most played')],['title',L('نام آهنگ','Title')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],get('shelfOrder','plays'))}</label></div>
  <div id="shelfRows"></div>`);
  $('#shelfOrder').onchange=e=>{save('shelfOrder',e.target.value);showShelf()};
@@ -1871,7 +1871,7 @@ function voiceResult(raw){
   $('#shelfSearch').value=digits(raw.trim());
   showShelf();$('#shelfRows').scrollTop=0;return
  }
- const query=raw.replace(/^(?:search for |search |find |جستجو کن |جستجو |بگرد دنبال )/i,'');
+ const query=raw.replace(/^(?:search for |search |find |جستجو کن |جستجو |بگرد دنبال )/i,'').replace(/ (?:رو |را )?جست[‌ ]?جو کن$/,'').trim();
  if(query!==raw&&query){shelfMode='all';musicShelf();$('#shelfSearch').value=digits(query);showShelf();return}
 
  const cmd=commandFor(raw);
@@ -1881,12 +1881,18 @@ function voiceResult(raw){
 }
 function playerExtras(){
  const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
- pop(L('صف پخش','Up next'),`${btn('fullPlayer',icon('arrow')+L('برگشت به پخش','Back to player'),'wide')}
- ${btn('single',L('فقط همین آهنگ','Play only this track')+(now.single?' ✓':''),'wide '+(now.single?'active':''))}
- ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'wide')}
- ${list.length>1?multiButton('queue'):''}
- <div class="shelfList"></div>`);
- windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>'<div class="row">'+btn('jump','<bdi>'+esc(t)+'</bdi>','fill track '+(i===now.index?'active':''),i)+(i===now.index?'':mini('dropQueue','close',L('حذف از صف','Remove from queue'),i))+'</div>',now.index)
+ pop(L('صف پخش','Up next'),`<section class="queuePanel">
+ <div class="queueButtons">${btn('fullPlayer',icon('arrow')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
+ ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
+ ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'timerKey')}</div>
+ <div class="queueCount"><small>${num(list.length)} ${L('آهنگ',list.length===1?'track':'tracks')}</small>${list.length>1?multiButton('queue'):''}</div>
+ <div class="shelfList"></div></section>`);
+ $('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
+ windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>{
+  const current=i===now.index;
+  const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+esc(t)+'</bdi></span>';
+  return '<div class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'">'+icon('wave')+'</span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
+ },now.index)
 }
 
 const support='https://t.me/Mr_MehdiEslami';
@@ -1925,7 +1931,7 @@ function openTimer(){
  <div class="row"><input class="fill" type="text" inputmode="numeric" id="sleepMinutes" min="1" max="720" dir="ltr" placeholder="${L('از ۱ تا ۷۲۰','1 to 720')}">${btn('setTimer',L('تنظیم','Set'),'primary')}</div>
  <p hidden id="sleepError" class="warning">${L('یه عدد بین ۱ تا ۷۲۰ وارد کن.','Enter 1 to 720 minutes.')}</p>
  ${btn('sleep',L('پایان همین آهنگ','End of this track'),'wide',-1)}
- <p>${L('در حالت زمان‌دار، صدا توی ۸ ثانیه آخر آروم کم می‌شه و پخش مکث می‌کنه.','Timed playback fades over the final 8 seconds, then pauses.')}</p>
+ <p>${L('اگه برای پخش زمان تعیین کنی، در ۸ ثانیهٔ آخر صدا کم‌کم پایین میاد و بعد پخش متوقف می‌شه.','Timed playback fades over the final 8 seconds, then pauses.')}</p>
  ${btn('sleep',L('خاموش کردن تایمر','Turn timer off'),'wide',0)}
  ${btn('fullPlayer',L('برگشت به پخش','Back to player'),'wide text')}
  </section>`);
@@ -2356,7 +2362,7 @@ function openPane(heading,symbol,content,owner){
 const optionNames=()=>({
  lang:L('زبان برنامه','App language'),theme:L('ظاهر برنامه','Theme'),exitMode:L('هنگام خروج','When leaving'),
  voiceLang:L('زبان فرمان صوتی','Voice language'),quality:L('کیفیت ترجیحی','Preferred quality'),
- parallel:L('دانلود هم‌زمان','Parallel downloads'),depth:L('صفحه در هر بررسی','Pages per scan'),group:L('پوشه‌بندی','Group by'),
+ parallel:L('دانلود هم‌زمان','Parallel downloads'),depth:L('حداکثر تعداد صفحات','Pages per scan'),group:L('پوشه‌بندی','Group by'),
  phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),shelfOrder:L('ترتیب پخش‌کننده','Player order'),
  qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
 });
@@ -2452,7 +2458,9 @@ function hintFor(target){
  const control=target.querySelector('input,select')||target;
  const a=control.id||control.dataset.fxp||target.dataset.a||target.id;
  const guide={
- voice:['برای کنترل پخش، بعد از شنیدن اعلان فرمان بده. مثلاً بگو «آهنگ بعدی».','Say a command such as “Next track” when the prompt opens.'],
+ single:['با روشن کردن این گزینه، وقتی آهنگ فعلی تموم بشه، آهنگ بعدی پخش نمی‌شه. برای ادامهٔ پخش صف، دوباره روی همین گزینه بزن.','Stop at the end of the current track. Tap again to resume automatic playback.'],
+ topShelf:['آهنگ‌هایی که بیشتر گوش دادی، بالای فهرست قرار می‌گیرن.','See your most frequently played tracks first.'],
+ voice:['روی میکروفون بزن و بگو «آهنگ بعدی» یا «مکث».','Say a command such as “Next track” when the prompt opens.'],
  guide:['نمونه‌های فرمان صوتی رو ببین و با زبان انتخابی امتحان کن.','See example commands and try one in your chosen language.'],
  files:['برای اضافه کردن آهنگ، یک یا چند فایل صوتی رو از حافظه انتخاب کن.','Choose one or more audio files from your device.'],
  lists:['پلی‌لیست بساز یا آهنگ‌های یک فهرست رو پخش و مرتب کن.','Create a playlist or browse tracks in a saved list.'],
@@ -2472,18 +2480,18 @@ function hintFor(target){
  favorites:['فقط آهنگ‌هایی رو ببین که با قلب علامت زدی.','Show tracks you marked with a heart.'],
  profile:['زبان، ظاهر، رفتار پخش و تنظیمات دانلود رو تغییر بده.','Change language, appearance, playback and download preferences.'],
 
- lang:['زبان نوشته‌ها، جهت صفحه و شکل اعداد رو تغییر بده و تغییرات رو ذخیره کن.','Choose the interface language, reading direction and digits, then save.'],
+ lang:['فارسی یا انگلیسی رو انتخاب کن و روی «ذخیره تنظیمات» بزن. جهت نوشته‌ها و شکل اعداد هم با زبان برنامه تغییر می‌کنن.','Choose the interface language, reading direction and digits, then save.'],
  theme:['حالت روشن یا تاریک رو انتخاب کن. «مثل گوشی» با تنظیمات دستگاه تغییر می‌کنه.','Choose light or dark. System follows the theme of your device.'],
- exitMode:['انتخاب کن دکمهٔ برگشت در خانه ازت سؤال کنه، پخش در پس‌زمینه ادامه پیدا کنه یا برنامه بسته بشه.','Choose whether Back on Home asks first, keeps playing in the background or exits.'],
+ exitMode:['وقتی در صفحهٔ اصلی دکمهٔ برگشت رو می‌زنی، نواچین می‌تونه باز بمونه و آهنگ رو پخش کنه یا کامل بسته بشه. اگه می‌خوای هر بار خودت تصمیم بگیری، «هر بار بپرس» رو انتخاب کن.','Choose whether Back on Home asks first, keeps playing in the background or exits.'],
  voiceLang:['زبانی رو انتخاب کن که باهاش فرمان می‌دی. زبان منوها جداست.','Pick the language you speak to the player. Menu language is independent.'],
- keepScreen:['موقع پخش و تا وقتی برنامه جلوی چشمته، صفحه روشن می‌مونه. مصرف باتری بیشتر می‌شه.','Keep the display awake during playback while the app is visible. This consumes more battery.'],
+ keepScreen:['تا وقتی آهنگ پخش می‌شه و نواچین روی صفحه بازه، صفحه خاموش نمی‌شه. این گزینه مصرف باتری رو بیشتر می‌کنه.','Keep the display awake during playback while the app is visible. This consumes more battery.'],
  reactAudio:['اجازهٔ میکروفون رو بده تا موج و کاور با صدای خود پخش‌کننده هماهنگ بشن. صدای محیط ذخیره نمی‌شه.','Allow audio permission to sync the cover and waveform to this player. Ambient sound is not saved.'],
- widgetConsent:['ویجت اول روی گوشی می‌گرده. اگه آهنگ پیدا نشه، با این گزینه عبارت رو برای جست‌وجوی آنلاین می‌فرسته.','The widget checks your phone first. If no match is found, allow it to send the query online.'],
+ widgetConsent:['ویجت صوتی اول کتابخانه‌ات رو می‌گرده. اگه آهنگ رو پیدا نکرد و این گزینه روشن بود، اسم آهنگ رو در اینترنت هم جست‌وجو می‌کنه.','The widget checks your phone first. If no match is found, allow it to send the query online.'],
  quality:['کیفیت بالاتر معمولاً حجم بیشتری داره. کیفیت نهایی به فایل‌های موجود در سایت بستگی داره.','Higher bitrates generally use more data. Available files depend on the source.'],
  parallel:['تعداد فایل‌هایی که هم‌زمان دریافت می‌شن رو انتخاب کن. اگه اینترنت ناپایداره از یک یا دو فایل شروع کن.','Set how many files download together. Try one or two on unstable networks.'],
- depth:['حداکثر تعداد صفحه‌هایی که برای یک لینک بررسی می‌شن. عدد بیشتر زمان و اینترنت بیشتری لازم داره.','Limit how many pages to check for a link. Larger limits take longer and use more data.'],
+ depth:['مشخص کن نواچین برای پیدا کردن آهنگ‌ها حداکثر چند صفحه از سایت رو باز کنه. هرچه این عدد بالاتر باشه، جست‌وجو بیشتر طول می‌کشه و اینترنت بیشتری مصرف می‌شه.','Limit how many pages to check for a link. Larger limits take longer and use more data.'],
  group:['مشخص کن دانلودهای بعدی با چه روشی توی پوشه‌ها قرار بگیرن. فایل‌های قبلی جابه‌جا نمی‌شن.','Choose how future downloads are grouped into folders. Existing files stay put.'],
- wifi:['برای دریافت فایل‌ها منتظر وای‌فای بمون. جست‌وجو و بررسی لینک ممکنه از اینترنت گوشی استفاده کنن.','Wait for Wi-Fi to download files. Search and link checks can still use mobile data.'],
+ wifi:['با روشن کردن این گزینه، دانلودها فقط با وای‌فای انجام می‌شن. جست‌وجو و بررسی لینک همچنان ممکنه از اینترنت موبایل استفاده کنن.','Wait for Wi-Fi to download files. Search and link checks can still use mobile data.'],
  numbered:['به ابتدای نام فایل‌های جدید شماره اضافه می‌شه تا مرتب کردن آهنگ‌ها روی فلش راحت‌تر باشه.','Add numbers to new filenames for easier sorting on a USB drive.'],
  suggestLinks:['وقتی وارد منابع می‌شی، برنامه می‌تونه لینک کپی‌شده رو برای جای‌گذاری پیشنهاد بده.','Suggest a copied link when you open Sources. You decide whether to paste it.'],
  shelfOrder:['فهرست و ترتیب پخش رو بر اساس نام، خواننده، آلبوم یا تعداد پخش مرتب کن.','Sort the displayed list and playback order by title, artist, album or play count.'],
@@ -2495,26 +2503,33 @@ function hintFor(target){
  drive:['کنترل‌های بزرگ و فرمان صوتی رو باز می‌کنه. قبل از حرکت تنظیمش کن.','Open large controls and voice commands. Set them up before driving.'],
  voiceSearch:['اسم آهنگ، خواننده یا آلبوم رو بگو. مثلاً «نقاب از سیاوش قمیشی».','Say the song, artist or album, for example “Neghab by Siavash Ghomayshi”.'],
  multi:['موارد دلخواه رو تیک بزن، تعداد رو بررسی کن و حذف رو تأیید کن. فایل اصلی پاک نمی‌شه.','Check individual rows or select all. Review the count and confirm. Audio files remain.'],
- toggle:['برای کار گروهی چند آهنگ رو تیک بزن و بعد پخش، دانلود یا افزودن به پلی‌لیست رو انتخاب کن.','Check several tracks, then play, download or add the selection to a playlist.'],
+ toggle:['چند آهنگ رو انتخاب کن. بعد می‌تونی همه رو با هم پخش کنی، دانلود کنی یا به پلی‌لیست اضافه کنی.','Check several tracks, then play, download or add the selection to a playlist.'],
  qItem:['چند مورد رو انتخاب کن و از پایین صفحه توقف، ادامه یا حذف رو بزن.','Select items, then use the bottom actions to pause, resume or remove them.'],
- manageDownloads:['برای فیلتر، مرتب‌سازی و مدیریت گروهی صف این کارت رو باز کن.','Open this card to filter, sort or manage multiple downloads.'],
- studio:['برای تغییر صدا، فرکانس‌ها رو تنظیم کن. سمت چپ بم و سمت راست زیره.','Adjust the frequency bands from bass on the left to treble on the right.'],
+ manageDownloads:['اینجا می‌تونی دانلودهای متوقف‌شده رو پیدا کنی، چند مورد رو انتخاب کنی و همه رو با هم ادامه بدی.','Open this card to filter, sort or manage multiple downloads.'],
+ studio:['برای تقویت صدای بم، نوارهای سمت چپ اکولایزر رو کمی بالا ببر. نوارهای سمت راست صدای زیر رو تغییر می‌دن.','Adjust the frequency bands from bass on the left to treble on the right.'],
  mixShelf:['آهنگ‌های فهرست فعلی رو یک بار به ترتیب تصادفی می‌چینه و پخش می‌کنه.','Shuffle the current results into a new playback order.'],
  listShelf:['تمام آهنگ‌های همین فهرست رو به پلی‌لیست جدید یا قبلی اضافه کن.','Add the filtered tracks to a new or existing playlist.'],
  phoneMusic:['آهنگ‌ها رو از حافظهٔ گوشی پیدا کن. می‌تونی چند فایل رو انتخاب و به پلی‌لیست اضافه کنی.','Browse your device, select tracks and add them to a playlist.'],
  go:['این بخش رو باز کن تا به ابزارها و فهرست‌های اون دسترسی داشته باشی.','Open this section to see its tools and lists.'],
  exportPrefs:['نسخه‌ای از تنظیمات و نشانی منابع رو در فایل ذخیره کن. آهنگ‌ها داخلش نیستن.','Save settings and source addresses to a backup. Songs are excluded.'],
  restorePrefs:['فایل پشتیبان نواچین رو انتخاب کن تا تنظیمات و منابع بازیابی بشن.','Pick a NavaChin backup to restore preferences and sources.'],
- syncCover:['اجازهٔ دسترسی صوتی رو بده تا تغییرات صدا در جلوهٔ فعال دیده بشه.','Allow audio access to make this effect follow playback.'],
+ syncCover:['برای هماهنگ شدن جلوهٔ کاور با ضرب‌آهنگ، دسترسی میکروفون رو فعال کن. نواچین صدای خود آهنگ رو تحلیل می‌کنه.','Allow audio access to make this effect follow playback.'],
  sensitivity:['حساسیت بیشتر باعث می‌شه صدای آروم هم حرکت واضح‌تری ایجاد کنه.','Raise sensitivity to make quiet passages more visible.'],
- eco:['با کم کردن تعداد فریم‌ها مصرف باتری جلوه‌ها کمتر می‌شه.','Render fewer frames to reduce battery use.'],
+ eco:['برای مصرف کمتر باتری، حرکت جلوه‌ها کمی کندتر و کم‌جزئیات‌تر می‌شه.','Render fewer frames to reduce battery use.'],
  glow:['شدت نوری که اطراف کاور دیده می‌شه رو تنظیم کن.','Set the light intensity around the artwork.'],
  motion:['مقدار بزرگ و کوچک شدن کاور همراه صدا رو تنظیم کن.','Set how much the artwork pulses with sound.'],
  };
- const name=optionNames()[a]||target.getAttribute('aria-label')||target.querySelector('.prefName')?.firstChild?.textContent||target.textContent.trim();
+ const name=optionNames()[a]||target.getAttribute('aria-label')||target.querySelector('.prefName,b')?.firstChild?.textContent||target.textContent.trim();
  let info=guide[a];
- if(a==='go'&&target.dataset.v==='2')info=guide.scan;
- if(a==='music')info={repeat:['با لمس دوباره، تکرار همین آهنگ رو خاموش کن.','Repeat this track until you tap again.'],shuffle:['ترتیب پخش آهنگ‌های صف رو تصادفی کن.','Play upcoming tracks in random order.']}[target.dataset.v];
+ if(a==='permission')info={
+  mic:['برای هماهنگی جلوه‌ها با موسیقی، اندروید به مجوز میکروفون نیاز داره. نواچین صدای محیط رو ضبط نمی‌کنه.','Android requires microphone permission for audio effects. Ambient sound is not recorded.'],
+  audio:['با این مجوز می‌تونی آهنگ‌های گوشی رو یک‌جا ببینی و هر کدوم رو که خواستی به پلی‌لیست اضافه کنی.','Show music on this device and choose which tracks to add to your playlists.'],
+  alerts:['اگه اعلان‌ها رو فعال کنی، می‌تونی بدون باز کردن برنامه پیشرفت دانلود رو ببینی.','Allow notifications to follow downloads without opening the app.']
+ }[target.dataset.v];
+ if(a==='go')info=[
+ ['از اینجا می‌تونی پخش رو ادامه بدی یا به فهرست‌های موسیقی‌ات سر بزنی.','Continue listening or browse your collections.'],
+ guide.voiceSearch,guide.scan,guide.manageDownloads,guide.shelf][target.dataset.v]||info;
+ if(a==='music')info={repeat:['برای پخش دوبارهٔ همین آهنگ، تکرار رو روشن کن. برای برگشت به پخش عادی دوباره روی دکمه بزن.','Repeat this track until you tap again.'],shuffle:['ترتیب پخش آهنگ‌های صف رو تصادفی کن.','Play upcoming tracks in random order.']}[target.dataset.v];
  if(target.classList.contains('trashKey'))info=['این مورد رو از فهرست حذف می‌کنه. فایل اصلی روی گوشی می‌مونه.','Removes this entry from the list. The original file stays on your device.'];
  const sub=target.querySelector('small')?.textContent;
  if(!info&&sub&&target.matches('.pref'))info=[sub,sub];
@@ -2560,11 +2575,11 @@ function voicePanel(){
 }
 function voiceGuide(){
  const fa=($('#voiceLang')?.value||voiceLang)==='fa-IR';
- const examples=fa?['پخش کن','مکث','توقف','بعدی','قبلی','جستجو کن داریوش']:['Play','Pause','Stop','Next','Previous','Search for Adele'];
+ const examples=fa?['پخش کن','مکث','توقف','بعدی','قبلی','داریوش رو جست‌وجو کن']:['Play','Pause','Stop','Next','Previous','Search for Adele'];
  const meanings=en?['Play / resume','Pause here','Back to start','Next track','Previous track','Search library']:['پخش یا ادامه','مکث در همین نقطه','توقف و برگشت به اول','آهنگ بعدی','آهنگ قبلی','جست‌وجو در آهنگ‌ها'];
- detailsPanel(L('با صدا کنترل کن','Voice controls'),`<p>${L('میکروفون رو بزن، منتظر نشانهٔ شنیدن بمون و یکی از این جمله‌ها رو بگو. برای هر فرمان دوباره میکروفون رو بزن.','Tap the mic, wait for the listening prompt and say one phrase. Tap again for each command.')}</p>
+ detailsPanel(L('راهنمای فرمان‌های صوتی','Voice controls'),`<p>${L('روی میکروفون بزن. وقتی گوشی آمادهٔ شنیدن شد، یکی از فرمان‌های زیر رو بگو. برای فرمان بعدی دوباره روی میکروفون بزن.','Tap the mic, wait for the listening prompt and say one phrase. Tap again for each command.')}</p>
  <div class="phrases">${examples.map((x,i)=>`<div><bdi>${x}</bdi>${meanings[i]}</div>`).join('')}</div>
- <p>${L('زبان فرمان‌ها رو از تنظیمات، بخش «پخش و صدا» انتخاب کن. سرویس گفتار گوشی ممکنه صدات رو برای پردازش آنلاین بفرسته. راهنما رو وقتی ماشین پارکه بخون.','Set the command language in Settings → Playback & sound. Your speech provider may process audio online. Read this guide while parked.')}</p>`+
+ <p>${L('برای تغییر زبان، در تنظیمات به بخش «پخش و صدا» برو و «زبان فرمان صوتی» رو انتخاب کن. ممکنه گوشی برای تشخیص فرمان، صدات رو از طریق اینترنت پردازش کنه. این راهنما رو قبل از حرکت بخون.','Set the command language in Settings → Playback & sound. Your speech provider may process audio online. Read this guide while parked.')}</p>`+
  (dialog.classList.contains('screen')?btn('tryVoice',icon('mic')+L('امتحان کن','Try a command'),'primary wide'):''))
 }
 function privacyPanel(){

@@ -2,11 +2,11 @@
 
 <div dir="rtl">
 
-# نواچین | نسخهٔ ۵.۲.۰
+# نواچین | نسخهٔ ۵.۲.۱
 
 نواچین برای وقتیه که می‌خوای آهنگ‌های گوشی و موسیقی‌ای رو که توی وب پیدا کردی، توی یک پخش‌کننده گوش بدی. می‌تونی اسم آهنگ رو بگی، لینک یک آلبوم رو وارد کنی یا از پوشه‌های گوشی برای مسیر برگشت به خونه پلی‌لیست بسازی.
 
-**[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
+**[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.1/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.1/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
 
 ### از کجا شروع کنم؟
 
@@ -33,7 +33,7 @@
 
 ## NavaChin for Android
 
-[Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.zip)
+[Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.1/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.1/NavaChin.zip)
 
 Play local music and accessible web audio together. Search by voice or text, import album links, build playlists, manage offline downloads and use large controls in car mode. The player supports Bluetooth media controls, home screen widgets, a sleep timer and sound effects.
 

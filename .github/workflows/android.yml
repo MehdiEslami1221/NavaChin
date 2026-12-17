@@ -48,7 +48,7 @@ jobs:
   publish:
     # Owner will test this pinned build on hardware. Run emulator checks in parallel.
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2146c61f52a4b084f754dcbf0abd4bd6f5d9d9a0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '06508ad13151ff515db8fa4a1358771fa903b718'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -59,11 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo 'edaea7b450b6a3d7643876a700ec357e86d7dc1daea5f1158cf4cd59007eeb6d  NavaChin.apk' | sha256sum -c -
-          echo '4fccfbd2020cbb3fe0091e89b9c2e4a77e6d5ab90702daaf22bc7e95bf2ed3aa  NavaChin.zip' | sha256sum -c -
+          echo '19d8cab124bf24c2434c315a04cb620e3bd67e2e50eab0900dc3a6f604fc0c9a  NavaChin.apk' | sha256sum -c -
+          echo 'da3157da0e20d299a5943821750ad7a21411720e91642205681caf28f5b22117  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v5.2.0 >/dev/null 2>&1; then
-            gh release create v5.2.0 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.2.0" --notes "منوهای تازه، انتخاب گروهی، حذف یکدست و راهنمای لمس طولانی | Custom menus, multi-select and press-and-hold help."
+          if ! gh release view v5.2.1 >/dev/null 2>&1; then
+            gh release create v5.2.1 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.2.1" --notes "صف پخش مرتب‌تر، تراز نام خواننده و تعداد آهنگ‌ها، راهنمای فارسی روان‌تر و دسترسی به بیشترین پخش | Updated queue and artist layouts, clearer Persian guidance and Most Played labels."
           fi
-          gh release view v5.2.0 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release view v5.2.1 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
