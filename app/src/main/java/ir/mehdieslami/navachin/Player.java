@@ -298,6 +298,22 @@ public final class Player extends Service {
                     applySound(false);update(true);break;
                 }
                 case "dropQueue":{
+                    String raw=intent.getStringExtra("value");
+                    if(raw!=null&&raw.startsWith("[")){
+                        JSONArray positions=new JSONArray(raw), names=new JSONArray(queueView);
+                        java.util.BitSet excluded=new java.util.BitSet();
+                        for(int n=0;n<positions.length();n++){
+                            int k=positions.optInt(n,-1);
+                            if(k>=0&&k<songs.length()&&k!=index)excluded.set(k);
+                        }
+                        JSONArray kept=new JSONArray(),titles=new JSONArray();
+                        int at=index;
+                        for(int n=0;n<songs.length();n++){
+                            if(excluded.get(n)){if(n<index)at--;continue;}
+                            kept.put(songs.get(n));titles.put(names.get(n));
+                        }
+                        index=at;songs=kept;queueView=titles.toString();update(false);break;
+                    }
                     int pos=Integer.parseInt(intent.getStringExtra("value"));
                     if(pos==index||pos>=songs.length()||pos< -1)break;
                     JSONArray names=new JSONArray(queueView);

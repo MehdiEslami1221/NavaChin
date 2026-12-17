@@ -451,6 +451,28 @@ public class MainActivity extends Activity {
             }catch(Exception ignored){}
             return a.toString();
         }
+        @JavascriptInterface public void removeEntries(String kind,String data){
+            boolean files="files".equals(kind);
+            if(!files&&!"stats".equals(kind))return;
+            SharedPreferences prefs=getSharedPreferences(files?FILES:"plays",MODE_PRIVATE);
+            try{
+                JSONArray keys=new JSONArray(data);
+                SharedPreferences.Editor edit=prefs.edit();
+                java.util.Set<String> grants=new java.util.HashSet<>();
+                if(files)for(android.content.UriPermission grant:getContentResolver().getPersistedUriPermissions())
+                    grants.add(grant.getUri().toString());
+                for(int n=0;n<keys.length();n++){
+                    String key=keys.getString(n);
+                    if(files){
+                        if(!key.startsWith("file:"))continue;
+                        String uri=new JSONObject(prefs.getString(key,"{}")).optString("uri");
+                        if(grants.contains(uri))try{getContentResolver().releasePersistableUriPermission(Uri.parse(uri),Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}
+                    }
+                    edit.remove(key);
+                }
+                edit.apply();
+            }catch(org.json.JSONException ignored){}
+        }
         @JavascriptInterface public void forgetFile(String key){
             if(!key.startsWith("file:"))return;
             SharedPreferences prefs=getSharedPreferences(FILES,MODE_PRIVATE);

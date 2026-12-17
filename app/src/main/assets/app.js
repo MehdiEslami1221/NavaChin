@@ -46,7 +46,8 @@ function persist(){
  if(save('tracks',[...tracks.values()]))libraryDirty=false
 }
 const btn=(a,t,c='',v='',label='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${esc(v)}" ${label?'aria-label="'+esc(label)+'"':''}>${t}</button>`;
-const mini=(a,i,label,v='',c='')=>btn(a,icon(i),'mini '+c,v,label);
+const trashActions=new Set(['dropRecent','dropQueue','dropSong','removeFile','dropStat','unfav','cancel','forget']);
+const mini=(a,i,label,v='',c='')=>trashActions.has(a)?btn(a,icon('bins'),'mini trashKey',v,label):btn(a,icon(i),'mini '+c,v,label);
 const field=(id,ph,v='')=>`<input id="${id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" dir="auto" autocomplete="off" value="${esc(v)}">`;
 const title=(t,action='')=>`<div class="row heading"><h2>${t}</h2>${action}</div>`;
 const empty=(i,t,desc='')=>`<section class="empty">${icon(i)}<b>${t}</b><p>${desc}</p></section>`;
@@ -149,7 +150,7 @@ function go(i,offerLink=true){
  const target=$('nav .active');
  target.animate([{backgroundColor:'transparent',transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
 }
-function back(){if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
+function back(){if(pane.open)hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
  progressOnly=false;
@@ -237,7 +238,7 @@ function home(){
  tile('go','down',L('دانلودها','Downloads'),active?num(active)+L(' در جریان',' active'):num(done.length)+L(' ذخیره‌شده',' saved'),3)+
  tile('topShelf','wave',L('پراستماع','Top plays'),L('بیشترین پخش','Play counts'))+'</div>'+
  (historyList.length?title(L('جستجوهای اخیر','Recent searches'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 5.1.0','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.0','text')+'</footer></div>'
 }
 function coverModes(){
  return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
@@ -532,7 +533,7 @@ function studio(){
 }
 function recent(){
  if(!historyList.length)return '';
- return '<div class="recentGroup">'+historyList.map((t,i)=>'<span>'+btn('history',esc(t),'recentItem',i)+mini('dropRecent','close',L('حذف جستجو','Remove search')+' '+t,i)+'</span>').join('')+'</div>'+erase('clearHistory',L('پاک کردن جستجوها','Clear searches'))
+ return '<div class="recentGroup">'+historyList.map((t,i)=>'<span>'+btn('history',esc(t),'recentItem',i)+mini('dropRecent','close',L('حذف جستجو','Remove search')+' '+t,i)+'</span>').join('')+'</div>'+multiButton('recent')
 }
 function erase(action,label){return btn(action,icon('bins')+label,'text eraseLine')}
 function confirmList(label,fn){
@@ -646,7 +647,7 @@ function sites(){
  '<details class="sourceGuide"><summary>'+icon('info')+L('چه لینک‌هایی قابل بررسی هستن؟','Which links work?')+icon('chevron')+'</summary><p>'+
  L('آدرس سایت رو مثل <bdi dir="ltr">https://example.com</bdi> بنویس. لینک مستقیم فایل صوتی هم پذیرفته می‌شه. برای ذخیرهٔ صدای <bdi dir="ltr">AAC</bdi> از لینک مستقیم <bdi data-url dir="ltr">MP4</bdi>، کل ویدیو دانلود می‌شه.',
  'Enter a site such as https://example.com or a direct audio link. Saving AAC audio from a direct MP4 link downloads the entire video.')+'</p></details></section></div>'+
- '<div id="results"></div><section class="savedPanel">'+title(L('منابع ذخیره‌شده','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?btn('clearSites',L('حذف همه','Clear all'),'text'):'')+
+ '<div id="results"></div><section class="savedPanel">'+title(L('منابع ذخیره‌شده','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?multiButton('sites'):'')+
  (sources.length?(sources.length>4?'<div class="bar">'+icon('search')+field('sourceFilter',L('جست‌وجو در منابع','Search sources'))+'</div>':'')+
  '<div id="savedRows">'+sources.map(siteRow).join('')+'</div><p hidden id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
  '<div class="noSources"><span class="sourceIcon">'+icon('bookmark')+'</span><div><b>'+L('هنوز لینکی ذخیره نشده','No links saved yet')+'</b><small>'+L('سایت‌هایی که بررسی می‌کنی اینجا می‌مونن.','Sites you scan will appear here for quick access.')+'</small></div></div>')+'</section>'
@@ -919,7 +920,7 @@ function groupActions(){
 function listMenu(keys=[]){
  pendingKeys=keys;
  pop(keys.length?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists'),
- (keys.length?'':phoneButton())+'<div class="row">'+field('listName',L('نام پلی‌لیست جدید','New playlist name'))+
+ (keys.length?'':phoneButton()+(lists.length?multiButton('lists'):''))+'<div class="row">'+field('listName',L('نام پلی‌لیست جدید','New playlist name'))+
  btn('createList',L('ساخت','Create'),'primary')+'</div><small id="listError"></small>'+
  lists.map(({name,keys},i)=>row('chooseList','list',name,num(keys.length)+L(' آهنگ',' tracks'),i)).join(''));
  $('#listName').maxLength=64
@@ -961,8 +962,8 @@ function openList(i,focus=0){
  const {keys,name}=lists[i],songs=resolveKeys(keys);
  pop(esc(name),'<div class="row">'+mini('lists','list',L('پلی‌لیست‌ها','Playlists'))+
  (keys.length?btn('playList',icon('play')+L('پخش همه','Play all'),'primary fill',0):'')+
- btn('askDelete',L('حذف لیست','Delete list'),'text')+'</div>'+
- (keys.length?erase('emptyList',L('خالی کردن پلی‌لیست','Clear playlist')):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));
+ mini('askDelete','bins',L('حذف لیست','Delete list'),'','trashKey')+'</div>'+
+ (keys.length?multiButton('playlist'):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));
  if(keys.length)windowRows($('.shelfList'),keys,82,(key,n)=>{
   const s=songs[n];
   return '<div class="row song">'+btn('playList','<b dir="auto">'+esc(s?.title||key)+'</b><small>'+
@@ -972,7 +973,7 @@ function openList(i,focus=0){
 }
 function confirmDelete(){
  pop(esc(lists[activeList].name),'<p>'+L('پلی‌لیست حذف بشه؟ فایل آهنگ‌ها روی گوشی می‌مونه.','Delete this playlist? Audio files will stay on your device.')+'</p><div class="row">'+
- btn('deleteList',L('حذف','Delete'),'primary fill')+btn('chooseList',L('انصراف','Cancel'),'fill',activeList)+'</div>')
+ btn('deleteList',icon('bins')+L('حذف','Delete'),'removeNow fill')+btn('chooseList',L('انصراف','Cancel'),'fill',activeList)+'</div>')
 }
 function removeEntry(n){
  const next=lists.slice(),p=next[activeList];
@@ -997,7 +998,7 @@ function results(){
  ${search&&!run&&!search.exact?'<div class="moreSources">'+btn('googleMusic',icon('search')+L('ادامهٔ جست‌وجو در گوگل','Continue in Google'),'wide accent')+'<small>'+L('صفحهٔ آهنگ رو از مرورگر با نواچین به اشتراک بذار و «بررسی لینک» رو بزن.','Share the song page from your browser to NavaChin and tap Check link.')+'</small></div>':''}
  ${related&&search.strong?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتیجه‌های نزدیک هم','Include related results'),'wide'):''}
  ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
- ${mode==='★'&&tab===4&&fav.size?erase('clearFav',L('حذف همهٔ محبوب‌ها','Clear all favorites')):''}
+ ${mode==='★'&&tab===4&&fav.size?btn('clearFav',icon('bins')+(selected.size?L('حذف انتخاب‌ها','Remove selected'):L('حذف همهٔ محبوب‌ها','Clear all favorites')),'bulkKey'):''}
  ${artistButton(artists)}
  ${albums.length>80?btn('albums',icon('list')+esc(album||L('همه آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length?select('album',[[ '',L('همه آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
  <div class="row heading"><b class="fill">${num(list.length)} ${L('آهنگ','tracks')}</b>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>
@@ -1005,7 +1006,7 @@ function results(){
  <div class="songs">${list.slice(limit-40,limit).map(t=>{
  const q=best(t),j=queued.get(t.key);
  return `<div class="row song ${selected.has(t.key)?'chosen':''}">
- ${mini('toggle',selected.has(t.key)?'check':'note',L('انتخاب','Select'),t.key,'art')}
+ ${`<button type="button" class="mini art markTrack" role="checkbox" aria-checked="${selected.has(t.key)}" aria-label="${esc(L('انتخاب ','Select ')+t.title)}" data-a="toggle" data-v="${esc(t.key)}"><span class="deviceTick">${icon('check')}</span></button>`}
  <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${esc(t.title)}</b><small dir="auto">${esc(t.artist||t.album||cat(t))}</small><small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${j?.state==='done'?L('دانلود شده','Downloaded'):L('دانلود نشده','Not downloaded')}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
  ${mode==='★'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),t.key):addSong(t.key)}${j?.state==='done'?'':mini('listen','play',L('پخش آنلاین','Stream'),t.key,'ghost')}
  ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
@@ -1037,9 +1038,9 @@ accessDialog.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 function explain(symbol,heading,text,label,action){
  if(accessDialog.open)return;
  acceptAction=action;
- accessDialog.innerHTML=`<div class="explainIcon">${icon(symbol)}</div>
+ accessDialog.innerHTML=`<div data-symbol="${symbol}" class="explainIcon">${icon(symbol)}</div>
  <h2 id="accessHeading">${heading}</h2><p>${text}</p>
- ${btn('allowAccess',label,'primary wide')}
+ ${btn('allowAccess',(symbol==='bins'?icon('bins'):'')+label,symbol==='bins'?'removeNow wide':'primary wide')}
  ${btn('later',L('فعلاً نه','Not now'),'text wide')}`;
  accessDialog.showModal();lockPage()
 }
@@ -1112,7 +1113,7 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.1.0</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.0</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -1164,7 +1165,7 @@ function about(){
  })
 }
 function aboutBody(show){
- show('NavaChin 5.1.0',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
+ show('NavaChin 5.2.0',`<center><img width="80" src="logo.png" alt=""><h2>${L('مهدی اسلامی','Mehdi Eslami')}</h2><p>${L('نواچین رایگانه. اگه به کارت اومد، با یه ستاره توی گیت‌هاب خوشحالم کن.','NavaChin is free. If it helped, a star on GitHub would make my day.')}</p></center>
  ${[L('ستاره در گیت‌هاب','Star on GitHub'),'@mage.code','mehdieslami.ir',L('نسخه‌ها','Releases'),L('گزارش مشکل در تلگرام','Report via Telegram')+' · @Mr_MehdiEslami'].map((t,i)=>btn('link',esc(t),'wide',i)).join('')}
  ${btn('share',L('اشتراک‌گذاری','Share'),'primary wide')}
  <p>${L('فهرست آهنگ‌ها روی گوشیته. عبارت جستجو به موتور جستجو، آرشیوها و سایت‌های موسیقی فرستاده می‌شه. فقط لینک عمومی و آثاری رو وارد کن که اجازه دریافتشون رو داری.','Your library stays on device. Searches go to the search engine, archives and music sites. Only use public links and authorized recordings.')}</p>`)
@@ -1446,6 +1447,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
  const {a,v}=el.dataset,i=+v,t=tracks.get(v);
  switch(a){
+ case 'multi':bulkEdit(v);break;
  case 'infoTrack':trackDetails();break;
  case 'phoneMusic':phoneTarget=v===''?-1:i;phoneAccess();break;
  case 'phoneRefresh':startPhone();break;
@@ -1533,9 +1535,9 @@ document.addEventListener('click',e=>{
   const next=lists.slice();next[activeList]={...next[activeList],keys:[]};if(commitLists(next))openList(activeList)
  });break;
  case 'unfav':case 'clearFav':{
-  const change=()=>{const next=a==='unfav'?[...fav].filter(k=>k!==v):[];
+  const change=()=>{const next=a==='unfav'?[...fav].filter(k=>k!==v):selected.size?[...fav].filter(k=>!selected.has(k)):[];
    if(save('fav',next)){fav=new Set(next);if(a==='unfav')selected.delete(v);else selected.clear();draw();if($('#shelfRows')){readShelf();showShelf()}}};
-  if(a==='unfav')change();else confirmList(L('همهٔ محبوب‌ها حذف بشن؟','Clear all favorites?'),change);break
+  if(a==='unfav')change();else confirmList(selected.size?num(selected.size)+L(' مورد از محبوب‌ها حذف بشه؟',' favorites to remove?'):L('همهٔ محبوب‌ها حذف بشن؟','Clear all favorites?'),change);break
  }
  case 'dropQueue':{
   const drop=()=>{Nava.music('dropQueue',v);showPlayer()};
@@ -1589,7 +1591,7 @@ document.addEventListener('click',e=>{
   const chosen=!selected.has(v);
   if(chosen)selected.add(v);else selected.delete(v);
   el.closest('.song').classList.toggle('chosen',chosen);
-  el.innerHTML=icon(chosen?'check':'note');
+  el.setAttribute('aria-checked',String(chosen));if(mode==='★'&&tab===4){results();break}
   $('.groupActions').outerHTML=groupActions();
 
   break
@@ -1818,7 +1820,7 @@ function showShelf(){
  $('#shelfCount').textContent=num(shelf.length)+L(' آهنگ',' tracks');
  $('#shelfRows').innerHTML=shelf.length?'<div class="row shelfPlay">'+btn('playShelf',icon('play')+L('پخش همه','Play all'),'primary fill','0')+
  mini('mixShelf','shuffle',L('پخش تصادفی','Shuffle'),'','accent')+mini('listShelf','plus',L('افزودن نتایج به پلی‌لیست','Add results to playlist'))+'</div>'+
- (shelfMode==='fav'?erase('clearFav',L('حذف همهٔ محبوب‌ها','Clear all favorites')):shelfMode==='hits'?erase('clearStats',L('پاک کردن آمار پخش','Clear play counts')):'')+'<div class="shelfList"></div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
+ (shelfMode==='fav'?multiButton('favorites'):shelfMode==='hits'?multiButton('stats'):shelf.some(t=>String(t.id).startsWith('file:'))?multiButton('files'):'')+'<div class="shelfList"></div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
  if(shelf.length)windowRows($("#shelfRows .shelfList"),shelf,88,(s,i)=>`<div class="row song ${s.key===now.key?'isCurrent':''}">${mini('playShelf','play',L('پخش','Play'),i,'accent')}<button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${esc(s.title)}</b><small>${s.artist&&!s.title.includes(s.artist)?esc(s.artist)+' · ':''}${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${addSong(s.key)}${shelfMode==='fav'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),s.key):shelfMode==='hits'?mini('dropStat','close',L('حذف آمار پخش','Remove play count'),s.key):String(s.id).startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`)
 }
 function imported(count){
@@ -1882,7 +1884,7 @@ function playerExtras(){
  pop(L('صف پخش','Up next'),`${btn('fullPlayer',icon('arrow')+L('برگشت به پخش','Back to player'),'wide')}
  ${btn('single',L('فقط همین آهنگ','Play only this track')+(now.single?' ✓':''),'wide '+(now.single?'active':''))}
  ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'wide')}
- ${list.length>1?btn('dropQueue',icon('bins')+L('حذف بقیه از صف','Clear other tracks'),'text eraseLine',-1):''}
+ ${list.length>1?multiButton('queue'):''}
  <div class="shelfList"></div>`);
  windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>'<div class="row">'+btn('jump','<bdi>'+esc(t)+'</bdi>','fill track '+(i===now.index?'active':''),i)+(i===now.index?'':mini('dropQueue','close',L('حذف از صف','Remove from queue'),i))+'</div>',now.index)
 }
@@ -2097,7 +2099,7 @@ function paint(changed){
  if($('#saveSong').dataset.markup!==downloadTool){$('#saveSong').innerHTML=downloadTool;$('#saveSong').dataset.markup=downloadTool}
 }
 function lockPage(){
- document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open)
+ document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open||pane.open)
 }
 dialog.addEventListener('close',()=>{
  if(!dialog.open){
@@ -2333,6 +2335,211 @@ function waveLoop(){
  animateWave()
 }
 waveLoop();
+
+// Common sheet for option lists, contextual help and bulk edits.
+const pane=document.createElement('dialog');
+pane.id='choicePane';pane.setAttribute('aria-labelledby','choiceHeading');
+document.body.append(pane);
+let paneOwner=null;
+function hidePane(){
+ pane.close();pane.replaceChildren();lockPage();
+ if(paneOwner?.isConnected)paneOwner.focus({preventScroll:true});
+ paneOwner=null
+}
+pane.addEventListener('cancel',e=>{e.preventDefault();hidePane()});
+pane.onclick=e=>{if(e.target.closest('[data-dismiss]'))hidePane()};
+function openPane(heading,symbol,content,owner){
+ paneOwner=owner;
+ pane.innerHTML='<header class="sheetHead"><span>'+icon(symbol)+'</span><h2 id="choiceHeading">'+esc(heading)+'</h2><button type="button" class="mini" data-dismiss aria-label="'+L('بستن','Close')+'">'+icon('close')+'</button></header>'+content;
+ pane.showModal();lockPage();translateNumbers(pane)
+}
+const optionNames=()=>({
+ lang:L('زبان برنامه','App language'),theme:L('ظاهر برنامه','Theme'),exitMode:L('هنگام خروج','When leaving'),
+ voiceLang:L('زبان فرمان صوتی','Voice language'),quality:L('کیفیت ترجیحی','Preferred quality'),
+ parallel:L('دانلود هم‌زمان','Parallel downloads'),depth:L('صفحه در هر بررسی','Pages per scan'),group:L('پوشه‌بندی','Group by'),
+ phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),shelfOrder:L('ترتیب پخش‌کننده','Player order'),
+ qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
+});
+function optionsFor(s){
+ if(s.disabled||pane.open)return;
+ const name=optionNames()[s.id]||s.getAttribute('aria-label')||L('انتخاب','Select');
+ const rows=Array.from(s.options,(o,i)=>({i,label:o.textContent,disabled:o.disabled}));
+ openPane(name,'list',(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
+ const list=pane.querySelector('.optionRows');
+ const render=(q='')=>{
+  const items=rows.filter(o=>norm(o.label).includes(norm(q)));
+  windowRows(list,items,56,o=>'<button type="button" role="option" aria-selected="'+(s.selectedIndex===o.i)+'" data-option="'+o.i+'" '+(o.disabled?'disabled':'')+'><bdi>'+esc(o.label)+'</bdi>'+icon('check')+'</button>',Math.max(0,items.findIndex(o=>o.i===s.selectedIndex)));
+  if(!items.length)list.textContent=L('گزینه‌ای پیدا نشد','No matching options')
+ };
+ render();
+ const filter=pane.querySelector('input');if(filter)filter.oninput=()=>render(filter.value);
+ list.onclick=e=>{
+  const b=e.target.closest('[data-option]');if(!b||!s.isConnected)return;
+  const i=+b.dataset.option;hidePane();
+  if(s.selectedIndex===i)return;
+  s.selectedIndex=i;s.classList.add('changed');
+  for(const type of ['input','change'])s.dispatchEvent(new Event(type,{bubbles:true}))
+ }
+}
+document.addEventListener('mousedown',e=>{if(e.target.closest('select'))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+ if(swallow&&swallow.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();swallow=null;return}
+ const s=e.target.closest('select')||e.target.closest('label')?.querySelector('select');
+ if(s){e.preventDefault();e.stopImmediatePropagation();optionsFor(s)}
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select')&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();optionsFor(e.target)}
+},true);
+
+function multiButton(kind){
+ return btn('multi',icon('bins')+L('انتخاب و حذف','Select & remove'),'bulkKey',kind)
+}
+function bulkEdit(kind){
+ let rows=[],apply,heading;
+ const items=(a,label)=>a.map((x,i)=>({id:i,label:label(x)}));
+ const refreshShelf=()=>{readShelf();showShelf()};
+ if(kind==='sites'){
+  heading=L('منابع ذخیره‌شده','Saved sources');
+  const snapshot=sources.slice(),sourceRows=document.querySelectorAll('#savedRows .savedSource');
+  rows=items(snapshot,x=>decode(x.replace(/^https?:\/\//,''))).filter(x=>!sourceRows[x.id]?.hidden);
+  apply=set=>{const urls=new Set([...set].map(i=>snapshot[i])),next=sources.filter(x=>!urls.has(x));if(save('sources',next)){sources=next;draw()}}
+ }else if(kind==='recent'){
+  heading=L('جست‌وجوهای اخیر','Recent searches');
+  const snapshot=historyList.slice();rows=items(snapshot,x=>x);
+  apply=set=>{const terms=new Set([...set].map(i=>snapshot[i])),next=historyList.filter(x=>!terms.has(x));if(save('history',next)){historyList=next;draw()}}
+ }else if(kind==='playlist'){
+  const pos=activeList,entry=lists[pos],songs=resolveKeys(entry.keys);
+  heading=entry.name;rows=items(entry.keys,(x)=>x);rows.forEach(x=>x.label=songs[x.id]?.title||x.label);
+  apply=set=>{if(lists[pos]!==entry)return;const next=lists.slice();next[pos]={...entry,keys:entry.keys.filter((_,i)=>!set.has(i))};if(commitLists(next))openList(pos)}
+ }else if(kind==='lists'){
+  heading=L('پلی‌لیست‌های من','My playlists');const snapshot=lists.slice();
+  rows=items(snapshot,x=>x.name);
+  apply=set=>{const removed=new Set([...set].map(i=>snapshot[i]));if(commitLists(lists.filter(x=>!removed.has(x))))listMenu()}
+ }else if(kind==='queue'){
+  heading=L('صف پخش','Play queue');
+  const snapshot=Nava.queueView();rows=items(JSON.parse(snapshot),x=>x).filter(x=>x.id!==now.index);
+  apply=set=>{if(Nava.queueView()!==snapshot)return toast(L('صف تغییر کرده، دوباره انتخاب کن','Queue changed. Select again.'));
+   Nava.music('dropQueue',JSON.stringify([...set]));showPlayer()}
+ }else{
+  const files=kind==='files',stats=kind==='stats';
+  heading=files?L('حذف از فهرست گوشی','Remove local entries'):stats?L('پاک کردن آمار پخش','Clear play counts'):L('حذف از محبوب‌ها','Remove favorites');
+  rows=shelf.filter(t=>!files||String(t.id).startsWith('file:')).map(t=>({id:files?t.id:t.key,label:t.title}));
+  apply=set=>{
+   if(files||stats)Nava.removeEntries(kind,JSON.stringify([...set]));
+   else{const next=[...fav].filter(k=>!set.has(k));if(save('fav',next)){fav=new Set(next);draw()}}
+   refreshShelf()
+  }
+ }
+ if(!rows.length)return toast(L('موردی برای انتخاب نیست','Nothing to select'));
+ const chosen=new Set();
+ openPane(heading,'bins','<div class="bulkTop"><label><input type="checkbox" class="markBox" id="markAll">'+L('انتخاب همه','Select all')+'</label><small></small></div><div class="optionRows"></div><button class="removeNow wide" disabled>'+icon('bins')+L('حذف انتخاب‌ها','Remove selected')+'</button>',document.activeElement);
+ const list=pane.querySelector('.optionRows'),all=pane.querySelector('#markAll'),remove=pane.querySelector('.removeNow');
+ function paint(){
+  all.checked=chosen.size===rows.length;all.indeterminate=chosen.size>0&&!all.checked;
+  pane.querySelector('small').textContent=num(chosen.size)+L(' از ',' of ')+num(rows.length);
+  remove.disabled=!chosen.size
+ }
+ windowRows(list,rows,56,(row,i)=>'<label class="bulkRow"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><bdi>'+esc(row.label)+'</bdi></label>');
+ paint();
+ list.onchange=e=>{const id=rows[+e.target.dataset.index].id;if(e.target.checked)chosen.add(id);else chosen.delete(id);paint()};
+ all.onchange=()=>{chosen.clear();if(all.checked)rows.forEach(r=>chosen.add(r.id));for(const c of list.querySelectorAll('input'))c.checked=all.checked;paint()};
+ remove.onclick=()=>{
+  const question=num(chosen.size)+L(' مورد حذف بشه؟',' items to remove?');
+  hidePane();explain('bins',question,'<bdi>'+esc(heading)+'</bdi><br>'+L('فقط موارد انتخاب‌شده از این فهرست حذف می‌شن. فایل‌های گوشی باقی می‌مونن.','Only selected entries are removed. Files stay on the device.'),L('حذف','Remove'),()=>apply(chosen))
+ }
+}
+function hintFor(target){
+ const control=target.querySelector('input,select')||target;
+ const a=control.id||control.dataset.fxp||target.dataset.a||target.id;
+ const guide={
+ voice:['برای کنترل پخش، بعد از شنیدن اعلان فرمان بده. مثلاً بگو «آهنگ بعدی».','Say a command such as “Next track” when the prompt opens.'],
+ guide:['نمونه‌های فرمان صوتی رو ببین و با زبان انتخابی امتحان کن.','See example commands and try one in your chosen language.'],
+ files:['برای اضافه کردن آهنگ، یک یا چند فایل صوتی رو از حافظه انتخاب کن.','Choose one or more audio files from your device.'],
+ lists:['پلی‌لیست بساز یا آهنگ‌های یک فهرست رو پخش و مرتب کن.','Create a playlist or browse tracks in a saved list.'],
+ artists:['نام خواننده رو جست‌وجو کن تا فهرست به آهنگ‌های همون خواننده محدود بشه.','Find an artist to show only their tracks.'],
+ albums:['برای محدود کردن نتایج، نام یک آلبوم رو انتخاب کن.','Choose an album to narrow the results.'],
+ loopMark:['ابتدای بخش دلخواه رو مشخص کن و بار دوم پایانش رو بزن تا همون بخش تکرار بشه.','Mark the start, then the end to repeat that section.'],
+ bluetooth:['خروجی صدا رو بررسی کن و برای اتصال به ضبط ماشین وارد تنظیمات بلوتوث شو.','Check the output and connect to your car through Bluetooth settings.'],
+ timer:['مدت زمان پخش رو انتخاب کن تا بعد از اون موسیقی خودکار متوقف بشه.','Choose how long to play before the music stops automatically.'],
+ batch:['آهنگ‌های انتخابی یا کل نتایج رو قبل از افزودن به صف دانلود مرور کن.','Review your selection or all results before queuing downloads.'],
+ pick:['تعداد آهنگ‌هایی رو که از ابتدای فهرست می‌خوای انتخاب کنی بنویس.','Enter how many tracks to select from the top of the list.'],
+ addGroup:['آهنگ‌ها رو با هم به یک پلی‌لیست جدید یا قبلی اضافه کن.','Add the tracks to a new or existing playlist.'],
+ phoneAll:['همهٔ آهنگ‌های فیلترشده رو انتخاب کن یا تیکشون رو بردار.','Select or deselect tracks matching your current filters.'],
+ phoneRefresh:['اگه فایل تازه‌ای اضافه کردی، فهرست موسیقی گوشی رو دوباره بخون.','Scan your device again to show newly added music.'],
+ pinWidget:['این ویجت رو انتخاب کن و درخواست افزودن به صفحهٔ اصلی گوشی رو تأیید کن.','Choose this widget and confirm adding it to your home screen.'],
+ playShelf:['پخش رو از اولین آهنگ فهرست فیلترشده با ترتیب فعلی شروع کن.','Start with the first track in the current filtered order.'],
+ shelf:['بین آهنگ‌های آنلاین و آفلاین جست‌وجو کن و ترتیب پخش رو تغییر بده.','Find online and offline tracks and change their playback order.'],
+ favorites:['فقط آهنگ‌هایی رو ببین که با قلب علامت زدی.','Show tracks you marked with a heart.'],
+ profile:['زبان، ظاهر، رفتار پخش و تنظیمات دانلود رو تغییر بده.','Change language, appearance, playback and download preferences.'],
+
+ lang:['زبان نوشته‌ها، جهت صفحه و شکل اعداد رو تغییر بده و تغییرات رو ذخیره کن.','Choose the interface language, reading direction and digits, then save.'],
+ theme:['حالت روشن یا تاریک رو انتخاب کن. «مثل گوشی» با تنظیمات دستگاه تغییر می‌کنه.','Choose light or dark. System follows the theme of your device.'],
+ exitMode:['انتخاب کن دکمهٔ برگشت در خانه ازت سؤال کنه، پخش در پس‌زمینه ادامه پیدا کنه یا برنامه بسته بشه.','Choose whether Back on Home asks first, keeps playing in the background or exits.'],
+ voiceLang:['زبانی رو انتخاب کن که باهاش فرمان می‌دی. زبان منوها جداست.','Pick the language you speak to the player. Menu language is independent.'],
+ keepScreen:['موقع پخش و تا وقتی برنامه جلوی چشمته، صفحه روشن می‌مونه. مصرف باتری بیشتر می‌شه.','Keep the display awake during playback while the app is visible. This consumes more battery.'],
+ reactAudio:['اجازهٔ میکروفون رو بده تا موج و کاور با صدای خود پخش‌کننده هماهنگ بشن. صدای محیط ذخیره نمی‌شه.','Allow audio permission to sync the cover and waveform to this player. Ambient sound is not saved.'],
+ widgetConsent:['ویجت اول روی گوشی می‌گرده. اگه آهنگ پیدا نشه، با این گزینه عبارت رو برای جست‌وجوی آنلاین می‌فرسته.','The widget checks your phone first. If no match is found, allow it to send the query online.'],
+ quality:['کیفیت بالاتر معمولاً حجم بیشتری داره. کیفیت نهایی به فایل‌های موجود در سایت بستگی داره.','Higher bitrates generally use more data. Available files depend on the source.'],
+ parallel:['تعداد فایل‌هایی که هم‌زمان دریافت می‌شن رو انتخاب کن. اگه اینترنت ناپایداره از یک یا دو فایل شروع کن.','Set how many files download together. Try one or two on unstable networks.'],
+ depth:['حداکثر تعداد صفحه‌هایی که برای یک لینک بررسی می‌شن. عدد بیشتر زمان و اینترنت بیشتری لازم داره.','Limit how many pages to check for a link. Larger limits take longer and use more data.'],
+ group:['مشخص کن دانلودهای بعدی با چه روشی توی پوشه‌ها قرار بگیرن. فایل‌های قبلی جابه‌جا نمی‌شن.','Choose how future downloads are grouped into folders. Existing files stay put.'],
+ wifi:['برای دریافت فایل‌ها منتظر وای‌فای بمون. جست‌وجو و بررسی لینک ممکنه از اینترنت گوشی استفاده کنن.','Wait for Wi-Fi to download files. Search and link checks can still use mobile data.'],
+ numbered:['به ابتدای نام فایل‌های جدید شماره اضافه می‌شه تا مرتب کردن آهنگ‌ها روی فلش راحت‌تر باشه.','Add numbers to new filenames for easier sorting on a USB drive.'],
+ suggestLinks:['وقتی وارد منابع می‌شی، برنامه می‌تونه لینک کپی‌شده رو برای جای‌گذاری پیشنهاد بده.','Suggest a copied link when you open Sources. You decide whether to paste it.'],
+ shelfOrder:['فهرست و ترتیب پخش رو بر اساس نام، خواننده، آلبوم یا تعداد پخش مرتب کن.','Sort the displayed list and playback order by title, artist, album or play count.'],
+ qSort:['نمایش دانلودها رو مرتب کن. ترتیب واقعی دریافت فایل‌ها با این گزینه عوض نمی‌شه.','Sort the download view without changing which file downloads next.'],
+ phoneFolder:['یک پوشه انتخاب کن تا فقط آهنگ‌های همون مسیر نمایش داده بشن.','Choose a folder to show tracks from that location.'],
+ phoneSort:['آهنگ‌های گوشی رو برای انتخاب یا پخش مرتب کن. فایل اصلی تغییر نمی‌کنه.','Sort phone tracks before choosing or playing them. Files stay unchanged.'],
+ album:['فقط آهنگ‌های این آلبوم رو ببین. برای برداشتن فیلتر، همهٔ آلبوم‌ها رو انتخاب کن.','Show one album. Choose All albums to clear the filter.'],
+ scan:['لینک صفحهٔ آهنگ یا آلبوم رو وارد کن. بعد از بررسی، قطعه‌های قابل پخش رو انتخاب کن.','Paste a song or album page and scan it to choose accessible tracks.'],
+ drive:['کنترل‌های بزرگ و فرمان صوتی رو باز می‌کنه. قبل از حرکت تنظیمش کن.','Open large controls and voice commands. Set them up before driving.'],
+ voiceSearch:['اسم آهنگ، خواننده یا آلبوم رو بگو. مثلاً «نقاب از سیاوش قمیشی».','Say the song, artist or album, for example “Neghab by Siavash Ghomayshi”.'],
+ multi:['موارد دلخواه رو تیک بزن، تعداد رو بررسی کن و حذف رو تأیید کن. فایل اصلی پاک نمی‌شه.','Check individual rows or select all. Review the count and confirm. Audio files remain.'],
+ toggle:['برای کار گروهی چند آهنگ رو تیک بزن و بعد پخش، دانلود یا افزودن به پلی‌لیست رو انتخاب کن.','Check several tracks, then play, download or add the selection to a playlist.'],
+ qItem:['چند مورد رو انتخاب کن و از پایین صفحه توقف، ادامه یا حذف رو بزن.','Select items, then use the bottom actions to pause, resume or remove them.'],
+ manageDownloads:['برای فیلتر، مرتب‌سازی و مدیریت گروهی صف این کارت رو باز کن.','Open this card to filter, sort or manage multiple downloads.'],
+ studio:['برای تغییر صدا، فرکانس‌ها رو تنظیم کن. سمت چپ بم و سمت راست زیره.','Adjust the frequency bands from bass on the left to treble on the right.'],
+ mixShelf:['آهنگ‌های فهرست فعلی رو یک بار به ترتیب تصادفی می‌چینه و پخش می‌کنه.','Shuffle the current results into a new playback order.'],
+ listShelf:['تمام آهنگ‌های همین فهرست رو به پلی‌لیست جدید یا قبلی اضافه کن.','Add the filtered tracks to a new or existing playlist.'],
+ phoneMusic:['آهنگ‌ها رو از حافظهٔ گوشی پیدا کن. می‌تونی چند فایل رو انتخاب و به پلی‌لیست اضافه کنی.','Browse your device, select tracks and add them to a playlist.'],
+ go:['این بخش رو باز کن تا به ابزارها و فهرست‌های اون دسترسی داشته باشی.','Open this section to see its tools and lists.'],
+ exportPrefs:['نسخه‌ای از تنظیمات و نشانی منابع رو در فایل ذخیره کن. آهنگ‌ها داخلش نیستن.','Save settings and source addresses to a backup. Songs are excluded.'],
+ restorePrefs:['فایل پشتیبان نواچین رو انتخاب کن تا تنظیمات و منابع بازیابی بشن.','Pick a NavaChin backup to restore preferences and sources.'],
+ syncCover:['اجازهٔ دسترسی صوتی رو بده تا تغییرات صدا در جلوهٔ فعال دیده بشه.','Allow audio access to make this effect follow playback.'],
+ sensitivity:['حساسیت بیشتر باعث می‌شه صدای آروم هم حرکت واضح‌تری ایجاد کنه.','Raise sensitivity to make quiet passages more visible.'],
+ eco:['با کم کردن تعداد فریم‌ها مصرف باتری جلوه‌ها کمتر می‌شه.','Render fewer frames to reduce battery use.'],
+ glow:['شدت نوری که اطراف کاور دیده می‌شه رو تنظیم کن.','Set the light intensity around the artwork.'],
+ motion:['مقدار بزرگ و کوچک شدن کاور همراه صدا رو تنظیم کن.','Set how much the artwork pulses with sound.'],
+ };
+ const name=optionNames()[a]||target.getAttribute('aria-label')||target.querySelector('.prefName')?.firstChild?.textContent||target.textContent.trim();
+ let info=guide[a];
+ if(a==='go'&&target.dataset.v==='2')info=guide.scan;
+ if(a==='music')info={repeat:['با لمس دوباره، تکرار همین آهنگ رو خاموش کن.','Repeat this track until you tap again.'],shuffle:['ترتیب پخش آهنگ‌های صف رو تصادفی کن.','Play upcoming tracks in random order.']}[target.dataset.v];
+ if(target.classList.contains('trashKey'))info=['این مورد رو از فهرست حذف می‌کنه. فایل اصلی روی گوشی می‌مونه.','Removes this entry from the list. The original file stays on your device.'];
+ const sub=target.querySelector('small')?.textContent;
+ if(!info&&sub&&target.matches('.pref'))info=[sub,sub];
+ if(!name||!info)return;
+ return [name,L(...info)]
+}
+let hold=null,swallow=null;
+function stopHint(){if(hold)clearTimeout(hold.timer);hold=null}
+function explainControl(b,info){
+ openPane(info[0],'info','<p class="hintCopy">'+esc(info[1])+'</p><button class="primary wide" data-dismiss>'+L('متوجه شدم','Got it')+'</button>',b)
+}
+document.addEventListener('pointerdown',e=>{
+ stopHint();swallow=null;
+ if(!e.isPrimary||e.button!==0||pane.open||e.target.closest('.playerTools,.artBox,.recentItem,#dock'))return;
+ const b=e.target.closest('.pref,.fxFlag,.fxRange,select,button,[data-a]');
+ if(!b||b.disabled)return;
+ const info=hintFor(b);if(!info)return;
+ hold={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+  stopHint();if(!b.isConnected||document.hidden)return;
+  swallow=b;explainControl(b,info)
+ },1050)}
+},true);
+document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)stopHint()},true);
+for(const event of ['pointerup','pointercancel','scroll','visibilitychange'])document.addEventListener(event,stopHint,true);
+window.addEventListener('blur',stopHint);
 
 draw();publishWidgets();receive();setInterval(refresh,850);
 setInterval(pollPlayer,500);

@@ -2,14 +2,15 @@
 
 <div dir="rtl">
 
-# نواچین | نسخهٔ ۵.۱.۰
+# نواچین | نسخهٔ ۵.۲.۰
 
 نواچین برای وقتیه که می‌خوای آهنگ‌های گوشی و موسیقی‌ای رو که توی وب پیدا کردی، توی یک پخش‌کننده گوش بدی. می‌تونی اسم آهنگ رو بگی، لینک یک آلبوم رو وارد کنی یا از پوشه‌های گوشی برای مسیر برگشت به خونه پلی‌لیست بسازی.
 
-**[دانلود مستقیم برای اندروید](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk)** · [نسخهٔ فشرده](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
+**[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
 
 ### از کجا شروع کنم؟
 
+- برای دیدن راهنما، انگشتت رو حدود یک ثانیه روی گزینه نگه دار. برای حذف گروهی، ردیف‌ها رو تیک بزن و قبل از تأیید، تعدادشون رو بررسی کن.
 - در «پخش‌کننده» آهنگ‌های آنلاین و آفلاین رو یک‌جا ببین. فهرست رو بر اساس خواننده، آلبوم یا تعداد پخش مرتب کن و نتیجه‌ها رو به پلی‌لیست اضافه کن.
 - «موسیقی گوشی» برای پیدا کردن فایل‌های روی دستگاهه. می‌تونی از یک پوشه یا چند پوشه آهنگ انتخاب کنی.
 - در «تمام دنیا رو بگرد» با نام خواننده یا آهنگ جست‌وجو کن یا لینک صفحه رو بده. نواچین فقط قطعه‌هایی رو نشون می‌ده که لینک صوتی قابل دسترس دارن. بعضی سایت‌ها پخش خارج از صفحهٔ خودشون رو محدود می‌کنن.
@@ -32,9 +33,11 @@
 
 ## NavaChin for Android
 
-[Download the signed APK](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.apk) · [ZIP](https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/main/NavaChin.zip)
+[Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/releases/download/v5.2.0/NavaChin.zip)
 
 Play local music and accessible web audio together. Search by voice or text, import album links, build playlists, manage offline downloads and use large controls in car mode. The player supports Bluetooth media controls, home screen widgets, a sleep timer and sound effects.
+
+Hold an option for a short guide. Use the checkboxes to select entries and review the count before removing them.
 
 **Platform** Android 10+ (API 29), Java, WebView and MediaPlayer. Persian and English. Build with JDK 17, Android SDK 35 and Gradle 8.9 using `gradle :app:assembleDebug`. The public source uses system font fallback. Licensed IRANSansX files are excluded from the source.
 

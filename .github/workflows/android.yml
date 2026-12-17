@@ -7,8 +7,6 @@ permissions:
   contents: read
 jobs:
   device:
-    # The same signed binary is already under device test in run 49894341985.
-    if: ${{ !(github.event_name == 'push' && github.event.before == '8ab000b391fa94e439cb8711750dce92be124043') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -49,11 +47,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build, device]
-    if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success' &&
-      (needs.device.result == 'success' ||
-       (github.event_name == 'push' && github.event.before == '8ab000b391fa94e439cb8711750dce92be124043' && needs.device.result == 'skipped'))
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'beaed5847ff4f4876fed99d690ecfd78281af0ed'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -64,11 +58,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo '7ec051ff952269bc3e6aed7a3e5ca2a74e6ac1e756ae0b721c7e76a8ed88fb92  NavaChin.apk' | sha256sum -c -
-          echo 'fd1296e90714e459095a14a9d83eaab6d69f7957bbef29d35f409afda95db64d  NavaChin.zip' | sha256sum -c -
+          echo 'edaea7b450b6a3d7643876a700ec357e86d7dc1daea5f1158cf4cd59007eeb6d  NavaChin.apk' | sha256sum -c -
+          echo '4fccfbd2020cbb3fe0091e89b9c2e4a77e6d5ab90702daaf22bc7e95bf2ed3aa  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          if ! gh release view v5.1.0 >/dev/null 2>&1; then
-            gh release create v5.1.0 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.1.0" --notes "پخش‌کنندهٔ تمام‌صفحه، مینی‌پلیر تازه و جلوه‌های هماهنگ با موسیقی | Full-screen library, redesigned mini player and audio-reactive visuals."
+          if ! gh release view v5.2.0 >/dev/null 2>&1; then
+            gh release create v5.2.0 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.2.0" --notes "منوهای تازه، انتخاب گروهی، حذف یکدست و راهنمای لمس طولانی | Custom menus, multi-select and press-and-hold help."
           fi
-          gh release view v5.1.0 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release view v5.2.0 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
