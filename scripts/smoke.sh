@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 app=ir.mehdieslami.navachin
-trap 'adb logcat -d -b crash | tail -80; adb logcat -d | grep -E "Uncaught|CONSOLE|FATAL EXCEPTION" | tail -30 || true' EXIT
+trap 'adb logcat -d -b crash | tail -80; adb logcat -d | grep -E "Uncaught|CONSOLE|FATAL EXCEPTION|lmkd|Killing .*navachin|am_crash|Process .*navachin|Force finishing|chromium" | tail -65 || true' EXIT
+if [[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" == 1 ]]; then
+  adb shell wm size 540x1200
+  adb shell wm density 200
+  sleep 3
+fi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell settings put system screen_off_timeout 1200000
 adb shell wm dismiss-keyguard

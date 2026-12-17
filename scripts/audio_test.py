@@ -55,6 +55,7 @@ def tap(label, tries=6):
             shell('input','swipe','160','190','160','600','400')
         if label in ('دانلود','بررسی لینک','موج هماهنگ با موسیقی') and attempt in (1,3):
             shell('input','swipe','160','480','160','250','380')
+    print(shell('dumpsys activity exit-info ' + package)[:2100], flush=True)
     raise AssertionError('Control missing: ' + label)
 
 
