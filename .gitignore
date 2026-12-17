@@ -8,3 +8,11 @@ build/
 *.idsig
 IRANSansX-Regular.ttf
 app/src/main/res/font/iran.ttf
+private/
+*.pfx
+*.key
+*.pk8
+key.properties
+keystore.properties
+password.txt
+NavaChin-recovery.txt
