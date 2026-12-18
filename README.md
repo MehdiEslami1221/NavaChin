@@ -8,6 +8,8 @@
 
 **[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
 
+**[راهنمای توسعه و به‌روزرسانی نواچین](docs/MAINTENANCE.fa.md)** · تاریخچه، نقشهٔ کد، حفظ داده‌ها، آزمون ارتقا، امضا و انتشار
+
 ### نسخهٔ کافه‌بازار
 
 [صفحهٔ نواچین در بازار پس از انتشار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [تصاویر، توضیحات و دسترسی‌ها](docs/bazaar/README.md)
@@ -40,6 +42,8 @@
 </div>
 
 ## NavaChin for Android 5.2.3
+
+[Developer handover and release guide (Persian)](docs/MAINTENANCE.fa.md)
 
 [Cafe Bazaar listing, screenshots and permissions](docs/bazaar/README.md) · [GitHub releases](https://github.com/MehdiEslami1221/NavaChin/releases)
 
