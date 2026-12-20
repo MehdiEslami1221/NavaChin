@@ -121,6 +121,8 @@ final class Artwork {
             if(len<32||len>2097152)return null;
             byte[] tag=new byte[len];input.readFully(tag);
             readText(tag,version,flags,tags);
+            String timed=TimedText.parse(tag,version,flags);
+            if(!timed.isEmpty())tags.put("timedText",timed);
             for(int i=0;i<len-8;i++){
                 if(tag[i]=='A'&&tag[i+1]=='P'&&tag[i+2]=='I'&&tag[i+3]=='C'){
                     for(int k=i+10;k<len-4;k++){

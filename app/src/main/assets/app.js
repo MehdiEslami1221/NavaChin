@@ -7,10 +7,10 @@ const paths={
  home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
- down:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+ down:'M12 3v12m-5-5 5 5 5-5M3 15v2a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-2',
  note:'M9 17V5l12-3v12M9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M21 14a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.2',
- arrow:'M20 12H4m7-7-7 7 7 7',play:'M6 3l14 9-14 9Z',heart:'M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z',
+ arrow:'M20 12H4m7-7-7 7 7 7',play:'M6 5.2Q6 2 9 3.8l11 6.7q2.4 1.5 0 3L9 20.2Q6 22 6 18.8Z',heart:'M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z',
  close:'M5 5l14 14M5 19 19 5',flash:'M7 8h10v13H7zM9 8V2h6v6M12 14v3'
 };
 const tabIcons=['home','search','globe','down','note'],icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
@@ -62,25 +62,27 @@ function dismissNotice(){
  notice.hidden=true;
  if(notice.parentNode!==document.body)document.body.append(notice)
 }
-function toast(text,heading='',symbol='info'){
+function toast(text,heading=''){
  dismissNotice();
- const host=accessDialog.open?accessDialog:dialog.open?dialog:document.body;
+ const host=pane.open?pane:accessDialog.open?accessDialog:dialog.open?dialog:document.body;
  host.append(notice);
  notice.className=heading?'keyGuide':'';
- notice.innerHTML='<span class="noticeSymbol">'+icon(symbol)+'</span><div>'+(heading?'<b>'+esc(heading)+'</b>':'')+'<span>'+esc(String(text))+'</span></div><i></i>';
- notice.hidden=false;
- const duration=heading?5300:Math.min(7000,Math.max(3300,String(text).length*65));
- notice.style.setProperty('--life',duration+'ms');
- if(heading){
-  const y=$('#player .transport').getBoundingClientRect().top;
-  notice.style.bottom=Math.max(6,Math.min(innerHeight-notice.offsetHeight-6,innerHeight-y+10))+'px'
- }
- else notice.style.removeProperty('bottom');
+ notice.innerHTML='<img src="logo.png" alt=""><div>'+(heading?'<b>'+esc(heading)+'</b>':'')+'<span>'+esc(String(text))+'</span></div>';
  translateNumbers(notice);
+ notice.style.removeProperty('bottom');
+ notice.hidden=false;
+ const duration=heading?5300:Math.min(7000,Math.max(2200,String(text).length*65));
+ notice.style.setProperty('--life',duration+'ms');
+ const controls=host===dialog&&dialog.querySelector('.transport');
+ if(controls){
+  const y=controls.getBoundingClientRect().top;
+  notice.style.bottom=Math.max(8,Math.min(innerHeight-notice.offsetHeight-8,innerHeight-y+12))+'px'
+ }
  timer=setTimeout(dismissNotice,duration)
 }
 function toolInfo(b){
  const [symbol,detail]={
+  loop15:['repeat',L('ابتدا و انتهای بخشی رو که می‌خوای تکرار بشه مشخص کن.','Set two points to loop part of this song.')],
   timer:['clock',L('انتخاب کن موسیقی چند دقیقهٔ دیگه یا در پایان همین آهنگ قطع بشه.','Stop playback after a delay or at the end of the track.')],
   voice:['mic',L('روی میکروفون بزن و یک فرمان مثل «بعدی» یا «مکث» بگو. زبان فرمان رو از تنظیمات عوض کن.','Tap and say a command like “Next” or “Pause”. Change the voice language in Settings.')],
   extras:['list',L('صف پخش رو باز کن. برای پخش یک آهنگ روی اسمش بزن یا با سطل زباله از صف حذفش کن.','See upcoming tracks, jump to a song or play only this track.')],
@@ -105,7 +107,7 @@ dialog.addEventListener('pointerdown',e=>{
   cancelTool();
   if(!b.isConnected||!dialog.open||accessDialog.open||document.hidden)return;
   blockTool=b;toolInfo(b)
- },1200)}
+ },1800)}
 });
 document.addEventListener('pointermove',e=>{
  const p=toolPress;
@@ -125,7 +127,7 @@ document.addEventListener('click',e=>{
 },true);
 window.addEventListener('blur',cancelTool);
 document.addEventListener('visibilitychange',cancelTool);
-function pop(t,body){
+function pop(t,body){dialog.removeAttribute("aria-label");
  dialog.dataset.cover='';dialog.style.removeProperty('--art');dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
  dialog.innerHTML=`<div class="row"><h2>${t}</h2>${mini('close','close',L('بستن','Close'))}</div>${body}`;
  const page=dialog.classList.contains('shelfDialog');
@@ -137,20 +139,20 @@ function network(){
  const n=Nava.network();
  $('#net').textContent=n==='VPN'?'● VPN':n==='offline'?L('آفلاین','Offline'):L('● آنلاین','● Online')
 }
-function reset(){artistFilter='';mode='';filter='';album='';selected.clear();limit=40}
-function go(i,offerLink=true){
+function reset(){resultFilters={source:"",quality:"",saved:""};artistFilter='';mode='';filter='';album='';selected.clear();limit=40}
+function go(i,offerLink=true){if(guardMode)return;
  if(run&&i!==1)run.autoSong=false;
  const prev=tab;
  tab=i;reset();window.scrollTo(0,0);draw();
  clipRequest=null;
  if(offerLink&&i===2&&prev!==2)suggestSite();
- if(prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(nova.calm||prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const x=Math.sign(i-prev)*(en?1:-1)*10;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
  const target=$('nav .active');
  target.animate([{backgroundColor:'transparent',transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
 }
-function back(){if(pane.open)hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
+function back(){if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open)hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
  progressOnly=false;
@@ -174,7 +176,7 @@ function syncJobs(){
  return full||changed.length>0
 }
 function currentJobs(){syncJobs();return jobs}
-function draw(){
+function draw(){novaAppearance();refreshPower6();
  const html=document.documentElement;
  html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';html.dataset.theme=opt.theme==='system'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):opt.theme;
@@ -186,11 +188,10 @@ function draw(){
 }
 let webListening=false;
 function askMusic(){
- if(run)return toast(L('اول بررسی قبلی رو متوقف کن','Stop the current scan first'));
  if(webListening)return;
  explainOnce('musicSpeech',()=>{
   webListening=true;
-  try{Nava.findSong(en?'en-US':'fa-IR')}catch{voiceResult('#missing')}
+  try{beginVoice(en?'en-US':'fa-IR',true)}catch{voiceResult('#missing')}
  })
 }
 function heardMusic(raw){
@@ -200,7 +201,7 @@ function heardMusic(raw){
  if(!raw)return;
  const intent=spokenMusic(raw);
  if(!intent)return toast(L('اسم آهنگ یا خواننده رو بگو، مثلاً «نقاب از سیاوش قمیشی».','Say the title or artist, for example “Neghab by Siavash Ghomayshi”.'));
- if(run)return toast(L('اول بررسی قبلی رو متوقف کن','Stop the current scan first'));
+ if(run)stopSearch();
  query=intent.text;begin(true,false,intent)
 }
 function heardLabel(){
@@ -211,39 +212,39 @@ function heardLabel(){
 function searchBar(){
  return '<div class="bar musicAsk">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+mini('search','arrow',L('جستجو','Search'),'','primary')+'</div>'
 }
+function row13(t){
+ return btn('pick9','<span class="fill"><bdi>'+badge9(t)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small></span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
+}
+function resumeCandidate(){
+ if(!resumePoint||nova.privateMode||now.title)return null;
+ const item=resolveKeys([resumePoint.key])[0];
+ return item&&(item.id||Nava.network()!=='offline')?item:null
+}
 function horizon(){
- const art=/^[a-f0-9-]{36}$/.test(now.cover||'')?'<img alt="" src="cover/'+now.cover+'">':'<div class="sun"></div>';
- const waves=Array.from({length:26},(_,i)=>{
-  const y=85+i*2.7;
-  return '<path d="M-5 '+y+' Q52 '+(y+32-i*2)+' 100 '+(y-3+i*.55)+' T208 '+(y+2)+' T340 '+(y-5)+'" stroke="url(#dawn)" stroke-width=".92" opacity="'+(.82-i*.025)+'"/>'
- }).join('');
- const playing=!!now.title;
- const label=playing?(now.playing?L('در حال پخش','Now playing'):L('مکث','Paused')):L('پخش سریع','Quick play');
- return '<div class="horizon">'+
- '<div class="scene" aria-hidden="true">'+art+'<svg viewBox="0 0 330 170" preserveAspectRatio="none"><defs><linearGradient id="dawn"><stop stop-color="#ffe9a1"/><stop offset=".35" stop-color="#ff93bf"/><stop offset="1" stop-color="#a88fff" stop-opacity=".1"/></linearGradient></defs>'+waves+'</svg></div>'+
- '<small><i></i>'+label+'</small>'+
- btn(playing?'fullPlayer':'shelf','<bdi>'+esc(playing?playingName(now):L('موسیقی من','My music'))+'</bdi>','featureTitle')+
- '<div class="row">'+(playing?btn('music',icon(now.playing?'pause':'play')+(now.playing?L('مکث','Pause'):L('ادامه','Resume')),'mixPlay','toggle')+mini('studio','wave',L('تنظیم صدا','Sound settings'),'','sunKey'):
- btn('mixPlay',icon('play')+(jobs.some(j=>j.state==='done')?L('پخش تصادفی','Shuffle'):L('انتخاب آهنگ','Choose music')),'mixPlay'))+'</div></div>'
+ const live=!!now.title,previous=resumeCandidate();
+ const label=previous?L('آخرین آهنگ','Last track')+' · '+clock(resumePoint.ms):live?(now.playing?L('در حال پخش','Now playing'):L('مکث','Paused')):L('پخش سریع','Quick play');
+ const art=get('design15','auto')==='auto'&&/^[a-f0-9-]{36}$/.test(now.cover||'')?'<img class="sleeve13" alt="" src="cover/'+now.cover+'">':'<div aria-hidden="true" class="tape13"><i></i><div class="paper13"><em>NAVA MIX</em><div><b></b><span></span><b></b></div></div></div>';
+ const design=get('design15','auto');
+ return '<section class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+btn('theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
+ btn(live?'fullPlayer':'shelf','<bdi>'+esc(previous?playingName(previous):live?playingName(now):L('موسیقی من','My music'))+'</bdi>','title13')+
+ '<div class="row">'+(live?btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'))+mini('studio','wave',L('تنظیم صدا','Sound settings'),'','studio13'):
+ previous?btn('continue600',icon('play')+L('ادامهٔ پخش','Resume'),'action13')+mini('shelf','list',L('انتخاب آهنگ','Choose music'),'','studio13'):
+ btn('mixPlay',icon('play')+(jobs.some(j=>j.state==='done')?L('پخش تصادفی','Shuffle'):L('انتخاب آهنگ','Choose music')),'action13'))+'</div></section>'
 }
 function home(){
- const done=jobs.filter(j=>j.state==='done'),active=jobs.filter(j=>['running','waiting'].includes(j.state)).length;
- const shortcut=(a,k,t,v='')=>btn(a,icon(k)+'<span>'+t+'</span>','quick',v);
- const tile=(a,k,t,n,v='')=>btn(a,icon(k)+'<b>'+t+'</b><small>'+n+'</small>','collection',v);
- return '<div class="front"><div id="homeMix">'+horizon()+'</div>'+searchBar()+
- '<div class="shortcuts">'+shortcut('shelf','note',L('پخش‌کننده','Player'))+shortcut('phoneMusic','folder',L('موسیقی گوشی','On device'))+shortcut('go','globe',L('تمام دنیا رو بگرد','Explore the web'),2)+shortcut('drive','car',L('حالت ماشین','Car mode'))+'</div>'+
- title(L('کتابخانهٔ من','My library'),btn('go',L('همهٔ آهنگ‌ها','All tracks'),'text',4))+
- '<div class="collections">'+tile('favorites','heart',L('محبوب‌ها','Favorites'),num(fav.size)+L(' آهنگ',' tracks'))+
- tile('lists','list',L('پلی‌لیست‌ها','Playlists'),num(lists.length)+L(' فهرست',' lists'))+
- tile('go','down',L('دانلودها','Downloads'),active?num(active)+L(' در جریان',' active'):num(done.length)+L(' ذخیره‌شده',' saved'),3)+
- btn('topShelf',icon('wave')+'<b>'+L('بیشترین پخش','Most played')+'</b>','collection topPlays')+'</div>'+
- (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 5.2.3','text')+'</footer></div>'
+ const rows=songList(true).slice(0,4);
+ const shortcuts=[['phoneMusic','plus',L('از گوشی','Import'),''],['lists','list',L('پلی‌لیست','Playlists'),''],['topShelf','star',L('پُرپخش‌ها','Top plays'),''],['go','chain',L('از لینک','By URL'),'2']];
+ const genres=[['پاپ ایرانی','Persian pop','پاپ جدید'],['بی‌کلام','Instrumental','موسیقی بی کلام'],['محلی','Folk','آهنگ محلی'],['سنتی','Classical','موسیقی سنتی'],['ریمیکس','Remix','ریمیکس'],['مداحی','Maddahi','مداحی']];
+ return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
+ (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
+ '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
+ (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.1','text')+'</footer></div>'
 }
 function coverModes(){
  return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
  ['halo',L('هاله','Halo')],['vinyl',L('صفحه','Vinyl')],['pulse',L('موج','Pulse')],
- ['solar',L('غروب','Sunset')],['spectrum',L('طیف','Spectrum')],['plain',L('ساده','Still')]]
+ ['solar',L('غروب','Sunset')],['spectrum',L('طیف','Spectrum')],['prism',L('منشور','Prism')],['eclipse',L('کسوف','Eclipse')],['petals',L('گلبرگ','Petals')],['plain',L('ساده','Still')]]
 }
 const pulseMeter=new PulseMeter();
 const fxPrefs={sensitivity:60,glow:65,motion:55,auto:true,eco:false,...get('fxPrefs',{})};
@@ -274,10 +275,11 @@ function artColor(){
 }
 function coverMenu(){
  if(!dialog.open||!$('#player .artBox')||accessDialog.open)return;
+ save('coverLearn15',true);
  const slider=(key,label)=>'<label class="fxRange">'+label+'<input type="range" dir="ltr" data-fxp="'+key+'" value="'+fxPrefs[key]+'"><output>'+num(fxPrefs[key])+'</output></label>';
  const flag=(key,label)=>'<label class="fxFlag">'+label+'<input type="checkbox" data-fxp="'+key+'" '+(fxPrefs[key]?'checked':'')+'></label>';
  detailsPanel(L('جلوهٔ کاور','Cover style'),`
- <div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
+ <small class="tip15">${coverTip15()}</small><div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
  <button data-a="syncCover" id="syncCover">${icon('wave')}<span></span></button>
  <div class="coverChoices">${coverModes().map(([v,t])=>btn('coverStyle','<span class="swatch fx-'+v+'">'+(v==='notes'?icon('note'):'')+'</span>'+t,'',v)).join('')}</div>
  <div class="fxPanel">${slider('sensitivity',L('حساسیت ضرب','Sensitivity'))}${slider('glow',L('شدت نور','Glow'))}${slider('motion',L('تپش کاور','Pulsation'))}
@@ -286,12 +288,12 @@ function coverMenu(){
 }
 function syncState(){
  const b=$('#syncCover');if(!b)return;
- const text=reduced.matches?L('کاهش حرکت فعاله','Reduced motion is on'):
+ const text=nova.calm||reduced.matches?L('کاهش حرکت فعاله','Reduced motion is on'):
  !reactAudio?L('فعال‌سازی هماهنگی با آهنگ','Enable music sync'):
  !now.playing?L('هماهنگی فعاله · پخش متوقفه','Sync on · Paused'):
  liveAudio?L('هماهنگ با آهنگ · خاموش کردن','Synced · Turn off'):L('سیگنال در دسترس نیست · خاموش کردن','No signal · Turn off');
  if(b.lastElementChild.textContent!==text)b.lastElementChild.textContent=text;
- b.disabled=reduced.matches;b.setAttribute('aria-pressed',String(reactAudio))
+ b.disabled=nova.calm||reduced.matches;b.setAttribute('aria-pressed',String(reactAudio))
 }
 function syncCover(){
  if(!reactAudio&&permission('mic')!=='on'){
@@ -324,7 +326,7 @@ dialog.addEventListener('pointerdown',e=>{
  coverHold={box,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
   cancelCover();
   if(box.isConnected&&!document.hidden)coverMenu()
- },1200)}
+ },1800)}
 });
 dialog.addEventListener('pointermove',e=>{
  const h=coverHold;
@@ -343,7 +345,7 @@ function skin(){
  }
  for(const target of [box,$('#fxPreview .artBox')]){
   if(!target)continue;
-  target.classList.remove('quiet');
+
   const sleeve=target.querySelector('.sleeve');
   if(target!==box){
    target.parentElement.classList.toggle('spinning',!!now.playing);
@@ -404,7 +406,7 @@ function paintBeat(frame){
  if(!box||box.dataset.fx==='plain')return;
  const fx=box.dataset.fx,el=box.querySelector('.sleeve');
  const energy=Math.min(1,frame.power*.78+frame.kick*.46);
- box.classList.toggle('quiet',liveAudio&&energy<.022);
+
  const color=(fxPrefs.auto&&artHue)||(fx==='solar'?'#ff9577':fx==='pulse'?'#66fff0':'#b59aff');
  const glow=fxPrefs.glow/100;
  el.style.setProperty('--accent',color);
@@ -412,7 +414,7 @@ function paintBeat(frame){
  el.style.boxShadow=glow?'0 0 '+(glow*(9+energy*45))+'px '+(glow*energy*10)+'px '+color:'none';
  const c=el.querySelector('.fftRing');
  if(c){
-  const size=fxPrefs.eco?256:540;
+  const size=(economy6||fxPrefs.eco)?256:540;
   if(c.width!==size)c.width=c.height=size;
   const ctx=c.getContext('2d');ctx.setTransform(size/540,0,0,size/540,size/2,size/2);
   ctx.clearRect(-270,-270,540,540);
@@ -438,7 +440,7 @@ function paintBeat(frame){
  if(!side)return;
  const count=fx==='notes'?3+Math.floor(force*4):fx==='orbit'?6:1;
  const start=Math.random()*Math.PI*2;
- for(let i=0;i<count&&layer.childElementCount<(fxPrefs.eco?9:28);i++){
+ for(let i=0;i<count&&layer.childElementCount<((economy6||fxPrefs.eco)?9:28);i++){
   const p=document.createElement('span');
   p.className='spark';
   const angle=start+2*Math.PI*i/count;
@@ -461,6 +463,13 @@ function paintBeat(frame){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCover();clearPulse()}});
 function loopReadout(){
  const label=$('#loopReadout');if(!label)return;
+ const pos=$('#seek16');
+ if(pos&&!pos.matches(':active')){pos.max=now.duration;pos.value=now.ms}
+ const toggle=$('#repeat15 [data-a=music]');
+ if(toggle&&toggle.dataset.state!==String(now.playing)){
+  toggle.dataset.state=String(now.playing);
+  toggle.innerHTML=now.playing?icon('pause')+L('مکث','Pause'):icon('play')+L('پخش','Play')
+ }
  const mark=t=>t>=0?clock(t):'–';
  label.textContent=digits('A  '+mark(now.pointA)+'    •    '+clock(now.ms)+'    •    B  '+mark(now.pointB));
 }
@@ -476,12 +485,12 @@ function studio(){
  const skins=coverModes();
  pop(L('صدا و جلوه‌ها','Sound & effects'),'<div id="studio">'+
  '<div class="row">'+btn('fullPlayer',icon('arrow')+L('پخش‌کننده','Player'),'primary fill')+btn('bluetooth',icon('bluetooth'), 'mini','',L('بلوتوث','Bluetooth'))+btn('resetSound',L('بازنشانی','Reset'),'text')+'</div>'+
- '<h3>'+L('جلوهٔ کاور','Cover style')+'</h3><div class="choices">'+skins.map(([v,t])=>btn('skin',t,v===get('skin','halo')?'active':'',v)).join('')+'</div>'+
+ '<h3>'+L('جلوهٔ کاور','Cover style')+'</h3><small class="tip15">'+coverTip15()+'</small><div class="choices">'+skins.map(([v,t])=>btn('skin',t,v===get('skin','halo')?'active':'',v)).join('')+'</div>'+
  '<div class="row"><h3 class="fill">'+L('اکولایزر','Equalizer')+'</h3>'+(hz.length?btn('eqOn','','',''):'')+'</div>'+
  (hz.length?'<div class="choices genres">'+presets.map((t,i)=>btn('preset',t,'',i)).join('')+'</div><div class="eqGraph"><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lineMix"><stop stop-color="#ffbf75"/><stop offset=".5" stop-color="#ff77aa"/><stop offset="1" stop-color="#a383ff"/></linearGradient></defs><polyline stroke="url(#lineMix)" stroke-width="3"/></svg></div><div class="bands" dir="ltr">'+hz.map((f,i)=>range(i,f>=1000?+(f/1000).toFixed(1)+'k':f+' Hz',mix.bands[i],-10,10)).join('')+'</div>':'<p>'+L('اکولایزر برای این خروجی در دسترس نیست.','Equalizer unavailable on this output.')+'</p>')+
  '<div class="mixLevels">'+range('vol',L('بلندی صدا','Volume'),mix.vol,0,100)+range('pan',L('چپ / راست','Balance'),mix.pan,-100,100)+range('speed',L('سرعت','Speed'),mix.speed,75,150,5)+range('pitch',L('زیر و بمی','Pitch'),mix.pitch,-6,6)+(now.bassOk?range('bass',L('تقویت بیس','Bass boost'),mix.bass,0,100,5):'<small>'+L('تقویت بیس روی این خروجی فعال نیست.','Bass boost unavailable on this output.')+'</small>')+'</div><small id="mixNote"></small>'+
  '<div class="row soundSave">'+btn('keepSound',L('ذخیرهٔ تنظیم من','Save my mix'),'fill')+btn('useSound',L('اعمال تنظیم من','Load my mix'),'fill')+'</div><small role="status" id="soundStatus"></small>'+
- '<h3>'+L('تکرار بخشی از آهنگ','Loop a section')+'</h3><div dir="ltr" id="loopReadout"></div><div class="row" dir="ltr">'+btn('loopMark',L('شروع A','Set A'),'fill','a')+btn('loopMark',L('پایان B','Set B'),'fill','b')+btn('loopMark',L('لغو','Clear'),'fill','clear')+'</div></div>');
+ '</div>');
  dialog.classList.add('studioPanel');const root=$('#studio');loopReadout();
  function paintMix(){
   root.querySelector('.eqGraph polyline')?.setAttribute('points',mix.bands.map((v,i)=>((i+.5)*300/hz.length)+','+(30-v*2.6)).join(' '));
@@ -533,7 +542,7 @@ function studio(){
 }
 function recent(){
  if(!historyList.length)return '';
- return '<div class="recentGroup">'+historyList.map((t,i)=>'<span>'+btn('history',esc(t),'recentItem',i)+mini('dropRecent','close',L('حذف جستجو','Remove search')+' '+t,i)+'</span>').join('')+'</div>'+multiButton('recent')
+ return '<div class="recentGroup">'+historyList.map((t,i)=>'<span>'+btn('history',esc(t),'recentItem',i)+mini('dropRecent','close',L('حذف جستجو','Remove search')+' '+t,i)+'</span>').join('')+'</div>'
 }
 function erase(action,label){return btn(action,icon('bins')+label,'text eraseLine')}
 function confirmList(label,fn){
@@ -548,19 +557,25 @@ function removeRecent(button){
   if(save('history',next)){historyList=next;draw();toast(L('از جست‌وجوهای اخیر حذف شد','Search removed'))}
  })
 }
-let press;
+let press,heldRecent=false;
+// Lifting a long press can otherwise activate a dialog button beneath the finger.
+document.addEventListener('touchend',e=>{
+ if(heldRecent&&e.cancelable)e.preventDefault();
+ heldRecent=false
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',()=>{heldRecent=false},true);
 function releaseRecent(e){
  if(!press||(e?.pointerId!=null&&press.id!==e.pointerId))return;
  clearTimeout(press.timer);press.button.classList.remove('holding');press=null
 }
 document.addEventListener('pointerdown',e=>{
- releaseRecent();
+ heldRecent=false;releaseRecent();
  const button=e.target.closest('.recentItem');
  if(!button||!e.isPrimary||e.button!==0)return;
  button.classList.add('holding');
  button.setPointerCapture(e.pointerId);
  press={button,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>{
-  releaseRecent();removeRecent(button)
+  heldRecent=e.pointerType==="touch";releaseRecent();removeRecent(button)
  },1400)}
 });
 document.addEventListener('pointermove',e=>{
@@ -573,8 +588,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Delete'&&e.target.matches('.recentItem')){e.preventDefault();removeRecent(e.target)}
 });
 function search(){
- return `<h1>${L('جستجوی موسیقی','Find music')}</h1>${searchBar()}${heardLabel()}
- <div id="results"></div>${!scope&&!run?title(L('جست‌وجوهای اخیر','Recent searches'))+recent()+empty('search',L('اسم خواننده رو وارد کن','Start with an artist'),L('توی وب، آرشیوهای موسیقی و سایت‌های ذخیره‌شده می‌گردم. فقط فایل‌های قابل دانلود رو نشون می‌دم.','Search the web, audio archives and saved sites for direct downloads.')):''}`
+ return `<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>${searchBar()}${heardLabel()}
+ <div id="results"></div>${!scope&&!run?(historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
 }
 Object.assign(paths,{
  paste:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6',
@@ -726,19 +741,26 @@ function visible(){
  const test=searchTest(filter);
  let a=tab===4?[...tracks.values()]:[...(scope||[])].map(k=>tracks.get(k)).filter(Boolean);
  a=a.filter(t=>(!artistFilter||artistFilter===t.artist)&&(!mode||(mode==='★'?fav.has(t.key):cat(t)===mode))&&(!album||album===t.album)&&test(t));
+ a=extraResults(a);
  const search=tab===1&&(run||result);
  const orderedAlbum=a.length&&a[0].album&&a.every(t=>t.album===a[0].album&&t.artist===a[0].artist&&t.order!=null);
- if(search&&search.strong&&!search.showRelated)a=a.filter(t=>search.ranks.get(t.key)>=80);
+ if(search&&search.strong&&!search.showRelated&&!search.kind)a=a.filter(t=>search.ranks.get(t.key)>=80);
+ if(search?.kind)a=a.filter(t=>classOf(t,search.kind,search));
+ if(search?.kind==='latest')return a.sort((x,y)=>year6(y)-year6(x)||y.date-x.date);
+ if(search&&sort==='new'&&!orderedAlbum){
+  const scores=new Map(a.map(t=>[t.key,(search.ranks.get(t.key)||0)+12*featuresScore(search,t)]));
+  return a.sort((x,y)=>scores.get(y.key)-scores.get(x.key)||y.date-x.date)
+ }
  return a.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title):sort==='size'?(a.sizes[best(a)]||0)-(b.sizes[best(b)]||0):orderedAlbum?a.order-b.order:(search?search.ranks.get(b.key)-search.ranks.get(a.key):0)||b.date-a.date)
 }
 function updateLive(){
  const r=run||result;
  if(!r||(!run&&tab!==r.tab)){$('#live').innerHTML='';return}
  const text=run?L('در حال بررسی','Scanning'):L('نتیجه بررسی','Results');
- $('#live').innerHTML=`<div class="row status ${run?'busy':''}"><span class="fill"><b>${text} · ${num(r.hits.size)} ${L('آهنگ','tracks')}</b><small>${num(r.pages)} ${L('صفحه','pages')} · ${num(r.fresh)} ${L('تازه','new')}${r.dead?' · '+num(r.dead)+L(' لینک نامعتبر',' unavailable'):''}</small></span>
+ $('#live').innerHTML=`<div class="row status ${run?'busy':''}"><span class="fill"><b>${text} · ${num(r.hits.size+(r.local13?.length||0))} ${L('آهنگ','tracks')}</b><small>${num(r.pages)} ${L('صفحه','pages')} · ${num(r.fresh)} ${L('تازه','new')}${r.dead?' · '+num(r.dead)+L(' لینک نامعتبر',' unavailable'):''}</small></span>
  ${run?btn('stop',L('توقف','Stop')):(r.todo.length||r.probes.length)?btn('continue',L('ادامه','Continue')):''}</div>
  ${r.video&&!r.errors?'<p>'+L('پخش صوتی ویدیو · ذخیره به صورت M4A به دریافت کل ویدیو نیاز داره.','Audio playback · Saving M4A transfers the entire video.')+'</p>':''}
- ${!run&&r.errors?'<p class="warning">'+L('بعضی منابع پاسخ ندادن. اتصال رو بررسی کن. شاید به VPN نیاز باشه.','Some sources were unreachable. Check your connection or VPN.')+'</p>':''}`
+ ${!run&&r.errors&&!r.hits.size?'<p class="warning">'+(r.restrictedHost&&Nava.network()==='online'?L('دسترسی به '+esc(r.restrictedHost)+' محدوده. ممکنه فقط برای این منبع به VPN نیاز باشه.', 'Access to '+esc(r.restrictedHost)+' is restricted. This source may require a VPN.'):L('بعضی منابع پاسخ ندادن. اتصال رو بررسی کن.','Some sources were unreachable. Check your connection.'))+'</p>':''}`
 }
 let resultCount=0;
 // Store stable keys only. Re-resolve download IDs and stream links at playback.
@@ -764,7 +786,7 @@ for(const type of ['selectstart','copy','contextmenu','dragstart'])document.addE
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','=','-','0'].includes(e.key)||(!editable(e)&&e.key.toLowerCase()==='a')))e.preventDefault()});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 function cleanLabel(value){
- return String(value||'').replace(/\.(mp3|m4a|flac|wav|ogg|aac|opus)$/i,'')
+ return clean15(value).replace(/\.(mp3|m4a|flac|wav|ogg|aac|opus)$/i,'')
  .replace(/(?:https?:\/\/)?(?:www\.)?[a-z0-9._-]+\.(?:ir|com|net|org|info|music|co)\b\/?/gi,' ')
  .replace(/^(?:download|دانلود آهنگ)\s+/i,'').replace(/[~\[\]_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s|–-]+|[\s|–-]+$/g,'').trim()
 }
@@ -774,7 +796,11 @@ function tidyFile(t){
  return {...t,title:cleanLabel(t.title)||parts.at(-1)||file||L('بدون عنوان','Untitled'),artist,album:cleanLabel(t.album)}
 }
 function playingName(s){
- return cleanLabel(s.tags?.trackTitle)||cleanLabel(tracks.get(s.key)?.title)||cleanLabel(s.title)||cleanLabel(s.filename)||L('بدون عنوان','Untitled')
+ const raw=cleanLabel(s.tags?.trackTitle)||cleanLabel(tracks.get(s.key)?.title)||cleanLabel(s.title)||cleanLabel(s.filename)||L('بدون عنوان','Untitled');
+ const parts=raw.replace(/\s+[-–—]\s+(128|192|256|320)(?:kbps)?$/i,'').split(/\s+[-–—]\s+/);
+ const by=cleanLabel(s.tags?.artist||s.artist||tracks.get(s.key)?.artist);
+ if(parts.length===2&&by&&(' '+norm(parts[0])+' ').includes(' '+norm(by)+' '))return parts[1];
+ return parts.join(' – ')
 }
 let phoneAction=null,phoneMode='all',phoneScores={};
 function startPhone(){
@@ -810,7 +836,7 @@ function filterPhone(){
  const cmp=new Intl.Collator(en?'en':'fa',{numeric:true}).compare;
  deviceFiltered.sort((a,b)=>('title artist album'.split(' ').includes(k)?cmp(a[k]||'',b[k]||''):k==='plays'?(phoneScores[b.key]||0)-(phoneScores[a.key]||0):(b[k==='new'?'added':k]||0)-(a[k==='new'?'added':k]||0))||cmp(a.title,b.title));
  const box=$('#phoneRows');
- windowRows(box,deviceFiltered,72,(s,i)=>'<div class="deviceLine">'+mini('phoneNow','play',L('پخش','Play'),i,'accent')+btn('phoneOne',`<span class="fill"><bdi>${esc(s.title)}</bdi><small>${esc([s.artist,s.album,clock(s.duration)].filter(Boolean).join(' · '))}</small></span><span class="deviceTick">${icon('check')}</span>`,'deviceSong '+(chosenPhone.has(s.key)?'picked':''),i)+mini('phoneInfo','info',L('مشخصات','Details'),i,'text')+'</div>');
+ windowRows(box,deviceFiltered,72,(s,i)=>'<div class="deviceLine" data-song16="'+esc(s.key)+'">'+mini('phoneNow','play',L('پخش','Play'),i,'accent')+btn('phoneOne',`<span class="fill"><bdi>${badge9(s)}${esc(s.title)}</bdi><small>${esc([s.artist,s.album,clock(s.duration)].filter(Boolean).join(' · '))}</small></span><span class="deviceTick">${icon('check')}</span>`,'deviceSong '+(chosenPhone.has(s.key)?'picked':''),i)+mini('phoneInfo','info',L('مشخصات','Details'),i,'text')+'</div>');
  if(!deviceFiltered.length)box.innerHTML=empty('note',L('آهنگی پیدا نشد','No matching music'));
  phoneCount()
 }
@@ -868,7 +894,7 @@ function trackDetails(){
  [L('آهنگساز','Composer'),m.composer],[L('ترانه‌سرا','Lyricist'),m.writer],[L('نویسنده','Author'),m.author],[L('ناشر','Publisher'),m.publisher],[L('حقوق اثر','Copyright'),m.copyright],[L('سبک','Genre'),m.genre||(t.cat?cat(t):'')],
  [L('سال','Year'),m.year||m.date],[L('شماره قطعه','Track'),m.track],[L('دیسک','Disc'),m.disc],[L('تعداد قطعه‌ها','Track count'),m.numTracks],[L('مجموعهٔ چند هنرمند','Compilation'),m.compilation==='1'?L('بله','Yes'):'']]);
  let host='';
- try{host=new URL(t.source||t.links?.[q]).hostname}catch{}
+ try{host=new URL(customSource15(t.source||t.links?.[q])).hostname}catch{}
  add(L('فایل و پخش','Audio & playback'),[
  [L('مدت','Duration'),duration?clock(+duration):''],[L('حجم','Size'),size>0?bytes(size):''],
  [L('فرمت','Format'),(m.mime==='audio/mpeg'?'MP3':m.mime?.replace('audio/','').toUpperCase())||t.links?.[q]?.split('?')[0].match(/\.([a-z0-9]{2,5})$/i)?.[1]?.toUpperCase()],
@@ -881,8 +907,16 @@ function trackDetails(){
  detailsPanel(L('اطلاعات آهنگ','Track details'),`<section class="trackFacts"><div class="factHero"><img alt="" src="${cover}"><bdi>${esc(m.trackTitle||t.title||now.title)}</bdi></div>${sections.join('')}</section>`)
 }
 let lists=get('playlists'), pendingKeys=[], activeList=-1;
+let savedKeys17=new Set(lists.flatMap(list=>list.keys));
 const listsButton=()=>btn('lists',icon('list')+L('پلی‌لیست‌های من','My playlists'),'wide');
-const addSong=k=>mini('addSong','plus',L('افزودن به پلی‌لیست','Add to playlist'),k,'ghost');
+paths.saved17='M3 5h14M3 11h10M3 17h6M13 17l3 3 6-7';
+const addSong=k=>mini('addSong',savedKeys17.has(k)?'saved17':'plus',savedKeys17.has(k)?L('در پلی‌لیست ذخیره شده، مدیریت پلی‌لیست‌ها','Saved in a playlist, manage playlists'):L('افزودن به پلی‌لیست','Add to playlist'),k,savedKeys17.has(k)?'ghost saved17':'ghost');
+function refreshSaved17(){
+ savedKeys17=new Set(lists.flatMap(list=>list.keys));
+ document.querySelectorAll('button.mini[data-a=addSong]').forEach(button=>{
+  if(button.classList.contains('saved17')!==savedKeys17.has(button.dataset.v))button.outerHTML=addSong(button.dataset.v)
+ })
+}
 const selection=()=>visible().filter(t=>!selected.size||selected.has(t.key)).map(t=>t.key);
 function removeFromResults(one){
  const r=run||result;
@@ -919,15 +953,24 @@ function groupActions(){
 }
 function listMenu(keys=[]){
  pendingKeys=keys;
- pop(keys.length?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists'),
- (keys.length?'':phoneButton()+(lists.length?multiButton('lists'):''))+'<div class="row">'+field('listName',L('نام پلی‌لیست جدید','New playlist name'))+
+ const heading=keys.length?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists');
+ const content=(keys.length?'':phoneButton()+(lists.length?multiButton('lists'):''))+'<div class="row create17">'+field('listName',L('نام پلی‌لیست جدید','New playlist name'))+
  btn('createList',L('ساخت','Create'),'primary')+'</div><small id="listError"></small>'+
- lists.map(({name,keys},i)=>row('chooseList','list',name,num(keys.length)+L(' آهنگ',' tracks'),i)).join(''));
- $('#listName').maxLength=64
+ '<section class="listChoices17">'+lists.map((list,i)=>{
+  const present=keys.length>0&&keys.every(k=>list.keys.includes(k));
+  return btn('chooseList','<span class="badge">'+icon('list')+'</span><span class="fill"><bdi>'+esc(list.name)+'</bdi><small>'+num(list.keys.length)+L(' آهنگ',' tracks')+(present?L(' · اضافه شده',' · Added'):'')+'</small></span>'+icon(present?'check':keys.length?'plus':'arrow'),'row choice17'+(present?' saved17':''),i)
+ }).join('')+'</section>';
+ if(keys.length&&dialog.open&&dialog.classList.contains('screen')){
+  accessDialog.classList.add('full15');
+  accessDialog.innerHTML='<div class="row"><h2 id="accessHeading">'+heading+'</h2>'+mini('later','close',L('بستن','Close'))+'</div><section id="playerList16">'+content+'</section>';
+  accessDialog.showModal();accessDialog.scrollTop=0;lockPage()
+ }else{pop(heading,content);dialog.classList.add('full15')}
+ $('#listName').maxLength=64;
+ $('#listName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chooseList(-1)}}
 }
 function commitLists(next){
  if(!save('playlists',next))return false;
- lists=next;publishWidgets();return true
+ lists=next;refreshSaved17();publishWidgets();return true
 }
 function chooseList(i){
  const next=lists.slice();
@@ -942,7 +985,9 @@ function chooseList(i){
   next[i]={...next[i],keys:[...new Set([...next[i].keys,...pendingKeys])]};
   persist()
  }
- if(commitLists(next))openList(i)
+ if(!commitLists(next))return;
+ if($('#playerList16')){closeAccess();toast(L('به پلی‌لیست اضافه شد','Added to playlist'));return}
+ openList(i)
 }
 function resolveKeys(keys){
  const lookup=new Map(songList().map(s=>[s.key,s]));
@@ -952,7 +997,7 @@ function playKeys(keys,start=0){
  const offline=Nava.network()==='offline';
  const songs=resolveKeys(keys).filter(s=>s&&(!offline||s.id));
  const index=songs.findIndex(s=>s.key===keys[start]);
- if(!songs.length||start>0&&index<0){
+ if(!songs.length||index<0){
   pop(L('پخش ممکن نیست','Unavailable'),'<p>'+L('اتصال اینترنت یا فایل آهنگ رو بررسی کن.','Check your connection or audio file.')+'</p>');return
  }
  launchList(songs,Math.max(0,index),false,true)
@@ -964,10 +1009,11 @@ function openList(i,focus=0){
  (keys.length?btn('playList',icon('play')+L('پخش همه','Play all'),'primary fill',0):'')+
  mini('askDelete','bins',L('حذف لیست','Delete list'),'','trashKey')+'</div>'+
  (keys.length?multiButton('playlist'):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));
- if(keys.length)windowRows($('.shelfList'),keys,82,(key,n)=>{
+ dialog.classList.add('full15');if(keys.length)windowRows($('.shelfList'),keys,82,(key,n)=>{
   const s=songs[n];
-  return '<div class="row song">'+btn('playList','<b dir="auto">'+esc(s?.title||key)+'</b><small>'+
+  return '<div class="row song" data-song16="'+esc(key)+'">'+btn('playList' ,'<b dir="auto">'+badge9(s)+esc(clean15(s?.title||key))+'</b><small>'+
    (!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('دانلود نشده · آنلاین','Online · Not downloaded'))+'</small>','fill track',n)+
+   (s?mini('playList','play',L('پخش','Play'),n):'')+
    mini('dropSong','close',L('حذف از پلی‌لیست','Remove from playlist'),n)+'</div>'
  },Math.min(focus,keys.length-1))
 }
@@ -989,27 +1035,29 @@ function results(){
  const all=tab===4?[...tracks.values()]:[...scope].map(k=>tracks.get(k)).filter(Boolean);
  const search=tab===1&&(run||result);
  const related=search&&all.some(t=>search.ranks.get(t.key)<80);
+ const compact=search&&all.length<=1;
  const list=visible(),cats=[...new Set(all.map(cat))],albums=[...new Set(all.map(t=>t.album).filter(Boolean))];
  const artists=[...new Set(all.map(t=>t.artist).filter(Boolean))];
  albumNames=albums;resultCount=list.length;
  limit=Math.min(limit,40*Math.max(1,Math.ceil(list.length/40)));
  const queued=new Map(jobs.map(j=>[j.key,j]));
- $('#results').innerHTML=`<div class="chips">${['','★',...cats].map(c=>btn('mode',c==='★'?icon('heart'):esc(c||L('همه','All')),mode===c?'active':'',c,c==='★'?L('محبوب‌ها','Favorites'):'')).join('')}</div>
- ${search&&!run&&!search.exact?'<div class="moreSources">'+btn('googleMusic',icon('search')+L('ادامهٔ جست‌وجو در گوگل','Continue in Google'),'wide accent')+'<small>'+L('صفحهٔ آهنگ رو از مرورگر با نواچین به اشتراک بذار و «بررسی لینک» رو بزن.','Share the song page from your browser to NavaChin and tap Check link.')+'</small></div>':''}
- ${related&&search.strong?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتیجه‌های نزدیک هم','Include related results'),'wide'):''}
+ const fold14=search&&all.length>1;
+ const open14=fold14&&($('#filters14')?.open||mode||album||artistFilter||search.kind);
+ $('#results').innerHTML=`${options13(search)}${fold14?'<details id="filters14" '+(open14?'open':'')+'><summary>'+L('سبک، خواننده و آلبوم','Genre, artist and album')+'</summary>':''}${facets(search,all)}<div class="chips" ${compact&&!mode?'hidden':''}>${['','★',...cats].map(c=>btn('mode',c==='★'?icon('heart'):esc(c||L('همه','All')),mode===c?'active':'',c,c==='★'?L('محبوب‌ها','Favorites'):'')).join('')}</div>
+ ${related&&search.strong&&!search.kind?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتایج نزدیک هم','Include related results'),'wide'):''}
  ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
  ${mode==='★'&&tab===4&&fav.size?btn('clearFav',icon('bins')+(selected.size?L('حذف انتخاب‌ها','Remove selected'):L('حذف همهٔ محبوب‌ها','Clear all favorites')),'bulkKey'):''}
- ${artistButton(artists)}
- ${albums.length>80?btn('albums',icon('list')+esc(album||L('همهٔ آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length?select('album',[[ '',L('همهٔ آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
- <div class="row heading"><b class="fill">${num(list.length)} ${L('آهنگ','tracks')}</b>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>
- ${list.length?groupActions():empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):L('آهنگی پیدا نشد','No matching tracks'),run?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}
+ ${search&&artists.length<2&&!artistFilter?'':artistButton(artists)}
+ ${albums.length>80?btn('albums',icon('list')+esc(album||L('همهٔ آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length&&(!search||albums.length>1||album)?select('album',[[ '',L('همهٔ آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
+ ${fold14?'</details>':''}<div class="row heading"><b class="fill">${num(list.length)} ${L('آهنگ','tracks')}</b><button id="filter6" aria-label="${L('فیلتر آهنگ‌ها','Filter tracks')}" aria-pressed="${Object.values(resultFilters).some(Boolean)}">${icon('settings')}</button>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>
+ ${list.length?(compact&&!selected.size?'':groupActions()):empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):search?.local13?.length?L('نتیجهٔ آنلاین بیشتری نیست','No additional online matches'):search?.dead?L('لینک‌های پیدا‌شده قابل پخش نبودن','Audio links could not be verified'):search?.errors&&search.errors>=search.pages?L('منابع پاسخ ندادن','Sources unavailable'):L('آهنگی پیدا نشد','No matching tracks'),run||search?.local13?.length?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}
  <div class="songs">${list.slice(limit-40,limit).map(t=>{
  const q=best(t),j=queued.get(t.key);
- return `<div class="row song ${selected.has(t.key)?'chosen':''}">
- ${`<button type="button" class="mini art markTrack" role="checkbox" aria-checked="${selected.has(t.key)}" aria-label="${esc(L('انتخاب ','Select ')+t.title)}" data-a="toggle" data-v="${esc(t.key)}"><span class="deviceTick">${icon('check')}</span></button>`}
- <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${esc(t.title)}</b><small dir="auto">${esc(t.artist||t.album||cat(t))}</small><small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${j?.state==='done'?L('دانلود شده','Downloaded'):L('دانلود نشده','Not downloaded')}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
+ return `<div data-song16="${esc(t.key)}" data-job15="${j?.state||''}" class="row song ${selected.has(t.key)?'chosen':''}">
+ ${`<button type="button" class="mini markTrack" role="checkbox" aria-checked="${selected.has(t.key)}" aria-label="${esc(L('انتخاب ','Select ')+t.title)}" data-a="toggle" data-v="${esc(t.key)}"><span class="deviceTick">${icon('check')}</span></button>`}
+ <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
  ${mode==='★'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),t.key):addSong(t.key)}${j?.state==='done'?'':mini('listen','play',L('پخش آنلاین','Stream'),t.key,'ghost')}
- ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
+ ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',j.state==='done'?L('پخش','Play'):L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
  }).join('')}</div>${pager(list.length)}`
 }
 
@@ -1032,6 +1080,9 @@ accessDialog.id='accessDialog';accessDialog.setAttribute('aria-labelledby','acce
 document.body.append(accessDialog);
 let acceptAction=null,pendingWave=false;
 function closeAccess(){
+ if($('#playerList16')){accessDialog.classList.remove('full15');pendingKeys=[]}
+ if($('#lyLines')){stopWords9();syncRows=[];syncToken='';syncIndex=-2}
+ if(accessDialog.hasAttribute('data-speaking'))return cancelVoice();
  acceptAction=null;accessDialog.close();accessDialog.replaceChildren();lockPage()
 }
 accessDialog.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
@@ -1070,6 +1121,11 @@ function refreshAccess(){
  }
 }
 function accessResult(key){
+ if(key==='mic'&&voiceSession?.waiting){
+  const session=voiceSession;session.waiting=false;
+  if(permission('mic')==='on')setTimeout(()=>{if(voiceSession===session)captureVoice(false)},220);
+  else speechState('9')
+ }
  if(key==='mic'&&coverRequest&&permission(key)!=='on'){coverRequest=false;coverMenu()}
  if(key==='audio'&&permission(key)!=='on')awaitAudio=false;
  refreshAccess();
@@ -1080,7 +1136,7 @@ function accessResult(key){
 }
 function askAccess(key,wave=false){
  const mic=key==='mic',state=permission(key);
- const text=mic?L('اندروید برای هماهنگ کردن موج با صدای آهنگ، مجوز میکروفون می‌خواد. نواچین فقط خروجی پلیر خودش رو تحلیل می‌کنه و صدای محیط رو ضبط نمی‌کنه. بدون این مجوز موج ساده نمایش داده می‌شه.','Android needs microphone permission for the reactive waveform. NavaChin analyzes its own playback and does not record your surroundings. Without access the simple wave stays available.'):
+ const text=mic?L('میکروفون برای جست‌وجو و فرمان صوتی با درخواست تو و هماهنگی موج با صدای پلیر استفاده می‌شه. سرویس گفتار گوشی ممکنه صدا رو آنلاین پردازش کنه.','Microphone access enables speech on request and waveform sync. Your speech service may process voice online.'):
  L('با اعلان‌ها می‌تونی پیشرفت دانلود رو ببینی و صف رو کنترل کنی. اگه اجازه ندی، پخش و دانلود داخل برنامه همچنان کار می‌کنن.','See download progress and control the queue in notifications. Playback and downloads still work inside the app if you decline.');
  const hint=state==='settings'?L(' برای فعال‌سازی، دسترسی رو در تنظیمات اندروید روشن کن.',' Enable access in Android settings.'):state==='on'?L(' این مجوز فعاله. برای تغییرش تنظیمات اندروید رو باز کن.',' Access is allowed. Manage it in Android settings.'):'';
  explain(mic?'mic':'bell',mic?L('دسترسی میکروفون','Microphone access'):L('اعلان‌های نواچین','NavaChin notifications'),text+hint,
@@ -1113,14 +1169,14 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 5.2.3</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.1</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
- setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
+ check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
  setting('exitMode','arrow',L('هنگام خروج','When leaving'),[['ask',L('هر بار بپرس','Always ask')],['background',L('پس‌زمینه','Background')],['quit',L('خروج کامل','Exit app')]],opt.exitMode||'ask')+
  setting('theme','palette',L('ظاهر برنامه','Theme'),[['system',L('مثل گوشی','System')],['dark',L('تیره','Dark')],['light',L('روشن','Light')]],opt.theme))}
- ${section(L('پخش و صدا','Playback & sound'),
- check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
+ ${section(L('پخش و صدا','Playback & sound'),check('mini15','play',L('مینی‌پلیر','Mini player'),get('mini15',true),L('خاموشش کنی، موسیقی ادامه داره ولی نوار شناور دیده نمی‌شه.','Hide the floating player without stopping playback.'))+
+ check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
  prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))+
  check('reactAudio','wave',L('موج هماهنگ با موسیقی','Audio-reactive wave'),reactAudio,L('حرکت نوار با صدای آهنگ','Animate to the music')),'aqua')}
@@ -1143,12 +1199,12 @@ function settings(){
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
  '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
  ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('ذخیره تنظیمات و منابع','Export settings & sites'))+prefLink('restorePrefs','folder',L('بازیابی از فایل','Restore from file')))}
- ${section(L('حریم خصوصی','Privacy'),check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
+ ${section(L('حریم خصوصی','Privacy'),check('privateMode','info',L('توقف ثبت سابقه جست‌وجو و پخش','Pause search and play history'),nova.privateMode)+check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
  ${section(L('نظر و پشتیبانی','Feedback & support'),prefLink('rateBazaar','star',rateText(),'',L('تجربه‌ات از نواچین رو بنویس','Share your experience with NavaChin'))+prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
  </div></div>
  <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;lockPage();refreshAccess()
+ dialog.scrollTop=0;lockPage();refreshAccess();tips15()
 }
 document.addEventListener('change',event=>{
  const field=event.target;
@@ -1169,7 +1225,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 5.2.3',`<div class="marketIntro"><img width="66" height="66" src="logo.png" alt=""><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.1',`<div class="marketIntro"><img width="66" height="66" src="logo.png" alt=""><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -1214,10 +1270,10 @@ function managerRow(j){
  const action={waiting:'pause',running:'pause',paused:'resume',failed:'retry',done:'play'}[state];
  const hint={pause:L('توقف','Pause'),resume:L('ادامه','Resume'),retry:L('تلاش مجدد','Retry'),play:L('پخش','Play')};
  const meta=[stateNames()[state],j.folder,+j.quality>0?num(j.quality)+' kbps':'',state==='failed'?jobError(j):''].filter(Boolean).join(' · ');
- return `<div class="qItem ${state}${marked?' marked':''}"><button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" aria-pressed="${marked}">
- <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${esc(j.title)}</bdi><small>${esc(meta)}</small>
+ return `<div data-song16="${esc(j.key)}" class="qItem ${state}${marked?' marked':''}"><button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" aria-pressed="${marked}">
+ <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${badge9(j)}${esc(clean15(j.title))}</bdi><small>${esc(meta)}</small>
  <span class="qMeta" dir="ltr">${esc(managerProgress(j))}</span></span></button>
- ${mini(action,action==='pause'?'pause':'play',hint[action],j.id,'accent')}
+ ${mini(action,action==='pause'?'pause':action==='retry'?'down':'play',hint[action],j.id,'accent')}
  ${state==='running'||state==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress>`:''}</div>`
 }
 function paintManager(reset=false){
@@ -1317,36 +1373,41 @@ function downloads(){
  ${jobs.slice(limit-40,limit).map(j=>{
  const s=j.state,pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
  const err=jobError(j);
- return `<div class="card transfer"><div class="row"><div class="fill"><b dir="auto">${esc(j.title)}</b>
+ return `<div data-song16="${esc(j.key)}" class="card transfer ${s}"><div class="row"><div class="fill" ${s==='done'?'role="button" tabindex="0" data-a="play" data-v="'+esc(j.id)+'"':''}><b dir="auto">${badge9(j)}${esc(clean15(j.title))}</b>
  <small>${labels[s]} ${esc(err)} · ${esc(j.folder)}</small></div>
  ${s==='done'?addSong(j.key):''}${s==='waiting'?mini('first','up',L('اول صف','Move up'),j.id):''}
  ${s==='done'?mini('play','play',L('پخش','Play'),j.id,'accent')+mini('cancel','close',L('حذف سابقه','Remove record'),j.id):mini(s==='failed'?'retry':s==='paused'?'resume':'pause',s==='failed'||s==='paused'?'play':'pause',L('ادامه یا مکث','Resume or pause'),j.id)+mini('cancel','close',L('لغو','Cancel'),j.id)}</div>
  ${s==='running'||s==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress><small dir="ltr">${[bytes(j.bytes),bytes(j.size)].filter(Boolean).join(' / ')} · ${num(pct)}% ${j.speed?(' · '+bytes(j.speed)+'/s · '+num(Math.max(0,(j.size-j.bytes)/j.speed))+'s'):''}</small>`:''}</div>`
  }).join('')||empty('down',L('صف خالیه','Nothing queued'),L('از جستجو یا کتابخانه آهنگ انتخاب کن.','Choose a song from Search or Library.'))}
  ${pager(jobs.length)}
- ${old.length?title(L('دانلودهای نسخه قبل','Previous version'))+old.map(t=>states[t.id]?.[0]===8?btn('old',esc(t.title)+' ▶','wide',t.id):'').join(''):''}`
+ ${old.length?title(L('دانلودهای نسخه قبل','Previous version'))+old.map(t=>states[t.id]?.[0]===8?btn('old',esc(clean15(t.title))+' ▶','wide',t.id):'').join(''):''}`
 }
-function begin(isSearch,more=false,intent=null){
- if(run)return toast(L('اول بررسی قبلی رو متوقف کن','Stop the current scan first'));
- const raw=(isSearch?query:site).trim();
+function begin(isSearch,more=false,intent=null,skipExisting6=false){
+ ++resolveTicket;
+ let raw=(isSearch?query:site).trim().slice(0,isSearch?480:2048),direct=null;
  if(!more){
   let link;
   try{link=new URL(raw.includes('://')?raw:'https://'+raw)}catch{}
-  if(link&&/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(link.hostname)){
-   pop(L('لینک یوتیوب','YouTube link'),'<p>'+L('این لینک صفحهٔ یوتیوبه. نواچین نمی‌تونه صدای ویدیوهای یوتیوب رو جدا یا دانلود کنه. تغییر VPN هم این قابلیت رو فعال نمی‌کنه.','NavaChin cannot extract or download audio from YouTube pages. Changing VPN settings will not enable this feature.')+'</p><p>'+L('اگه لینک مستقیم فایل مجاز MP4 با صدای AAC یا فایل صوتی رو داری، همون رو اینجا وارد کن.','Paste a direct HTTPS link to an authorized MP4 with AAC audio or an audio file instead.')+'</p>');
-   return
+  if(link&&linkedService(link)){
+   if(link.origin===rjBase)direct=rjArtist(link.href);
+   const term=publicQuery(link);
+   if(!term)return resolveTitle(link);
+   isSearch=true;raw=query=term;intent=null
   }
   if(isSearch&&/^https:\/\//i.test(raw)){site=raw;isSearch=false}
  }
+ const sourcePlan=readPlan();
  const q=isSearch?raw:'';
  let seeds=[],todo=[],plan=null;
  if(more){todo=result.todo.slice();seeds=[...result.seeds]}
  else if(isSearch){
   if(!musicText(q))return toast(L('یه اسم وارد کن','Enter a name'));
-  historyList=[q,...historyList.filter(s=>s!==q)].slice(0,12);save('history',historyList);
-  seeds=[...new Set([...sources.map(u=>new URL(u).origin),'https://behmusics.com'])].slice(0,6);
+  if(!nova.privateMode){historyList=[q,...historyList.filter(s=>s!==q)].slice(0,12);save('history',historyList)}
   plan=languagePlan(q,intent);
-  if(plan.variants.some(s=>faScript.test(s)))seeds=[...new Set([giso,mokhtalef,zarb,...seeds,'https://musicviral.ir','https://searchmusic.ir','https://sevilmusics.com','https://upmusics.com','https://music-fa.com'])];
+  const hosts=hostList(sourcePlan).filter(h=>sourceOn(sourcePlan,h));
+  
+  seeds=sourceOrder13(hosts.filter(h=>!(h in directories)).map(h=>'https://'+h));
+  plan.pages=plan.pages.filter(u=>seeds.includes(new URL(u).origin));
   const parsed=intent||spokenMusic(q);
   if(parsed?.kind==='album'||parsed?.artist&&parsed?.title)intent=parsed;
   if(seeds.includes(zarb)&&parsed?.title&&parsed.title!==q&&faScript.test(parsed.title))
@@ -1358,29 +1419,31 @@ function begin(isSearch,more=false,intent=null){
   const url=/[\u202a-\u202e\u2066-\u2069]/.test(site)?'':cleanURL(site.includes('://')?site:'https://'+site);
   if(!url||!new URL(url).hostname.includes('.'))return siteWarning(L('آدرس معتبر وارد کن. لینک باید با HTTPS باز بشه.','Enter a valid address that supports HTTPS.'));
   site=url;todo=[url];
-  if(!/\.mp4$/i.test(new URL(url).pathname))sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)
+  if(!nova.privateMode&&!/\.mp4$/i.test(new URL(url).pathname)){sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)}
  }
- const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),max:isSearch?48:opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
+ if(run)stopSearch();
+ const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),depth:nova.depth,max:isSearch?searchBudget(nova.depth):opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
+ r.plan=sourcePlan;r.todo=r.todo.filter(u=>allowedSearch(r,u));
+ r.meta=more?result.meta:new Map();r.hints=new Set();r.expanded=0;r.direct=direct;r.collection=new Set();
  r.hiddenKeys=more?result.hiddenKeys:new Set();
  r.ranks=more?result.ranks:new Map();
  r.intent=more?result.intent:intent;
  r.words=musicWords(r.query);r.variants=more?result.variants:plan?.variants||searchVariants(r.query);
  r.alternates=more?result.alternates:new Set();
  r.strong=more&&result.strong;r.exact=more&&result.exact;
- if(isSearch&&!more){
-  for(const phrase of r.variants.slice(1))for(const seed of seeds.slice(0,phrase===r.variants[1]?5:3)){
-   const url=seed+'/?s='+enc(phrase);
-   if(r.queued.has(url))continue;
-   if(phrase!==r.variants[1]||seed!==seeds[0])r.alternates.add(url);
-   r.queued.add(url);r.todo.push(url)
-  }
-  sort='new'
+ if(isSearch){
+  r.local13=more?result.local13:local13(r);
+  if(!more){plan13(r);seed14(r);sort='new'}else{r.forms13=result.forms13;r.feeds14=result.feeds14;r.genre14=result.genre14}
+  if(Nava.network()==='offline'||!hostList(sourcePlan).some(h=>sourceOn(sourcePlan,h))){r.todo=[];r.probes=[];r.offline13=true}
  }
  run=r;
- if(q&&!more)for(const t of tracks.values())candidate(r,t);
+ if(q&&r.genre14===undefined&&!r.offline13&&!more&&!skipExisting6&&!sourcePlan.off.length&&!sourcePlan.removed.length){
+  for(const t of tracks.values())candidate(r,t);
+  r.probes.sort((a,b)=>b.rank-a.rank)
+ }
  scope=r.hits;result=null;discover(r);go(r.tab)
 }
-function finish(r){
+function finish(r){$('#novaStatus').textContent=num(r.hits.size+(r.local13?.length||0))+L(' آهنگ پیدا شد',' tracks found');
  
  result=r;run=null;persist();updateLive();
  if(r.autoSong)toast(L('آهنگ مرتبط پیدا نشد. نتیجه‌ها رو ببین.','No matching track. Check the results.'));
@@ -1389,7 +1452,7 @@ function finish(r){
 function submit(list,chosen=''){
  const items=list.map((t,i)=>{
   const q=chosen||best(t);
-  return {key:t.key,title:(opt.numbered?String(i+1).padStart(3,'0')+' - ':'')+[t.artist,t.title].filter(Boolean).join(' - '),url:t.links[q],quality:q,size:t.sizes[q]||-1,folder:opt.folder||t[opt.group==='cat'?'custom':opt.group]||cat(t),wifi:opt.wifi}
+  return {key:t.key,title:(opt.numbered?String(i+1).padStart(3,'0')+' - ':'')+[t.artist,t.title].filter(Boolean).join(' - '),url:t.links[q],mirrors:t.mirrors?.[q]||[],quality:q,size:t.sizes[q]||-1,folder:opt.folder||t[opt.group==='cat'?'custom':opt.group]||cat(t),wifi:opt.wifi}
  });
  const payload=JSON.stringify({items,parallel:opt.parallel,en});
  selected.clear();dialog.close();
@@ -1417,14 +1480,19 @@ function review(list){
  $('#startBatch').onclick=()=>submit(fresh)
 }
 function details(t){
- pop(esc(t.title),`<p dir="auto">${esc([t.artist,t.album,t.source].filter(Boolean).join(' · '))}</p>
+ pop(esc(clean15(t.title)),`<div id="tagSummary" hidden></div><p dir="auto">${esc([clean15(t.artist),clean15(t.album),customSource15(t.source)].filter(Boolean).join(' · '))}</p>
  <div class="row">${btn('listen',icon('play')+L('پخش آهنگ','Play track'),'fill',t.key)}${btn('like',icon('heart')+L('محبوب','Favorite'),fav.has(t.key)?'liked':'',t.key)}</div>
  ${btn('addSong',icon('plus')+L('افزودن به پلی‌لیست','Add to playlist'),'wide',t.key)}
+ ${now.title?btn('append6',icon('list')+L('افزودن به صف پخش','Add to queue'),'wide',t.key):''}
+ ${metaLine(t)?'<p class="recordInfo">'+metaLine(t)+'</p>':''}
+ <div class="moreFind">${t.artist?btn('artist6',L('آثار خواننده','Artist tracks'),'',t.key):''}${t.album?btn('album6',L('جست‌وجوی آلبوم','Search album'),'',t.key):''}${btn('versions6',L('نسخه‌های دیگر','Other versions'),'',t.key)}${btn('retry6',L('جست‌وجوی منبع جایگزین','Find another source'),'',t.key)}</div>
  ${btn('only',L('فقط همین آهنگ رو پخش کن','Play only this track'),'wide',t.key)}
  ${Object.keys(t.links).map(q=>btn('quality',icon('down')+' '+quality(t,q)+' '+bytes(t.sizes[q]),'primary wide',q)).join('')}
  ${field('category',L('دسته دلخواه','Custom category'),cat(t))}${btn('category',L('ذخیره دسته','Save category'),'wide')}
  ${tab!==4&&scope?.has(t.key)?btn('removeHits',icon('bins')+L('حذف از نتایج','Remove from results'),'wide removeHits',t.key):''}`);
- dialog.dataset.key=t.key
+ dialog.dataset.key=t.key;
+ const id=currentJobs().find(j=>j.key===t.key&&j.state==='done')?.id||'';
+ Nava.resultTags?.(++tagRequest,String(id),t.links[best(t)])
 }
 
 
@@ -1455,6 +1523,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
  const {a,v}=el.dataset,i=+v,t=tracks.get(v);
  switch(a){
+ case 'discover11':query=v;begin(true);break;
  case 'multi':bulkEdit(v);break;
  case 'infoTrack':trackDetails();break;
  case 'phoneMusic':phoneTarget=v===''?-1:i;phoneAccess();break;
@@ -1501,9 +1570,16 @@ document.addEventListener('click',e=>{
   for(let n=a.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}
   launchList(a,0,false,true);break
  }
+ case 'pick9':playKeys([v]);break;
  case 'playShelf':launchList(shelf,i,false,true);break;
  case 'drive':if(!dialog.classList.contains('driving')||!dialog.open)drive();break;
  case 'streamDrive':launchList(songList(),0);break;
+ case 'continue600':{
+  const previous=resumeCandidate();
+  if(previous)launchList([previous],0,false,true,resumePoint.ms);
+  else{resumePoint=null;draw();toast(L('آهنگ در دسترس نیست','Track unavailable'))}
+  break
+ }
  case 'mixPlay':{
   const songs=songList(true);car=false;save('car',false);
   if(!songs.length){shelfMode='all';musicShelf();break}
@@ -1511,6 +1587,9 @@ document.addEventListener('click',e=>{
   launchList(songs,0,false,true);break
  }
  case 'topShelf':shelfMode='hits';musicShelf();break;
+ case 'loop15':showLoop15();break;
+ case 'theme15':design15();break;
+ case 'choose15':save('design15',v);dialog.close();if($('#homeMix'))$('#homeMix').innerHTML=horizon();break;
  case 'loopMark':
   if(v==='b'&&(!(now.pointA>=0)||now.ms-now.pointA<1000)){toast(L('اول A رو بزن و حداقل یک ثانیه صبر کن.','Set A and wait at least one second.'));break}
   Nava.music('loopMark',v);break;
@@ -1522,13 +1601,21 @@ document.addEventListener('click',e=>{
  case 'bluetooth':outputPanel();break;
  case 'pair':Nava.bluetoothSettings();break;
  case 'askMusic':askMusic();break;
- case 'voiceSearch':explainOnce('speech',()=>{searchVoice=true;Nava.findSong(en?'en-US':'fa-IR')});break;
+ case 'voiceSearch':explainOnce('speech',()=>{searchVoice=true;beginVoice(en?'en-US':'fa-IR',true)});break;
  case 'guide':voiceGuide();break;
  case 'privacy':privacyPanel();break;
  case 'exportPrefs':archivePrefs();break;
  case 'restorePrefs':explain('folder',L('انتخاب پشتیبان','Choose backup'),L('فایل JSON نواچین رو انتخاب کن. قبل از تغییر تنظیمات ازت تأیید می‌گیریم.','Select a NavaChin JSON file. Review before applying.'),L('انتخاب فایل','Choose file'),()=>Nava.backup(''));break;
+ case 'voiceCancel':cancelVoice();break;
+ case 'voiceLocal':captureVoice(true);break;
+ case 'voiceRetry':
+  if(permission('mic')==='on')captureVoice(false);
+  else if(permission('mic')==='settings'){Nava.managePermission('mic')}
+  else if(voiceSession){voiceSession.waiting=true;speechState('permission');Nava.managePermission('mic')}
+  break;
+ case 'voicePhone':{const s=leaveVoice();if(s)phoneVoice(s.lang,s.search);break}
  case 'tryVoice':closeAccess();
- case 'voice':explainOnce('speech',()=>{searchVoice=false;Nava.listen(voiceLang)});break;
+ case 'voice':explainOnce('speech',()=>{searchVoice=false;beginVoice(voiceLang,false)});break;
  case 'timer':openTimer();break;
  case 'setTimer':{
   const minutes=Number(digits($('#sleepMinutes').value,true));
@@ -1566,6 +1653,8 @@ document.addEventListener('click',e=>{
  case 'about':about();break;
  case 'save':
   if(!validFolder($('#folder').value.trim())){explain('folder',L('نام پوشه معتبر نیست','Invalid folder name'),L('یک نام ساده تا ۱۲۸ حرف وارد کن، بدون علامت مسیر.','Choose a single folder name, up to 128 characters.'),L('باشه','OK'),()=>$('#folder').focus());break}
+  for(const key of ['calm','contrast','privateMode','keep'])nova[key]=$('#'+key).checked;save('nova6.options',nova);if(nova.privateMode){cache6.clear();resumePoint=null}Nava.privateHistory?.(nova.privateMode);novaAppearance();
+  save('mini15',$('#mini15').checked);$('#dock').hidden=!now.title||!get('mini15',true);document.body.classList.toggle('hasPlayer',!$('#dock').hidden);
   save('suggestSite',$('#suggestLinks').checked);save('widgetVoiceConsent',$('#widgetConsent').checked);voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);publishWidgets();
   for(const k of ['theme','quality','group','folder','exitMode'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered','keepScreen'])opt[k]=$('#'+k).checked;
@@ -1581,11 +1670,10 @@ document.addEventListener('click',e=>{
  case 'pasteLink':requestSiteClip(true);break;
  case 'clearLink':clipRequest=null;site='';$('#site').value='';$('#site').removeAttribute('aria-invalid');$('#siteWarning').hidden=true;$('#site').focus();break;
  case 'scan':$('#site').blur();begin(false);break;
- case 'googleMusic':if(tab===1&&result?.query)Nava.googleMusic(result.query.slice(0,480));break;
  case 'search':begin(true);break;
  case 'source':site=sources[i];begin(false);break;
  case 'forget':sources.splice(i,1);save('sources',sources);draw();break;
- case 'stop':if(run){run.autoSong=false;finish(run)}break;
+ case 'stop':if(run){const old=run;stopSearch();finish(old)}break;
  case 'continue':begin(result.tab===1,true);break;
  case 'favorites':go(4);mode='★';results();break;
  case 'fav':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);results();break;
@@ -1601,12 +1689,34 @@ document.addEventListener('click',e=>{
   if(chosen)selected.add(v);else selected.delete(v);
   el.closest('.song').classList.toggle('chosen',chosen);
   el.setAttribute('aria-checked',String(chosen));if(mode==='★'&&tab===4){results();break}
+  if(!$('.groupActions')){results();break}
   $('.groupActions').outerHTML=groupActions();
 
   break
  }
  case 'removeHits':removeFromResults(v);break;
- case 'details':details(t);break;
+ case 'kind6':{const r=run||result;if(r){r.kind=v;limit=40;selected.clear();results()}break}
+ case 'appendLocal16':{
+  const local=resolveKeys([v])[0];if(local&&now.title){Nava.music('append',JSON.stringify(local));dialog.close()}break
+ }
+ case 'append6':{
+  if(!t||!now.title)break;
+  const j=currentJobs().find(x=>x.key===v&&x.state==='done');
+  Nava.music('append',JSON.stringify({key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),artist:t.artist,album:t.album,...(j?{id:j.id}:{url:t.links[best(t)]})}));
+  dialog.close();toast(L('به انتهای صف اضافه شد','Added to queue'));break
+ }
+ case 'artist6':case 'album6':case 'versions6':case 'retry6':{
+  if(!t)break;
+  dialog.close();query=a==='artist6'?t.artist:a==='album6'?[t.artist,t.album].join(' '):[t.artist,t.title].filter(Boolean).join(' ');
+  begin(true,false,{kind:a==='album6'?'album':a==='artist6'?'artist':'song',artist:t.artist,title:a==='artist6'?'':a==='album6'?t.album:t.title,text:query},a==='retry6');
+  if(run&&a==='versions6')for(const v of ['ریمیکس','live','instrumental'])addHint(run,query+' '+v);
+  if(run&&a==='retry6'){cache6.clear();run.exclude=new Set(Object.values(t.links));run.probes=run.probes.filter(x=>!run.exclude.has(x.url))}
+  break
+ }
+ case 'sourceMenu8':filterPanel(true);break;
+ case 'lyrics8':openLines();break;
+ case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms);break;
+ case 'details':startMusic(v,false);break;
  case 'quality':submit([tracks.get(dialog.dataset.key)],v);break;
  case 'category':libraryDirty=true;tracks.get(dialog.dataset.key).custom=$('#category').value.trim();persist();mode='';dialog.close();results();break;
  case 'savePlaying':submit([t]);break;
@@ -1631,9 +1741,9 @@ document.addEventListener('click',e=>{
  case 'listen':startMusic(v,false);break;
  case 'like':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);el.classList.toggle('liked',fav.has(v));results();break;
  case 'support':Nava.open(support);break;
- case 'dismiss':case 'quit':persist();Nava.exit(a==='quit');break;
+ case 'dismiss':case 'quit':dialog.close();lockPage();persist();Nava.exit(a==='quit');break;
  case 'fullPlayer':showPlayer();break;
- case 'music':Nava.music(v,'');if(v==='stop'){dialog.close();mount({})}break;
+ case 'music':if(v==='repeat'){cycle18();break}Nava.music(v,'');if(v==='stop'){dialog.close();mount({})}break;
  case 'pauseAll':case 'resumeAll':
   Nava.action(a==='pauseAll'?'pause':'resume','');
   toast(a==='pauseAll'?L('در حال توقف دانلودها…','Pausing downloads…'):L('در حال ادامه دانلودها…','Resuming downloads…'));
@@ -1644,6 +1754,7 @@ document.addEventListener('click',e=>{
   managerPicked=a==='qNone'||managerPicked.size===managerRows.length?new Set():new Set(managerRows.map(j=>j.id));
   paintManager();break;
  case 'qItem':{
+  if(e.target.closest('.qItem.done .fill')){startMusic(v,true);break}
   if(managerPicked.has(v))managerPicked.delete(v);else managerPicked.add(v);
   el.setAttribute('aria-pressed',String(managerPicked.has(v)));el.parentElement.classList.toggle('marked',managerPicked.has(v));
   managerFooter();break
@@ -1670,7 +1781,7 @@ function widgetOpen(action){
  if(dialog.open)dialog.close();
  if(run)run.autoSong=false;
  if(action==='voice'){
-  const listen=()=>{widgetListening=true;searchVoice=false;Nava.findSong(en?'en-US':'fa-IR')};
+  const listen=()=>{widgetListening=true;searchVoice=false;beginVoice(en?'en-US':'fa-IR',true)};
   if(get('widgetVoiceConsent',false))listen();
   else explain('mic',L('اسم آهنگ رو بگو','Say a song name'),L('اول توی آهنگ‌های نواچین می‌گردم. اگه پیدا نشد، عبارت رو برای جست‌وجو به منابع اینترنتی می‌فرستم و اولین نتیجهٔ مرتبط رو پخش می‌کنم. سرویس گفتار گوشی هم ممکنه صدا رو آنلاین پردازش کنه. این انتخاب رو می‌تونی از تنظیمات تغییر بدی.','I’ll check your library first. If there is no match, I’ll send the query to online sources and play a matching result. Your speech provider may process audio online. You can change this in Settings.'),L('موافقم، شروع کن','Allow and start'),()=>{
    save('widgetVoiceConsent',true);listen()
@@ -1705,7 +1816,7 @@ function widgetVoiceResult(raw){
  const matches=voiceMatches(q,shelfSource.filter(t=>online||t.id));
  if(matches.length){launchList(matches,0,false,true);return}
  if(!online){toast(L('توی گوشی پیدا نشد. اینترنت رو بررسی کن.','No offline match. Check your connection.'));return}
- if(run){toast(L('اول بررسی قبلی رو متوقف کن','Stop the current scan first'));return}
+ if(run)stopSearch();
  query=q;begin(true);
  if(run&&run.query===q)run.autoSong=true
 }
@@ -1717,24 +1828,33 @@ function widgetHit(r,row){
  launchList([{key:row.key,title:[row.artist,row.title].filter(Boolean).join(' – '),url:row.links[best(row)]}],0,false,true)
 }
 
-function receive(){
+function receive(){if(guardMode)return;
  const s=Nava.shared()||'';if(s.startsWith("#widget:")){widgetOpen(s.slice(8));return}if(s==='#player'){pollPlayer();if(now.title)showPlayer();return}if(s==='#queue')go(3);
  const url=s.match(/https:\/\/\S+/);if(url){site=url[0];go(2,false)}
 }
 function refreshAvailability(){
  const box=dialog.open?dialog.querySelector('[data-a=dropSong]'):$('#results .availability');
- if(!box||!syncJobs())return;
+ if(!box)return;
+ const changed15=syncJobs();if(!changed15&&dialog.open)return;
  const done=new Set(jobs.filter(j=>j.state==='done').map(j=>j.key));
  if(dialog.open){
   for(const button of dialog.querySelectorAll('[data-a=playList].track')){
    const key=lists[activeList].keys[+button.dataset.v];
    if(done.has(key))button.querySelector('small').textContent=L('دانلود شده','Downloaded')
   }
- }else if([...document.querySelectorAll('#results .availability')].some(node=>
-   done.has(node.parentElement.dataset.v)!==(node.textContent===L('دانلود شده','Downloaded'))))results()
+ }else{
+  const map=new Map(jobs.map(x=>[x.key,x]));
+  for(const node of document.querySelectorAll('#results .availability')){
+   const j=map.get(node.parentElement.dataset.v);
+   if(node.closest('.song').dataset.job15!==(j?.state||'')){results();return}
+   if(j?.state==='running'&&changed15)node.innerHTML=download15(j)
+  }
+ }
 }
+let nextPowerCheck=0;
 function refresh(){
  if(document.hidden)return;
+ if(performance.now()>=nextPowerCheck){refreshPower6();nextPowerCheck=performance.now()+12000}
  network();
  if(tab!==3)refreshAvailability();
  if(dialog.open&&$('#qRows')&&!accessDialog.open){
@@ -1812,7 +1932,7 @@ function musicShelf(){
  readShelf();
  pop(L('پخش‌کننده','Player'),`<div class="row shelfActions">${mini("lists","list",L("پلی‌لیست‌ها","Playlists"))}${btn('files',icon('plus')+L('از گوشی','Add files'),'fill')}${btn('drive',icon('car')+L('ماشین','Car mode'),'fill')}</div>
  <div class="bar">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','accent')}</div>
- <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('بیشترین پخش','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
+ <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پرپخش‌ها','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
  <div class="shelfSort"><b id="shelfCount" aria-live="polite"></b><label>${L('ترتیب','Sort')}${select('shelfOrder',[['plays',L('بیشترین پخش','Most played')],['title',L('نام آهنگ','Title')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],get('shelfOrder','plays'))}</label></div>
  <div id="shelfRows"></div>`);
  $('#shelfOrder').onchange=e=>{save('shelfOrder',e.target.value);showShelf()};
@@ -1830,13 +1950,13 @@ function showShelf(){
  $('#shelfRows').innerHTML=shelf.length?'<div class="row shelfPlay">'+btn('playShelf',icon('play')+L('پخش همه','Play all'),'primary fill','0')+
  mini('mixShelf','shuffle',L('پخش تصادفی','Shuffle'),'','accent')+mini('listShelf','plus',L('افزودن نتایج به پلی‌لیست','Add results to playlist'))+'</div>'+
  (shelfMode==='fav'?multiButton('favorites'):shelfMode==='hits'?multiButton('stats'):shelf.some(t=>String(t.id).startsWith('file:'))?multiButton('files'):'')+'<div class="shelfList"></div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
- if(shelf.length)windowRows($("#shelfRows .shelfList"),shelf,88,(s,i)=>`<div class="row song ${s.key===now.key?'isCurrent':''}">${mini('playShelf','play',L('پخش','Play'),i,'accent')}<button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${esc(s.title)}</b><small>${s.artist&&!s.title.includes(s.artist)?esc(s.artist)+' · ':''}${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${addSong(s.key)}${shelfMode==='fav'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),s.key):shelfMode==='hits'?mini('dropStat','close',L('حذف آمار پخش','Remove play count'),s.key):String(s.id).startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`)
+ if(shelf.length)windowRows($("#shelfRows .shelfList"),shelf,88,(s,i)=>`<div class="row song" data-song16="${esc(s.key)}"><button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${badge9(s)}${esc(clean15(s.title))}</b><small>${s.artist&&!s.title.includes(s.artist)?esc(s.artist)+' · ':''}${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${addSong(s.key)}${mini('playShelf','play',L('پخش','Play'),i,'accent')}${shelfMode==='fav'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),s.key):shelfMode==='hits'?mini('dropStat','close',L('حذف آمار پخش','Remove play count'),s.key):String(s.id).startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`)
 }
 function imported(count){
  shelfMode='offline';musicShelf();
  if(!+count)$('#shelfRows').insertAdjacentHTML('afterbegin','<p>'+L('فایل تازه‌ای اضافه نشد.','No new files added.')+'</p>')
 }
-function launchList(songs,i,single=false,ordered=false){
+function launchList(songs,i,single=false,ordered=false,resumeMs=0){
  if(!songs.length||!songs[i])return;
  if(!ordered&&now.key===songs[i].key&&now.title&&!single){if(!now.playing)Nava.music('play','');showPlayer();return}
  const first=songs[i],offlineNow=Nava.network()==='offline';
@@ -1846,6 +1966,7 @@ function launchList(songs,i,single=false,ordered=false){
  mount({...first,local:!!first.id,ms:0,duration:0});
  showPlayer();
   const withTags=songs.map(s=>{const t=tracks.get(s.key);return t?{...s,artist:t.artist,album:t.album}:s});
+ if(resumeMs>0)withTags[i]={...withTags[i],resumeMs};
  Nava.music('start',JSON.stringify({songs:withTags,index:ordered?i:0,en,single}));
  setTimeout(()=>{opening=false;pollPlayer()},450)
 }
@@ -1865,7 +1986,69 @@ function commandFor(raw){
  return ''
 }
 let searchVoice=false;
+let voiceSession=null;
+function leaveVoice(){
+ const session=voiceSession;voiceSession=null;
+ if(accessDialog.hasAttribute('data-speaking')){
+  accessDialog.removeAttribute('data-speaking');closeAccess()
+ }
+ return session
+}
+function cancelVoice(){
+ Nava.stopSpeech?.();leaveVoice();
+ webListening=widgetListening=searchVoice=false
+}
+function phoneVoice(lang,search){
+ try{if(search)Nava.findSong(lang);else Nava.listen(lang)}catch{voiceResult('#missing')}
+}
+function beginVoice(lang,search){
+ if(!Nava.recognize)return phoneVoice(lang,search);
+ if(voiceSession||guardMode)return;
+ voiceSession={lang,search,waiting:false};
+ const mic=permission('mic');
+ if(mic==='on')return captureVoice(false);
+ if(mic==='settings')return speechState('9');
+ voiceSession.waiting=true;speechState('permission');
+ try{Nava.managePermission('mic')}catch{speechState('9')}
+}
+function captureVoice(local){
+ if(!voiceSession||guardMode)return cancelVoice();
+ if(permission('mic')!=='on')return speechState('9');
+ voiceSession.waiting=false;
+ speechState('starting');
+ try{Nava.recognize(voiceSession.lang,local)}catch{speechState('missing')}
+}
+function speechState(code){
+ if(!voiceSession)return;
+ if(code==='cancel'||guardMode)return cancelVoice();
+ const live={
+  permission:L('برای تشخیص گفتار، اجازهٔ میکروفون رو بده.','Allow microphone access for speech recognition.'),
+  starting:L('در حال آماده‌سازی میکروفون…','Starting microphone…'),
+  ready:voiceSession.search?L('اسم آهنگ یا خواننده رو بگو','Say the song or artist name'):L('فرمان رو بگو، مثلاً «آهنگ بعدی»','Say a command, such as “next song”'),
+  processing:L('در حال تشخیص صدا…','Recognizing speech…')
+ };
+ const message=live[code]||(
+ code==='9'?L('اجازهٔ میکروفون فعال نیست. می‌تونی دسترسی رو فعال کنی یا از پنجرهٔ گفتار گوشی استفاده کنی.','Allow microphone access or use the system voice window.'):
+ ['1','2','4','11'].includes(code)?L('ارتباط با سرویس گفتار برقرار نشد. اینترنت رو بررسی کن.','Could not reach the speech service. Check your connection.'):
+ ['3','8'].includes(code)?L('میکروفون یا سرویس گفتار مشغوله. دوباره امتحان کن.','Microphone or speech service busy. Try again.'):
+ ['6','7'].includes(code)?L('صدای واضحی تشخیص داده نشد. دوباره امتحان کن.','No clear speech detected. Please try again.'):
+ ['12','13'].includes(code)?L('زبان انتخابی در این حالت در دسترس نیست. حالت دیگری رو امتحان کن.','Language unavailable in this mode. Try another option.'):
+ L('تشخیص گفتار در دسترس نیست. می‌تونی از پنجرهٔ گفتار گوشی استفاده کنی.','Recognition unavailable. Try the system voice window.'));
+ if(!accessDialog.hasAttribute('data-speaking')){
+  if(accessDialog.open)closeAccess();
+  accessDialog.dataset.speaking='1';
+  accessDialog.innerHTML='<div class="explainIcon" data-symbol="mic">'+icon('mic')+'</div><h2 id="accessHeading">'+L('تشخیص گفتار','Speech recognition')+'</h2><p id="voiceNotice" role="status"></p><div id="voiceOptions"></div>'+btn('voiceCancel',L('انصراف','Cancel'),'text wide');
+  accessDialog.showModal();lockPage()
+ }
+ $('#voiceNotice').textContent=message;
+ $('#voiceOptions').innerHTML=live[code]?'':btn('voiceRetry',code==='9'?L('دسترسی میکروفون','Microphone access'):L('تلاش مجدد','Try again'),'primary wide')+
+ (code!=='9'&&code!=='13'&&code!=='12'&&Nava.offlineVoice?.()?btn('voiceLocal',L('امتحان روی گوشی','Try on device'),'wide'):'')+
+ btn('voicePhone',L('پنجرهٔ گفتار گوشی','System voice window'),'wide')
+}
 function voiceResult(raw){
+ if(voiceSession)leaveVoice();
+ if(guardMode){webListening=widgetListening=searchVoice=false;return}
+ if(!raw){webListening=widgetListening=searchVoice=false;return}
  if(webListening){heardMusic(raw);return}
  if(widgetListening){widgetVoiceResult(raw);return}
  const search=searchVoice;
@@ -1883,24 +2066,26 @@ function voiceResult(raw){
  const query=raw.replace(/^(?:search for |search |find |جستجو کن |جستجو |بگرد دنبال )/i,'').replace(/ (?:رو |را )?جست[‌ ]?جو کن$/,'').trim();
  if(query!==raw&&query){shelfMode='all';musicShelf();$('#shelfSearch').value=digits(query);showShelf();return}
 
+
  const cmd=commandFor(raw);
  if(cmd){if($('.speak small'))$('.speak small').textContent=raw;Nava.music(cmd,'');return}
  const msg=raw==='#missing'?L('سرویس تشخیص گفتار روی این گوشی در دسترس نیست.','Speech recognition is unavailable.'):L('دستور رو متوجه نشدم.','Command not recognized.');
  if($('.speak small'))$('.speak small').textContent=msg;else if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
 }
 function playerExtras(){
+ const info9=JSON.parse(Nava.queueInfo?.()||'[]');
  const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
  pop(L('صف پخش','Up next'),`<section class="queuePanel">
  <div class="queueButtons">${btn('fullPlayer',icon('arrow')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
  ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
  ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'timerKey')}</div>
- <div class="queueCount"><small>${num(list.length)} ${L('آهنگ',list.length===1?'track':'tracks')}</small>${list.length>1?multiButton('queue'):''}</div>
+ ${cueButtons()}<div class="queueCount"><small>${num(list.length)} ${L('آهنگ',list.length===1?'track':'tracks')}</small>${list.length>1?multiButton('queue'):''}</div>
  <div class="shelfList"></div></section>`);
- $('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
+ dialog.classList.add('full15');$('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
  windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>{
   const current=i===now.index;
-  const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+esc(t)+'</bdi></span>';
-  return '<div class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'">'+icon('wave')+'</span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
+  const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+badge9(info9[i])+esc(clean15(t))+'</bdi></span>';
+  return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'">'+icon('wave')+'</span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
  },now.index)
 }
 
@@ -1910,7 +2095,11 @@ Object.assign(paths,{
  repeat:'M3 11V8a3 3 0 0 1 3-3h14m-3-3 3 3-3 3m4 5v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3',
  shuffle:'M3 5h3c6 0 6 14 12 14h3m-3-3 3 3-3 3M3 19h3q2 0 4-4M14 9q2-4 4-4h3m-3-3 3 3-3 3'
 });
-let now={},lastPlayer='',opening=false;
+let now={},lastPlayer='',opening=false,resumePoint=null;
+if(!nova.privateMode&&Nava.resumeHint){
+ const last=JSON.parse(Nava.resumeHint()||'null');
+ if(last?.key&&Number.isInteger(last.ms)&&last.ms>0)resumePoint=last
+}
 function exitPrompt(){
  if(['background','quit'].includes(opt.exitMode)){persist();Nava.exit(opt.exitMode==='quit');return}
  const active=currentJobs().some(j=>j.state==='running'||j.state==='waiting')||now.title;
@@ -1924,6 +2113,7 @@ function startMusic(v,offline,single=false){
  const map=new Map(done.map(j=>[j.key,j]));
  const asLocal=j=>({id:j.id,title:j.title,key:j.key});
  let songs=offline?done.map(asLocal):visible().map(t=>map.has(t.key)?asLocal(map.get(t.key)):{key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),url:t.links[best(t)]});
+ if(!offline&&!songs.some(song=>song.key===v))songs=resolveKeys([v]).filter(Boolean);
  const index=songs.findIndex(s=>offline?s.id===v:s.key===v);
  const first=tracks.get(songs[0]?.key);
  const ordered=!offline&&!single&&!!first?.album&&songs.every(s=>{
@@ -1948,6 +2138,30 @@ function openTimer(){
 }
 function timerText(){
  return now.stopAtEnd?L('پایان آهنگ','Track end'):now.sleep>0?clock(Math.ceil(now.sleep/1000)*1000):''
+}
+// Keep the values aligned with the playback service's PlayOrder.
+function mode18(){
+ return now.repeatMode??(now.single?3:now.repeat?2:0)
+}
+function message18(m){
+ return [L('تکرار خاموش شد','Repeat is off'),L('تکرار همهٔ آهنگ‌ها','Repeating all songs'),
+  L('تکرار همین آهنگ','Repeating current song'),L('توقف بعد از این آهنگ','Stopping after current track')][m]
+}
+function paintRepeat18(){
+ const button=$('#player .transport [data-v=repeat]');
+ if(!button)return;
+ const m=mode18();
+ button.dataset.mode=String(m);
+ button.setAttribute('aria-label',L('حالت پخش، ','Playback mode, ')+message18(m));
+ button.setAttribute('aria-description',L('لمس برای تغییر حالت','Tap to change mode'));
+ button.innerHTML=m===3?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h11m-4-4 4 4-4 4"/><rect x="16" y="8" width="7" height="8" rx="1" fill="currentColor" stroke="none"/></svg>':
+ m===2?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V8a3 3 0 0 1 3-3h14m-3-3 3 3-3 3m4 4v4a3 3 0 0 1-3 3H4m3-3-3 3 3 3M10.5 10.5 12.5 9v6"/></svg>':icon('repeat')
+}
+function cycle18(){
+ const m=(mode18()+1)%4;
+ Nava.music('repeat',String(m));
+ now={...now,repeatMode:m,repeat:m===2,single:m===3,pointA:-1,pointB:-1};
+ paint(true);toast(message18(m))
 }
 const musicBtn=(op,i,t,c='')=>mini('music',i,t,op,c);
 const clock=ms=>{
@@ -1976,6 +2190,7 @@ function syncClocks(){
  const wait=seekPending&&seekPending.key===now.key&&performance.now()<seekPending.until;
  if(!wait||Math.abs(now.ms-seekPending.ms)<750)seekPending=null;
  const position=Math.max(0,Math.min(length,previewSeek??seekPending?.ms??now.ms??0));
+ syncLines(position);
  const formatted=digits(clock(position)),total=digits(clock(length));
  dockPanel.style.setProperty('--played',(length?position*100/length:0)+'%');
  for(const box of document.querySelectorAll('.timeline')){
@@ -2003,13 +2218,13 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.matches('.scrubber'))seekTo(+e.target.value)});
 document.addEventListener('pointercancel',e=>{if(e.target.matches('.scrubber')){previewSeek=null;syncClocks()}});
-function showPlayer(){
+function showPlayer(){if(guardMode)return;
  if(!now.title)return;
  previewSeek=null;
  const switching=dialog.open&&dialog.classList.contains('screen');
- dialog.className='screen'+(car?' driving':'');
+ dialog.setAttribute("aria-label",L("پخش‌کننده","Player"));dialog.className='screen'+(car?' driving':'');
  const mode=`<div class="switcher" role="group" aria-label="${L('حالت پخش','Player mode')}">
- ${btn('normal',icon('note')+L('حالت عادی','Normal'),!car?'chosenMode':'')}
+ ${btn('normal',icon('note')+L('عادی','Normal'),!car?'chosenMode':'')}
  ${btn('drive',icon('car')+L('ماشین','Car'),car?'chosenMode':'')}</div>`;
  const controls=`<div class="transport" dir="ltr">
  ${car?'':musicBtn('shuffle','shuffle',L('تصادفی','Shuffle'))}
@@ -2018,26 +2233,28 @@ function showPlayer(){
  ${musicBtn('next','next',L('بعدی','Next'))}
  ${car?'':musicBtn('repeat','repeat',L('تکرار آهنگ','Repeat track'))}
  </div>`;
+ const ab=btn('loop15','<bdi dir="ltr">A↔B</bdi>','mini ab16','',L('تکرار بخشی از آهنگ','Loop a section'));
  const tools=car?voicePanel():
  `<div class="playerTools">
  ${btn('timer',icon('clock')+'<span id="sleepLabel"></span>','mini timerKey','',L('تایمر خواب','Sleep timer'))}
  ${mini('voice','mic',L('فرمان صوتی','Voice command'))}
  ${mini('extras','list',L('صف پخش','Up next'))}
- <span id="saveSong"></span>
+ ${ab}<span id="saveSong"></span>
  ${musicBtn('stop','close',L('توقف پخش','Stop playback'))}
  </div>`;
  dialog.innerHTML=`<div class="playerHead">
  ${mini('close','chevron',L('کوچک کردن','Minimize'))}${mode}
- ${car?mini('bluetooth','bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}</div>
+ ${guardButton()}
+ ${car?mini('bluetooth' ,'bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}</div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
  ${car?'<div class="roadArt" aria-hidden="true"><canvas id="roadEq"></canvas><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
- <div class="trackInfo"><div class="songHeading"><h2 id="songtitle" dir="auto"></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
+ <div class="trackInfo"><div class="songHeading">${car?ab:""}${car||!fileWords15()?'':lyricsButton()}<h2 aria-live="polite" id="songtitle" dir="auto"></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small></section>`;
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;lockPage();
- if(switching&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(switching&&!nova.calm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const direction=(en?1:-1)*(car?-1:1);
   $('.chosenMode').animate([{transform:'translateX('+direction*100+'%)'},{transform:'translateX(0)'}],{duration:225,easing:'ease-out'});
   $('.playerBody').animate([{opacity:.55},{opacity:1}],{duration:190})
@@ -2045,20 +2262,24 @@ function showPlayer(){
  paint(true)
 }
 function mount(s){
+ if(s.title)resumePoint=null;
+ if(s.tags?.hasLyrics)markLyrics9(s.key);
  if(now.key!==s.key){clearPulse();previewSeek=null;seekPending=null}
  const resetDock=now.playing!==s.playing||!s.title||!now.title;
- now=s;syncScreen();
- if(tab===0&&$("#homeMix"))$("#homeMix").innerHTML=horizon();
+ const updateQueue=dialog.open&&$('.queuePanel')&&s.title&&now.index!==s.index;
+ now=s;syncScreen();refreshRows16();
+ if(updateQueue)playerExtras();
+ if(tab===0&&$('#homeMix')){const el=$('#homeMix'),k=JSON.stringify([s.key,s.title,s.playing,s.cover,playingName(s)]);if(el.dataset.last!==k){el.innerHTML=horizon();el.dataset.last=k}}
  if(resetDock)expandDock();
  const dock=$('#dock');
- dock.hidden=!s.title;document.body.classList.toggle('hasPlayer',!!s.title);
+ dock.hidden=!s.title||!get('mini15',true);document.body.classList.toggle('hasPlayer',!dock.hidden);
  if(!s.title){dock.innerHTML='';return}
  if(!$('#miniSeek'))dock.innerHTML=`${btn('expandDock','<span class="miniDisc"></span><span class="miniStatus"></span>','bubble','',L('باز کردن مینی‌پلیر','Expand mini player'))}<div class="dockRow">
  ${musicBtn('toggle','play',L('پخش یا مکث','Play or pause'),'primary')}
  <span id="dockTimer" hidden>${icon('clock')}</span>${btn('fullPlayer','<span id="miniArt"></span><span class="miniCopy"><bdi></bdi><small></small></span>','text fill')}
  ${musicBtn('next','next',L('بعدی','Next'))}
  ${musicBtn('stop','close',L('توقف','Stop'))}</div>${timeline('miniSeek')}`;
- $('#dock bdi').textContent=playingName(s);
+ $('#dock bdi').innerHTML=badge9(s)+esc(playingName(s));
  $('#dock .miniCopy small').textContent=cleanLabel(s.tags?.artist)||cleanLabel(s.artist)||cleanLabel(tracks.get(s.key)?.artist)||(s.local?L('روی گوشی','On device'):L('آنلاین','Online'));
  $('#miniArt').innerHTML=/^[a-f0-9-]{36}$/.test(s.cover||'')?'<img alt="" src="cover/'+s.cover+'">':icon('note');
  $('#dock .miniDisc').innerHTML=$('#miniArt').innerHTML;
@@ -2090,12 +2311,19 @@ function applyArt(){
  else dialog.style.removeProperty('--art')
 }
 function paint(changed){
+ const ab=$('.ab16');
+ if(ab){
+  const state=now.pointB>=0?'ab':now.pointA>=0?'a':'off';
+  if(ab.dataset.state!==state){ab.dataset.state=state;ab.setAttribute('aria-pressed',String(state==='ab'))}
+ }
  applyArt();updateRoute();
  syncClocks();
  if(!dialog.open||!dialog.classList.contains('screen')||!now.title||!changed)return;
  const body=$('.playerBody');
  const item=tracks.get(now.key);
  const artist=cleanLabel(now.tags?.artist)||cleanLabel(now.artist)||cleanLabel(item?.artist);
+ const oldLyrics=$('#player .lyrics8');
+ if(!car&&fileWords15()){if(!oldLyrics)$('#songtitle').insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
  $('#songtitle').textContent=playingName(now);
  $('#trackBy bdi').textContent=artist||L('اطلاعات آهنگ','Track details');
  $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):'';
@@ -2106,18 +2334,21 @@ function paint(changed){
  body.classList.toggle('spinning',!!now.playing);
  body.querySelector('[data-v=toggle]').innerHTML=icon(now.playing?'pause':'play');
  if(car)return;
- for(const name of ['shuffle','repeat']){
+ paintRepeat18();
+ for(const name of ['shuffle']){
   const b=body.querySelector('[data-v='+name+']');b.classList.toggle('active',!!now[name]);b.setAttribute('aria-pressed',String(!!now[name]))
  }
- $('.voiceHint').textContent=[now.single?L('فقط این آهنگ','Single track'):'',''].filter(Boolean).join(' · ');
+ $('.voiceHint').textContent=get('coverLearn15',false)?'':L('برای تغییر جلوه، کاور رو ۲ ثانیه نگه دار','Hold the cover for 2 seconds to change effects');
  const downloadTool=!now.local&&tracks.has(now.key)&&!jobs.some(j=>j.key===now.key)?mini('savePlaying','down',L('دانلود این آهنگ','Download track'),now.key):'';
  if($('#saveSong').dataset.markup!==downloadTool){$('#saveSong').innerHTML=downloadTool;$('#saveSong').dataset.markup=downloadTool}
 }
 function lockPage(){
  document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open||pane.open)
 }
-dialog.addEventListener('close',()=>{
+dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModal();guardHint();return}
  if(!dialog.open){
+  dialog.removeAttribute('aria-label');
+  if($('#scanLine'))cancelScan();
   if($('#qRows')&&tab===3){syncJobs();main.innerHTML=downloads()}
   managerRows=[];managerPicked.clear();
   dialog.replaceChildren();shelfSource=[];shelf=[];shelfScores={};artistRows=[];
@@ -2125,7 +2356,7 @@ dialog.addEventListener('close',()=>{
  applyArt();previewSeek=null;lockPage();syncClocks()});
 let screenState;
 function syncScreen(){
- const enabled=!!(opt.keepScreen&&now.playing);
+ const enabled=!!((opt.keepScreen&&now.playing)||(guardMode&&nova.keep));
  if(enabled!==screenState){
   screenState=enabled;
   Nava.screenDuringPlayback?.(enabled)
@@ -2140,30 +2371,24 @@ function pollPlayer(){
  if(s.building)return;
  if($('#mixNote'))$('#mixNote').textContent=s.speedOk===false?L('این سرعت یا زیر و بمی پشتیبانی نمی‌شه.','Speed or pitch unsupported.'):s.sound?.on&&!s.eqOk?L('اکولایزر در دسترس نیست.','Equalizer unavailable.'):'';
  if($('#studio')&&!s.title)dialog.close();
+ if(($('#repeat15')||$('#playerList16'))&&(!s.title||s.error||now.key!==s.key))closeAccess();
  if(accessDialog.open&&$('.trackFacts')&&now.key!==s.key)closeAccess();
  const refreshInfo=accessDialog.open&&$('.trackFacts')&&
    (now.cover!==s.cover||now.duration!==s.duration||JSON.stringify(now.tags)!==JSON.stringify(s.tags));
  if(s.error||!s.title){
+  if($('#lyLines'))closeAccess();
+  if(guardMode){now={};syncScreen();$('#source').textContent=L('پخش متوقف شد','Playback stopped');guardHint();return}
   if($('#player')||$('#carPlayer'))dialog.close();
   if(s.error&&now.title)toast(L('پخش نشد. لینک یا فایل رو بررسی کن.','Could not play this track. Check the file or link.'));
   mount({});return
  }
- if(JSON.stringify(now.tags)!==JSON.stringify(s.tags)||['artist','album','route','cover','key','title','playing','ready','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
+ if(JSON.stringify(now.tags)!==JSON.stringify(s.tags)||['index','artist','album','route','device','cover','key','title','playing','ready','repeatMode','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
  else {now=s;paint(false)}
  if($('#loopReadout'))loopReadout();
  if(refreshInfo){const y=accessDialog.scrollTop;trackDetails();accessDialog.scrollTop=y}
 }
 
 
-const intro=$('#splash');
-if(Nava.showIntro?.()&&!sessionStorage.shown){
- sessionStorage.shown='1';
- if(en)intro.querySelector('span').textContent='Find your favorite songs and play them.';
- intro.hidden=false;
- const finish=()=>intro.remove();
- intro.addEventListener('animationend',e=>{if(e.animationName==='introExit')finish()});
- setTimeout(finish,4900)
-}else intro.remove()
 // Keep machine values, links and file paths intact. Localize the displayed text only.
 function digits(text,english=en){
  return text.replace(/[0-9۰-۹٠-٩]/g,d=>String.fromCharCode((english?48:1776)+(d.charCodeAt(0)&15)))
@@ -2195,7 +2420,7 @@ document.addEventListener('input',e=>{
  field.value=digits(field.value);
  field.setSelectionRange(pos,pos)
 });
-function openedAudio(json){
+function openedAudio(json){if(guardMode)return;
  if(!json){toast(L('این فایل صوتی قابل باز کردن نیست.','Cannot open this audio file.'));return}
  launchList([JSON.parse(json)],0,true)
 }
@@ -2273,7 +2498,7 @@ function finishDock(e){
   magnet(mode);placeDock();
   glide?.cancel();
  const to=dockPanel.getBoundingClientRect();
-  if(!reduced.matches){
+  if(!nova.calm&&!reduced.matches){
    const dx=from.left-to.left,dy=from.top-to.top;
    const distance=Math.hypot(dx,dy);
    if(distance>1)glide=dockPanel.animate([
@@ -2306,7 +2531,7 @@ let reactAudio=get('reactAudio',false),capturing=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let previous=null;
 function animateWave(){
- const active=now.playing&&!document.hidden&&!reduced.matches&&
+ const active=now.playing&&!nova.calm&&!document.hidden&&!reduced.matches&&
   (dialog.open?dialog.classList.contains('screen'):!document.body.classList.contains('folded'));
  const canvas=active?$(dialog.open?'dialog canvas.wave':'#dock canvas.wave'):null;
  if(capturing&&(!canvas||!reactAudio)){Nava.stopMeter?.();capturing=false}
@@ -2346,7 +2571,7 @@ function animateWave(){
 }
 const quietBands=new Float32Array(24);
 function waveLoop(){
- setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||reduced.matches||(!dialog.open&&folded())?220:fxPrefs.eco?80:30);
+ setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||nova.calm||reduced.matches||(!dialog.open&&folded())?220:(economy6||fxPrefs.eco)?80:30);
  animateWave()
 }
 waveLoop();
@@ -2425,7 +2650,7 @@ function bulkEdit(kind){
   apply=set=>{const terms=new Set([...set].map(i=>snapshot[i])),next=historyList.filter(x=>!terms.has(x));if(save('history',next)){historyList=next;draw()}}
  }else if(kind==='playlist'){
   const pos=activeList,entry=lists[pos],songs=resolveKeys(entry.keys);
-  heading=entry.name;rows=items(entry.keys,(x)=>x);rows.forEach(x=>x.label=songs[x.id]?.title||x.label);
+  heading=entry.name;rows=items(entry.keys,(x)=>x);rows.forEach(x=>{x.key=entry.keys[x.id];x.label=songs[x.id]?.title||x.label});
   apply=set=>{if(lists[pos]!==entry)return;const next=lists.slice();next[pos]={...entry,keys:entry.keys.filter((_,i)=>!set.has(i))};if(commitLists(next))openList(pos)}
  }else if(kind==='lists'){
   heading=L('پلی‌لیست‌های من','My playlists');const snapshot=lists.slice();
@@ -2439,7 +2664,7 @@ function bulkEdit(kind){
  }else{
   const files=kind==='files',stats=kind==='stats';
   heading=files?L('حذف از فهرست گوشی','Remove local entries'):stats?L('پاک کردن آمار پخش','Clear play counts'):L('حذف از محبوب‌ها','Remove favorites');
-  rows=shelf.filter(t=>!files||String(t.id).startsWith('file:')).map(t=>({id:files?t.id:t.key,label:t.title}));
+  rows=shelf.filter(t=>!files||String(t.id).startsWith('file:')).map(t=>({id:files?t.id:t.key,key:t.key,label:t.title}));
   apply=set=>{
    if(files||stats)Nava.removeEntries(kind,JSON.stringify([...set]));
    else{const next=[...fav].filter(k=>!set.has(k));if(save('fav',next)){fav=new Set(next);draw()}}
@@ -2455,7 +2680,7 @@ function bulkEdit(kind){
   pane.querySelector('small').textContent=num(chosen.size)+L(' از ',' of ')+num(rows.length);
   remove.disabled=!chosen.size
  }
- windowRows(list,rows,56,(row,i)=>'<label class="bulkRow"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><span class="choiceLabel"><bdi>'+esc(row.label)+'</bdi></span></label>');
+ windowRows(list,rows,56,(row,i)=>'<label class="bulkRow" data-song16="'+esc(row.key||'')+'"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><span class="choiceLabel"><bdi>'+esc(row.label)+'</bdi></span></label>');
  paint();
  list.onchange=e=>{const id=rows[+e.target.dataset.index].id;if(e.target.checked)chosen.add(id);else chosen.delete(id);paint()};
  all.onchange=()=>{chosen.clear();if(all.checked)rows.forEach(r=>chosen.add(r.id));for(const c of list.querySelectorAll('input'))c.checked=all.checked;paint()};
@@ -2533,14 +2758,14 @@ function hintFor(target){
  const name=optionNames()[a]||target.getAttribute('aria-label')||target.querySelector('.prefName,b')?.firstChild?.textContent||target.textContent.trim();
  let info=guide[a];
  if(a==='permission')info={
-  mic:['برای هماهنگی جلوه‌ها با موسیقی، اندروید به مجوز میکروفون نیاز داره. نواچین صدای محیط رو ضبط نمی‌کنه.','Android requires microphone permission for audio effects. Ambient sound is not recorded.'],
+  mic:['برای جست‌وجو و فرمان صوتی و هماهنگی موج با موسیقی.','For voice search, commands and audio effects.'],
   audio:['با این مجوز می‌تونی آهنگ‌های گوشی رو یک‌جا ببینی و هر کدوم رو که خواستی به پلی‌لیست اضافه کنی.','Show music on this device and choose which tracks to add to your playlists.'],
   alerts:['اگه اعلان‌ها رو فعال کنی، می‌تونی بدون باز کردن برنامه پیشرفت دانلود رو ببینی.','Allow notifications to follow downloads without opening the app.']
  }[target.dataset.v];
  if(a==='go')info=[
  ['از اینجا می‌تونی پخش رو ادامه بدی یا به فهرست‌های موسیقی‌ات سر بزنی.','Continue listening or browse your collections.'],
  guide.voiceSearch,guide.scan,guide.manageDownloads,guide.shelf][target.dataset.v]||info;
- if(a==='music')info={repeat:['برای پخش دوبارهٔ همین آهنگ، تکرار رو روشن کن. برای برگشت به پخش عادی دوباره روی دکمه بزن.','Repeat this track until you tap again.'],shuffle:['ترتیب پخش آهنگ‌های صف رو تصادفی کن.','Play upcoming tracks in random order.']}[target.dataset.v];
+ if(a==='music')info={repeat:['هر بار که بزنی، حالت پخش عوض می‌شه. به ترتیب همهٔ آهنگ‌ها تکرار می‌شن، همین آهنگ تکرار می‌شه، پخش بعد از این آهنگ متوقف می‌شه و بعد تکرار خاموش می‌شه.','Tap to cycle through repeat all, repeat one, stop after this track and repeat off.'],shuffle:['ترتیب پخش آهنگ‌های صف رو تصادفی کن.','Play upcoming tracks in random order.']}[target.dataset.v];
  if(target.classList.contains('trashKey'))info=['این مورد رو از فهرست حذف می‌کنه. فایل اصلی روی گوشی می‌مونه.','Removes this entry from the list. The original file stays on your device.'];
  const sub=target.querySelector('small')?.textContent;
  if(!info&&sub&&target.matches('.pref'))info=[sub,sub];
@@ -2554,7 +2779,7 @@ function explainControl(b,info){
 }
 document.addEventListener('pointerdown',e=>{
  stopHint();swallow=null;
- if(!e.isPrimary||e.button!==0||pane.open||e.target.closest('.playerTools,.artBox,.recentItem,#dock'))return;
+ if(!e.isPrimary||e.button!==0||pane.open||e.target.closest(songTarget16)||e.target.closest('.playerTools,.artBox,.recentItem,#dock,.deck13'))return;
  const b=e.target.closest('.pref,.fxFlag,.fxRange,select,button,[data-a]');
  if(!b||b.disabled)return;
  const info=hintFor(b);if(!info)return;
@@ -2567,7 +2792,75 @@ document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x
 for(const event of ['pointerup','pointercancel','scroll','visibilitychange'])document.addEventListener(event,stopHint,true);
 window.addEventListener('blur',stopHint);
 
+// Song rows can be recycled by windowRows or inserted by a live search.
+const rows16='[data-song16],button.pick9';
+const songTarget16='.song .track,button.pick9,.jumpKey,.transfer [data-a=play].fill,.qItem.done .qPick .fill';
+function markRow16(row){
+ row.classList.add('musicRow17');
+ const key=row.dataset.song16||row.dataset.v;
+ const active=!!now.title&&(row.hasAttribute('data-index16')?+row.dataset.index16===now.index:!!key&&key===now.key);
+ row.classList.toggle('current16',active);
+ row.classList.toggle('paused16',active&&!now.playing);
+ if(active)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current')
+}
+function refreshRows16(root=document){root.querySelectorAll(rows16).forEach(markRow16)}
+new MutationObserver(records=>{
+ for(const record of records)for(const node of record.addedNodes){
+  if(node.nodeType!==1||!node.isConnected)continue;
+  if(node.matches(rows16))markRow16(node);
+  else if(node.childElementCount)refreshRows16(node)
+ }
+}).observe(document.body,{childList:true,subtree:true});
+
+function songMenu16(target){
+ const row=target.closest(rows16),key=row?.dataset.song16||row?.dataset.v;
+ const t=tracks.get(key);
+ if(t)return details(t);
+ const local=resolveKeys([key])[0];
+ const queue=row?.hasAttribute('data-index16');
+ if(!local&&!queue)return;
+ const play=btn(queue?'jump':'pick9',icon('play')+L('پخش آهنگ','Play track'),'wide',queue?row.dataset.index16:key);
+ pop(esc(clean15(local?.title||target.querySelector('.qTitle').textContent)),play+
+ (local?btn('addSong',icon('plus')+L('افزودن به پلی‌لیست','Add to playlist'),'wide',key):'')+
+ (local&&now.title?btn('appendLocal16',icon('list')+L('افزودن به صف پخش','Add to queue'),'wide',key):''))
+}
+let press16=null,blocked16=null;
+function cancel16(){clearTimeout(press16?.timer);press16=null}
+document.addEventListener('pointerdown',e=>{
+ cancel16();blocked16=null;
+ const target=e.target.closest(songTarget16);
+ if(!target||!e.isPrimary||e.button!==0||pane.open)return;
+ press16={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+  cancel16();
+  if(!target.isConnected||document.hidden)return;
+  blocked16=target;songMenu16(target)
+ },1200)}
+},true);
+document.addEventListener('pointermove',e=>{
+ if(press16&&Math.hypot(e.clientX-press16.x,e.clientY-press16.y)>10)cancel16()
+},true);
+for(const event of ['pointerup','pointercancel','scroll','visibilitychange'])document.addEventListener(event,cancel16,true);
+window.addEventListener('blur',cancel16);
+document.addEventListener('contextmenu',e=>{if(e.target.closest(songTarget16))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+ if(blocked16?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}
+ blocked16=null
+},true);
+document.addEventListener('keydown',e=>{
+ const target=e.target.closest(songTarget16);
+ if(!target)return;
+ if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();songMenu16(target)}
+ else if(target.matches('[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();target.click()}
+});
+
 draw();publishWidgets();receive();setInterval(refresh,850);
+// Signal only after layout has requested the local font and the home DOM exists.
+requestAnimationFrame(()=>{
+ document.fonts.ready.then(()=>{
+  document.body.classList.add('rendered21');
+  requestAnimationFrame(()=>Nava.homeReady?.())
+ })
+});
 setInterval(pollPlayer,500);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pagehide',persist);
@@ -2597,7 +2890,7 @@ function privacyPanel(){
  const items=en?[
  ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
  ['Clipboard','When suggestions are enabled, opening or returning to Sites checks the current clip locally. You can also tap Paste. A suggested address is not saved or sent by the suggestion. Scanning contacts the site and may save the address.'],
- ['Online services','Search terms, related spellings and your IP may reach music sites, saved sources, Bing, Openverse and Internet Archive. Choosing Google search opens the query in your browser. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
+ ['Online services','Search uses enabled providers including Google. Lyrics are read from the audio file. Search terms, related spellings and your IP may reach music sites, saved sources, Bing, Openverse and Internet Archive. Artist and song queries also use Radio Javan, iTunes and MusicBrainz. Link identification sends the public URL to the corresponding provider. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
  ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. With microphone permission, the optional wave analyzes player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
  ['Home screen widgets','Playlist names and counts are cached locally for display. Widgets can show track names and covers on your home screen. With your consent, voice search uses web sources if the library has no match.'],
  ['Cafe Bazaar','Ratings and reviews are submitted in Bazaar. When you tap Share, Android offers to send the public app link to an app you choose.'],
@@ -2605,7 +2898,7 @@ function privacyPanel(){
  ]:[
  ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقهٔ جست‌وجو و آمار پخش رو می‌تونی جداگانه در تنظیمات پاک کنی. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
  ['کلیپ‌بورد','اگر پیشنهاد لینک روشن باشه، موقع ورود یا برگشت به منابع، محتوای فعلی کلیپ‌بورد روی گوشی بررسی می‌شه. پیشنهاد و جای‌گذاری، لینک رو ذخیره یا ارسال نمی‌کنن. با بررسی لینک، برنامه به سایت وصل می‌شه و ممکنه آدرس ذخیره بشه.'],
- ['ارتباط با اینترنت','برای جست‌وجوی آنلاین، عبارت تو و شکل‌های مشابهش به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive فرستاده می‌شه. این سایت‌ها آدرس IP تو رو می‌بینن. با انتخاب جست‌وجو در گوگل، عبارت در مرورگر باز می‌شه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
+ ['ارتباط با اینترنت','جست‌وجو از منابع فعال از جمله گوگل استفاده می‌کنه. متن آهنگ فقط از فایل خونده می‌شه. برای جست‌وجوی آنلاین، عبارت تو و شکل‌های مشابهش به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive فرستاده می‌شه. این سایت‌ها آدرس IP تو رو می‌بینن. برای تکمیل اطلاعات، عبارت به رادیو جوان، آیتونز و موزیک‌برینز هم ارسال می‌شه. برای شناسایی لینک، آدرس عمومی آن به سرویس مربوطه فرستاده می‌شه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
  ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. جلوه‌های صوتی با مجوز میکروفون، صدای پخش‌کننده رو روی گوشی تحلیل می‌کنن. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
  ['ویجت‌های صفحه اصلی','اسم و تعداد قطعه‌های هر پلی‌لیست برای ویجت روی گوشی ذخیره می‌شن. نام آهنگ و کاور ممکنه روی صفحه اصلی دیده بشن. اگه آهنگ پیدا نشه، ویجت صوتی با اجازهٔ تو از جست‌وجوی وب استفاده می‌کنه.'],
  ['کافه‌بازار','امتیاز و نظر رو در بازار ثبت می‌کنی. با زدن دکمهٔ اشتراک‌گذاری، لینک عمومی نواچین به برنامه‌ای که خودت انتخاب می‌کنی فرستاده می‌شه.'],
@@ -2613,7 +2906,7 @@ function privacyPanel(){
  detailsPanel(L('حریم خصوصی و حقوق سازنده','Privacy & credits'),items.map(([t,s])=>`<article><b>${t}</b><p>${s}</p></article>`).join(''))
 }
 function switchDock(next){
- const animate=next!==folded()&&!dockPanel.hidden&&!dialog.open&&!reduced.matches&&!document.hidden;
+ const animate=next!==folded()&&!dockPanel.hidden&&!dialog.open&&!nova.calm&&!reduced.matches&&!document.hidden;
  const from=animate&&dockPanel.getBoundingClientRect();
  const skin=animate&&getComputedStyle(dockPanel).background;
  document.body.classList.toggle('folded',next);placeDock();
@@ -2671,3 +2964,63 @@ function backupResult(raw){
 }
 
 function validFolder(name){return !(typeof name!=='string'||name.length>128||/[\\/<>\x00-\x1f]/.test(name)||/^\.\.?$/.test(name))}
+
+function showLoop15(){
+ if(!now.title||!now.ready)return toast(L('اول یک آهنگ پخش کن.','Play a track first.'));
+ detailsPanel(L('تکرار بخشی از آهنگ','Loop a section'),'<div id="repeat15"><p>'+L('به ابتدای بخش دلخواه برو و A رو بزن. وقتی به انتها رسیدی B رو بزن. برای پخش عادی، لغو رو انتخاب کن.','Tap A at the start and B at the end. Clear to resume normal playback.')+'</p><input id="seek16" type="range" dir="ltr" min="0" max="'+now.duration+'" value="'+now.ms+'" aria-label="'+L('زمان پخش','Playback position')+'">'+btn('music',icon(now.playing?'pause':'play')+L('پخش یا مکث','Play or pause'),'wide','toggle')+'<div dir="ltr" id="loopReadout"></div><div class="row" dir="ltr">'+btn('loopMark',L('شروع A','Set A'),'fill','a')+btn('loopMark',L('پایان B','Set B'),'fill','b')+btn('loopMark',L('لغو','Clear'),'fill','clear')+'</div></div>');
+ $('#seek16').onchange=e=>seekTo(+e.target.value);
+ loopReadout()
+}
+function clean15(v){
+ return String(v||'').replace(/\s*\[(?:[^\]]*(?:music|موزیک|\.ir|\.com)[^\]]*)\]/gi,'').replace(/(?:[-_ ]+|^)(?:[\w-]+\.(?:ir|com|net|org)|musics?-fa|musico|sevilmusic|upmusics|musicdel)(?=\s|$|[-_])/gi,' ').trim()
+}
+function download15(j){
+ if(!j)return L('دانلود نشده','Not downloaded');
+ if(j.state!=='running')return j.state==='done'?L('دانلود شده','Downloaded'):stateNames()[j.state]||'';
+ const pct=j.size>0?Math.min(100,Math.floor(100*(j.bytes||0)/j.size)):null;
+ return L('در حال دانلود','Downloading')+' · '+(pct==null?bytes(j.bytes||0):num(pct)+(en?'%':'٪'))+'<progress max="100" '+(pct==null?'':'value="'+pct+'"')+'></progress>'
+}
+function coverTip15(){return L('برای عوض کردن جلوه، جلد آهنگ رو در پخش‌کننده حدود ۲ ثانیه نگه دار.','Hold the artwork for about 2 seconds to change effects.')}
+function tips15(){
+ const notes={
+ calm:['اگه حرکت‌ها اذیتت می‌کنن، این گزینه رو روشن کن.','Reduce moving effects and transitions.'],
+ contrast:['رنگ نوشته‌ها از پس‌زمینه بیشتر متمایز می‌شه.','Makes text stand out from its background.'],
+ exitMode:['با حالت پس‌زمینه، بعد از خروج هم آهنگ پخش می‌شه.','Background keeps music playing when you leave.'],
+ theme:['«مثل گوشی» با حالت روشن و تیرهٔ گوشی تغییر می‌کنه.','System follows your phone’s dark mode.'],
+ keep:['وقتی دکمه‌های پلیر رو قفل می‌کنی، صفحه خاموش نمی‌شه.','Keep the display on with player controls locked.'],
+ voiceLang:['زبانی رو انتخاب کن که باهاش اسم آهنگ رو می‌گی.','Choose the language you speak when searching.'],
+ quality:['عدد بالاتر معمولاً صدای بهتر و حجم بیشتری داره.','Higher quality usually needs more storage.'],
+ parallel:['اگه سرعت اینترنتت کمه، روی ۱ یا ۲ بذار.','Choose 1 or 2 on slow connections.'],
+ depth:['برای بررسی یک سایت، عدد بیشتر یعنی صفحه‌های بیشتر و مصرف اینترنت بالاتر.','Scanning more pages uses more data.'],
+ numbered:['اول اسم فایل‌ها شماره می‌ذاره تا مرتب‌کردنشون راحت‌تر باشه.','Adds a number to the start of each file name.'],
+ group:['آهنگ‌های جدید توی پوشه‌های جدا ذخیره می‌شن.','Choose how to organize new downloads.'],
+ privateMode:['جست‌وجوهای تازه در سابقه نمی‌مونن.','New searches stay out of your history.'],
+ audio:['برای انتخاب چند آهنگ از حافظهٔ گوشی.','Browse and select music stored on your phone.'],
+ mic:['برای فرمان صوتی و جلوه‌های هماهنگ با صدا.','Used for voice commands and audio effects.'],
+ alerts:['پیشرفت دانلود و کنترل پخش رو در اعلان‌ها ببین.','See download progress and playback controls.'],
+ exportPrefs:['تنظیمات و لینک‌ها ذخیره می‌شن، فایل آهنگ‌ها داخل پشتیبان نیست.','Saves settings and links. Audio files are excluded.'],
+ restorePrefs:['فایل پشتیبان قبلی نواچین رو انتخاب کن.','Select a previous NavaChin backup.']
+ };
+ for(const el of dialog.querySelectorAll('.pref')){
+  const pair=notes[el.querySelector('input,select')?.id||el.dataset.v||el.dataset.a],name=el.querySelector('.prefName');
+  if(name&&pair&&!name.querySelector('small'))name.insertAdjacentHTML('beforeend','<small>'+L(...pair)+'</small>')
+ }
+}
+function design15(){
+ const current=get('design15','auto');
+ pop(L('طرح پخش در خانه','Home player design'),'<p class="tip15">'+L('برای تغییر طرح، کارت پخش رو ۲ ثانیه نگه دار. حرکت با مکث آهنگ متوقف می‌شه.','Hold the player card for 2 seconds. Motion pauses with playback.')+'</p><div class="themes15">'+[
+ ['auto',L('کاور یا کاست','Cover or tape'),'palette'],['tape',L('نوار کاست','Cassette'),'note'],['record',L('صفحهٔ گردان','Turntable'),'play'],['bars',L('موج رنگی','Color waves'),'wave']
+ ].map(([v,n,k])=>btn('choose15',icon(k)+n+(current===v?icon('check'):''),current===v?'active':'',v)).join('')+'</div>')
+}
+let hold15=null,block15=0;
+function release15(){clearTimeout(hold15?.timer);hold15=null}
+document.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||!e.target.closest('.deck13'))return;
+ release15();hold15={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+  release15();if(tab||dialog.open||document.hidden)return;
+  block15=performance.now()+800;design15()
+ },1800)}
+});
+document.addEventListener('pointermove',e=>{if(hold15&&Math.hypot(e.clientX-hold15.x,e.clientY-hold15.y)>10)release15()});
+for(const event of ['pointerup','pointercancel','visibilitychange'])document.addEventListener(event,release15,true);
+document.addEventListener('click',e=>{if(performance.now()<block15&&e.target.closest('.deck13')){e.preventDefault();e.stopImmediatePropagation()}},true);

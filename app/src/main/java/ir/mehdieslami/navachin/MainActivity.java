@@ -18,12 +18,63 @@ public class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newFixedThreadPool(8);
     private static final String ORIGIN="https://navachin.invalid/";
 
+    private volatile Artwork resultCover;
+    private volatile int coverRequest;
     private static boolean launched;
-    private boolean intro;
+    private boolean homeDrawn;
+    private LaunchArt launch;
+    private final Runnable finishLaunch=this::showHome;
+    private final Runnable launchTimeout=()->{
+        if(isDestroyed()||homeDrawn)return;
+        // A slow WebView must never reveal an empty header.
+        web.evaluateJavascript("document.body.classList.contains('rendered21')",result->{
+            if(isDestroyed()||homeDrawn)return;
+            if("true".equals(result))showHome();
+            else{
+                web.reload();
+                web.postDelayed(this::retryLaunch,12000);
+            }
+        });
+    };
+    private void retryLaunch(){
+        if(!homeDrawn&&!isDestroyed())launchTimeout.run();
+    }
+    private void showHome(){
+        if(isDestroyed()||launch==null)return;
+        homeDrawn=true;
+        web.removeCallbacks(launchTimeout);
+        launch.removeCallbacks(finishLaunch);
+        if(launch.remaining()>0){
+            launch.postDelayed(finishLaunch,launch.remaining());
+            return;
+        }
+        LaunchArt art=launch;
+        launch=null;
+        web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        art.animate().alpha(0f).setDuration(200).withEndAction(()->{
+            if(art.getParent() instanceof android.view.ViewGroup)
+                ((android.view.ViewGroup)art.getParent()).removeView(art);
+        }).start();
+    }
+    private void attachLaunch(boolean cold){
+        android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+        launch=new LaunchArt(this,cold);
+        root.addView(launch,-1,-1);
+        setContentView(root);
+        if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
-        intro=!launched && state==null && Intent.ACTION_MAIN.equals(getIntent().getAction());
+
+        attachLaunch(!launched&&state==null&&Intent.ACTION_MAIN.equals(getIntent().getAction())&&Player.audioId==0);
         launched=true;
+        // Retire only private copies managed by the previous beta.
+        deleteFile("nava-qwen25-q8.gguf");
+        deleteFile("nava-model.part");
+        SharedPreferences limits=getSharedPreferences("limits6",0);
+        if(!limits.getBoolean("lite604",false)){
+            limits.edit().clear().putBoolean("private",limits.getBoolean("private",false)).putBoolean("lite604",true).apply();
+        }
         dm=getSystemService(DownloadManager.class);
         web=new WebView(this);
         web.setBackgroundColor(0xff060b1b);
@@ -44,13 +95,14 @@ public class MainActivity extends Activity {
                     String name=u.substring(ORIGIN.length());
                     if(name.startsWith("cover/")){
                         Artwork art=Player.cover;
+                        if(resultCover!=null&&name.equals("cover/"+resultCover.token))art=resultCover;
                         if(art!=null&&name.equals("cover/"+art.token)){
                             WebResourceResponse response=new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(art.jpeg));
                             response.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
                             return response;
                         }
                     }
-                    if(name.matches("index.html|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                    if(name.matches("index.html|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
@@ -59,10 +111,9 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(),"Nava");
-        setContentView(web);
-        if(Build.VERSION.SDK_INT>=31){
-            getSplashScreen().setOnExitAnimationListener(v->v.animate().alpha(0f).setDuration(170).withEndAction(v::remove).start());
-        }
+        web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        ((android.view.ViewGroup)launch.getParent()).addView(web,0,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        web.postDelayed(launchTimeout,12000);
         web.loadUrl(ORIGIN+"index.html");
     }
     private static URL checked(String input)throws Exception{
@@ -232,7 +283,7 @@ public class MainActivity extends Activity {
         applyScreenPreference();
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
     }
-    @Override protected void onPause(){checkOnReturn=true;visible=false;web.setKeepScreenOn(false);meter.close();super.onPause();}
+    @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==41||code==7||code==42){
@@ -336,7 +387,110 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.siteClipResult && siteClipResult("+ticket+","+JSONObject.quote(link)+")",null);
     }
 
+    // One foreground request at a time. Never start the microphone again after cancellation.
+    private android.speech.SpeechRecognizer recognizer;
+    private Runnable speechTimeout;
+    private void releaseSpeech(){
+        if(speechTimeout!=null){web.removeCallbacks(speechTimeout);speechTimeout=null;}
+        android.speech.SpeechRecognizer old=recognizer;
+        recognizer=null;
+        if(old!=null){
+            try{old.cancel();}catch(Exception ignored){}
+            try{old.destroy();}catch(Exception ignored){}
+        }
+    }
+    private void startSpeech(String language,boolean offline){
+        releaseSpeech();
+        if(!visible||isFinishing()||isDestroyed()){callback("speechState","cancel");return;}
+        if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){callback("speechState","9");return;}
+        try{
+            if(offline){
+                if(Build.VERSION.SDK_INT<31||!android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this)){
+                    callback("speechState","13");return;
+                }
+                recognizer=android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+            }else{
+                if(!android.speech.SpeechRecognizer.isRecognitionAvailable(this)){callback("speechState","missing");return;}
+                recognizer=android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            }
+            final android.speech.SpeechRecognizer currentSpeech=recognizer;
+            currentSpeech.setRecognitionListener(new android.speech.RecognitionListener(){
+                private boolean valid(){return recognizer==currentSpeech&&!isDestroyed();}
+                public void onReadyForSpeech(Bundle p){if(valid())callback("speechState","ready");}
+                public void onBeginningOfSpeech(){}
+                public void onRmsChanged(float rms){}
+                public void onBufferReceived(byte[] buf){}
+                public void onEndOfSpeech(){if(valid())callback("speechState","processing");}
+                public void onPartialResults(Bundle p){}
+                public void onEvent(int type,Bundle p){}
+                public void onError(int code){
+                    if(!valid())return;
+                    releaseSpeech();callback("speechState",String.valueOf(code));
+                }
+                public void onResults(Bundle b){
+                    if(!valid())return;
+                    java.util.ArrayList<String> words=b==null?null:b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    releaseSpeech();
+                    if(words!=null)for(String w:words)if(w!=null&&!w.trim().isEmpty()){
+                        callback("voiceResult",w.trim());return;
+                    }
+                    callback("speechState","7");
+                }
+            });
+            Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"en-US".equals(language)?"en-US":"fa-IR");
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE,getPackageName());
+            speechTimeout=()->{if(recognizer==currentSpeech){releaseSpeech();callback("speechState","6");}};
+            web.postDelayed(speechTimeout,20000);
+            currentSpeech.startListening(i);
+        }catch(Exception e){releaseSpeech();callback("speechState","missing");}
+    }
+
+    private final ExecutorService labels=Executors.newSingleThreadExecutor();
     public class Bridge{
+        @JavascriptInterface public String queueInfo(){return Player.queueInfo;}
+        @JavascriptInterface public void lyricLabel(String key,String id){
+            if(key.isEmpty()||key.length()>4096||id.length()>256)return;
+            labels.execute(()->{
+                try{
+                    String uri;
+                    if(id.startsWith("file:")){
+                        JSONObject t=scanned.get(id);
+                        if(t==null)t=new JSONObject(getSharedPreferences(FILES,MODE_PRIVATE).getString(id,"{}"));
+                        uri=t.optString("uri");
+                    }else uri=Transfers.uri(MainActivity.this,id);
+                    if(!uri.startsWith("content:"))return;
+                    try(InputStream in=getContentResolver().openInputStream(Uri.parse(uri))){
+                        if(!TimedText.read(in).isEmpty())runOnUiThread(()->callback("markLyrics9",key));
+                    }
+                }catch(Exception ignored){}
+            });
+        }
+        @JavascriptInterface public void recognize(String lang,boolean local){runOnUiThread(()->startSpeech(lang,local));}
+        @JavascriptInterface public void stopSpeech(){runOnUiThread(()->releaseSpeech());}
+        @JavascriptInterface public boolean offlineVoice(){
+            try{return Build.VERSION.SDK_INT>=31&&android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this);}
+            catch(Exception e){return false;}
+        }
+
+        @JavascriptInterface public void privateHistory(boolean pause){
+            getSharedPreferences("limits6",0).edit().putBoolean("private",pause).apply();
+            if(pause)getSharedPreferences("continue600",MODE_PRIVATE).edit().clear().apply();
+        }
+        @JavascriptInterface public String resumeHint(){
+            if(getSharedPreferences("limits6",0).getBoolean("private",false))return "";
+            SharedPreferences saved=getSharedPreferences("continue600",MODE_PRIVATE);
+            if(!saved.contains("key"))return "";
+            try{return new JSONObject().put("key",saved.getString("key","")).put("ms",saved.getInt("ms",0)).toString();}
+            catch(JSONException e){return "";}
+        }
+        @JavascriptInterface public boolean conserve(){
+            PowerManager pm=getSystemService(PowerManager.class);
+            return pm.isPowerSaveMode()||pm.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_MODERATE||
+                getSystemService(ActivityManager.class).isLowRamDevice();
+        }
+
         @JavascriptInterface public void siteClipboard(int ticket,boolean manual){
             runOnUiThread(()->readSiteClip(ticket,manual));
         }
@@ -389,6 +543,7 @@ public class MainActivity extends Activity {
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"fa-IR".equals(lang)?"fa-IR":"en-US");
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,search?("fa-IR".equals(lang)?"اسم آهنگ، آلبوم یا خواننده رو بگو":"Say a song, album or artist name"):"fa-IR".equals(lang)?"پخش، توقف، بعدی، قبلی":"Play, stop, next, previous");
+
                 i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS,1);
                 try{startActivityForResult(i,VOICE);}catch(Exception e){callback("voiceResult","#missing");}
             });
@@ -401,7 +556,7 @@ public class MainActivity extends Activity {
                 boolean writing=!payload.isEmpty();
                 Intent i=new Intent(writing?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
-                if(writing)i.putExtra(Intent.EXTRA_TITLE,"NavaChin-settings.json");
+                if(writing)i.putExtra(Intent.EXTRA_TITLE,payload.contains("NavaIntents/1")?"NavaChin-assistant.json":payload.contains("NavaMix/1")?"NavaChin-playlists.json":"NavaChin-settings.json");
                 pendingBackup=payload;
                 try{startActivityForResult(i,writing?EXPORT:RESTORE);}
                 catch(Exception e){pendingBackup=null;callback("backupResult","error");}
@@ -484,10 +639,19 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String stats(){return new JSONObject(getSharedPreferences("plays",MODE_PRIVATE).getAll()).toString();}
         @JavascriptInterface public void dropStat(String key){getSharedPreferences("plays",MODE_PRIVATE).edit().remove(key).apply();}
-        @JavascriptInterface public void clearStats(){getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
+        @JavascriptInterface public void clearStats(){getSharedPreferences("journal6",0).edit().clear().apply();getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
-        @JavascriptInterface public boolean showIntro(){return intro;}
+        @JavascriptInterface public void homeReady(){
+            runOnUiThread(()->{
+                if(isDestroyed()||homeDrawn)return;
+                web.postVisualStateCallback(1L,new WebView.VisualStateCallback(){
+                    @Override public void onComplete(long requestId){
+                        if(!isDestroyed())web.postOnAnimation(MainActivity.this::showHome);
+                    }
+                });
+            });
+        }
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
         @JavascriptInterface public String changes(long revision){return Transfers.changes(MainActivity.this,revision);}
         @JavascriptInterface public void addBatch(String batch){
@@ -526,9 +690,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void exit(boolean all){
             runOnUiThread(()->{if(all)Exit.close(MainActivity.this);else if(!moveTaskToBack(true))finish();});
         }
+        @JavascriptInterface public String timedText(String token){return Player.timedText(token);}
         @JavascriptInterface public String now(){return Player.snapshot;}
         @JavascriptInterface public void music(String command,String value){
-            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|loopMark|sound|dropQueue|jump"))return;
+            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|loopMark|sound|dropQueue|append|jump"))return;
             runOnUiThread(()->{
                 try{
                     Intent i=new Intent(MainActivity.this,Player.class).setAction(command);
@@ -553,11 +718,6 @@ public class MainActivity extends Activity {
                 callback("pinHelp","");
             });
         }
-        @JavascriptInterface public void googleMusic(String term){
-            if(term==null||term.trim().isEmpty()||term.length()>500)return;
-            Uri search=Uri.parse("https://www.google.com/search").buildUpon().appendQueryParameter("q",term.trim()+" mp3").build();
-            launch(new Intent(Intent.ACTION_VIEW,search));
-        }
         @JavascriptInterface public String shared(){
             Intent i=getIntent();
             String widget=Widgets.consume(MainActivity.this,i);
@@ -580,19 +740,57 @@ public class MainActivity extends Activity {
             NetworkCapabilities n=m.getNetworkCapabilities(m.getActiveNetwork());
             return n==null?"offline":n.hasTransport(NetworkCapabilities.TRANSPORT_VPN)?"VPN":"online";
         }
+        @JavascriptInterface public void resultTags(int request,String id,String url){
+            coverRequest=request;
+            if(url==null||url.length()>4096||id==null)return;
+            pool.execute(()->{
+                if(request!=coverRequest)return;
+                try{
+                    String uri=id.isEmpty()?"":Transfers.uri(MainActivity.this,id);
+                    boolean local=uri!=null&&!uri.isEmpty();
+                    if(!local&&(conserve()||getSystemService(ConnectivityManager.class).isActiveNetworkMetered()))return;
+                    JSONObject tags=new JSONObject();
+                    Artwork art=Artwork.read(MainActivity.this,local?uri:url,local,tags);
+                    if(request!=coverRequest||isDestroyed())return;
+                    resultCover=art;
+                    tags.remove("timedText");tags.put("cover",art==null?"":art.token).put("request",request);
+                    runOnUiThread(()->{if(!isDestroyed()&&request==coverRequest)callback("renderTags",tags.toString());});
+                }catch(Exception ignored){}
+            });
+        }
+        private volatile int generation;
+        private final java.util.concurrent.ConcurrentMap<Integer,HttpURLConnection> active=new java.util.concurrent.ConcurrentHashMap<>();
+        @JavascriptInterface public void cancelSearch(){
+            generation++;
+            for(HttpURLConnection c:active.values())c.disconnect();
+        }
         @JavascriptInterface public void request(int id,String url,String options){
+            final int epoch=generation;
             pool.execute(()->{
                 HttpURLConnection c=null;
                 try{
+                    if(epoch!=generation)return;
                     boolean download=options.equals("probe");
                     c=connect(url,download?-2:-1);
+                    active.put(id,c);if(epoch!=generation)return;
                     try(InputStream in=new BufferedInputStream(c.getInputStream())){
                         if(download){
+                            in.mark(32);
                             String ext=Transfers.format(in);
+                            String hint="";
+                            if("mp3".equals(ext))try{
+                                in.reset();
+                                byte[] head=new byte[10];new DataInputStream(in).readFully(head);
+                                int len=0;for(int n=6;n<10;n++)len=(len<<7)|(head[n]&127);
+                                if(head[0]==73&&head[1]==68&&head[2]==51&&len>0&&len<=4086){
+                                    byte[] tag=new byte[len];new DataInputStream(in).readFully(tag);
+                                    if(!TimedText.parse(tag,head[3],head[5]).isEmpty())hint="|lyrics";
+                                }
+                            }catch(Exception ignored){}
                             long size=c.getContentLengthLong();
                             String range=c.getHeaderField("Content-Range");
                             if(range!=null && range.contains("/"))try{size=Long.parseLong(range.substring(range.lastIndexOf('/')+1));}catch(Exception ignored){}
-                            reply(id,ext+"|"+size,"");
+                            reply(id,ext+"|"+size+hint,"");
                         }else{
                             ByteArrayOutputStream body=new ByteArrayOutputStream();
                             byte[] buf=new byte[16384];
@@ -606,7 +804,7 @@ public class MainActivity extends Activity {
                 }catch(Exception e){
                     String m=e.getMessage();
                     reply(id,"",m!=null&&m.matches("HTTP [0-9]+|format|size")?m:"network");
-                }finally{if(c!=null)c.disconnect();}
+                }finally{active.remove(id);if(c!=null)c.disconnect();}
             });
         }
         @JavascriptInterface public String statuses(){
@@ -658,5 +856,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

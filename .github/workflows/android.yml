@@ -46,9 +46,8 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    # Owner will test this pinned build on hardware. Run emulator checks in parallel.
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0dd0f5c281c786d669a39b78f49c5a10ac92eb89'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '6b0a430b7b1ea6c6c5ed857239cf54a69be97c19'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -59,14 +58,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo 'd4fbab6234ccf5fb45ec19451147fa244239362756bb4a5d1e35f45e8cbe46e9  NavaChin.apk' | sha256sum -c -
-          echo '31abcea8e1ab9021b4a9cf4cee2d6ae6c481bf17d58870217757a3332644e81c  NavaChin.zip' | sha256sum -c -
+          echo 'a9c46f42567a5d70474e39469a8ab5767e51eac44d1c1245989abb931747f269  NavaChin.apk' | sha256sum -c -
+          echo '143671b68ad1f9e7ad08e52bb0fefc09558c2249a8a59311bbea0cf3f2f205c6  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin.apk
-          unzip -p NavaChin.zip NavaChin.apk | cmp - NavaChin.apk
-          if ! gh release view v5.2.3 >/dev/null 2>&1; then
-            gh release create v5.2.3 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 5.2.3" --latest --notes "در نسخهٔ ۵.۲.۳ می‌تونی از تنظیمات به نواچین در کافه‌بازار امتیاز بدی و لینک برنامه رو برای دوستات بفرستی. پیشنهاد خودکار لینک‌های کپی‌شده در نصب تازه خاموشه و از تنظیمات حریم خصوصی فعال می‌شه.
-
-          Rate NavaChin on Cafe Bazaar and share its store link from Settings. Clipboard suggestions are off by default on new installs. You can enable them in Privacy."
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
+          "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='623' versionName='6.0.1'" "$RUNNER_TEMP/badging.txt"
+          unzip -p NavaChin.zip NavaChin-6.0.1.apk | cmp - NavaChin.apk
+          if ! gh release view v6.0.1 >/dev/null 2>&1; then
+            gh release create v6.0.1 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.1" --latest --notes-file docs/releases/v6.0.1.md
           fi
-          gh release view v5.2.3 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release view v6.0.1 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.0.1 --dir "$RUNNER_TEMP/release601"
+          cd "$RUNNER_TEMP/release601"
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
+          sha256sum -c SHA256SUMS

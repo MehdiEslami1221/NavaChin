@@ -2,13 +2,21 @@
 
 <div dir="rtl">
 
-# نواچین | نسخهٔ ۵.۲.۳
+# نواچین | نسخهٔ ۶.۰.۱
 
 نواچین برای وقتیه که می‌خوای آهنگ‌های گوشی و موسیقی‌ای رو که توی وب پیدا کردی، توی یک پخش‌کننده گوش بدی. می‌تونی اسم آهنگ رو بگی، لینک یک آلبوم رو وارد کنی یا از پوشه‌های گوشی برای مسیر برگشت به خونه پلی‌لیست بسازی.
 
 **[دانلود مستقیم برای اندروید](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.apk)** · [نسخهٔ فشرده](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.zip) · [بررسی اصالت فایل با SHA-256](SHA256SUMS)
 
 **[راهنمای توسعه و به‌روزرسانی نواچین](docs/MAINTENANCE.fa.md)** · تاریخچه، نقشهٔ کد، حفظ داده‌ها، آزمون ارتقا، امضا و انتشار
+
+### تازه‌های نواچین ۶.۰.۱
+
+- **ادامهٔ پخش** اگر موقع خروج آهنگی در حال پخش بوده، از کارت خانه همون آهنگ رو از جایی که موندی ادامه بده. در حالت خصوصی موقعیت پخش ذخیره نمی‌شه.
+- **کنترل آهنگ‌ها** با یک لمس، آهنگ پخش و پلیر باز می‌شه. برای دیدن گزینه‌های بیشتر ردیف رو نگه دار. آهنگ فعلی در فهرست‌ها مشخصه و با بستن پنجرهٔ پلی‌لیست به همون صفحه برمی‌گردی.
+- **تکرار و متن آهنگ** برای تمرین یک بخش، نقطه‌های A و B رو داخل پلیر مشخص کن. می‌تونی پخش رو بعد از همین آهنگ متوقف کنی، متن همراه فایل رو بخونی یا در وب دنبالش بگردی.
+- **خانه و جست‌وجو** طرح کارت پخش رو با نگه‌داشتنش عوض کن. جست‌وجوی سبک‌ها، فیلتر نتیجه‌ها و نمایش پیشرفت دانلود در اعلان‌ها بهبود پیدا کرده.
+- **ورود و جلوه‌ها** هنگام پخش در پس‌زمینه، برگشت به برنامه بدون انتظار اضافه انجام می‌شه. مشکل نمایش دوبارهٔ پنجرهٔ خروج برطرف شده و در حالت صرفه‌جویی، افکت‌ها با پردازش سبک‌تر ادامه پیدا می‌کنن.
 
 ### نسخهٔ کافه‌بازار
 
@@ -41,7 +49,7 @@
 
 </div>
 
-## NavaChin for Android 5.2.3
+## NavaChin for Android 6.0.1
 
 [Developer handover and release guide (Persian)](docs/MAINTENANCE.fa.md)
 
@@ -50,6 +58,14 @@
 [Download the signed APK](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.apk) · [ZIP](https://github.com/MehdiEslami1221/NavaChin/raw/refs/heads/main/NavaChin.zip)
 
 Play local music and accessible web audio together. Search by voice or text, import album links, build playlists, manage offline downloads and use large controls in car mode. The player supports Bluetooth media controls, home screen widgets, a sleep timer and sound effects.
+
+### What's new in 6.0.1
+
+- Resume a previously playing track from the Home card. Private mode skips saving your position.
+- Tap a track to open the player, or hold it for more actions. Lists highlight the current track. Closing the playlist picker returns you to the previous screen.
+- Loop a section with A–B, stop after the current song, read embedded lyrics or search for lyrics on the web.
+- Hold the Home card to change its design. Genre search, result filters and download progress notifications have been improved.
+- Return faster during background playback. The exit dialog stays closed and battery saver reduces visualizer workload while retaining motion.
 
 Hold an option for a short guide. Use the checkboxes to select entries and review the count before removing them.
 

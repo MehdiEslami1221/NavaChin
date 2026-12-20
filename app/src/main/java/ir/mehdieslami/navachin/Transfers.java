@@ -228,31 +228,39 @@ public final class Transfers extends Service {
         }
         int percent=known&&total>0?(int)Math.min(100,got*100/total):-1;
         String rate=speed>=1048576?String.format(Locale.US,"%.1f MB/s",speed/1048576.0):(speed/1024)+" KB/s";
-        String headline=end?(failed==0?tr("دانلود کامل شد","Download complete"):tr("گزارش دانلودها","Download report")):title.isEmpty()?tr("در انتظار اتصال","Waiting for network"):title;
+        String headline;
+        if(end)headline=failed==0?tr("دانلود کامل شد","Download complete"):tr("گزارش دانلودها","Download report");
+        else if(active>1)headline=tr("دانلود هم‌زمان ","Downloading ")+active+tr(" آهنگ"," tracks");
+        else if(active==1)headline=title.isEmpty()?tr("در حال دانلود","Downloading"):title;
+        else headline=!allowed()?tr("محدودیت زمان یا حجم","Time or quota limit"):needsPower()?tr("منتظر اتصال شارژر","Waiting for power"):tr("در انتظار اتصال","Waiting for network");
         String saved=completed+tr(" آهنگ ذخیره شد"," track"+(completed==1?"":"s")+" saved");
         String errors=failed+tr(" دانلود ناموفق"," failed");
-        String text=end?(failed==0?saved:completed==0?errors:saved+"   ·   "+errors):
-            active+tr(" فعال"," active")+"  ·  "+pending+tr(" در صف"," queued")+"  ·  "+rate+(percent<0?"":"  ·  "+percent+"%");
+        String progress=percent>=0?percent+"%":String.format(Locale.US,"%.1f MB",got/1048576.0);
+        String queued=pending+tr(" در صف"," queued");
+        String text=end?(failed==0?saved:completed==0?errors:saved+"  ·  "+errors):
+            active==0?queued:progress+(speed>0?"  ·  "+rate:"")+(pending>0?"  ·  "+queued:"");
         int flags=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("queue"),flags);
-        Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
-            .setContentTitle(Exit.digits(headline,english))
-            .setContentText(Exit.digits(text,english)).setColor(0xFF775AF9).setOnlyAlertOnce(true).setOngoing(!end)
+        Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.download15)
+            .setCategory(Notification.CATEGORY_PROGRESS).setContentTitle(Exit.digits(headline,english))
+            .setContentText(Exit.digits(text,english)).setColor(0xFF8064E8).setOnlyAlertOnce(true).setOngoing(!end)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(end);
         if(end){
-            b.setCustomContentView(Exit.compact(this,headline,text,-2,english));
+            b.setCategory(Notification.CATEGORY_STATUS);
             if(completed>0&&failed>0)b.setStyle(new Notification.InboxStyle()
                 .addLine(Exit.digits(saved,english)).addLine(Exit.digits(errors,english)));
         }else{
-            b.setStyle(new Notification.DecoratedCustomViewStyle())
-                .setCustomContentView(Exit.compact(this,headline,text,percent,english));
-            b.setProgress(100,Math.max(0,percent),percent<0);
+            // Use the system progress template in both collapsed and expanded states.
+            if(Build.VERSION.SDK_INT>=31)b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+            b.setShowWhen(false).setProgress(100,Math.max(0,percent),percent<0);
             PendingIntent pause=PendingIntent.getForegroundService(this,1,new Intent(this,Transfers.class).setAction("pause"),flags);
-            b.setCustomBigContentView(Exit.expanded(this,headline,text,percent,english,pause));
+            b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.notice_pause),
+                tr("توقف همه","Pause all"),pause).build());
         }
         return b.build();
     }
     public int onStartCommand(Intent intent,int flags,int startId){
+        getSystemService(NotificationManager.class).cancel(NOTICE+1);
         startForeground(NOTICE,notice(false,0));
         if(intent!=null && intent.getAction()!=null)control(intent.getAction(),intent.getStringExtra("id"));
         ui.removeCallbacks(tick);
@@ -286,10 +294,30 @@ public final class Transfers extends Service {
             persist();
         }
     }
+    static synchronized long used(Context c,long bytes){
+        SharedPreferences l=c.getSharedPreferences("limits6",0);
+        Calendar now=Calendar.getInstance();
+        int day=now.get(Calendar.YEAR)*1000+now.get(Calendar.DAY_OF_YEAR);
+        long total=l.getInt("day",-1)==day?l.getLong("used",0):0;
+        if(bytes>0)l.edit().putInt("day",day).putLong("used",total+bytes).apply();
+        return total+bytes;
+    }
+    private boolean allowed(){
+        SharedPreferences l=getSharedPreferences("limits6",0);
+        int start=l.getInt("start",0),end=l.getInt("end",0),hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if(start!=end&&!(start<end?hour>=start&&hour<end:hour>=start||hour<end))return false;
+        int limit=l.getInt("quota",0);
+        return limit==0||used(this,0)<limit*1048576L;
+    }
+    private boolean needsPower(){
+        return getSharedPreferences("limits6",0).getBoolean("charging",false)
+            && !getSystemService(BatteryManager.class).isCharging();
+    }
     private boolean online(boolean wifi){
+        if(needsPower()||!allowed())return false;
         ConnectivityManager m=getSystemService(ConnectivityManager.class);
         NetworkCapabilities n=m.getNetworkCapabilities(m.getActiveNetwork());
-        return n!=null && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return n!=null && (!getSharedPreferences("limits6",0).getBoolean("roaming",false)||!n.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)||n.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)) && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             && (!wifi||n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI));
     }
     private final Runnable tick=new Runnable(){
@@ -315,8 +343,8 @@ public final class Transfers extends Service {
             long now=SystemClock.elapsedRealtime();
             long speed=traffic.getAndSet(0)*1000/Math.max(1,now-lastTime);
             lastTime=now;
-            startForeground(NOTICE,notice(false,speed));
-            ui.postDelayed(this,active==0?4000:1000);
+            getSystemService(NotificationManager.class).notify(NOTICE,notice(false,speed));
+            ui.postDelayed(this,active==0?4000:500);
         }
     };
     private void work(Job j){
@@ -325,7 +353,19 @@ public final class Transfers extends Service {
             for(int i=0;i<3;i++){
                 try{transfer(j);break;}
                 catch(IOException ex){
-                    if(j.committing||!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"format".equals(ex.getMessage())||"space".equals(ex.getMessage()))throw ex;
+                    if(j.committing||!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"space".equals(ex.getMessage()))throw ex;
+                    String cause=String.valueOf(ex.getMessage());
+                    if(cause.matches("HTTP (403|404|410|502|503)|format|incomplete")&&j.data.optJSONArray("mirrors")!=null&&j.data.optJSONArray("mirrors").length()>0){
+                        synchronized(Transfers.class){
+                            if(!j.command.isEmpty())throw ex;
+                            JSONArray mirrors=j.data.getJSONArray("mirrors");
+                            String url=mirrors.getString(0);
+                            if(!url.startsWith("https://"))throw ex;
+                            File old=j.file(this);
+                            if(old.exists()&&!old.delete())throw new IOException("storage");
+                            mirrors.remove(0);j.set("tag","");j.set("url",url);j.bytes=0;j.total=-1;persist();
+                        }
+                    }else if("format".equals(cause))throw ex;
                     Thread.sleep(800L*(i+1));
                 }
             }
@@ -386,7 +426,12 @@ public final class Transfers extends Service {
                     for(int n;(n=in.read(buf))!=-1;){
                         if(!j.command.isEmpty()||Thread.currentThread().isInterrupted())throw new IOException();
                         if(j.total<0 && j.bytes+n>4294967296L)throw new IOException("unknown_size");
-                        out.write(buf,0,n);j.bytes+=n;traffic.addAndGet(n);
+                        out.write(buf,0,n);j.bytes+=n;traffic.addAndGet(n);used(this,n);
+                        int rate=getSharedPreferences("limits6",0).getInt("rate",0);
+                        if(rate>0){
+                            long delay=(j.bytes-base)*1000L/(rate*1024L)-(SystemClock.elapsedRealtime()-last);
+                            if(delay>0)SystemClock.sleep(Math.min(delay,700));
+                        }
                         long now=SystemClock.elapsedRealtime();
                         if(now-last>600){
                             j.speed=(j.bytes-base)*1000/(now-last);base=j.bytes;last=now;

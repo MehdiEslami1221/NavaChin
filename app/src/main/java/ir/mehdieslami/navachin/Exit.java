@@ -62,7 +62,7 @@ public final class Exit extends BroadcastReceiver {
         String[] names={digits(title,en),digits(status,en)};
         int[] ids={R.id.title,R.id.speed};
         for(int i=0;i<2;i++){
-            v.setImageViewBitmap(ids[i],label(c,names[i],680,i==0?Color.WHITE:0xff68ede5));
+            v.setImageViewBitmap(ids[i],label(c,names[i],680,i==0?Color.WHITE:0xffd0c0ff));
             v.setContentDescription(ids[i],names[i]);
         }
         if(percent==-2)v.setViewVisibility(R.id.bar,android.view.View.GONE);
@@ -76,7 +76,7 @@ public final class Exit extends BroadcastReceiver {
         int[] widths={680,700,166,320};
         for(int i=0;i<ids.length;i++){
             names[i]=digits(names[i],en);
-            v.setImageViewBitmap(ids[i],label(c,names[i],widths[i],i==0?Color.WHITE:i==2?0xffffbcae:0xff68ede5));
+            v.setImageViewBitmap(ids[i],label(c,names[i],widths[i],i==0?Color.WHITE:i==2?0xffffbcae:0xffd0c0ff));
             v.setContentDescription(ids[i],names[i]);
         }
         v.setProgressBar(R.id.bar,100,Math.max(0,percent),percent<0);
