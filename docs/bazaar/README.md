@@ -1,4 +1,4 @@
-![NavaChin](NavaChin-Cover.jpg)
+![NavaChin](../screens/cover.webp)
 
 <div dir="rtl">
 
@@ -6,23 +6,11 @@
 
 نام برنامه روی گوشی **NavaChin** است. نسخهٔ ۵.۲.۳ با کد ۵۲۳ برای اندروید ۱۰ به بالا و با شناسهٔ `ir.mehdieslami.navachin` آماده شده است.
 
-[صفحهٔ برنامه پس از انتشار در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](NavaChin-Cover.jpg)
+[صفحهٔ برنامه پس از انتشار در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](../screens/cover.webp)
 
 ### تصاویر برنامه
 
-[خانه](01-Home.jpg) · [پخش‌کننده](02-Player.jpg) · [جست‌وجو](03-Search.jpg) · [دانلودها](04-Downloads.jpg) · [حالت ماشین](05-Car.jpg)
-
-</div>
-
-<p align="center">
-<img src="01-Home.jpg" width="19%" alt="خانه">
-<img src="02-Player.jpg" width="19%" alt="پخش‌کننده">
-<img src="03-Search.jpg" width="19%" alt="جست‌وجو">
-<img src="04-Downloads.jpg" width="19%" alt="دانلودها">
-<img src="05-Car.jpg" width="19%" alt="حالت ماشین">
-</p>
-
-<div dir="rtl">
+[خانه](../screens/home.webp) · [جست‌وجو](../screens/search.webp) · [حالت ماشین](../screens/car.webp) · [مدیریت دانلودها](../screens/downloads.webp) · [منابع](../screens/sources.webp)
 
 ### معرفی کوتاه
 

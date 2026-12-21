@@ -2,7 +2,7 @@
 
 # نواچین | جست‌وجو، دانلود و پخش موسیقی در اندروید
 
-[![نواچین، از جست‌وجو تا پخش آهنگ](docs/bazaar/NavaChin-Cover.jpg)](https://cafebazaar.ir/app/ir.mehdieslami.navachin)
+[![نواچین، از جست‌وجو تا پخش آهنگ](docs/screens/cover.webp)](https://cafebazaar.ir/app/ir.mehdieslami.navachin)
 
 **اسم خواننده رو بگو، چند ثانیه از آهنگ رو گوش بده و اگه دوستش داشتی، برای مسیر فردا ذخیره‌اش کن.** با نواچین می‌تونی آهنگ‌های روی گوشی و قطعه‌هایی رو که در وب پیدا می‌کنی، کنار هم توی یک پلی‌لیست بذاری.
 
@@ -11,13 +11,9 @@
   اندروید ۱۰ به بالا · فارسی و انگلیسی · پخش آنلاین و آفلاین
 </p>
 
-<p align="center">
-  <img src="docs/bazaar/01-Home.jpg" width="19%" alt="صفحهٔ خانه و انتخاب سبک">
-  <img src="docs/bazaar/03-Search.jpg" width="19%" alt="نتایج جست‌وجوی آهنگ">
-  <img src="docs/bazaar/02-Player.jpg" width="19%" alt="پخش‌کننده و کاور آهنگ">
-  <img src="docs/bazaar/04-Downloads.jpg" width="19%" alt="صف دانلود">
-  <img src="docs/bazaar/05-Car.jpg" width="19%" alt="کنترل‌های بزرگ در حالت ماشین">
-</p>
+**نمای بزرگ هر صفحه**
+
+[خانه](docs/screens/home.webp) · [جست‌وجو](docs/screens/search.webp) · [حالت ماشین](docs/screens/car.webp) · [مدیریت دانلودها](docs/screens/downloads.webp) · [منابع](docs/screens/sources.webp)
 
 ## امشب چی گوش بدیم؟
 
