@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         ev("rtl=>{en=!rtl;draw();settings()}",rtl)
         for width in [320,380,430]:
             p.set_viewport_size({'width':width,'height':750})
-            for key in ['voiceLang','lang','exitMode','quality','theme','parallel','depth','group']:
+            for key in ['voiceLang','lang','exitMode','quality','parallel','depth','group']:
                 p.tap('#'+key)
                 p.wait_for_timeout(115)
                 data=ev("""()=>[...pane.querySelectorAll('[role=option]')].map(b=>{

@@ -11,6 +11,13 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare signed 6.0.1 for the upgrade check
+        if: github.event.before == '0efa1ae857f56c825bacab170ecbb751bdaac98b'
+        run: |
+          git show HEAD^:NavaChin.apk > previous.apk
+          echo 'a9c46f42567a5d70474e39469a8ab5767e51eac44d1c1245989abb931747f269  previous.apk' | sha256sum -c -
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -23,7 +30,9 @@ jobs:
           target: google_apis
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
-          script: bash scripts/smoke.sh
+          script: |
+            if [ -f previous.apk ]; then adb install previous.apk && adb shell am start -W -n ir.mehdieslami.navachin/.MainActivity && sleep 5 && adb shell am force-stop ir.mehdieslami.navachin; fi
+            bash scripts/smoke.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -47,7 +56,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '6b0a430b7b1ea6c6c5ed857239cf54a69be97c19'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0efa1ae857f56c825bacab170ecbb751bdaac98b'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -58,20 +67,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo 'a9c46f42567a5d70474e39469a8ab5767e51eac44d1c1245989abb931747f269  NavaChin.apk' | sha256sum -c -
-          echo '143671b68ad1f9e7ad08e52bb0fefc09558c2249a8a59311bbea0cf3f2f205c6  NavaChin.zip' | sha256sum -c -
+          echo 'd866b2d52fac9700148940c8217d56a12f7ef34a69ebde7c8657b9b8e0eff538  NavaChin.apk' | sha256sum -c -
+          echo '2add9cd29d7be6a43bca26951ba6011a6d7c09aaca5525e7a210e26d4e1e02fc  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
           grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='ir.mehdieslami.navachin' versionCode='623' versionName='6.0.1'" "$RUNNER_TEMP/badging.txt"
-          unzip -p NavaChin.zip NavaChin-6.0.1.apk | cmp - NavaChin.apk
-          if ! gh release view v6.0.1 >/dev/null 2>&1; then
-            gh release create v6.0.1 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.1" --latest --notes-file docs/releases/v6.0.1.md
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='628' versionName='6.0.2'" "$RUNNER_TEMP/badging.txt"
+          unzip -p NavaChin.zip NavaChin-6.0.2.apk | cmp - NavaChin.apk
+          if ! gh release view v6.0.2 >/dev/null 2>&1; then
+            gh release create v6.0.2 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.2" --latest --notes-file docs/releases/v6.0.2.md
           fi
-          gh release view v6.0.1 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
-          gh release download v6.0.1 --dir "$RUNNER_TEMP/release601"
-          cd "$RUNNER_TEMP/release601"
+          gh release view v6.0.2 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.0.2 --dir "$RUNNER_TEMP/release602"
+          cd "$RUNNER_TEMP/release602"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
           sha256sum -c SHA256SUMS

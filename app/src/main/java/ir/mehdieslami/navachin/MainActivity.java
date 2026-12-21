@@ -93,6 +93,14 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
+                    if(name.matches("wall[0-2][.]jpg"))try{
+                        return new WebResourceResponse("image/jpeg",null,getAssets().open(name));
+                    }catch(IOException ignored){}
+                    if(name.matches("personal/[0-9]+"))try{
+                        WebResourceResponse image=new WebResourceResponse("image/jpeg",null,openFileInput("wall.jpg"));
+                        image.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
+                        return image;
+                    }catch(IOException ignored){}
                     if(name.startsWith("cover/")){
                         Artwork art=Player.cover;
                         if(resultCover!=null&&name.equals("cover/"+resultCover.token))art=resultCover;
@@ -102,7 +110,7 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index.html|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                    if(name.matches("index.html|themes.js|themes.css|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
@@ -263,8 +271,35 @@ public class MainActivity extends Activity {
             runOnUiThread(()->callback("backupResult",answer));
         });
     }
+    private static final int WALL=192;
+    private void importWall(Uri uri){
+        pool.execute(()->{
+            File temp=getFileStreamPath("wall.tmp");
+            String result="";
+            try{
+                if(uri==null||!"content".equals(uri.getScheme()))throw new IOException();
+                android.graphics.Bitmap image=android.graphics.ImageDecoder.decodeBitmap(
+                    android.graphics.ImageDecoder.createSource(getContentResolver(),uri),(decoder,info,src)->{
+                        int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                        double scale=Math.min(1,2560.0/Math.max(w,h));
+                        decoder.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                        decoder.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                    });
+                try(FileOutputStream out=new FileOutputStream(temp)){
+                    if(!image.compress(android.graphics.Bitmap.CompressFormat.JPEG,90,out))throw new IOException();
+                }finally{image.recycle();}
+                if(temp.renameTo(getFileStreamPath("wall.jpg")))result=Long.toString(System.currentTimeMillis());
+            }catch(Exception ignored){}finally{temp.delete();}
+            final String key=result;
+            runOnUiThread(()->callback("wallResult",key));
+        });
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==WALL){
+            if(status==RESULT_OK&&data!=null)importWall(data.getData());
+            return;
+        }
         if(code==EXPORT||code==RESTORE){
             String payload=pendingBackup;
             pendingBackup=null;
@@ -279,11 +314,11 @@ public class MainActivity extends Activity {
     }
     private final Meter meter=new Meter();
     private volatile boolean visible;
-    @Override protected void onResume(){super.onResume();visible=true;
+    @Override protected void onResume(){super.onResume();visible=true;syncSnowSensor();
         applyScreenPreference();
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
     }
-    @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;web.setKeepScreenOn(false);meter.close();super.onPause();}
+    @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==41||code==7||code==42){
@@ -448,7 +483,49 @@ public class MainActivity extends Activity {
     }
 
     private final ExecutorService labels=Executors.newSingleThreadExecutor();
+    private boolean snowRequested, snowListening;
+    private long lastShake;
+    private final android.hardware.SensorEventListener snowMotion=new android.hardware.SensorEventListener(){
+        public void onAccuracyChanged(android.hardware.Sensor sensor,int accuracy){}
+        public void onSensorChanged(android.hardware.SensorEvent e){
+            float[] a=e.values;
+            if(visible && snowListening && a[0]*a[0]+a[1]*a[1]+a[2]*a[2]>360 &&
+                    e.timestamp-lastShake>700000000L){
+                lastShake=e.timestamp;
+                web.evaluateJavascript("window.scatterSnow && scatterSnow()",null);
+            }
+        }
+    };
+    private void syncSnowSensor(){
+        boolean needed=visible && snowRequested && !isDestroyed();
+        if(needed==snowListening)return;
+        android.hardware.SensorManager manager=getSystemService(android.hardware.SensorManager.class);
+        if(manager==null)return;
+        if(!needed){manager.unregisterListener(snowMotion);snowListening=false;return;}
+        android.hardware.Sensor sensor=manager.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+        if(sensor!=null)snowListening=manager.registerListener(snowMotion,sensor,android.hardware.SensorManager.SENSOR_DELAY_GAME);
+    }
+
     public class Bridge{
+        @JavascriptInterface public void pickWall(){
+            runOnUiThread(()->{
+                try{startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),WALL);}
+                catch(Exception e){callback("wallResult","");}
+            });
+        }
+        @JavascriptInterface public void removeWall(){deleteFile("wall.jpg");}
+        @JavascriptInterface public void snowMotionEnabled(boolean enabled){
+            runOnUiThread(()->{snowRequested=enabled;syncSnowSensor();});
+        }
+        @JavascriptInterface public void vpnSettings(){
+            runOnUiThread(()->{
+                try{startActivity(new Intent(android.provider.Settings.ACTION_VPN_SETTINGS));}
+                catch(ActivityNotFoundException | SecurityException unavailable){
+                    launch(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+                }
+            });
+        }
+
         @JavascriptInterface public String queueInfo(){return Player.queueInfo;}
         @JavascriptInterface public void lyricLabel(String key,String id){
             if(key.isEmpty()||key.length()>4096||id.length()>256)return;

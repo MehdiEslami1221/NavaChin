@@ -48,6 +48,14 @@
 - بین ظاهر روشن، تیره و هماهنگ با گوشی انتخاب کن. کنتراست بالا، کاهش حرکت، قفل کنترل‌های پلیر و روشن موندن صفحه هنگام پخش هم قابل تنظیمه.
 - ویجت جست‌وجوی صوتی اول کتابخانه‌ات رو می‌گرده. برای جست‌وجوی وب از طریق ویجت هم می‌تونی جداگانه اجازه بدی.
 
+### هر آهنگ با حال‌وهوای خودش
+
+توی **تنظیمات ← ظاهر برنامه** می‌تونی برای کل برنامه یک رنگ ثابت انتخاب کنی یا بذاری رنگ‌ها با کاور هر آهنگ عوض بشن. اگه تم فصلی رو انتخاب کنی، می‌تونی فصل رو خودت مشخص کنی یا انتخابش رو به تقویم شمسی بسپری.
+
+- **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
+- **کاور پلیر** — برای دیدن پیش‌نمایش طرح‌ها، کاور آهنگ رو حدود دو ثانیه نگه دار. می‌تونی جلوهٔ دور کاور رو جدا از رنگ برنامه تنظیم کنی.
+- **پس‌زمینه** — بین دریاچه، سپیده‌دم و جزیرهٔ ابر انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
+
 ### سه میان‌بر برای شروع
 
 ۱. روی ردیف آهنگ بزن تا پخش بشه. برای افزودن به صف، پلی‌لیست یا دیدن گزینه‌های بیشتر، همون ردیف رو نگه دار.
@@ -57,6 +65,10 @@
 ۳. توی تنظیمات، از بخش «ویجت‌های صفحه اصلی» کنترل‌های دلخواهت رو به صفحهٔ گوشی اضافه کن.
 
 **[نواچین رو از کافه‌بازار نصب کن و اولین پلی‌لیستت رو بساز](https://cafebazaar.ir/app/ir.mehdieslami.navachin)**
+
+## اتصال به منابع موسیقی
+
+بعضی از منابعی که اضافه می‌کنی ممکنه به VPN نیاز داشته باشن. اگه منبع بدون VPN در دسترسه، اتصال مستقیم ممکنه سریع‌تر باشه. از پیام اختیاری VPN می‌تونی تنظیمات شبکهٔ گوشی رو باز کنی. نمایش این پیام رو هم می‌تونی در تنظیمات خاموش کنی.
 
 ## حریم خصوصی و دسترسی‌ها
 
@@ -89,6 +101,8 @@ Search by voice, artist, song or album. Share a supported page from your browser
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
 - **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion.
+- **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview cover styles. Choose one of three illustrated backgrounds or a local photo using the suggested dimensions.
+- **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 
 Your library and listening history stay on your device. You can pause history collection. Online searches share terms with search services and music sites. The device speech service may process speech online. Reactive effects analyze the player’s own audio locally. Availability depends on each source. Download only permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing this project.
 
