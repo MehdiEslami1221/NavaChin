@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':384,'height':790})
     page.wait_for_selector('body.rendered21')
     ev("historyList=['sample'];draw()")
-    assert ev("getComputedStyle(document.querySelector('.bulkKey[data-v=recent]')).backgroundColor === 'rgba(0, 0, 0, 0)'")
+    assert ev("getComputedStyle(document.querySelector('.bulkKey[data-v=recent]')).backgroundColor !== 'rgba(0, 0, 0, 0)'")
     ev("historyList=[]")
     ev("""en=false;Object.assign(opt,{theme:'light',styleMode:'classic'});Themes.apply();draw();
     mount({title:'Doaye Komyl',artist:'Farhamand',key:'test',duration:267000,ms:50000,playing:true,count:8,index:0,ready:true,pointA:-1,pointB:-1});car=false;expandDock()""")

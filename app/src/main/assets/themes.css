@@ -167,7 +167,7 @@ html body input[type=checkbox]:is([role=switch],.fxFlag input):checked,
 html body .fxFlag input:checked{background:var(--purple)!important;border-color:var(--purple)}
 html body input[type=checkbox][role=switch]:checked::before,html body .fxFlag input:checked::before{background:var(--bg)!important}
 html #dock .miniStatus{background:var(--purple);color:var(--bg);border-color:var(--card)}
-html body :is(button.trashKey,button.bulkKey:not([data-v=recent]),button.erase,button.eraseLine,button.removeHits,.qOps button.remove,#accessDialog .explainIcon[data-symbol=bins]){
+html body #accessDialog .explainIcon[data-symbol=bins]{
  background:var(--wash)!important;color:var(--purple)!important;border-color:var(--stroke)
 }
 html body .summary.queueEntry{background:linear-gradient(120deg,var(--wash),var(--card));color:var(--ink)}
@@ -201,9 +201,25 @@ html :is(#player,#fxPreview) .artBox.fineStyle630 .sleeve:before{display:none!im
 html .swatch.fx-notes{background:transparent;color:var(--cyan)}
 html .swatch.fx-petals{background:radial-gradient(ellipse 14% 22% at 50% 23%,currentColor 90%,transparent),radial-gradient(ellipse 22% 14% at 23% 50%,currentColor 90%,transparent),radial-gradient(ellipse 22% 14% at 77% 50%,currentColor 90%,transparent),radial-gradient(ellipse 14% 22% at 50% 77%,currentColor 90%,transparent);transform:rotate(32deg);color:var(--purple)}
 html body header strong .mark603{background:transparent;box-shadow:none;padding:0;border:none;filter:drop-shadow(0 2px 2px #0002)}
-html body button.bulkKey[data-v=recent],html body .recentGroup button{background:transparent!important;box-shadow:none;border:0;color:var(--muted)!important;min-height:44px}
-html body button.bulkKey[data-v=recent]{padding-inline:4px;font-weight:400}
-html body button.bulkKey[data-v=recent] svg,.recentGroup button svg{width:16px;height:16px;flex:none}
+html body .recentGroup button{background:transparent!important;box-shadow:none;border:0;color:var(--muted)!important;min-height:44px}
+/* Repeated list actions share the same treatment in sheets and pages. */
+html body button:is(.bulkKey,.trashKey,.erase,.eraseLine,.removeHits,.qOps .remove):is([data-a],button){
+ background:var(--wash)!important;background:color-mix(in srgb,var(--purple) 10%,var(--card))!important;
+ color:var(--purple)!important;border:0;box-shadow:none;border-radius:14px;min-height:44px;gap:6px;font-weight:400
+}
+html body button.bulkKey{font-size:12px;line-height:1.5;padding:7px 11px}
+html body button.trashKey{padding:0;width:44px;height:44px}
+html body :is(button.bulkKey,button.trashKey,button.erase,button.eraseLine,button.removeHits) svg{width:18px;height:18px;opacity:1;flex:none}
+html body button.primary:is([data-a=playGroup],[data-a=playList],[data-a=playShelf],[data-a=phonePlay]),
+html body button:is(.phoneButton,[data-a=batch],[data-a=addGroup]){
+ min-height:46px;font-size:13px;font-weight:500;line-height:1.5;gap:7px;border-radius:15px;box-shadow:none;border:0;padding:8px 5px;
+ background:var(--wash);color:var(--purple)
+}
+html body button.primary:is([data-a=playGroup],[data-a=playList],[data-a=playShelf],[data-a=phonePlay]){
+ background:var(--purple);color:var(--bg)
+}
+html body :is(.bulkKey,.trashKey,.erase,.eraseLine,.removeHits,.phoneButton):active{opacity:.76}
+.recentGroup button svg{width:16px;height:16px;flex:none}
 html .recentGroup{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
 html .recentGroup>span{background:transparent;border:0;border-radius:0;padding:0}
 html .recentGroup>span+span{border-top:1px solid #9297ad29}

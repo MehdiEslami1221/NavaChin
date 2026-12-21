@@ -1143,7 +1143,8 @@ function openList(i,focus=0){
  (keys.length?btn('playList',icon('play')+L('پخش همه','Play all'),'primary fill',0):'')+
  mini('askDelete','bins',L('حذف لیست','Delete list'),'','trashKey')+'</div>'+
  (keys.length?multiButton('playlist'):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));
- dialog.classList.add('full15');if(keys.length)windowRows($('.shelfList'),keys,82,(key,n)=>{
+ dialog.classList.add('full15','playlistPanel');
+ if(keys.length)windowRows(dialog.querySelector('.shelfList'),keys,82,(key,n)=>{
   const s=songs[n];
   return '<div class="row song" data-song16="'+esc(key)+'">'+btn('playList' ,'<b dir="auto">'+badge9(s)+esc(clean15(s?.title||key))+'</b><small>'+
    (!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('دانلود نشده · آنلاین','Online · Not downloaded'))+'</small>','fill track',n)+
