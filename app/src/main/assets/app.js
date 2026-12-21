@@ -67,7 +67,7 @@ function toast(text,heading=''){
  const host=pane.open?pane:accessDialog.open?accessDialog:dialog.open?dialog:document.body;
  host.append(notice);
  notice.className=heading?'keyGuide':'';
- notice.innerHTML='<img src="logo.png" alt=""><div>'+(heading?'<b>'+esc(heading)+'</b>':'')+'<span>'+esc(String(text))+'</span></div>';
+ notice.innerHTML='<svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><div>'+(heading?'<b>'+esc(heading)+'</b>':'')+'<span>'+esc(String(text))+'</span></div>';
  translateNumbers(notice);
  notice.style.removeProperty('bottom');
  notice.hidden=false;
@@ -240,10 +240,11 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.2','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.3','text')+'</footer></div>'
 }
 function coverModes(){
- return [['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
+ return [['comets',L('دنباله‌دار','Comets')],['tides',L('موج ابریشمی','Silk waves')],['stars',L('ستاره‌باران','Starlight')],
+ ['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
  ['halo',L('هاله','Halo')],['vinyl',L('صفحه','Vinyl')],['pulse',L('موج','Pulse')],
  ['solar',L('غروب','Sunset')],['spectrum',L('طیف','Spectrum')],['prism',L('منشور','Prism')],['eclipse',L('کسوف','Eclipse')],['petals',L('گلبرگ','Petals')],['plain',L('ساده','Still')]]
 }
@@ -361,6 +362,17 @@ function skin(){
   sleeve.querySelector('.lightField')?.remove();
   sleeve.querySelector('.fftRing')?.remove();
   sleeve.style.removeProperty('scale');sleeve.style.removeProperty('box-shadow');
+  sleeve.querySelector('.orbit603')?.remove();
+  if(['comets','tides','stars'].includes(fx)){
+   const ring=document.createElement('span');ring.className='orbit603';ring.setAttribute('aria-hidden','true');
+   const n=fx==='stars'?14:3;
+   for(let i=0;i<n;i++){
+    const bit=document.createElement('i');bit.style.setProperty('--angle',(360*i/n)+'deg');
+    bit.style.setProperty('--lag',(-i*.69)+'s');bit.style.setProperty('--radius',(i%3*3+2)+'%');
+    ring.append(bit)
+   }
+   sleeve.append(ring)
+  }
   if(['notes','aurora','orbit'].includes(fx))sleeve.insertAdjacentHTML('beforeend','<span class="lightField" aria-hidden="true"></span>');
   if(['pulse','spectrum','halo'].includes(fx))sleeve.insertAdjacentHTML('beforeend','<canvas class="fftRing" aria-hidden="true"></canvas>');
   if(target===box){
@@ -389,7 +401,8 @@ function roadSpectrum(c,frame){
  const space=w/2-gap,count=Math.min(22,Math.floor(space/5));
  if(count<3||frame.power<.008)return;
  const step=space/count,grad=ctx.createLinearGradient(0,-h*.35,0,h*.35);
- grad.addColorStop(0,'#c6adff');grad.addColorStop(.55,'#86a1e5');grad.addColorStop(1,'#618df7');
+ const palette=getComputedStyle(c);
+ grad.addColorStop(0,palette.getPropertyValue('--purple'));grad.addColorStop(.55,palette.getPropertyValue('--cyan'));grad.addColorStop(1,palette.getPropertyValue('--purple'));
  ctx.strokeStyle=grad;ctx.lineWidth=Math.min(4,step*.56);ctx.lineCap='round';
  for(let i=0;i<count;i++){
   const t=(i+.5)/count,x=gap+t*space;
@@ -407,13 +420,14 @@ function sampleBand(b,t){
 function paintBeat(frame){
  const road=$('#roadEq');if(road)roadSpectrum(road,frame);
  const box=$('#fxPreview .artBox')||$('#player .artBox');
- if(!box||box.dataset.fx==='plain')return;
+ if(!box||(opt.hideCover&&box.closest('#player'))||box.dataset.fx==='plain')return;
  const fx=box.dataset.fx,el=box.querySelector('.sleeve');
  const energy=Math.min(1,frame.power*.78+frame.kick*.46);
 
  const color=Themes.accent()||(fxPrefs.auto&&artHue)||(fx==='solar'?'#ff9577':fx==='pulse'?'#829de3':'#b59aff');
  const glow=fxPrefs.glow/100*(document.documentElement.dataset.theme==='light'?.45:.76);
  el.style.setProperty('--accent',color);
+ el.style.setProperty('--beat603',String(energy*fxPrefs.motion/100));
  el.style.scale=String(1+fxPrefs.motion*.00125*energy);
  el.style.boxShadow=glow?'0 0 '+(glow*(9+energy*45))+'px '+(glow*energy*10)+'px '+color:'none';
  const c=el.querySelector('.fftRing');
@@ -448,19 +462,19 @@ function paintBeat(frame){
   const p=document.createElement('span');
   p.className='spark';
   const angle=start+2*Math.PI*i/count;
-  p.style.color=[color,'#ff93c5','#c6a9ff','#ffe2a4'][i%4];
+  p.style.color=[color,'var(--cyan)','var(--purple)'][i%3];
   let frames;
   if(fx==='aurora'){
    frames=[{transform:'scale(.98)',opacity:.9},{transform:'scale(1.38)',opacity:0}]
   }else{
    if(fx==='notes')p.innerHTML=icon('note');
    const point=(r,a,scale)=>'translate(-50%,-50%) translate('+(Math.cos(a)*side*r)+'px,'+(Math.sin(a)*side*r)+'px) rotate('+Math.round(Math.sin(a)*30)+'deg) scale('+scale+')';
-   const radius=.68+force*.12;
+   const radius=.64+force*.07;
    frames=[{transform:point(.48,angle,.45),opacity:0},{transform:point(.55,angle+.04,1),offset:.2,opacity:1},
     {transform:point(radius,angle+(fx==='orbit'?1.5:.26),.65),opacity:0}]
   }
   layer.append(p);
-  const a=p.animate(frames,{duration:fx==='aurora'?1050:950+Math.random()*490,easing:'ease-out'});
+  const a=p.animate(frames,{duration:fx==='aurora'?1450:1400+Math.random()*520,easing:'ease-out'});
   a.onfinish=a.oncancel=()=>p.remove()
  }
 }
@@ -1173,13 +1187,14 @@ function prefLink(action,i,label,key='',sub=''){
 function settings(){
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.2</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.3</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
  setting('exitMode','arrow',L('هنگام خروج','When leaving'),[['ask',L('هر بار بپرس','Always ask')],['background',L('پس‌زمینه','Background')],['quit',L('خروج کامل','Exit app')]],opt.exitMode||'ask')+
  prefLink('themes','palette',L('ظاهر برنامه','Theme'),'',Themes.label(opt)))}
  ${section(L('پخش و صدا','Playback & sound'),check('mini15','play',L('مینی‌پلیر','Mini player'),get('mini15',true),L('خاموشش کنی، موسیقی ادامه داره ولی نوار شناور دیده نمی‌شه.','Hide the floating player without stopping playback.'))+
+ check('hideCover','note',L('مخفی کردن کاور پلیر','Hide player artwork'),!!opt.hideCover,L('کاور و جلوه‌های دورش پنهان می‌شن. پس‌زمینه و کنترل‌ها باقی می‌مونن.','Keep the background and controls, hide the cover and its effects.'))+
  check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
  prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))+
@@ -1230,7 +1245,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.2',`<div class="marketIntro"><img width="66" height="66" src="logo.png" alt=""><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.3',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -1663,7 +1678,7 @@ document.addEventListener('click',e=>{
   save('mini15',$('#mini15').checked);$('#dock').hidden=!now.title||!get('mini15',true);document.body.classList.toggle('hasPlayer',!$('#dock').hidden);
   save('suggestSite',$('#suggestLinks').checked);save('widgetVoiceConsent',$('#widgetConsent').checked);voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);publishWidgets();
   for(const k of ['quality','group','folder','exitMode'])opt[k]=$('#'+k).value.trim();
-  for(const k of ['wifi','numbered','keepScreen','vpnWarning'])opt[k]=$('#'+k).checked;
+  for(const k of ['wifi','numbered','keepScreen','vpnWarning','hideCover'])opt[k]=$('#'+k).checked;
   for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
   reactAudio=$('#reactAudio').checked&&permission('mic')==='on';
   save('reactAudio',reactAudio);pendingWave=false;
@@ -2228,7 +2243,7 @@ function showPlayer(){if(guardMode)return;
  if(!now.title)return;
  previewSeek=null;
  const switching=dialog.open&&dialog.classList.contains('screen');
- dialog.setAttribute("aria-label",L("پخش‌کننده","Player"));dialog.className='screen'+(car?' driving':'');
+ dialog.setAttribute("aria-label",L("پخش‌کننده","Player"));dialog.className='screen'+(car?' driving':'')+(opt.hideCover?' noCover603':'');
  const mode=`<div class="switcher" role="group" aria-label="${L('حالت پخش','Player mode')}">
  ${btn('normal',icon('note')+L('عادی','Normal'),!car?'chosenMode':'')}
  ${btn('drive',icon('car')+L('ماشین','Car'),car?'chosenMode':'')}</div>`;
@@ -2345,7 +2360,7 @@ function paint(changed){
  for(const name of ['shuffle']){
   const b=body.querySelector('[data-v='+name+']');b.classList.toggle('active',!!now[name]);b.setAttribute('aria-pressed',String(!!now[name]))
  }
- $('.voiceHint').textContent=get('coverLearn15',false)?'':L('برای تغییر جلوه، کاور رو ۲ ثانیه نگه دار','Hold the cover for 2 seconds to change effects');
+ $('.voiceHint').textContent=opt.hideCover||get('coverLearn15',false)?'':L('برای تغییر جلوه، کاور رو ۲ ثانیه نگه دار','Hold the cover for 2 seconds to change effects');
  const downloadTool=!now.local&&tracks.has(now.key)&&!jobs.some(j=>j.key===now.key)?mini('savePlaying','down',L('دانلود این آهنگ','Download track'),now.key):'';
  if($('#saveSong').dataset.markup!==downloadTool){$('#saveSong').innerHTML=downloadTool;$('#saveSong').dataset.markup=downloadTool}
 }
@@ -2957,7 +2972,7 @@ function backupResult(raw){
   }
   if(!validFolder(b.opt.folder))throw Error();
   values.exitMode=['background','quit'].includes(b.opt.exitMode)?b.opt.exitMode:'ask';values.folder=b.opt.folder;values.keepScreen=b.opt.keepScreen===true;
-  Object.assign(values,Themes.clean(b.opt),{vpnWarning:b.opt.vpnWarning!==false});
+  Object.assign(values,Themes.clean(b.opt),{hideCover:b.opt.hideCover===true,vpnWarning:b.opt.vpnWarning!==false});
   const sites=backupSites(b.sites);
   const merged=[...new Set([...sources,...sites])].slice(0,30);
   const n=merged.length-sources.length;

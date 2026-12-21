@@ -44,7 +44,7 @@
 ## صدا و ظاهر رو به سلیقهٔ خودت تنظیم کن
 
 - با اکولایزر پنج‌باند، تنظیم‌های آماده و تقویت بیس، صدای دلخواهت رو بساز و ذخیره کن. دسترسی به افکت‌های صوتی به دستگاه بستگی داره.
-- کاور رو نگه دار و از بین ۱۲ طرح، از صفحهٔ گرامافون تا بارش نت، جلوهٔ دلخواهت رو انتخاب کن. حساسیت به ضرب، شدت نور و حرکت کاور رو تنظیم کن یا رنگ جلوه رو از تصویر آهنگ بگیر.
+- کاور رو نگه دار و از بین ۱۵ طرح، از صفحهٔ گرامافون تا بارش نت، جلوهٔ دلخواهت رو انتخاب کن. حساسیت به ضرب، شدت نور و حرکت کاور رو تنظیم کن یا رنگ جلوه رو از تصویر آهنگ بگیر.
 - بین ظاهر روشن، تیره و هماهنگ با گوشی انتخاب کن. کنتراست بالا، کاهش حرکت، قفل کنترل‌های پلیر و روشن موندن صفحه هنگام پخش هم قابل تنظیمه.
 - ویجت جست‌وجوی صوتی اول کتابخانه‌ات رو می‌گرده. برای جست‌وجوی وب از طریق ویجت هم می‌تونی جداگانه اجازه بدی.
 
@@ -54,7 +54,9 @@
 
 - **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
 - **کاور پلیر** — برای دیدن پیش‌نمایش طرح‌ها، کاور آهنگ رو حدود دو ثانیه نگه دار. می‌تونی جلوهٔ دور کاور رو جدا از رنگ برنامه تنظیم کنی.
-- **پس‌زمینه** — بین دریاچه، سپیده‌دم و جزیرهٔ ابر انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
+- **پس‌زمینه** — بین شش تصویر آماده از جمله بهار شکوفه‌ها، ساحل آفتابی و کلبهٔ پاییزی انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
+
+برای اینکه پس‌زمینه رو کامل‌تر ببینی، از بخش «پخش و صدا» گزینهٔ «مخفی کردن کاور پلیر» رو فعال کن. برای دیدن سه طرح دنباله‌دار، موج ابریشمی و ستاره‌باران هم به تب «کاور پلیر» برو.
 
 ### سه میان‌بر برای شروع
 
@@ -101,7 +103,7 @@ Search by voice, artist, song or album. Share a supported page from your browser
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
 - **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion.
-- **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview cover styles. Choose one of three illustrated backgrounds or a local photo using the suggested dimensions.
+- **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of six illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 
 Your library and listening history stay on your device. You can pause history collection. Online searches share terms with search services and music sites. The device speech service may process speech online. Reactive effects analyze the player’s own audio locally. Availability depends on each source. Download only permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing this project.

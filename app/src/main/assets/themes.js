@@ -120,7 +120,7 @@ const Themes=(()=>{
   preview()
  }
  function wallURL(key){
-  if(/^[0-2]$/.test(key))return 'url("wall'+key+'.jpg")';
+  if(/^[0-5]$/.test(key))return 'url("wall'+key+'.jpg")';
   if(/^personal\/[0-9]+$/.test(key))return 'url("'+key+'")';
   return ''
  }
@@ -136,14 +136,15 @@ const Themes=(()=>{
  window.addEventListener('resize',dimensions);
  function walls(){
   const active=get('wall4',''),personal=get('myWall4','');
-  const list=[['',L('پیش‌فرض','Default')],['0',L('دریاچه','Lake')],['1',L('سپیده‌دم','Dawn')],['2',L('جزیرهٔ ابر','Sky island')]];
+  const list=[['',L('پیش‌فرض','Default')],['0',L('دریاچه','Lake')],['1',L('سپیده‌دم','Dawn')],['2',L('جزیرهٔ ابر','Sky island')],
+   ['3',L('بهار شکوفه‌ها','Spring blossoms')],['4',L('ساحل آفتابی','Summer coast')],['5',L('کلبهٔ پاییزی','Autumn cottage')]];
   if(/^personal\/[0-9]+$/.test(personal))list.push([personal,L('عکس من','My photo')]);
   $('#themeBody').innerHTML='<h3>'+L('پس‌زمینهٔ پلیر عادی','Normal player background')+'</h3>'+
    '<p>'+L('اندازهٔ پیشنهادی برای فضای پلیر (عرض × ارتفاع)','Suggested player size (width × height)')+'<br><b dir="ltr" id="wallSize"></b> '+L('پیکسل','px')+'</p>'+
    '<div class="wallList">'+list.map(([key,name])=>'<button data-wall="'+key+'" aria-pressed="'+(active===key)+'"><span></span>'+name+'</button>').join('')+'</div>'+
-   '<button class="wide" id="pickWall">'+icon('plus')+L('انتخاب عکس از گوشی','Choose photo')+'</button>'+
-   (list.length>4?'<button class="wide" id="clearWall">'+L('حذف کپی عکس از برنامه','Remove local copy')+'</button>':'')+
-   '<p>'+L('با انتخاب تصویر، پس‌زمینه ذخیره می‌شه. تصویر از وسط برش می‌خوره. فقط یک کپی روی همین گوشی نگه می‌داریم.','Tap to save. Photos are centre cropped. Only one local copy is kept.')+'</p>';
+   '<div class="wallActions"><button id="pickWall">'+icon('plus')+L('انتخاب عکس از گوشی','Choose photo')+'</button>'+
+   (list.length>7?'<button id="clearWall">'+L('حذف کپی عکس از برنامه','Remove local copy')+'</button>':'')+
+   '</div><p>'+L('با انتخاب تصویر، پس‌زمینه ذخیره می‌شه. تصویر از وسط برش می‌خوره. فقط یک کپی روی همین گوشی نگه می‌داریم.','Tap to save. Photos are centre cropped. Only one local copy is kept.')+'</p>';
   dimensions();
   for(const b of document.querySelectorAll('[data-wall]')){
    b.firstChild.style.backgroundImage=wallURL(b.dataset.wall);
@@ -249,6 +250,8 @@ const Themes=(()=>{
  document.addEventListener('visibilitychange',()=>{nextDate=0;tick()});
  function accent(offset=0){
   if(!root.dataset.palette)return '';
+  if(root.dataset.theme==='light'&&['spring','summer'].includes(root.dataset.palette))
+   return root.dataset.palette==='spring'?(offset?'#58844e':'#286241'):(offset?'#44723d':'#96701c');
   if(root.dataset.palette==='spring')return offset?'#b4e8ac':'#69c88d';
   if(root.dataset.palette==='summer')return offset?'#afe49b':'#ffd85d';
   return 'hsl('+(Number(root.style.getPropertyValue('--tone'))+offset)+',88%,'+(root.dataset.theme==='light'?'34':'76')+'%)'
@@ -263,6 +266,7 @@ function animateSeason(kind,strong,host,light){
  const canvas=document.createElement('canvas');
  if(!demo)canvas.id='seasonCanvas';
  canvas.setAttribute('aria-hidden','true');host.append(canvas);
+ if(snow&&!demo)host.classList.add('snow603');
  const ctx=canvas.getContext('2d'),rand=Math.random,tau=Math.PI*2;
  const eco=economy6,amount=(demo?.28:1)*(strong?1.42:1)*(eco?.64:1);
  const count=Math.ceil((snow?65:rain?49:sun?20:19)*amount);
@@ -276,8 +280,14 @@ function animateSeason(kind,strong,host,light){
   info=host.querySelector('.trackInfo')?.getBoundingClientRect();
   targets=demo?[]:[...host.querySelectorAll('#player .transport button,#player .sleeve')].map(el=>{
    const r=el.getBoundingClientRect(),large=el.matches('.sleeve,.primary');
-   return {el,x:r.left+r.width/2,y:r.top+(large?0:r.height*.29),r:r.width*(large?.44:.29),depth:1.3,seed:rand()*8,large}
+   const cover=el.classList.contains('sleeve');
+   const flat=cover&&el.parentElement.dataset.fx==='plain';
+   return {el,x:r.left+r.width/2,y:r.top,r:cover&&opt.hideCover?0:r.width*(flat?.23:large?.355:.315),
+    radius:flat?0:r.width/2,depth:1.2,seed:rand()*8,large,cover}
   }).filter(b=>b.r>0)
+ }
+ function surface(b,x){
+  return b.y+(b.radius?b.radius-Math.sqrt(Math.max(0,b.radius*b.radius-x*x)):0)
  }
  function reset(p,start){
   const z=rand();
@@ -370,6 +380,10 @@ function animateSeason(kind,strong,host,light){
   const dt=Math.min(.09,(t-last)/1000);last=t;
   ctx.clearRect(0,0,w,h);
   if(sun)summer(t);
+  if(snow)for(const b of targets)if(b.cover){
+   const rect=b.el.getBoundingClientRect(),round=b.el.parentElement.dataset.fx!=='plain';
+   b.x=rect.left+rect.width/2;b.y=rect.top;b.radius=round?rect.width/2:0;b.r=rect.width*(round?.355:.23)
+  }
   for(const p of parts){
    const old=p.y;p.y+=p.v*dt;
    p.x+=dt*(rain&&!p.leaf?-p.v*.095:Math.sin(p.phase+t*.00072)*(snow?9:sun?4:12)+3*Math.sin(t*.00041));
@@ -381,7 +395,7 @@ function animateSeason(kind,strong,host,light){
     ctx.fillStyle=p.phase<3?'#f5ba27ba':'#7fc76cc9';
     ball(p.x,p.y,p.s*(1+.4*Math.sin(p.phase+t/1750)));continue
    }
-   const b=targets.find(b=>old<b.y&&p.y>=b.y&&Math.abs(p.x-b.x)<b.r);
+   const b=targets.find(b=>Math.abs(p.x-b.x)<b.r&&old<surface(b,p.x-b.x)&&p.y>=surface(b,p.x-b.x));
    if(b){
     if(snow)b.depth=Math.min(5.5,b.depth+.36);else if(rand()<.18)scatter(p.x,b.y,1,false);
     reset(p,false);continue
@@ -401,14 +415,17 @@ function animateSeason(kind,strong,host,light){
    b.depth=Math.min(5.5,b.depth+dt*.15);
    if(b.depth<.3)continue;
    if(b.depth>4&&rand()<dt*.45){scatter(b.x,b.y,1,false);b.depth-=.7}
-   const edge=(x)=>b.y+(b.large?b.r/.88*(1-Math.sqrt(1-(x*.88/b.r)**2)):2*(x/b.r)**2);
+   const edge=x=>surface(b,x);
    ctx.beginPath();
    for(let i=-b.r;i<b.r;i+=1){
     const mound=b.depth*Math.sqrt(1-(i/b.r)**2)*(.95+.2*Math.cos(i*.25+b.seed)+.16*Math.sin(i*.08+b.seed));
     ctx.lineTo(b.x+i,edge(i)-mound)
    }
-   for(let i=b.r;i>=-b.r;i-=1)ctx.lineTo(b.x+i,edge(i)+Math.min(b.depth,1.3)*(1-(i/b.r)**2));
-   ctx.closePath();ctx.fillStyle='#f7fcff';ctx.fill();
+   for(let i=b.r;i>=-b.r;i-=1)ctx.lineTo(b.x+i,edge(i)+Math.min(b.depth,1.9)*Math.sqrt(1-(i/b.r)**2)+.38);
+   ctx.closePath();
+   const frost=ctx.createLinearGradient(0,b.y-b.depth,0,b.y+3);
+   frost.addColorStop(0,'#fff');frost.addColorStop(.65,'#f3faff');frost.addColorStop(1,'#d6e9fa');
+   ctx.fillStyle=frost;ctx.fill();
    ctx.lineWidth=.6;ctx.strokeStyle='#5284aa66';ctx.stroke()
   }
   for(let i=drops.length-1;i>=0;i--){
@@ -430,7 +447,7 @@ function animateSeason(kind,strong,host,light){
  return ()=>{
   cancelAnimationFrame(frame);canvas.remove();observer?.disconnect();window.removeEventListener('resize',resize);
   if(snow&&!demo){
-   host.removeEventListener('pointerdown',touch);delete window.scatterSnow;Nava.snowMotionEnabled?.(false)
+   host.classList.remove('snow603');host.removeEventListener('pointerdown',touch);delete window.scatterSnow;Nava.snowMotionEnabled?.(false)
   }
  }
 }

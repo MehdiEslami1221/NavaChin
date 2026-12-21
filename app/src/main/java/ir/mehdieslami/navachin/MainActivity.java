@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
-                    if(name.matches("wall[0-2][.]jpg"))try{
+                    if(name.matches("wall[0-5][.]jpg"))try{
                         return new WebResourceResponse("image/jpeg",null,getAssets().open(name));
                     }catch(IOException ignored){}
                     if(name.matches("personal/[0-9]+"))try{

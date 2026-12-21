@@ -26,7 +26,14 @@ with sync_playwright() as pw:
     box=page.locator('#player .sleeve').bounding_box()
     page.mouse.move(box['x']+60,box['y']+60);page.mouse.down();page.wait_for_timeout(1950);page.mouse.up()
     assert ev("pane.open && !accessDialog.open && $('#artTab').ariaPressed==='true'"),errors
+    for fx in ['comets','stars','tides']:
+        tap('[data-a=coverStyle][data-v='+fx+']')
+        assert ev("!!$('#fxPreview .orbit603')")
     tap('#wallTab')
+    assert ev("document.querySelectorAll('[data-wall]').length===7")
+    for i in range(3,6):
+        tap('[data-wall="'+str(i)+'"]')
+        assert ev("get('wall4')") == str(i)
     page.wait_for_timeout(330)
     page.screenshot(path='/tmp/wall4.png')
     print(ev("$('#wallSize').innerText"),errors)
@@ -47,5 +54,12 @@ with sync_playwright() as pw:
     tap('[data-value="342"]')
     tap('#themeApply')
     assert ev('opt.hue===342 && dialog.open')
+    ev('dialog.close();settings()')
+    tap('#hideCover')
+    tap('[data-a=save]')
+    ev('showPlayer()')
+    assert ev("getComputedStyle($('#player .artBox')).visibility==='hidden' && getComputedStyle($('#player .transport')).visibility==='visible' && get('options').hideCover")
+    ev('car=true;showPlayer()')
+    assert ev("getComputedStyle($('.roadArt')).visibility==='hidden'")
     assert not errors,errors
     print('Studio passed')
