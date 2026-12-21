@@ -17,6 +17,9 @@ with sync_playwright() as pw:
     ev, tap = page.evaluate, page.tap
     page.set_viewport_size({'width':384,'height':790})
     page.wait_for_selector('body.rendered21')
+    ev("historyList=['sample'];draw()")
+    assert ev("getComputedStyle(document.querySelector('.bulkKey[data-v=recent]')).backgroundColor === 'rgba(0, 0, 0, 0)'")
+    ev("historyList=[]")
     ev("""en=false;Object.assign(opt,{theme:'light',styleMode:'classic'});Themes.apply();draw();
     mount({title:'Doaye Komyl',artist:'Farhamand',key:'test',duration:267000,ms:50000,playing:true,count:8,index:0,ready:true,pointA:-1,pointB:-1});car=false;expandDock()""")
     page.wait_for_timeout(550)
@@ -26,9 +29,13 @@ with sync_playwright() as pw:
     box=page.locator('#player .sleeve').bounding_box()
     page.mouse.move(box['x']+60,box['y']+60);page.mouse.down();page.wait_for_timeout(1950);page.mouse.up()
     assert ev("pane.open && !accessDialog.open && $('#artTab').ariaPressed==='true'"),errors
-    for fx in ['comets','stars','tides']:
+    for fx in ['comets','stars','tides','notes','petals','aurora','orbit','halo','prism','solar','eclipse']:
         tap('[data-a=coverStyle][data-v='+fx+']')
-        assert ev("!!$('#fxPreview .orbit603')")
+        frame = "$('#fxPreview .fine630').toDataURL()"
+        page.wait_for_timeout(130)
+        first = ev(frame)
+        page.wait_for_timeout(190)
+        assert first != ev(frame), (fx, errors)
     tap('#wallTab')
     assert ev("document.querySelectorAll('[data-wall]').length===7")
     for i in range(3,6):
