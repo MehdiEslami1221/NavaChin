@@ -29,7 +29,7 @@ final class LaunchArt extends View {
         super(context);
         this.full=full;
         dp=getResources().getDisplayMetrics().density;
-        iran=Typeface.DEFAULT;
+        Typeface face;try{face=Typeface.createFromAsset(context.getAssets(),"IRANSansX-Regular.ttf");}catch(RuntimeException e){face=Typeface.DEFAULT;}iran=face;
         setBackgroundColor(0xff080c1a);
         setClickable(true);
         setContentDescription("NavaChin");
@@ -71,9 +71,9 @@ final class LaunchArt extends View {
         p.setAlpha(210);p.setStrokeWidth(2.2f);c.drawArc(orbit,-90,360*t,false,p);
         p.setStrokeWidth(15);p.setAlpha(255);c.drawPath(mark,p);
         p.setStrokeWidth(7);c.drawLine(-69,0,-63,0,p);c.drawLine(63,0,69,0,p);
-        label(c,"NavaChin",Typeface.DEFAULT_BOLD,0xfff7f6ff,34,152,-.035f);
+        label(c,"NavaChin",Typeface.create(iran,Typeface.BOLD),0xfff7f6ff,34,152,-.035f);
         label(c,"آهنگ دلخواهت رو پیدا کن و گوش بده",iran,0xffc7c7e1,14,195,0);
-        label(c,"mage.code",Typeface.DEFAULT,0xffaaaac7,12,bottom+24,.12f);
+        label(c,"mage.code",iran,0xffaaaac7,12,bottom+24,.12f);
         c.restore();
         if(t<1)postInvalidateDelayed(32);
     }

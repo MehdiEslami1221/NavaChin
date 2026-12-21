@@ -1,0 +1,45 @@
+name: Publish NavaChin 6.0.2 beta 4
+on:
+  push:
+    branches: [preview/6.0.2-beta4]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event.before == '0efa1ae857f56c825bacab170ecbb751bdaac98b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the preview package and archive
+        working-directory: preview
+        run: |
+          set -euo pipefail
+          echo '28a3d085a26a29acd013a500c6a5d329531f363acdd389abf2b23f7846d80b88  NavaChin-6.0.2-beta4-Preview.apk' | sha256sum -c -
+          echo 'bafb7a0d6454e79eec68d1c91df8816514296126a7985569e5388cca8053e3b8  NavaChin-Beta4.zip' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          apk=NavaChin-6.0.2-beta4-Preview.apk
+          test "$(unzip -Z1 NavaChin-Beta4.zip)" = "$apk"
+          unzip -p NavaChin-Beta4.zip "$apk" | cmp - "$apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert"
+          grep -F 'certificate SHA-256 digest: 6792edbdae7632380ef04d990ef19d70188f03b4c4dfcedf0ce93fd937504e3c' "$RUNNER_TEMP/cert"
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/app"
+          grep -F "package: name='ir.mehdieslami.navachin.themepreview' versionCode='627' versionName='6.0.2-beta4'" "$RUNNER_TEMP/app"
+      - name: Publish preview and verify downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: preview
+        run: |
+          set -euo pipefail
+          gh release create v6.0.2-beta4 NavaChin-6.0.2-beta4-Preview.apk NavaChin-Beta4.zip SHA256SUMS --target "$GITHUB_SHA" --prerelease --latest=false --title "NavaChin 6.0.2 Beta 4" --notes-file ../docs/releases/v6.0.2-beta4.md
+          gh release view v6.0.2-beta4 --json url,isPrerelease,isDraft,assets | jq -e 'select(.isPrerelease and (.isDraft|not) and (.assets|length == 3))'
+          gh release download v6.0.2-beta4 --dir "$RUNNER_TEMP/beta4"
+          cmp SHA256SUMS "$RUNNER_TEMP/beta4/SHA256SUMS"
+          cd "$RUNNER_TEMP/beta4"
+          sha256sum -c SHA256SUMS

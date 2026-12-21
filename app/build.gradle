@@ -3,10 +3,10 @@ android {
     namespace 'ir.mehdieslami.navachin'
     compileSdk 35
     defaultConfig {
-        applicationId 'ir.mehdieslami.navachin'
+        applicationId "ir.mehdieslami.navachin.themepreview"
         minSdk 29
         targetSdk 34
-        versionCode 623
-        versionName '6.0.1'
+        versionCode 627
+        versionName '6.0.2-beta4'
     }
 }

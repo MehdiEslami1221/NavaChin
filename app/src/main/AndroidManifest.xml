@@ -12,7 +12,7 @@
  <queries><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
  <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
- <application android:allowBackup="false" android:label="NavaChin" android:icon="@mipmap/icon" android:theme="@style/Nava" android:usesCleartextTraffic="false" android:supportsRtl="true">
+ <application android:allowBackup="false" android:label="NavaChin Preview" android:icon="@mipmap/icon" android:theme="@style/Nava" android:usesCleartextTraffic="false" android:supportsRtl="true">
   <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
   <service android:name=".CarLibrary" android:exported="true">
    <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
@@ -29,15 +29,15 @@
     <data android:scheme="content" android:mimeType="audio/*"/>
    </intent-filter>
   </activity>
-  <receiver android:name=".Widgets$Voice" android:label="NavaChin · Voice" android:exported="false">
+  <receiver android:name=".Widgets$Voice" android:label="NavaChin Preview · Voice" android:exported="false">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_voice"/>
   </receiver>
-  <receiver android:name=".Widgets$Deck" android:label="NavaChin · Player" android:exported="false">
+  <receiver android:name=".Widgets$Deck" android:label="NavaChin Preview · Player" android:exported="false">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_deck"/>
   </receiver>
-  <receiver android:name=".Widgets$Lists" android:label="NavaChin · Playlists" android:exported="false">
+  <receiver android:name=".Widgets$Lists" android:label="NavaChin Preview · Playlists" android:exported="false">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lists"/>
   </receiver>
