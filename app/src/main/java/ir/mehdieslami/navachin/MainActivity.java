@@ -606,6 +606,11 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void playerPalette(int surface,int ink,int accent){
+            SharedPreferences prefs=getSharedPreferences("playerPalette",MODE_PRIVATE);
+            prefs.edit().putInt("surface",surface|0xff000000).putInt("ink",ink|0xff000000)
+                .putInt("accent",accent|0xff000000).apply();
+        }
         @JavascriptInterface public String audioFrame(){
             if(!visible||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)return "";
             return meter.sample(Player.audioId);

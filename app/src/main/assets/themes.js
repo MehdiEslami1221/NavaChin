@@ -62,6 +62,24 @@ const Themes=(()=>{
  }
  const hue=o=>o.styleMode==='seasonal'?hues[season(o)]:o.styleMode==='cover'?(coverHue??260):o.hue;
  const bright=o=>o.theme==='system'?light.matches:o.theme==='light';
+ let lastNotice='',lastScheme='';
+ function syncNotice(){
+  if(!window.Nava?.playerPalette)return;
+  const scheme=[root.dataset.palette,root.dataset.theme,root.style.getPropertyValue('--tone'),nova.contrast].join('/');
+  if(scheme===lastScheme)return;
+  // Resolve the actual CSS tokens after season, contrast and cover overrides.
+  const probe=document.createElement('span');
+  probe.hidden=true;root.appendChild(probe);
+  const rgb=['--card','--ink','--purple'].map(token=>{
+   probe.style.color='var('+token+')';
+   const parts=getComputedStyle(probe).color.match(/\d+/g);
+   return (+parts[0]<<16)|(+parts[1]<<8)|+parts[2]
+  });
+  probe.remove();
+  const key=rgb.join('/');
+  if(lastNotice!==key){Nava.playerPalette(...rgb);lastNotice=key}
+  lastScheme=scheme
+ }
  function apply(){
   setWall();
   const cfg=clean(opt);
@@ -73,7 +91,7 @@ const Themes=(()=>{
    root.dataset.palette=cfg.styleMode==='seasonal'?season(cfg):cfg.styleMode;
    root.style.setProperty('--tone',hue(cfg))
   }
-  weather()
+  syncNotice();weather()
  }
  light.addEventListener?.('change',()=>{apply();preview()});
  let draft=null,stopDemo=null;
@@ -181,6 +199,7 @@ const Themes=(()=>{
     function demo(t){
      if(!body.querySelector('#fxPreview'))return;
      if(!nova.calm&&!reduced.matches)frame=requestAnimationFrame(demo);
+     if(now.playing&&reactAudio&&liveAudio)return;
      if(last&&t-last<(fxPrefs.eco||economy6?85:48))return;
      last=t;
      const hit=!beat||t-beat>1450;

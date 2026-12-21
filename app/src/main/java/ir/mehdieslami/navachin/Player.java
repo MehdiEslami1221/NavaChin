@@ -255,8 +255,19 @@ public final class Player extends Service {
         public void onReceive(Context c,Intent i){pause(false);}
     };
     public IBinder onBind(Intent intent){return null;}
+    private SharedPreferences palette;
+    private final Runnable repaintNotice=()->{
+        if(!closed&&!building&&song()!=null&&session!=null)
+            getSystemService(NotificationManager.class).notify(217,notification(ready&&mp!=null&&mp.isPlaying()));
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener paletteChanged=(store,key)->{
+        ui.removeCallbacks(repaintNotice);
+        ui.postDelayed(repaintNotice,100);
+    };
     public void onCreate(){
         super.onCreate();
+        palette=getSharedPreferences("playerPalette",MODE_PRIVATE);
+        palette.registerOnSharedPreferenceChangeListener(paletteChanged);
         try{sound=new JSONObject(getSharedPreferences("audio",0).getString("mix","{}"));}catch(Exception ignored){}
         audio=getSystemService(AudioManager.class);
         focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attributes)
@@ -310,9 +321,13 @@ public final class Player extends Service {
         PendingIntent open=PendingIntent.getActivity(this,7,new Intent(this,MainActivity.class).setAction("player"),PendingIntent.FLAG_IMMUTABLE);
         String by=tags.optString("artist",song()==null?"":song().optString("artist"));
         if(by.isEmpty())by="NavaChin  •  mage.code";
+        int accent=palette.getInt("accent",0xffb4a1ff);
+        int surface=palette.getInt("surface",0xff171b2e);
+        int ink=palette.getInt("ink",0xfffafaff);
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
+            .setColor(accent).setColorized(true)
             .setContentIntent(open).setContentTitle(title()).setContentText(Exit.digits(by,en))
-            .setCustomContentView(Exit.compact(this,title(),by,-2,en))
+            .setCustomContentView(Exit.playerPanel(this,title(),by,en,surface,ink,accent))
             .setLargeIcon(cover!=null?cover.bitmap:android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo))
             .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true).setOngoing(playing)
             .addAction(button(android.R.drawable.ic_media_previous,tr("قبلی","Previous"),"prev"))
@@ -623,6 +638,7 @@ public final class Player extends Service {
         }catch(Exception e){failure();}
     }
     public void onDestroy(){
+        palette.unregisterOnSharedPreferenceChangeListener(paletteChanged);
         if(ready&&mp!=null&&song()!=null)try{
             rememberPlayback(mp.isPlaying(),mp.getCurrentPosition(),mp.getDuration(),true);
         }catch(IllegalStateException ignored){}

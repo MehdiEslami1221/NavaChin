@@ -57,6 +57,25 @@ public final class Exit extends BroadcastReceiver {
         }
         return out.toString();
     }
+    static RemoteViews playerPanel(Context c,String title,String artist,boolean en,int surface,int ink,int accent){
+        RemoteViews panel=new RemoteViews(c.getPackageName(),R.layout.notice_player);
+        Bitmap strip=Bitmap.createBitmap(480,96,Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(strip);
+        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.DITHER_FLAG);
+        paint.setColor(surface);
+        canvas.drawRoundRect(0,0,480,96,24,24,paint);
+        paint.setShader(new LinearGradient(0,0,480,96,accent&0xffffff|0x17000000,
+            accent&0xffffff,Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(0,0,480,96,24,24,paint);
+        panel.setImageViewBitmap(R.id.panelTint,strip);
+        String[] names={digits(title,en),digits(artist,en)};
+        int[] ids={R.id.title,R.id.speed};
+        for(int i=0;i<2;i++){
+            panel.setImageViewBitmap(ids[i],label(c,names[i],680,i==0?ink:accent));
+            panel.setContentDescription(ids[i],names[i]);
+        }
+        return panel;
+    }
     static RemoteViews compact(Context c,String title,String status,int percent,boolean en){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.notice_short);
         String[] names={digits(title,en),digits(status,en)};
