@@ -160,11 +160,11 @@ const look9=new IntersectionObserver(entries=>{
   checked9.add(id);Nava.lyricLabel?.(key,id)
  }
 });
-function badge9(t){
+function badge9(t,search=false){
  if(!t?.key)return '';
  const id=t.id||(t.key.startsWith('file:')?t.key:jobs.find(j=>j.key===t.key&&j.state==='done')?.id)||'';
  const label=L('متن داخل فایل','Embedded lyrics');
- return '<span class="probe9" aria-hidden="true" data-id="'+esc(id)+'" data-key="'+esc(t.key)+'"></span><span class="flag9" data-key="'+esc(t.key)+'" role="img" aria-label="'+label+'" title="'+label+'" '+(lyricKeys9.has(t.key)?'':'hidden')+'>♫≡</span>'
+ return '<span class="probe9" aria-hidden="true" data-id="'+esc(id)+'" data-key="'+esc(t.key)+'"></span><span class="flag9'+(search?' textFlag':'')+'" data-key="'+esc(t.key)+'" role="img" aria-label="'+label+'" title="'+label+'" '+(lyricKeys9.has(t.key)?'':'hidden')+'>'+(search?'<bdi dir="ltr">Text</bdi>':'♫≡')+'</span>'
 }
 new MutationObserver(records=>{
  for(const r of records){

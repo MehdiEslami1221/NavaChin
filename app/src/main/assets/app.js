@@ -213,8 +213,22 @@ function heardLabel(){
 function searchBar(){
  return '<div class="bar musicAsk">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+mini('search','arrow',L('جستجو','Search'),'','primary')+'</div>'
 }
+function searchSite(t,j){
+ const track=tracks.get(t.key)||t;
+ const links=track.links||{};
+ const q=j?.quality&&links[j.quality]?j.quality:best({links});
+ for(const value of [j?.downloadHost&&"https://"+j.downloadHost,track.source,links[q]]){
+  if(!value)continue;
+  try{
+   const url=new URL(value);
+   if(/^https?:$/.test(url.protocol)&&url.hostname)
+    return '<small class="searchSite"><bdi dir="ltr">'+esc(url.hostname.replace(/^www[.]/,''))+'</bdi></small>'
+  }catch{}
+ }
+ return ''
+}
 function row13(t){
- return btn('pick9','<span class="fill"><bdi>'+badge9(t)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small></span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
+ return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+(tab===1?searchSite(t,jobs.find(j=>j.key===t.key)):'' )+'</span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
 }
 function resumeCandidate(){
  if(!resumePoint||nova.privateMode||now.title)return null;
@@ -249,7 +263,7 @@ function coverModes(){
  ['solar',L('غروب','Sunset')],['spectrum',L('طیف','Spectrum')],['prism',L('منشور','Prism')],['eclipse',L('کسوف','Eclipse')],['petals',L('گلبرگ','Petals')],['plain',L('ساده','Still')]]
 }
 const pulseMeter=new PulseMeter();
-const fxPrefs={sensitivity:60,glow:65,motion:55,auto:true,eco:false,...get('fxPrefs',{})};
+const fxPrefs={response:65,sensitivity:60,glow:65,motion:55,auto:true,eco:false,...get('fxPrefs',{})};
 let artHue='',colorKey='',liveAudio=false,coverRequest=false;
 function artColor(){
  const key=dialog.dataset.cover||'';
@@ -287,7 +301,7 @@ function coverControls(studio){
  <small class="tip15">${studio?L("تغییرات کاور بلافاصله ذخیره می‌شن و تم برنامه رو عوض نمی‌کنن.","Cover changes save instantly without changing the app theme."):coverTip15()}</small><div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
  ${studio?'':` <button data-a="syncCover" id="syncCover">${icon('wave')}<span></span></button>`}
  <div class="coverChoices">${coverModes().map(([v,t])=>btn('coverStyle','<span class="swatch fx-'+v+'">'+(v==='notes'?icon('note'):'')+'</span>'+t,'',v)).join('')}</div>
- <div class="fxPanel">${slider('sensitivity',L('حساسیت ضرب','Sensitivity'))}${slider('glow',L('شدت نور','Glow'))}${slider('motion',L('تپش کاور','Pulsation'))}
+ <div class="fxPanel">${slider('response',L('واکنش کاور به صدا','Cover response'))}${slider('sensitivity',L('حساسیت ضرب','Sensitivity'))}${slider('glow',L('شدت نور','Glow'))}${slider('motion',L('تپش کاور','Pulsation'))}
  ${flag('auto',L('رنگ از تصویر آهنگ','Match artwork'))}${flag('eco',L('حالت کم‌مصرف','Battery saver'))}</div>`
 }
 function syncState(){
@@ -553,12 +567,22 @@ function sampleBand(b,t){
  const index=t*(b.length-1),lo=Math.floor(index);
  return b[lo]+(b[Math.min(lo+1,b.length-1)]-b[lo])*(index-lo)
 }
+// Soft saturation preserves dynamics near peaks. Never amplify the shared waveform.
+const coverBands=new Float32Array(24);
+function coverFrame(frame){
+ const boost=Math.max(0,Math.min(100,Number(fxPrefs.response)||0))*.027;
+ if(!boost||!frame.power&&!frame.kick)return frame;
+ const shape=x=>x*(1+boost)/(1+x*boost);
+ for(let i=0;i<coverBands.length;i++)coverBands[i]=shape(frame.bands[i]||0);
+ return {...frame,power:shape(frame.power),kick:shape(frame.kick),bands:coverBands}
+}
 function paintBeat(frame){
  const road=$('#roadEq');if(road)roadSpectrum(road,frame);
  const box=$('#fxPreview .artBox')||$('#player .artBox');
  if(!box||(opt.hideCover&&box.closest('#player')))return;
  const fx=box.dataset.fx,el=box.querySelector('.sleeve');
  const moving=!nova.calm&&!reduced.matches;
+ if(moving)frame=coverFrame(frame);
  const bass=frame.bands[1]*.4+frame.bands[3]*.35+frame.bands[5]*.25;
  const target=moving?Math.min(1,frame.power*.55+bass*.24+frame.kick*.65):0;
  const old=el.energy630||0;
@@ -1190,7 +1214,7 @@ function results(){
  const q=best(t),j=queued.get(t.key);
  return `<div data-song16="${esc(t.key)}" data-job15="${j?.state||''}" class="row song ${selected.has(t.key)?'chosen':''}">
  ${`<button type="button" class="mini markTrack" role="checkbox" aria-checked="${selected.has(t.key)}" aria-label="${esc(L('انتخاب ','Select ')+t.title)}" data-a="toggle" data-v="${esc(t.key)}"><span class="deviceTick">${icon('check')}</span></button>`}
- <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
+ <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t,!!search)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}${search?searchSite(t,j):''}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
  ${mode==='★'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),t.key):addSong(t.key)}${j?.state==='done'?'':mini('listen','play',L('پخش آنلاین','Stream'),t.key,'ghost')}
  ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',j.state==='done'?L('پخش','Play'):L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
  }).join('')}</div>${pager(list.length)}`
@@ -1852,6 +1876,7 @@ document.addEventListener('click',e=>{
   break
  }
  case 'sourceMenu8':filterPanel(true);break;
+ case 'fullTitle':if(el.scrollWidth>el.clientWidth)toast(el.textContent);break;
  case 'lyrics8':openLines();break;
  case 'lyAction':lyricAction(v);break;
  case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms+lyricState.shift);break;
@@ -2387,7 +2412,7 @@ function showPlayer(){if(guardMode)return;
  ${car?mini('bluetooth' ,'bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}</div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
  ${car?'<div class="roadArt" aria-hidden="true"><canvas id="roadEq"></canvas><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
- <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite" id="songtitle" dir="auto"></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
+ <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small></section>`;
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
@@ -2463,7 +2488,7 @@ function paint(changed){
  const item=tracks.get(now.key);
  const artist=cleanLabel(now.tags?.artist)||cleanLabel(now.artist)||cleanLabel(item?.artist);
  const oldLyrics=$('#player .lyrics8');
- if(!car){if(!oldLyrics)$('#songtitle').insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
+ if(!car){if(!oldLyrics)$('#songtitle').parentElement.insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
  $('#songtitle').textContent=playingName(now);
  $('#trackBy bdi').textContent=artist||L('اطلاعات آهنگ','Track details');
  $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):'';
@@ -2894,6 +2919,7 @@ function hintFor(target){
  exportPrefs:['نسخه‌ای از تنظیمات و نشانی منابع رو در فایل ذخیره کن. آهنگ‌ها داخلش نیستن.','Save settings and source addresses to a backup. Songs are excluded.'],
  restorePrefs:['فایل پشتیبان نواچین رو انتخاب کن تا تنظیمات و منابع بازیابی بشن.','Pick a NavaChin backup to restore preferences and sources.'],
  syncCover:['برای هماهنگ شدن جلوهٔ کاور با ضرب‌آهنگ، دسترسی میکروفون رو فعال کن. نواچین صدای خود آهنگ رو تحلیل می‌کنه.','Allow audio access to make this effect follow playback.'],
+ response:['برای حرکت واضح‌تر کاور در بخش‌های آروم آهنگ، این مقدار رو بیشتر کن. صفر یعنی واکنش قبلی.','Boost soft sounds for the cover only. Zero restores the original response.'],
  sensitivity:['حساسیت بیشتر باعث می‌شه صدای آروم هم حرکت واضح‌تری ایجاد کنه.','Raise sensitivity to make quiet passages more visible.'],
  eco:['برای مصرف کمتر باتری، حرکت جلوه‌ها کمی کندتر و کم‌جزئیات‌تر می‌شه.','Render fewer frames to reduce battery use.'],
  glow:['شدت نوری که اطراف کاور دیده می‌شه رو تنظیم کن.','Set the light intensity around the artwork.'],

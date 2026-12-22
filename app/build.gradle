@@ -6,7 +6,7 @@ android {
         applicationId 'ir.mehdieslami.navachin'
         minSdk 29
         targetSdk 34
-        versionCode 633
+        versionCode 634
         versionName '6.0.2'
     }
 }

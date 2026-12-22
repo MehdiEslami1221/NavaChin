@@ -45,7 +45,15 @@ public final class Transfers extends Service {
         // Keep ownership of the worker until its streams close. Persist and
         // display the requested pause immediately, even during a blocking read.
         boolean pausing(){return "pause".equals(command)&&"running".equals(state());}
-        String displayed(String key){return "state".equals(key)&&pausing()?"paused":get(key);}
+        String displayed(String key){
+            if("downloadHost".equals(key)){
+                // The selected mirror may differ from the original result. Expose only its host.
+                if(!"done".equals(state()))return "";
+                String host=Uri.parse(get("url")).getHost();
+                return host==null?"":host;
+            }
+            return "state".equals(key)&&pausing()?"paused":get(key);
+        }
         String stored(){
             if(pausing())try{return new JSONObject(data.toString()).put("state","paused").toString();}
             catch(JSONException ignored){}
@@ -180,7 +188,7 @@ public final class Transfers extends Service {
         if(!full&&result.length()==0&&since==revision)return "";
         return "["+revision+","+full+","+result.toString()+"]";
     }
-    private static final String[] COLUMNS={"id","title","key","state","error","folder","quality"};
+    private static final String[] COLUMNS={"id","title","key","state","error","folder","quality","downloadHost"};
     static synchronized String list(Context c){
         load(c);
         JSONArray result=new JSONArray();
