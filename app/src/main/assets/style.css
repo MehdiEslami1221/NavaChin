@@ -1352,3 +1352,16 @@ button.mini.saved17 svg{width:23px;height:23px}
 @media(max-width:365px){
  .deck13 button.action13[data-a=continue600]{padding-inline:7px;gap:4px;font-size:11px}
 }
+
+#lyTools,#lyShift{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-block:8px}
+#accessDialog .lyTool{background:var(--wash);color:var(--purple);padding:7px 10px;font-size:13px;border:0;border-radius:14px;min-height:44px}
+#lyShift bdi{min-width:76px;font-variant-numeric:tabular-nums}
+#lyLines.lyForm{gap:10px;padding-block:6px}
+#lyLines.lyForm>*{flex:none}
+#lyLines.lyForm :is(input,textarea){width:100%;text-align:start;font:inherit;background:var(--card);border:1px solid var(--stroke);border-radius:14px;color:var(--ink);padding:12px}
+#lyLines.lyForm textarea{height:65%;resize:none;line-height:2}
+#lyLines.lyForm .lyTool{width:100%;flex-direction:column;overflow-wrap:anywhere;gap:4px}
+#lyLines.lyForm .row button{flex:1}
+#lyLines.lyForm small{color:var(--muted);margin:0;font-size:12px}
+#lyLines.lyForm bdi:last-child{color:var(--ink);font-size:12px}
+#accessDialog:has(#lyTools) #lyLines{height:min(45dvh,445px)}

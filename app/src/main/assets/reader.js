@@ -30,9 +30,9 @@ function lyricsButton(){
  return btn('lyrics8','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 10h8M4 15h5M17 17V9l4-1"/><ellipse cx="14.5" cy="18" rx="2.5" ry="2"/></svg>','mini lyrics8','',L('متن آهنگ','Lyrics'))
 }
 function openLines(){
- if(!fileWords15()||car||guardMode||!$('#player')||accessDialog.open)return;
+ if(car||guardMode||!$('#player')||accessDialog.open)return;
  syncToken='';syncRows=[];syncIndex=-2;
- accessDialog.innerHTML='<div class="row">'+mini('later','close',L('بستن','Close'))+'<h2 class="fill" id="accessHeading">'+L('متن آهنگ','Lyrics')+'</h2>'+mini('music','pause',L('پخش یا مکث','Play or pause'),'toggle','lyPlay')+'</div><bdi id="lyName"></bdi><small id="lyCredit" role="status"></small><div id="lyLines" tabindex="0"></div><small id="lyTime" dir="ltr"></small>';
+ accessDialog.innerHTML='<div class="row">'+mini('later','close',L('بستن','Close'))+'<h2 class="fill" id="accessHeading">'+L('متن آهنگ','Lyrics')+'</h2>'+mini('music','pause',L('پخش یا مکث','Play or pause'),'toggle','lyPlay')+'</div><bdi id="lyName"></bdi><small id="lyCredit" role="status"></small><div id="lyTools"></div><div id="lyLines" tabindex="0"></div><div id="lyShift" hidden></div><small id="lyTime" dir="ltr"></small>';
  accessDialog.showModal();lockPage();syncClocks()
 }
 function syncLines(ms){
@@ -48,6 +48,7 @@ function syncLines(ms){
  const play=$('.lyPlay');
  if(play.dataset.live!==String(!!now.playing)){play.dataset.live=String(!!now.playing);play.innerHTML=icon(now.playing?'pause':'play')}
  $('#lyTime').textContent=digits(clock(ms)+' / '+clock(now.duration));
+ ms-=lyricState?.shift||0;
  let l=0,h=syncRows.length;
  while(l<h){const mid=(l+h)>>1;if(syncRows[mid].ms<=ms)l=mid+1;else h=mid}
  const i=ms>=now.duration?-1:l-1;
@@ -210,9 +211,235 @@ function fileWords15(){
  if(!id||now.tags?.hasLyrics===false)return '';
  try{const raw=Nava.timedText(id);return showWords9(raw,'',false,true)?raw:''}catch{return ''}
 }
+// Treat spelling variants as retrieval hints, never as proof of the recording.
+function lyricIdentity(){
+ const saved=tracks.get(now.key);
+ let title=playingName(now),artist=cleanLabel(now.tags?.artist||now.artist||saved?.artist);
+ if(/^(unknown( artist)?|ناشناس|خواننده ناشناس)$/i.test(artist))artist='';
+ const pair=title.split(/\s+[-–—]\s+/);
+ if(!artist&&pair.length===2)[artist,title]=pair;
+ return {artist,title,album:cleanLabel(now.tags?.album||now.album||saved?.album),duration:now.duration/1000}
+}
+function lyricVersion(s){
+ const value=' '+musicText(s)+' ';
+ return [/( remix | ریمیکس | رمیکس )/,/( live | concert | زنده | کنسرت )/,/( acoustic | اکوستیک )/,/( cover | کاور )/,/( instrumental | karaoke | بی کلام )/,/( slowed | sped up | slow | تند | اهسته )/,/( extended | radio edit | edit )/,/( remaster(ed)? | ریمستر )/].map(p=>+p.test(value)).join('')
+}
+function lyricFingerprint(raw){
+ return musicText(raw.replace(/\[[^\]\n]+\]/g,'').replace(/<\d+:\d+[^>]*>/g,''))
+}
+function lyricAgreement(a,b){
+ if(!a||!b)return 0;
+ if(a===b)return 1;
+ const grams=s=>{const w=s.split(' '),set=new Set();for(let i=2;i<w.length;i++)set.add(w.slice(i-2,i+1).join(' '));return set};
+ const x=grams(a),y=grams(b);
+ let hits=0;for(const w of x)if(y.has(w))hits++;
+ return 2*hits/Math.max(1,x.size+y.size)
+}
+function lyricSpelling(s,fa){
+ const pairs=[['بهت قول میدم','behet ghol midam'],['سکوت','sokoot'],['تقویم مچاله','taghvime mochale'],['بوی گندم','booye gandom'],['تو خوب','to khoob']];
+ const pair=pairs.find(x=>x.includes(musicText(s)));
+ return pair?pair[fa?0:1]:scriptForm(s,fa)
+}
+function rankLyrics(q,items){
+ const artist=musicText(q.artist),title=musicText(q.title),album=musicText(q.album);
+ if(!artist||!title)return [];
+ const group=aliases.find(a=>a.name===artist)?.group;
+ const list=[];
+ for(const item of items){
+  if(!item||item.instrumental||typeof item.trackName!=='string'||typeof item.artistName!=='string')continue;
+  const by=musicText(item.artistName),name=musicText(item.trackName);
+  const albumName=musicText(item.albumName),exact=artist===by&&name===title;
+  if(!by||!name||by!==artist&&!group?.some(x=>musicText(x)===by))continue;
+  if(name!==title&&name!==lyricSpelling(title,!faScript.test(title))&&title!==lyricSpelling(name,!faScript.test(name)))continue;
+  if(lyricVersion(title)!==lyricVersion(name))continue;
+  const version=lyricVersion(title+' '+album)===lyricVersion(name+' '+albumName);
+  const diff=item.duration>0&&q.duration>0?Math.abs(Number(item.duration)-q.duration):Infinity;
+  if(Number.isFinite(diff)&&diff>7)continue;
+  const valid=s=>typeof s==='string'&&showWords9(s,'',false,true);
+  const synced=diff<=2&&version&&valid(item.syncedLyrics)&&timedLines(item.syncedLyrics,now.duration).length>0;
+  const raw=synced?item.syncedLyrics:item.plainLyrics;
+  if(!valid(raw))continue;
+  const fp=lyricFingerprint(raw);
+  if(!fp||/(https?:\/\/|www\.|telegram\.me|کانال تلگرام|دانلود اهنگ)/i.test(raw))continue;
+  const lines=timedLines(raw,now.duration).filter(x=>x.text);
+  const timing=lines.length>=4&&lines[0].ms<now.duration*.42&&lines.at(-1).ms>=now.duration*.6;
+  const complete=fp.length>=90&&new Set(fp.split(' ')).size>=12;
+  const sameAlbum=!!(album&&albumName&&album===albumName);
+  const score=(artist===by?25:20)+(name===title?25:20)+(diff<=2?20:diff<=4?14:diff<=7?10:0)+(version?10:0)+(complete?5:0);
+  list.push({raw,fp,plain:typeof item.plainLyrics==='string'?lyricFingerprint(item.plainLyrics):'',source:item.source||'LRCLIB',artist:item.artistName,title:item.trackName,album:item.albumName||'',duration:item.duration,score,exact,version,diff,timing,complete,sameAlbum,synced})
+ }
+ for(const x of list){
+  const corroborated=list.some(y=>y.source!==x.source&&y.version&&lyricAgreement(x.fp,y.fp)>=.82);
+  // A verified recording (matching album, close duration and usable timing)
+  // can qualify without a second publisher. Duplicates never count as two sources.
+  x.score+=corroborated?15:x.sameAlbum&&x.timing&&x.diff<=1?5:0;
+  const consistent=!x.synced||!x.plain||lyricAgreement(x.fp,x.plain)>=.75;
+  x.auto=consistent&&x.score>=90&&x.exact&&x.diff<=2&&x.version&&x.complete&&(!x.synced||x.timing)&&
+    (corroborated||x.sameAlbum)&&!list.some(y=>y!==x&&y.exact&&y.diff<=2&&y.version&&lyricAgreement(x.fp,y.fp)<.7)
+ }
+ list.sort((a,b)=>b.auto-a.auto||b.score-a.score||b.synced-a.synced||a.diff-b.diff);
+ return list.filter((x,i)=>x.score>=70&&!list.slice(0,i).some(y=>y.score>=70&&y.raw===x.raw)).slice(0,6)
+}
+async function lyricSources(q,token){
+ const plan=readPlan(),requests=[],all=[];
+ const permitted=url=>sourceOn(plan,new URL(url).hostname);
+ const group=aliases.find(a=>a.name===musicText(q.artist))?.group;
+ const fa=!faScript.test(q.artist+' '+q.title);
+ const alt=group?.find(x=>faScript.test(x)===fa)||scriptForm(q.artist,fa);
+ const pairs=[[q.artist,q.title],[alt,lyricSpelling(q.title,fa)]];
+ const seen=new Set();
+ for(const [artist,title] of pairs){
+  const key=musicText(artist+' '+title);
+  if(!key||seen.has(key))continue;
+  seen.add(key);
+  const url='https://lrclib.net/api/search?artist_name='+enc(artist)+'&track_name='+enc(title);
+  if(permitted(url))requests.push(async()=>{
+   const data=JSON.parse(await rpc(url));
+   if(Array.isArray(data))for(const item of data.slice(0,25))all.push({...item,source:'LRCLIB'})
+  })
+ }
+ const stored=tracks.get(now.key);
+ if(stored?.lyrics)all.push({artistName:stored.artist,trackName:stored.title,plainLyrics:stored.lyrics,source:L('منبع آهنگ','Track source')});
+ if(faScript.test(q.artist+q.title)||group){
+  const pages=persianPages(q.artist+' '+q.title,{artist:q.artist,title:q.title,kind:'track',text:q.artist+' '+q.title});
+  for(const url of [...new Set(pages)].filter(permitted).slice(0,2))requests.push(async()=>{
+   const html=await rpc(url);
+   if(token!==generation9)return;
+   const doc=new DOMParser().parseFromString(html,'text/html');
+   const meta=singleTrackMeta(doc,url);
+   if(!meta)return;
+   const block=doc.querySelector('[itemprop="lyrics"],.song-lyrics,.lyrics,#lyrics,.lyric,.text-music,.song-text');
+   if(!block)return;
+   block.querySelectorAll('script,style,button,iframe,form,noscript,a').forEach(n=>n.remove());
+   block.querySelectorAll('br,p,div,li').forEach(n=>n.after('\n'));
+   all.push({artistName:meta.artist,trackName:meta.title,plainLyrics:block.textContent.trim(),source:new URL(url).hostname})
+  })
+ }
+ let timer;
+ const done=await Promise.race([Promise.allSettled(requests.map(fn=>fn())),new Promise(ok=>timer=setTimeout(()=>ok(null),14500))]);
+ clearTimeout(timer);
+ return {items:all.slice(),failed:!done||done.every(x=>x.status==='rejected')}
+}
+let lyricState=null;
+const lyricButton=(action,label,v='')=>btn('lyAction',label,'lyTool',action+':'+v);
+function lyricTools(){
+ const s=lyricState;
+ const tool=$('#lyTools');
+ if(!tool||!s)return;
+ tool.innerHTML=lyricButton('search',L('جست‌وجوی متن','Find lyrics'))+
+  lyricButton('edit',s.raw?L('ویرایش','Edit'):L('افزودن متن','Add lyrics'))+
+  (s.options.length?lyricButton('options',L('نتایج','Results')):'')+
+  (s.saved?lyricButton('reset',L('حذف ذخیره','Forget')):'');
+ const bar=$('#lyShift');
+ bar.hidden=!syncRows.length;
+ bar.innerHTML=syncRows.length?lyricButton('early',L('زودتر','Earlier'))+'<bdi dir="ltr">'+digits((s.shift/1000).toFixed(2))+' s</bdi>'+lyricButton('late',L('دیرتر','Later')):''
+}
+function rememberLyric(){
+ const s=lyricState;
+ if(!s||nova.privateMode)return;
+ try{
+  const cache=get('lyrics633',[]).filter(row=>row.key!==s.key);
+  if(s.raw)cache.unshift({key:s.key,raw:s.raw,label:s.label,shift:s.shift});
+  // Bound storage without changing the app's library or playback history.
+  const data=cache.slice(0,100);
+  while(JSON.stringify(data).length>600000)data.pop();
+  localStorage.setItem('lyrics633',JSON.stringify(data));
+  s.saved=!!s.raw
+ }catch{toast(L('ذخیرهٔ متن ممکن نشد','Could not save lyrics'))}
+}
+function lyricPanel(html,status=''){
+ stopWords9();syncRows=[];syncIndex=-2;
+ const area=$('#lyLines');
+ area.className='lyForm';area.innerHTML=html;area.scrollTop=0;
+ $('#lyCredit').textContent=status;
+ lyricTools()
+}
+function renderLyric(raw,label,shift=0,persist=false){
+ stopWords9();
+ if(!showWords9(raw,label))return false;
+ Object.assign(lyricState,{raw,label,shift});
+ $('#lyLines').scrollTop=0;
+ if(persist)rememberLyric();
+ lyricTools();syncClocks();return true
+}
+function lyricSearchForm(){
+ const q=lyricIdentity();
+ lyricPanel(field('lyArtist',L('خواننده','Artist'),q.artist)+field('lyTitle',L('نام آهنگ','Song title'),q.title)+
+  '<small>'+L('با جست‌وجو، فقط نام آهنگ و خواننده به LRCLIB و منابع موسیقی مرتبط فرستاده می‌شه.','Search sends the title and artist to LRCLIB and relevant music sites.')+'</small>'+
+  lyricButton('go',L('جست‌وجو','Search'))+(lyricState.raw?lyricButton('back',L('بازگشت','Back')):''),L('نام و خواننده رو بررسی کن','Check the title and artist'))
+}
+function lyricOptions(){
+ const s=lyricState;
+ lyricPanel(s.options.map((x,i)=>lyricButton('select','<bdi>'+esc(x.artist+' · '+x.title)+'</bdi><small>'+
+  esc([x.source,x.album,x.duration?digits(clock(x.duration*1000)):'',x.synced?L('زمان‌دار','Synced'):L('ساده','Plain')].filter(Boolean).join(' · '))+
+  '</small><bdi>'+esc(x.raw.replace(/\[.*?\]/g,'').trim().slice(0,82))+'</bdi>',i)).join('')+
+  (s.raw?lyricButton('back',L('بازگشت','Back')):''),L('نسخهٔ درست رو انتخاب کن','Choose the correct version'))
+}
+async function findLyrics(){
+ const s=lyricState;
+ if(!$('#lyArtist'))return;
+ const query={...lyricIdentity(),artist:$('#lyArtist').value.trim(),title:$('#lyTitle').value.trim()};
+ if([query.artist,query.title].some(v=>!musicText(v)||v.length>140||/https?:|[\\/]|@/i.test(v))){
+  $('#lyCredit').textContent=L('نام آهنگ و خواننده رو وارد کن','Enter a title and an artist');return
+ }
+ if(Nava.network()==='offline'){$('#lyCredit').textContent=L('اتصال اینترنت رو بررسی کن','Check your connection');return}
+ s.options=[];
+ lyricPanel(lyricButton('back',L('انصراف','Cancel')),L('در حال بررسی نسخه‌ها…','Checking recordings…'));
+ const token=generation9;
+ try{
+  const result=await lyricSources(query,token);
+  if(generation9!==token||s!==lyricState||!$('#lyLines'))return;
+  s.options=rankLyrics(query,result.items);
+  const best=s.options[0],original=lyricIdentity();
+  if(best?.auto&&!s.raw&&!result.failed&&query.artist===original.artist&&query.title===original.title){
+   renderLyric(best.raw,best.source,0,true);return
+  }
+  if(best){lyricOptions();return}
+  if(!result.failed){
+   lyricSearchForm();$('#lyCredit').textContent=L('متن قابل‌اعتماد پیدا نشد. نام‌ها رو بررسی کن.','No reliable match. Check the names.');return
+  }
+ }catch{}
+ if(generation9===token&&s===lyricState&&$('#lyLines')){
+  lyricSearchForm();$('#lyCredit').textContent=L('دسترسی به منابع ممکن نشد','Could not reach lyrics providers')
+ }
+}
+function lyricAction(value){
+ const s=lyricState;if(!s||!$('#lyLines'))return;
+ const [action,index]=value.split(':');
+ if(action==='search')return lyricSearchForm();
+ if(action==='go')return findLyrics();
+ if(action==='options')return lyricOptions();
+ if(action==='select'){
+  const option=s.options[+index];if(option)renderLyric(option.raw,option.source,0,true)
+ }
+ if(action==='early'||action==='late'){
+  s.shift=Math.min(30000,Math.max(-30000,s.shift+(action==='early'?-250:250)));
+  rememberLyric();lyricTools();syncIndex=-2;
+  for(const node of document.querySelectorAll('#lyLines [aria-current]'))node.removeAttribute('aria-current');
+  syncClocks()
+ }
+ if(action==='edit'){
+  lyricPanel('<textarea dir="auto" id="lyEdit" maxlength="32000" aria-label="'+L('متن آهنگ','Lyrics')+'"></textarea><div class="row">'+
+   lyricButton('save',L('ذخیره','Save'))+lyricButton('back',L('انصراف','Cancel'))+'</div>',L('متن ساده یا زمان‌دار LRC رو وارد کن','Enter plain text or timed LRC'));
+  $('#lyEdit').value=s.raw
+ }
+ if(action==='save'&&$('#lyEdit')){
+  const raw=$('#lyEdit').value.trim();
+  if(!showWords9(raw,'',false,true)){$('#lyCredit').textContent=L('متن ناقص یا زمان‌بندی نامعتبره','Incomplete lyrics or invalid timing');return}
+  s.options=[];renderLyric(raw,L('متن من','My lyrics'),s.shift,true)
+ }
+ if(action==='reset')lyricPanel(lyricButton('forget',L('حذف از این گوشی','Delete from this phone'))+lyricButton('back',L('انصراف','Cancel')),L('متن ذخیره‌شده حذف بشه؟','Forget saved lyrics?'));
+ if(action==='forget'){s.raw='';rememberLyric();resolveWords9()}
+ if(action==='back')s.raw?renderLyric(s.raw,s.label,s.shift):lyricSearchForm()
+}
 function resolveWords9(){
- const raw=fileWords15();
- if(!raw||!showWords9(raw,L('داخل فایل','Embedded lyrics'),true)){closeAccess();return}
+ const key=JSON.stringify([now.key,lyricIdentity()]);
+ lyricState={key,raw:'',label:'',options:[],shift:0,saved:false};
+ const cached=!nova.privateMode&&get('lyrics633',[]).find(x=>x.key===key);
+ if(cached&&renderLyric(cached.raw,cached.label,cached.shift)){lyricState.saved=true;lyricTools();return}
+ const embedded=fileWords15();
+ if(embedded&&renderLyric(embedded,L('داخل فایل','Embedded lyrics')))return;
+ lyricSearchForm()
 }
 function customSource15(raw){
  if(!raw)return '';

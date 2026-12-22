@@ -1216,7 +1216,7 @@ document.body.append(accessDialog);
 let acceptAction=null,pendingWave=false;
 function closeAccess(){
  if($('#playerList16')){accessDialog.classList.remove('full15');pendingKeys=[]}
- if($('#lyLines')){stopWords9();syncRows=[];syncToken='';syncIndex=-2}
+ if($('#lyLines')){stopWords9();lyricState=null;syncRows=[];syncToken='';syncIndex=-2}
  if(accessDialog.hasAttribute('data-speaking'))return cancelVoice();
  acceptAction=null;accessDialog.close();accessDialog.replaceChildren();lockPage()
 }
@@ -1853,7 +1853,8 @@ document.addEventListener('click',e=>{
  }
  case 'sourceMenu8':filterPanel(true);break;
  case 'lyrics8':openLines();break;
- case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms);break;
+ case 'lyAction':lyricAction(v);break;
+ case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms+lyricState.shift);break;
  case 'details':startMusic(v,false);break;
  case 'quality':submit([tracks.get(dialog.dataset.key)],v);break;
  case 'category':libraryDirty=true;tracks.get(dialog.dataset.key).custom=$('#category').value.trim();persist();mode='';dialog.close();results();break;
@@ -2386,7 +2387,7 @@ function showPlayer(){if(guardMode)return;
  ${car?mini('bluetooth' ,'bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}</div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
  ${car?'<div class="roadArt" aria-hidden="true"><canvas id="roadEq"></canvas><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
- <div class="trackInfo"><div class="songHeading">${car?ab:""}${car||!fileWords15()?'':lyricsButton()}<h2 aria-live="polite" id="songtitle" dir="auto"></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
+ <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite" id="songtitle" dir="auto"></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small></section>`;
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
@@ -2462,7 +2463,7 @@ function paint(changed){
  const item=tracks.get(now.key);
  const artist=cleanLabel(now.tags?.artist)||cleanLabel(now.artist)||cleanLabel(item?.artist);
  const oldLyrics=$('#player .lyrics8');
- if(!car&&fileWords15()){if(!oldLyrics)$('#songtitle').insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
+ if(!car){if(!oldLyrics)$('#songtitle').insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
  $('#songtitle').textContent=playingName(now);
  $('#trackBy bdi').textContent=artist||L('اطلاعات آهنگ','Track details');
  $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):'';
@@ -3033,7 +3034,7 @@ function privacyPanel(){
  const items=en?[
  ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
  ['Clipboard','When suggestions are enabled, opening or returning to Sites checks the current clip locally. You can also tap Paste. A suggested address is not saved or sent by the suggestion. Scanning contacts the site and may save the address.'],
- ['Online services','Search uses enabled providers including Google. Lyrics are read from the audio file. Search terms, related spellings and your IP may reach music sites, saved sources, Bing, Openverse and Internet Archive. Artist and song queries also use Radio Javan, iTunes and MusicBrainz. Link identification sends the public URL to the corresponding provider. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
+ ['Online services','Search uses enabled providers including Google. Lyrics search sends the artist and title to LRCLIB and relevant music sites. Saved lyrics stay on this device. Search terms, related spellings and your IP may reach music sites, saved sources, Bing, Openverse and Internet Archive. Artist and song queries also use Radio Javan, iTunes and MusicBrainz. Link identification sends the public URL to the corresponding provider. Streaming and downloads contact the file host. No NavaChin account, advertising SDK or analytics service.'],
  ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. With microphone permission, the optional wave analyzes player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
  ['Home screen widgets','Playlist names and counts are cached locally for display. Widgets can show track names and covers on your home screen. With your consent, voice search uses web sources if the library has no match.'],
  ['Cafe Bazaar','Ratings and reviews are submitted in Bazaar. When you tap Share, Android offers to send the public app link to an app you choose.'],
@@ -3041,7 +3042,7 @@ function privacyPanel(){
  ]:[
  ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقهٔ جست‌وجو و آمار پخش رو می‌تونی جداگانه در تنظیمات پاک کنی. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
  ['کلیپ‌بورد','اگر پیشنهاد لینک روشن باشه، موقع ورود یا برگشت به منابع، محتوای فعلی کلیپ‌بورد روی گوشی بررسی می‌شه. پیشنهاد و جای‌گذاری، لینک رو ذخیره یا ارسال نمی‌کنن. با بررسی لینک، برنامه به سایت وصل می‌شه و ممکنه آدرس ذخیره بشه.'],
- ['ارتباط با اینترنت','جست‌وجو از منابع فعال از جمله گوگل استفاده می‌کنه. متن آهنگ فقط از فایل خونده می‌شه. برای جست‌وجوی آنلاین، عبارت تو و شکل‌های مشابهش به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive فرستاده می‌شه. این سایت‌ها آدرس IP تو رو می‌بینن. برای تکمیل اطلاعات، عبارت به رادیو جوان، آیتونز و موزیک‌برینز هم ارسال می‌شه. برای شناسایی لینک، آدرس عمومی آن به سرویس مربوطه فرستاده می‌شه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
+ ['ارتباط با اینترنت','جست‌وجو از منابع فعال از جمله گوگل استفاده می‌کنه. با جست‌وجوی متن، نام خواننده و آهنگ به LRCLIB و منابع موسیقی مرتبط فرستاده می‌شه. متن ذخیره‌شده روی گوشی می‌مونه. برای جست‌وجوی آنلاین، عبارت تو و شکل‌های مشابهش به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive فرستاده می‌شه. این سایت‌ها آدرس IP تو رو می‌بینن. برای تکمیل اطلاعات، عبارت به رادیو جوان، آیتونز و موزیک‌برینز هم ارسال می‌شه. برای شناسایی لینک، آدرس عمومی آن به سرویس مربوطه فرستاده می‌شه. پخش و دانلود هم به میزبان فایل وصل می‌شن. نواچین حساب کاربری، تبلیغات و سرویس آمارگیری نداره.'],
  ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. جلوه‌های صوتی با مجوز میکروفون، صدای پخش‌کننده رو روی گوشی تحلیل می‌کنن. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
  ['ویجت‌های صفحه اصلی','اسم و تعداد قطعه‌های هر پلی‌لیست برای ویجت روی گوشی ذخیره می‌شن. نام آهنگ و کاور ممکنه روی صفحه اصلی دیده بشن. اگه آهنگ پیدا نشه، ویجت صوتی با اجازهٔ تو از جست‌وجوی وب استفاده می‌کنه.'],
  ['کافه‌بازار','امتیاز و نظر رو در بازار ثبت می‌کنی. با زدن دکمهٔ اشتراک‌گذاری، لینک عمومی نواچین به برنامه‌ای که خودت انتخاب می‌کنی فرستاده می‌شه.'],
