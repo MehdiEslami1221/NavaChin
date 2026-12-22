@@ -213,22 +213,32 @@ function heardLabel(){
 function searchBar(){
  return '<div class="bar musicAsk">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+mini('search','arrow',L('جستجو','Search'),'','primary')+'</div>'
 }
+// Reuse the job objects updated in place by syncJobs during progress changes.
+let sourceJobs,sourceIndex;
 function searchSite(t,j){
+ if(!t?.key||String(t.key).startsWith('file:'))return '';
+ if(!j){
+  if(sourceJobs!==jobs){
+   sourceJobs=jobs;
+   sourceIndex=new Map(jobs.map(job=>[job.key,job]))
+  }
+  j=sourceIndex.get(t.key)
+ }
  const track=tracks.get(t.key)||t;
  const links=track.links||{};
  const q=j?.quality&&links[j.quality]?j.quality:best({links});
- for(const value of [j?.downloadHost&&"https://"+j.downloadHost,track.source,links[q]]){
+ for(const value of [j?.downloadHost&&"https://"+j.downloadHost,track.source,links[q],t.url]){
   if(!value)continue;
   try{
    const url=new URL(value);
    if(/^https?:$/.test(url.protocol)&&url.hostname)
-    return '<small class="searchSite"><bdi dir="ltr">'+esc(url.hostname.replace(/^www[.]/,''))+'</bdi></small>'
+    return '<small class="searchSite" data-url><bdi dir="ltr">'+esc(url.hostname.replace(/^www[.]/,''))+'</bdi></small>'
   }catch{}
  }
  return ''
 }
 function row13(t){
- return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+(tab===1?searchSite(t,jobs.find(j=>j.key===t.key)):'' )+'</span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
+ return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+searchSite(t)+'</span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
 }
 function resumeCandidate(){
  if(!resumePoint||nova.privateMode||now.title)return null;
@@ -1171,7 +1181,7 @@ function openList(i,focus=0){
  if(keys.length)windowRows(dialog.querySelector('.shelfList'),keys,82,(key,n)=>{
   const s=songs[n];
   return '<div class="row song" data-song16="'+esc(key)+'">'+btn('playList' ,'<b dir="auto">'+badge9(s)+esc(clean15(s?.title||key))+'</b><small>'+
-   (!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('دانلود نشده · آنلاین','Online · Not downloaded'))+'</small>','fill track',n)+
+   (!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('دانلود نشده · آنلاین','Online · Not downloaded'))+'</small>'+searchSite(s),'fill track',n)+
    (s?mini('playList','play',L('پخش','Play'),n):'')+
    mini('dropSong','close',L('حذف از پلی‌لیست','Remove from playlist'),n)+'</div>'
  },Math.min(focus,keys.length-1))
@@ -1214,7 +1224,7 @@ function results(){
  const q=best(t),j=queued.get(t.key);
  return `<div data-song16="${esc(t.key)}" data-job15="${j?.state||''}" class="row song ${selected.has(t.key)?'chosen':''}">
  ${`<button type="button" class="mini markTrack" role="checkbox" aria-checked="${selected.has(t.key)}" aria-label="${esc(L('انتخاب ','Select ')+t.title)}" data-a="toggle" data-v="${esc(t.key)}"><span class="deviceTick">${icon('check')}</span></button>`}
- <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t,!!search)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}${search?searchSite(t,j):''}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
+ <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t,!!search)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}${searchSite(t,j)}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
  ${mode==='★'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),t.key):addSong(t.key)}${j?.state==='done'?'':mini('listen','play',L('پخش آنلاین','Stream'),t.key,'ghost')}
  ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',j.state==='done'?L('پخش','Play'):L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
  }).join('')}</div>${pager(list.length)}`
@@ -1432,7 +1442,7 @@ function managerRow(j){
  const hint={pause:L('توقف','Pause'),resume:L('ادامه','Resume'),retry:L('تلاش مجدد','Retry'),play:L('پخش','Play')};
  const meta=[stateNames()[state],j.folder,+j.quality>0?num(j.quality)+' kbps':'',state==='failed'?jobError(j):''].filter(Boolean).join(' · ');
  return `<div data-song16="${esc(j.key)}" class="qItem ${state}${marked?' marked':''}"><button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" aria-pressed="${marked}">
- <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${badge9(j)}${esc(clean15(j.title))}</bdi><small>${esc(meta)}</small>
+ <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${badge9(j)}${esc(clean15(j.title))}</bdi><small>${esc(meta)}</small>${searchSite(j,j)}
  <span class="qMeta" dir="ltr">${esc(managerProgress(j))}</span></span></button>
  ${mini(action,action==='pause'?'pause':action==='retry'?'down':'play',hint[action],j.id,'accent')}
  ${state==='running'||state==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress>`:''}</div>`
@@ -1535,7 +1545,7 @@ function downloads(){
  const s=j.state,pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
  const err=jobError(j);
  return `<div data-song16="${esc(j.key)}" class="card transfer ${s}"><div class="row"><div class="fill" ${s==='done'?'role="button" tabindex="0" data-a="play" data-v="'+esc(j.id)+'"':''}><b dir="auto">${badge9(j)}${esc(clean15(j.title))}</b>
- <small>${labels[s]} ${esc(err)} · ${esc(j.folder)}</small></div>
+ <small>${labels[s]} ${esc(err)} · ${esc(j.folder)}</small>${searchSite(j,j)}</div>
  ${s==='done'?addSong(j.key):''}${s==='waiting'?mini('first','up',L('اول صف','Move up'),j.id):''}
  ${s==='done'?mini('play','play',L('پخش','Play'),j.id,'accent')+mini('cancel','close',L('حذف سابقه','Remove record'),j.id):mini(s==='failed'?'retry':s==='paused'?'resume':'pause',s==='failed'||s==='paused'?'play':'pause',L('ادامه یا مکث','Resume or pause'),j.id)+mini('cancel','close',L('لغو','Cancel'),j.id)}</div>
  ${s==='running'||s==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress><small dir="ltr">${[bytes(j.bytes),bytes(j.size)].filter(Boolean).join(' / ')} · ${num(pct)}% ${j.speed?(' · '+bytes(j.speed)+'/s · '+num(Math.max(0,(j.size-j.bytes)/j.speed))+'s'):''}</small>`:''}</div>`
@@ -2114,7 +2124,7 @@ function showShelf(){
  $('#shelfRows').innerHTML=shelf.length?'<div class="row shelfPlay">'+btn('playShelf',icon('play')+L('پخش همه','Play all'),'primary fill','0')+
  mini('mixShelf','shuffle',L('پخش تصادفی','Shuffle'),'','accent')+mini('listShelf','plus',L('افزودن نتایج به پلی‌لیست','Add results to playlist'))+'</div>'+
  (shelfMode==='fav'?multiButton('favorites'):shelfMode==='hits'?multiButton('stats'):shelf.some(t=>String(t.id).startsWith('file:'))?multiButton('files'):'')+'<div class="shelfList"></div>':empty('note',L('اینجا هنوز آهنگی نیست','No tracks here yet'),L('از گوشی فایل اضافه کن یا یه آهنگ جستجو کن.','Add files or search for music.'))
- if(shelf.length)windowRows($("#shelfRows .shelfList"),shelf,88,(s,i)=>`<div class="row song" data-song16="${esc(s.key)}"><button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${badge9(s)}${esc(clean15(s.title))}</b><small>${s.artist&&!s.title.includes(s.artist)?esc(s.artist)+' · ':''}${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small></button>${addSong(s.key)}${mini('playShelf','play',L('پخش','Play'),i,'accent')}${shelfMode==='fav'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),s.key):shelfMode==='hits'?mini('dropStat','close',L('حذف آمار پخش','Remove play count'),s.key):String(s.id).startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`)
+ if(shelf.length)windowRows($("#shelfRows .shelfList"),shelf,88,(s,i)=>`<div class="row song" data-song16="${esc(s.key)}"><button data-a="playShelf" data-v="${i}" class="fill track"><b dir="auto">${badge9(s)}${esc(clean15(s.title))}</b><small>${s.artist&&!s.title.includes(s.artist)?esc(s.artist)+' · ':''}${s.id?L('آفلاین','Offline'):L('آنلاین','Online')}${scores[s.key]?' · '+num(scores[s.key])+L(' بار پخش',' plays'):''}</small>${searchSite(s)}</button>${addSong(s.key)}${mini('playShelf','play',L('پخش','Play'),i,'accent')}${shelfMode==='fav'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),s.key):shelfMode==='hits'?mini('dropStat','close',L('حذف آمار پخش','Remove play count'),s.key):String(s.id).startsWith('file:')?mini('removeFile','close',L('حذف از فهرست','Remove from list'),s.id):''}</div>`)
 }
 function imported(count){
  shelfMode='offline';musicShelf();
@@ -2248,7 +2258,7 @@ function playerExtras(){
  dialog.classList.add('full15');$('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
  windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>{
   const current=i===now.index;
-  const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+badge9(info9[i])+esc(clean15(t))+'</bdi></span>';
+  const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+badge9(info9[i])+esc(clean15(t))+'</bdi>'+searchSite(info9[i])+'</span>';
   return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'">'+icon('wave')+'</span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
  },now.index)
 }
@@ -2827,7 +2837,9 @@ function bulkEdit(kind){
   apply=set=>{const removed=new Set([...set].map(i=>snapshot[i]));if(commitLists(lists.filter(x=>!removed.has(x))))listMenu()}
  }else if(kind==='queue'){
   heading=L('صف پخش','Play queue');
-  const snapshot=Nava.queueView();rows=items(JSON.parse(snapshot),x=>x).filter(x=>x.id!==now.index);
+  const snapshot=Nava.queueView(),queueTracks=JSON.parse(Nava.queueInfo?.()||'[]');
+  rows=items(JSON.parse(snapshot),x=>x).filter(x=>x.id!==now.index);
+  for(const row of rows)row.key=queueTracks[row.id]?.key
   apply=set=>{if(Nava.queueView()!==snapshot)return toast(L('صف تغییر کرده، دوباره انتخاب کن','Queue changed. Select again.'));
    Nava.music('dropQueue',JSON.stringify([...set]));showPlayer()}
  }else{
@@ -2849,7 +2861,7 @@ function bulkEdit(kind){
   pane.querySelector('small').textContent=num(chosen.size)+L(' از ',' of ')+num(rows.length);
   remove.disabled=!chosen.size
  }
- windowRows(list,rows,56,(row,i)=>'<label class="bulkRow" data-song16="'+esc(row.key||'')+'"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><span class="choiceLabel"><bdi>'+esc(row.label)+'</bdi></span></label>');
+ windowRows(list,rows,56,(row,i)=>'<label class="bulkRow" data-song16="'+esc(row.key||'')+'"><input type="checkbox" class="markBox" data-index="'+i+'" '+(chosen.has(row.id)?'checked':'')+'><span class="choiceLabel"><bdi>'+esc(row.label)+'</bdi>'+searchSite(row)+'</span></label>');
  paint();
  list.onchange=e=>{const id=rows[+e.target.dataset.index].id;if(e.target.checked)chosen.add(id);else chosen.delete(id);paint()};
  all.onchange=()=>{chosen.clear();if(all.checked)rows.forEach(r=>chosen.add(r.id));for(const c of list.querySelectorAll('input'))c.checked=all.checked;paint()};

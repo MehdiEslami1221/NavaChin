@@ -1374,4 +1374,16 @@ button.mini.saved17 svg{width:23px;height:23px}
 .playerBody #songtitle{display:block;max-width:100%;min-height:40px;height:auto;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
 .playerBody #listPlus{flex:none}
 .flag9.textFlag:not([hidden]){font:500 10px/1.35 Arial,sans-serif;letter-spacing:.1px;padding:1px 4px;border-radius:5px;color:var(--purple);background:color-mix(in srgb,currentColor 9%,transparent)}
-#results .searchSite,.pick9 .searchSite{font:11px/1.45 Arial,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Player controls retain their original hit areas. */
+#player :is(#listPlus button,#trackBy) svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
+.queueEntry .qLine>span{padding:8px 13px}
+.savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
+.house13 .picks9>.pick9:last-child{border-bottom:0}
+body .musicRow17 .searchSite,#results .searchSite,.pick9 .searchSite{
+ display:block;min-width:0;max-width:100%;margin:1px 0 0;color:var(--purple);
+ font:normal 11px/15px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+body .musicRow17 .searchSite>bdi{display:inline;font:inherit;color:inherit}
+body .musicRow17 :is(.qTitle,.choiceLabel):has(.searchSite)>bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.windowRow>.song:has(.searchSite){padding-block:3px}
+#shelfRows .windowRow .track:has(.searchSite) b{line-height:1.45}

@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - name: Prepare signed 6.0.2 build 633 for the upgrade check
-        if: github.event.before == '7e73fe23685087a4df3589357ead2900a06bc2ee'
+      - name: Prepare signed 6.0.2 build 634 for the upgrade check
+        if: github.event.before == '4f8279fc427ff2773a11b1ebc26a3e90f59053ab'
         run: |
           git show HEAD^:NavaChin.apk > previous.apk
-          echo '9bac6a13f89fe549c33a6ef3d0e0869e22182e169b12d7e12cfd350b7ee5dec4  previous.apk' | sha256sum -c -
+          echo 'beafe75eb3ee124697a98b8bf2d4a11cce4f38883ec7b2be96c3066c2569a51c  previous.apk' | sha256sum -c -
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,7 +56,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7e73fe23685087a4df3589357ead2900a06bc2ee'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '4f8279fc427ff2773a11b1ebc26a3e90f59053ab'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -67,20 +67,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo 'beafe75eb3ee124697a98b8bf2d4a11cce4f38883ec7b2be96c3066c2569a51c  NavaChin.apk' | sha256sum -c -
-          echo '8b2d37bca8f532ad1bdc34d0959dd0cdb4e3f0ce11845a3bcb65e12eb4b174c6  NavaChin.zip' | sha256sum -c -
+          echo '9c9d7ebf3034e2a18482cffbacaa33d3745a63d0ff1b2f2c4ac98e2b15bc9328  NavaChin.apk' | sha256sum -c -
+          echo 'bf60d8b4d10f69873575d250dcfc78eb12fcc810bfab505b5938e101a3bc1fc2  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
           grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='ir.mehdieslami.navachin' versionCode='634' versionName='6.0.2'" "$RUNNER_TEMP/badging.txt"
-          unzip -p NavaChin.zip NavaChin-6.0.2-build634.apk | cmp - NavaChin.apk
-          if ! gh release view v6.0.2-build634 >/dev/null 2>&1; then
-            gh release create v6.0.2-build634 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.2 (build 634)" --latest --notes-file docs/releases/v6.0.2-build634.md
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='635' versionName='6.0.2'" "$RUNNER_TEMP/badging.txt"
+          unzip -p NavaChin.zip NavaChin-6.0.2-build635.apk | cmp - NavaChin.apk
+          if ! gh release view v6.0.2-build635 >/dev/null 2>&1; then
+            gh release create v6.0.2-build635 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.2 (build 635)" --latest --notes-file docs/releases/v6.0.2-build635.md
           fi
-          gh release view v6.0.2-build634 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
-          gh release download v6.0.2-build634 --dir "$RUNNER_TEMP/release634"
-          cd "$RUNNER_TEMP/release634"
+          gh release view v6.0.2-build635 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.0.2-build635 --dir "$RUNNER_TEMP/release635"
+          cd "$RUNNER_TEMP/release635"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
           sha256sum -c SHA256SUMS
