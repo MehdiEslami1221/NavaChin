@@ -124,7 +124,6 @@ jobs:
           adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" > /tmp/instrument &
           proc=$!
           sleep 13
-          adb exec-out screencap -p > android/launch.png || true
           while kill -0 "$proc" 2>/dev/null; do
             sleep 3
             for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do
