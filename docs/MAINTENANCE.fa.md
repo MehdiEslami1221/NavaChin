@@ -394,7 +394,7 @@ d4a82144b805c9ca9f009c89c5d70e5b4d07ba4aa9e03dabac5a97d78dca1896  NavaChin.zip
 
 ### ۶.۰.۵ · v6.0.5-build638
 
-[ساخت از سورس](https://github.com/MehdiEslami1221/NavaChin/actions/runs/51848855591) و هفت آزمون Node موفق بودند. تراز، امضای v2، برابری ورودی‌های APK و تطبیق ZIP محلی بررسی شدند. نتیجهٔ آزمون نصب ۶۳۸ روی ۶۳۷ در کار device اجرای Android روی تگ انتشار ثبت می‌شود. [جزئیات توسعه](OFFLINE-605.fa.md)
+[ساخت از سورس](https://github.com/MehdiEslami1221/NavaChin/actions/runs/51848855591) و هفت آزمون Node موفق بودند. تراز، امضای v2، برابری ورودی‌های APK و تطبیق ZIP محلی بررسی شدند. [انتشار رسمی و بازخوانی فایل‌های دانلودی](https://github.com/MehdiEslami1221/NavaChin/actions/runs/51849223612/job/160298249989) موفق بود. هر دو هش تأیید شدند. [گزارش ارتقای اندروید ۱۴](https://github.com/MehdiEslami1221/NavaChin/actions/runs/51849223612/job/160297871325) نصب ۶۳۷، ارتقا با adb install -r به ۶۳۸، اجرای سرد و تأیید درخت رابط خانه را نشان می‌دهد. پس از ارسال ACTION_SEND ارتباط adb با شبیه‌ساز قطع و زمان اجرای کار تمام شد. نتیجهٔ اشتراک‌گذاری و آزمون صوتی این بسته تأیید نشده است. هنگام پیگیری، ابتدا وضعیت شبیه‌ساز و مسیر ACTION_SEND را جداگانه بررسی کن. این گزارش به تنهایی علت قطع ارتباط را مشخص نمی‌کند. [جزئیات توسعه](OFFLINE-605.fa.md)
 
 ```text
 c5bf0b66acd6cf0bd895c6e4fee891a32a11328122bf7677fca23c6caf36c779  NavaChin.apk
