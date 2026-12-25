@@ -18,6 +18,7 @@ const SettingsArchive=(()=>{
   favorites:['علاقه‌مندی‌ها','Favorites'],
   marks:['نشان‌های زمانی','Bookmarks'],
   library:['فهرست و لینک آهنگ‌های آنلاین','Online track index & links'],
+  offline:['تنظیمات و فعالیت‌های موسیقی گوشی','Device music preferences and activity'],
   history:['جست‌وجوهای اخیر','Recent searches']
  };
  function snapshot(){
@@ -34,6 +35,12 @@ const SettingsArchive=(()=>{
    language:{en,voiceLang},access:{calm:nova.calm,contrast:nova.contrast},
    privacy:{privateMode:nova.privateMode,suggestSite:get('suggestSite',false),widgetVoiceConsent:get('widgetVoiceConsent',false)},
    playlists:lists,favorites:[...fav],marks:readNova('cues',{}),history:historyList,
+   get offline(){
+    const prefs=JSON.parse(get('offlineFolders',[])[0]||'{}');
+    const plays=JSON.parse(Nava.stats?.()||'{}'),recent=JSON.parse(Nava.deviceRecent?.()||'{}');
+    const songs=JSON.parse(Nava.local?.()||'[]').filter(s=>s.filename&&s.key?.startsWith('file:')).map(s=>[s.key,norm(s.filename)+'|'+s.size+'|'+s.duration,plays[s.key]||0,recent[s.key]||0]);
+    return {prefs,songs}
+   },
    get library(){return [...tracks.values()].map(t=>({key:t.key,title:t.title,artist:t.artist||'',album:t.album||'',cat:t.cat,
     date:stamp4(t.date),release4:stamp4(t.release4),year:t.year||0,custom:t.custom||'',source:cleanURL(t.source||'').split('?')[0],links:Object.fromEntries(Object.entries(t.links).filter(([,v])=>cleanURL(v))
      .map(([k,v])=>[k,cleanURL(v).split('?')[0]]))})).filter(t=>Object.keys(t.links).length)}
@@ -165,6 +172,22 @@ const SettingsArchive=(()=>{
      for(const [k,n] of marks){str(k,4096);range(n,0,2147483647)}
      out['nova6.cues']={...readNova('cues',{}),...v};break
     }
+    case 'offline':{
+     const p=obj(v.prefs),c={};
+     for(const k of ['sub','records','voice','reverse'])if(p[k]!==undefined)c[k]=bool(p[k]);
+     for(const k of ['hidden','pinned'])if(p[k]!==undefined)c[k]=strings(p[k],3000);
+     if(p.columns!==undefined)c.columns=one(p.columns,[2,3]);
+     if(p.view!==undefined)c.view=one(p.view,['folders','songs']);
+     if(p.group!==undefined)c.group=one(p.group,['folder','artist','album']);
+     if(p.sort!==undefined)c.sort=one(p.sort,['artist','title','album','added','modified','size','duration','plays','recent']);
+     if(p.seconds!==undefined)c.seconds=one(p.seconds,[0,15,30,60,120]);
+     if(p.kb!==undefined)c.kb=one(p.kb,[0,100,500,1024,2048]);
+     out.offlineFolders=[JSON.stringify(c)];
+     out.offlineRestore=array(v.songs,50000).map(row=>{
+      const [k,id,count,last]=array(row,4);check(str(k).startsWith('file:'));
+      return JSON.stringify([k,str(id),range(count,0,2147483647),range(last,0,1e14)])
+     });break
+    }
     case 'history':out.history=[...new Set([...strings(v,12),...historyList])].slice(0,12);break;
     case 'library':{
      const all=new Map(tracks);
@@ -230,7 +253,7 @@ const SettingsArchive=(()=>{
  function choose(parts,restoring,token){
   const keys=Object.keys(labels).filter(k=>Object.prototype.hasOwnProperty.call(parts,k));
   check(keys.length);
-  const selected=new Set(keys.filter(k=>restoring||!['library','history','privacy','playlists','favorites','marks'].includes(k)&&!(k==='wall'&&parts.wall==='personal')));
+  const selected=new Set(keys.filter(k=>restoring||!['offline','library','history','privacy','playlists','favorites','marks'].includes(k)&&!(k==='wall'&&parts.wall==='personal')));
   const note=restoring?L('فقط فایل مطمئن را تأیید کن. تنظیمات انتخابی جایگزین و لیست‌ها و لینک‌ها ادغام می‌شوند. سایت‌های انتخابی ممکن است جست‌وجوها را دریافت کنند.','Use trusted files only. Selected settings replace current values. Lists and links merge. Selected sources may receive searches.'):
    L('تنظیمات ذخیره‌شده در فایل JSON بدون رمز ذخیره می‌شوند. اولویت سایت‌ها و سبک‌ها همراه «سایت‌های من» ذخیره می‌شود. فایل آهنگ‌ها و مجوزها منتقل نمی‌شوند.','Saved settings go into an unencrypted JSON file. Learned priorities for each genre are included with My sites. Audio files and permissions are excluded.');
   let confirmed=false;
@@ -277,7 +300,7 @@ function backupResult(raw){
 // SQLite in the local WebView. Keep frequent profile commits independent of
 // the larger music index. Both images share one atomic IndexedDB transaction.
 const Store5=(()=>{
- const userKeys=['sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
+ const userKeys=['offlineFolders','offlineRestore','sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
  const keys=[...userKeys,'tracks'];
  let db=null,io=null,engine=null;
  const profileSchema=`

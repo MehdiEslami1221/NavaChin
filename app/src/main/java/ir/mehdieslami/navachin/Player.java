@@ -244,6 +244,7 @@ public final class Player extends Service {
                 String key=song().optString("key");
                 if(!getSharedPreferences("limits6",0).getBoolean("private",false)){
                     prefs.edit().putInt(key,prefs.getInt(key,0)+1).apply();
+                    if(key.startsWith("file:"))getSharedPreferences("deviceRecent",0).edit().putLong(key,System.currentTimeMillis()).apply();
                 }
                 counted=true;
             }
@@ -465,7 +466,16 @@ public final class Player extends Service {
                     JSONObject extra=new JSONObject(payload6);
                     if(!extra.has("id")&&!extra.optString("url").startsWith("https://"))break;
                     JSONArray names6=new JSONArray(queueView);
-                    songs.put(extra);names6.put(extra.optString("title"));queueView=names6.toString();queueInfo();
+                    boolean next=extra.optBoolean("insertNext");extra.remove("insertNext");
+                    if(next){
+                        unstage();
+                        for(int n=songs.length();n>index+1;n--){
+                            songs.put(n,songs.get(n-1));names6.put(n,names6.get(n-1));
+                        }
+                        songs.put(index+1,extra);names6.put(index+1,extra.optString("title"));
+                        order.shuffle=false;order.resetRound();order.mode=PlayOrder.OFF;
+                    }else{songs.put(extra);names6.put(extra.optString("title"));}
+                    queueView=names6.toString();queueInfo();
                     update(false);break;
                 }
                 case "dropQueue":{

@@ -1,0 +1,50 @@
+name: Test device library
+on:
+  push:
+    branches: ['preview/offline-library-1']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble separate offline preview
+        run: |
+          set -euo pipefail
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          test -s app/src/main/assets/IRANSansX-Regular.ttf
+          sed -i '/namespace /a\    buildTypes { debug { applicationIdSuffix ".offlinepreview1"; versionNameSuffix "-offline1" } }' app/build.gradle
+          sed -i 's/android:label="NavaChin"/android:label="NavaChin Offline 1"/' app/src/main/AndroidManifest.xml
+          gradle :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk NavaChin-OfflinePreview1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin-OfflinePreview1.apk
+      - name: Test assets
+        if: always()
+        run: |
+          set -euo pipefail
+          for test in lock8 storage5 storage5_boot freshness song_retrieval genre_search; do node scripts/"$test"_test.js; done
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip -q install playwright
+          CHROME="$(which google-chrome)" python scripts/offline_ui_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OfflinePreview
+          path: |
+            NavaChin-OfflinePreview1.apk
+            ui-*.png
