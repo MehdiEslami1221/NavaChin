@@ -126,6 +126,9 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
+                    if(name.matches("wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp"))try{
+                        return new WebResourceResponse("image/webp",null,getAssets().open(name));
+                    }catch(IOException ignored){}
                     if(name.matches("wall[0-5][.]jpg"))try{
                         return new WebResourceResponse("image/jpeg",null,getAssets().open(name));
                     }catch(IOException ignored){}
@@ -134,6 +137,12 @@ public class MainActivity extends Activity {
                         image.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
                         return image;
                     }catch(IOException ignored){}
+                    if(name.startsWith("phone-art/")){
+                        String key=r.getUrl().getLastPathSegment();
+                        WebResourceResponse art=PhoneIndex.thumbnail(MainActivity.this,scanned.get(key));
+                        if(art!=null)return art;
+                        return new WebResourceResponse("image/jpeg",null,404,"No cover",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+                    }
                     if(name.startsWith("cover/")){
                         Artwork art=Player.cover;
                         if(resultCover!=null&&name.equals("cover/"+resultCover.token))art=resultCover;
@@ -215,29 +224,111 @@ public class MainActivity extends Activity {
     }
     private final java.util.concurrent.atomic.AtomicInteger scanId=new java.util.concurrent.atomic.AtomicInteger();
     private volatile java.util.Map<String,JSONObject> scanned=java.util.Collections.emptyMap();
-    private void scanMusic(int seq){
-        java.util.Map<String,JSONObject> items=new java.util.LinkedHashMap<>();
-        Uri base=android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-        String[] columns={"_id","title","artist","album","duration","_size","_display_name","relative_path","date_added","mime_type"};
-        try(Cursor c=getContentResolver().query(base,columns,"is_music != 0",null,"title COLLATE NOCASE")){
-            if(c==null)throw new IOException();
+    private void scanMusic(int seq,boolean force){
+        try{
+            if(checkSelfPermission(audioPermission())!=0)throw new SecurityException();
+            java.util.Map<String,JSONObject> items=PhoneIndex.read(this,force,scanId,seq);
+            if(seq!=scanId.get())return;
+            scanned=items;
             JSONArray page=new JSONArray();
-            while(c.moveToNext()){
-                if(seq!=scanId.get()||Thread.currentThread().isInterrupted())return;
-                Uri uri=ContentUris.withAppendedId(base,c.getLong(0));
-                String key="file:"+java.util.UUID.nameUUIDFromBytes(uri.toString().getBytes("UTF-8"));
-                JSONObject item=new JSONObject().put("key",key).put("title",c.isNull(1)?c.getString(6):c.getString(1))
-                    .put("filename",c.getString(6)).put("folder",c.getString(7)).put("added",c.getLong(8)).put("mime",c.getString(9))
-                    .put("duration",c.getLong(4)).put("size",c.getLong(5));
-                for(int i=2;i<=3;i++)if(!c.isNull(i)&&!"<unknown>".equals(c.getString(i)))item.put(columns[i],c.getString(i));
-                items.put(key,new JSONObject(item.toString()).put("uri",uri.toString()));
+            for(JSONObject full:items.values()){
+                if(seq!=scanId.get())return;
+                JSONObject item=new JSONObject(full.toString());item.remove("uri");
                 page.put(item);
                 if(page.length()==200){sendPage(seq,page,false);page=new JSONArray();}
             }
-            if(seq!=scanId.get())return;
-            scanned=items;
             sendPage(seq,page,true);
-        }catch(Exception e){if(seq==scanId.get())runOnUiThread(()->{if(seq==scanId.get())callback("phonePage","error");});}
+        }catch(Exception e){runOnUiThread(()->{if(seq==scanId.get())callback("phonePage","error");});}
+    }
+    private static final int PHONE_EDIT=705,PHONE_TRASH=706,PHONE_LRC=707,PHONE_RING=708;
+    private JSONObject pendingDevice;
+    private String pendingName;
+    private void fileMessage(String status){callback("deviceResult",status);}
+    private void completeDeviceEdit(JSONObject song,String name,boolean granted){
+        Uri uri=Uri.parse(song.optString("uri"));
+        pool.execute(()->{
+            try{
+                if(name==null){
+                    if(!granted||Build.VERSION.SDK_INT<30){
+                        if(getContentResolver().delete(uri,null,null)!=1)throw new IOException();
+                    }
+                    getSharedPreferences(FILES,0).edit().remove(song.getString("key")).apply();
+                    getSharedPreferences("long2",0).edit().remove(song.getString("key")).apply();
+                }else{
+                    ContentValues values=new ContentValues();
+                    values.put("_display_name",name);
+                    if(getContentResolver().update(uri,values,null,null)!=1)throw new IOException();
+                }
+                runOnUiThread(()->fileMessage("rescan"));
+            }catch(RecoverableSecurityException ex){
+                runOnUiThread(()->{
+                    if(granted){fileMessage("error");return;}
+                    requestDeviceEdit(song,name,ex.getUserAction().getActionIntent());
+                });
+            }catch(Exception e){runOnUiThread(()->fileMessage("error"));}
+        });
+    }
+    private void requestDeviceEdit(JSONObject song,String name,PendingIntent prompt){
+        pendingDevice=song;pendingName=name;
+        try{startIntentSenderForResult(prompt.getIntentSender(),name==null?PHONE_TRASH:PHONE_EDIT,null,0,0,0);}
+        catch(Exception e){pendingDevice=null;fileMessage("error");}
+    }
+    private void changeRingtone(JSONObject song){
+        if(!android.provider.Settings.System.canWrite(this)){
+            pendingDevice=song;
+            startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())),PHONE_RING);
+            return;
+        }
+        Uri uri=Uri.parse(song.optString("uri"));
+        android.media.RingtoneManager.setActualDefaultRingtoneUri(this,android.media.RingtoneManager.TYPE_RINGTONE,uri);
+        fileMessage(uri.equals(android.media.RingtoneManager.getActualDefaultRingtoneUri(this,android.media.RingtoneManager.TYPE_RINGTONE))?"ok":"error");
+    }
+    private void deviceOperation(JSONObject song,String op,String value){
+        if(song==null||pendingDevice!=null||checkSelfPermission(audioPermission())!=0)return;
+        Uri uri=Uri.parse(song.optString("uri"));
+        String filename=song.optString("filename");
+        try{
+            if(op.equals("share")){
+                startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("audio/*")
+                    .putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),filename));
+                return;
+            }
+            if(op.equals("lyrics")){
+                pendingDevice=song;
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),PHONE_LRC);
+                return;
+            }
+            if(!op.matches("rename|delete|ring"))return;
+            if(op.equals("ring")){changeRingtone(song);return;}
+            boolean rename=op.equals("rename");
+            int dot=filename.lastIndexOf('.');
+            if(rename&&(value==null||value.trim().isEmpty()||value.startsWith(".")||value.contains("/")||value.contains("\\")||value.length()>160)){fileMessage("error");return;}
+            String name=rename?value.trim()+(dot>0?filename.substring(dot):""):null;
+            if(rename)for(JSONObject item:scanned.values()){
+                if(item.optString("volume").equals(song.optString("volume"))&&item.optString("folder").equals(song.optString("folder"))
+                   &&name.equalsIgnoreCase(item.optString("filename"))){fileMessage("error");return;}
+            }
+            if(Build.VERSION.SDK_INT>=30){
+                java.util.List<Uri> files=java.util.Collections.singletonList(uri);
+                requestDeviceEdit(song,name,rename?android.provider.MediaStore.createWriteRequest(getContentResolver(),files):
+                    android.provider.MediaStore.createDeleteRequest(getContentResolver(),files));
+            }else completeDeviceEdit(song,name,false);
+        }catch(Exception ex){pendingDevice=null;fileMessage("error");}
+    }
+    private void readDeviceLyrics(JSONObject song,Uri uri){
+        pool.execute(()->{
+            try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                byte[] buf=new byte[4096];
+                for(int n;(n=in.read(buf))!=-1;){
+                    if(out.size()+n>100000)throw new IOException();
+                    out.write(buf,0,n);
+                }
+                String raw=out.toString("UTF-8");
+                if(raw.indexOf(0)>=0||raw.trim().isEmpty())throw new IOException();
+                String payload=new JSONObject().put("key",song.getString("key")).put("raw",raw).toString();
+                runOnUiThread(()->callback("phoneLyrics",payload));
+            }catch(Exception e){runOnUiThread(()->fileMessage("error"));}
+        });
     }
     private void sendPage(int seq,JSONArray page,boolean last){
         String data="["+last+","+page.toString()+"]";
@@ -365,6 +456,18 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code>=PHONE_EDIT&&code<=PHONE_RING){
+            JSONObject item=pendingDevice;pendingDevice=null;
+            if(item==null)return;
+            if(code==PHONE_RING){
+                try{if(android.provider.Settings.System.canWrite(this))changeRingtone(item);else fileMessage("error");}
+                catch(Exception e){fileMessage("error");}
+            }else if(status==RESULT_OK){
+                if(code==PHONE_LRC){if(data!=null)readDeviceLyrics(item,data.getData());}
+                else completeDeviceEdit(item,pendingName,true);
+            }
+            return;
+        }
         if(code==WALL){
             if(status==RESULT_OK&&data!=null)importWall(data.getData());
             return;
@@ -737,7 +840,61 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void scanPhone(){
             int seq=scanId.incrementAndGet();
-            pool.execute(()->scanMusic(seq));
+            pool.execute(()->scanMusic(seq,false));
+        }
+        @JavascriptInterface public void refreshPhone(){
+            int seq=scanId.incrementAndGet();
+            pool.execute(()->scanMusic(seq,true));
+        }
+        @JavascriptInterface public void deviceFile(String key,String op,boolean english){
+            JSONObject item=scanned.get(key);
+            runOnUiThread(()->deviceOperation(item,op,null));
+        }
+        @JavascriptInterface public void renameDevice(String key,String stem){
+            JSONObject item=scanned.get(key);
+            runOnUiThread(()->deviceOperation(item,"rename",stem));
+        }
+        @JavascriptInterface public void selectionTick(){
+            runOnUiThread(()->web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));
+        }
+        @JavascriptInterface public void longOptions(boolean enabled,int min,boolean auto){
+            if(min!=5&&min!=10&&min!=15&&min!=30)return;
+            getSharedPreferences("limits6",0).edit().putBoolean("keepLong2",enabled).putInt("minLong2",min).putBoolean("autoLong2",auto).apply();
+        }
+        @JavascriptInterface public String longPoint(String k){
+            return getSharedPreferences("long2",0).getString(k,"[0,0]");
+        }
+        @JavascriptInterface public String longPoints(){
+            return new JSONObject(getSharedPreferences("long2",0).getAll()).toString();
+        }
+        @JavascriptInterface public void clearLong(String k){
+            SharedPreferences.Editor e=getSharedPreferences("long2",0).edit();
+            if(k.isEmpty()){e.clear();getSharedPreferences("continue600",0).edit().clear().apply();}else e.remove(k);
+            e.apply();
+        }
+        @JavascriptInterface public void remapDevice(String raw){
+            if(checkSelfPermission(audioPermission())!=0||raw.length()>60000)return;
+            try{
+                JSONArray rows=new JSONArray(raw);
+                SharedPreferences plays=getSharedPreferences("plays",0),recent=getSharedPreferences("deviceRecent",0);
+                SharedPreferences.Editor counts=plays.edit(),dates=recent.edit(),files=getSharedPreferences(FILES,0).edit();
+                for(int i=0;i<rows.length()&&i<100;i++){
+                    JSONArray r=rows.getJSONArray(i);
+                    String key=r.getString(0);
+                    JSONObject item=scanned.get(key);
+                    if(item==null)continue;
+                    files.putString(key,item.toString());
+                    JSONArray point=r.optJSONArray(3);
+                    if(point!=null&&point.optInt(0)>0&&point.optInt(1)==item.optInt("duration")&&point.optInt(0)<point.optInt(1))
+                        getSharedPreferences("long2",0).edit().putString(key,point.toString()).apply();
+                    counts.putInt(key,Math.max(plays.getInt(key,0),r.getInt(1)));
+                    dates.putLong(key,Math.max(recent.getLong(key,0),r.getLong(2)));
+                }
+                files.apply();counts.apply();dates.apply();
+            }catch(Exception ignored){}
+        }
+        @JavascriptInterface public String deviceRecent(){
+            return new JSONObject(getSharedPreferences("deviceRecent",0).getAll()).toString();
         }
         @JavascriptInterface public void endScan(){
             scanId.incrementAndGet();
@@ -804,7 +961,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String stats(){return new JSONObject(getSharedPreferences("plays",MODE_PRIVATE).getAll()).toString();}
         @JavascriptInterface public void dropStat(String key){getSharedPreferences("plays",MODE_PRIVATE).edit().remove(key).apply();}
-        @JavascriptInterface public void clearStats(){getSharedPreferences("journal6",0).edit().clear().apply();getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
+        @JavascriptInterface public void clearStats(){getSharedPreferences("deviceRecent",0).edit().clear().apply();getSharedPreferences("journal6",0).edit().clear().apply();getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
         @JavascriptInterface public void homeReady(){

@@ -4,6 +4,10 @@
 
 برای مهدی اسلامی (mage.code)، توسعه‌دهندهٔ بعدی و دستیارهای کدنویسی
 
+## شروع از ۶.۰.۵ · ساخت ۶۳۸
+
+ابتدا [نقشهٔ کد، قراردادهای داده و آزمون‌های ۶.۰.۵](OFFLINE-605.fa.md) و [وضعیت تحویل](#وضعیت-تحویل-پروژه) را ببین. بخش‌های پیش‌نمایش زیر سوابق تاریخی هستند. نصب مستقل Offline 2 و شاخهٔ آزمایشی را مبنای نسخهٔ رسمی بعدی نگیر.
+
 ## پیش‌نمایش چهارم پلیر برای ساخت ۶۳۵
 
 این پچ از روی فایل‌های تأییدشدهٔ کامیت `37d2cc4f4244efc31e7b5e26ec199373dfeae796` ساخته شده و تغییرات پیش‌نمایش‌های قبلی Work را در بر می‌گیرد. تاریخچهٔ کامل در محیط موجود نبود. برای ساخت مستقل، در کپی موقت فقط applicationId را به `ir.mehdieslami.navachin.preview4` و برچسب را به NavaChin Preview 4 تغییر بده. namespace اصلی بماند. فونت مجاز را در assets همان کپی قرار بده و `gradle :app:assembleDebug` را اجرا کن. نسخه، امضای انتشار و فایل‌های توزیع تغییر نکرده‌اند. نصب مجزا داده‌های خصوصی نسخهٔ قبلی را منتقل نمی‌کند.
@@ -74,8 +78,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.4-build637](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.4-build637) با کد ۶۳۷، [یادداشت انتشار](releases/v6.0.4-build637.md) |
-| خروجی قابل تطبیق | [هش‌های ثابت همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.4-build637/SHA256SUMS) · نام فایل درون ZIP این ریلیز `NavaChin-6.0.4-build637.apk` است. |
+| انتشار گیت‌هاب | [v6.0.5-build638](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.5-build638) با کد ۶۳۸، [یادداشت انتشار](releases/v6.0.5-build638.md) |
+| خروجی قابل تطبیق | [هش‌های ثابت همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.5-build638/SHA256SUMS) · نام فایل درون ZIP این ریلیز `NavaChin-6.0.5-build638.apk` است. |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، JDK 17، Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰ |
 | کافه‌بازار | آخرین نسخهٔ اعلام‌شده توسط مالک ۵.۲.۳ است. تأیید ۶.۰.۱ در بازار ثبت نشده است. هنگام انتشار، وضعیت زنده و بیشترین کد بارگذاری‌شده را از پیشخان بررسی کن. [متن و تصاویر بازار](bazaar/README.md) |
@@ -328,6 +332,7 @@ adb shell dumpsys package ir.mehdieslami.navachin | grep -E 'versionCode=|versio
 | ۶.۰.۲ / ۶۳۰ | [v6.0.2-build630](releases/v6.0.2-build630.md) | تغییر ظاهری، بدون تغییر داده | APK و ZIP | آمادهٔ بارگذاری |
 | ۶.۰.۲ / ۶۳۱ | [v6.0.2-build631](releases/v6.0.2-build631.md) | هماهنگی کاور با صدا، بهبود شروع و رنگ اعلان | APK و ZIP | آمادهٔ بارگذاری |
 | ۶.۰.۲ / ۶۳۵ | [v6.0.2-build635](releases/v6.0.2-build635.md) | اندازهٔ آیکن‌ها و دامنهٔ منبع در فهرست‌ها | APK و ZIP | آمادهٔ بارگذاری |
+| ۶.۰.۵ / ۶۳۸ | [v6.0.5-build638](releases/v6.0.5-build638.md) | موسیقی گوشی، ادامهٔ شنیدن، پلی‌لیست هوشمند، تم‌های محرم و رمضان |
 | ۶.۰.۴ / ۶۳۷ | [v6.0.4-build637](releases/v6.0.4-build637.md) | جست‌وجو، پشتیبان، ویبره و تنظیمات نمایش | APK و ZIP | ارسال بازار با مالک |
 | ۶.۰.۳ / ۶۳۶ | [v6.0.3-build636](releases/v6.0.3-build636.md) | پخش‌کننده، اعلان، ویجت و پشتیبان انتخابی | APK و ZIP | ارسال بازار با مالک |
 | ۶.۰.۲ / ۶۳۴ | [v6.0.2-build634](releases/v6.0.2-build634.md) | پلیر، واکنش کاور و منبع آهنگ | APK و ZIP | آمادهٔ بارگذاری |
@@ -384,4 +389,14 @@ adb shell dumpsys package ir.mehdieslami.navachin | grep -E 'versionCode=|versio
 ```text
 c57bbcceabd3c4daee92c17a0cd9155e2bab101ee8861a2686a5973eb8ff3d54  NavaChin.apk
 d4a82144b805c9ca9f009c89c5d70e5b4d07ba4aa9e03dabac5a97d78dca1896  NavaChin.zip
+```
+
+
+### ۶.۰.۵ · v6.0.5-build638
+
+[ساخت از سورس](https://github.com/MehdiEslami1221/NavaChin/actions/runs/51848855591) و هفت آزمون Node موفق بودند. تراز، امضای v2، برابری ورودی‌های APK و تطبیق ZIP محلی بررسی شدند. نتیجهٔ آزمون نصب ۶۳۸ روی ۶۳۷ در کار device اجرای Android روی تگ انتشار ثبت می‌شود. [جزئیات توسعه](OFFLINE-605.fa.md)
+
+```text
+c5bf0b66acd6cf0bd895c6e4fee891a32a11328122bf7677fca23c6caf36c779  NavaChin.apk
+b27a9e7b9603d0918f0d2b325bffd7d3bfa54553fbc75bc839b7adb428ad10b5  NavaChin.zip
 ```

@@ -485,6 +485,8 @@ function resolveWords9(){
  lyricState={key,raw:'',label:'',options:[],shift:0,saved:false};
  const cached=!nova.privateMode&&get('lyrics633',[]).find(x=>x.key===key);
  if(cached&&renderLyric(cached.raw,cached.label,cached.shift)){lyricState.saved=true;lyricTools();return}
+ const localText=!nova.privateMode&&get('deviceLrc',[]).find(x=>x.key===now.key);
+ if(localText&&renderLyric(localText.raw,L('متن روی گوشی','Local lyrics')))return;
  const embedded=fileWords15();
  if(embedded&&renderLyric(embedded,L('داخل فایل','Embedded lyrics')))return;
  lyricSearchForm()

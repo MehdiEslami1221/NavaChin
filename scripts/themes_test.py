@@ -9,11 +9,12 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 320, 'height': 550}, has_touch=True, is_mobile=True)
     page.set_default_timeout(3000)
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('pageerror', lambda e: errors.append(e.stack))
     page.add_init_script("""window.calls=[];window.netState='online';
       window.Nava={network:()=>netState,api:()=>34,jobs:()=>'[]',shared:()=>'',stats:()=>'{}',
       snowMotionEnabled:v=>calls.push(v),vpnSettings:()=>calls.push('vpn')}""")
     page.goto((root/'app/src/main/assets/index.html').as_uri())
+    page.wait_for_selector('body.rendered21')
     ev, tap = page.evaluate, page.tap
     for english in (True, False):
         ev('v=>{en=v;draw();settings()}', english)
@@ -27,6 +28,7 @@ with sync_playwright() as pw:
         assert ev("document.documentElement.dataset.palette==='winter'")
         ev('back()')
     page.reload()
+    page.wait_for_selector('body.rendered21')
     assert ev("opt.season==='winter' && Themes.current(new Date(2026,11,25))==='winter'")
     assert ev("Themes.dominant([255,0,0,255,0,200,0,255,0,200,0,255])===120")
     assert ev("Themes.dominant([100,100,100,255])===null")
@@ -45,6 +47,7 @@ with sync_playwright() as pw:
     tap('#vpnWarning')
     tap('[data-a=save]')
     page.reload()
+    page.wait_for_selector('body.rendered21')
     page.wait_for_selector('body.rendered21')
     assert ev("netState='VPN';network();opt.vpnWarning===false&&!accessDialog.open")
     for mode in ('cover','custom','classic'):
