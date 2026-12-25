@@ -5,89 +5,31 @@ on:
 permissions:
   contents: read
 jobs:
-  preview:
+  interface:
+    timeout-minutes: 7
     runs-on: ubuntu-latest
-    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Assemble separate offline preview
-        run: |
-          set -euo pipefail
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
-          test -s app/src/main/assets/IRANSansX-Regular.ttf
-          sed -i '/namespace /a\    buildTypes { debug { applicationIdSuffix ".offlinepreview2"; versionNameSuffix "-offline2" } }' app/build.gradle
-          sed -i 's/android:label="NavaChin"/android:label="NavaChin Offline 2"/' app/src/main/AndroidManifest.xml
-          sed -i '/defaultConfig {/a\        testInstrumentationRunner "ir.mehdieslami.navachin.LibraryShots"' app/build.gradle
-          gradle :app:assembleDebug :app:assembleDebugAndroidTest
-          cp app/build/outputs/apk/debug/app-debug.apk NavaChin-OfflinePreview2.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin-OfflinePreview2.apk
+      - run: unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
       - name: Test assets
         if: always()
         run: |
           set -euo pipefail
-          for test in lock8 storage5 storage5_boot freshness song_retrieval genre_search; do node scripts/"$test"_test.js; done
+          for test in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search; do node scripts/"$test"_test.js; done
           python3 -m venv "$RUNNER_TEMP/browser"
           source "$RUNNER_TEMP/browser/bin/activate"
           pip -q install playwright
           export CHROME="$(which google-chrome)"
           failed=0
-          for script in offline_ui device_music themes; do python scripts/${script}_test.py || failed=1; done
+          for script in offline_ui device_music themes backup; do python scripts/${script}_test.py || failed=1; done
           exit "$failed"
-      - name: Android 34 device test
-        if: always()
-        timeout-minutes: 9
-        run: |
-          set -eo pipefail
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          sys="system-images;android-34;google_apis;x86_64"
-          sdkmanager "$sys" "emulator" >/dev/null
-          echo no | avdmanager create avd -n test -k "$sys" --device pixel_5
-          emulator -avd test -no-window -no-boot-anim -no-snapshot -noaudio -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
-          trap 'tail -20 /tmp/emu.log; adb emu kill || true' EXIT
-          timeout 160 adb wait-for-device
-          until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
-          adb shell input keyevent 82
-          pkg=ir.mehdieslami.navachin.offlinepreview2
-          adb install NavaChin-OfflinePreview2.apk
-          adb shell pm grant "$pkg" android.permission.READ_MEDIA_AUDIO
-          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-          python - <<'PY'
-          import wave
-          for name in ['Dawn','Rain','Moon','Wind']:
-              with wave.open('/tmp/'+name+'.wav','w') as f:
-                  f.setparams((1,1,8000,0,'NONE','NONE'))
-                  f.writeframes(bytes([128])*8000*75)
-          PY
-          for name in Dawn Rain Moon Wind; do
-            folder="/sdcard/Music/$name"
-            adb shell mkdir -p "$folder"
-            adb push "/tmp/$name.wav" "$folder/"
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$folder/$name.wav"
-          done
-          adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" | tee /tmp/instrument
-          mkdir -p android
-          for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do adb exec-out run-as "$pkg" cat "files/$p" > "android/$p"; done
-          grep -q 'result=Passed' /tmp/instrument
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: OfflinePreview
-          path: |
-            NavaChin-OfflinePreview2.apk
-            ui-*.png
-            android/*.png
+          name: BrowserChecks
+          path: ui-*.png

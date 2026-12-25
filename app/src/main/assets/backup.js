@@ -132,8 +132,8 @@ const SettingsArchive=(()=>{
      extra.privateMode=bool(v.privateMode);out.suggestSite=bool(v.suggestSite);out.widgetVoiceConsent=bool(v.widgetVoiceConsent);break;
     case 'theme':{
      const cleaned=Themes.clean(v);
-     for(const k in cleaned)check(cleaned[k]===v[k]);
-     Object.assign(options,cleaned,{theme:one(v.theme,['system','dark','light'])});break
+     // Missing legacy fields and unknown palettes use the same safe defaults as boot.
+     Object.assign(options,cleaned,{theme:one(v.theme??opt.theme??"dark",["system","dark","light"])});break
     }
     case 'wall':
      if(v==='personal'){

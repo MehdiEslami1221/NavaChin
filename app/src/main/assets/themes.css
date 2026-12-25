@@ -622,7 +622,7 @@ html.nccontrast body #dock #miniSeek{--rest:#aaa}
 
 #themeBody .toneRow.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:335px){#themeBody .toneRow.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-html[data-theme=light]:not(.nccontrast){
+html[data-theme=light]:not(.nccontrast),html[data-theme=light][data-palette]:not(.nccontrast){
  --bg:hsl(var(--tone,250),16%,92%);--card:hsl(var(--tone,250),17%,96%);--wash:hsl(var(--tone,250),24%,87%);--stroke:hsl(var(--tone,250),16%,77%);--teal:var(--wash);--ink:hsl(var(--tone,250),18%,16%);--muted:hsl(var(--tone,250),12%,34%);--purple:hsl(var(--tone,250),43%,26%);--cyan:hsl(calc(var(--tone,250) + 18),38%,25%)
 }
 html[data-palette=muharram]:not(.nccontrast){--bg:#0b090b;--card:#191315;--wash:#381820;--teal:#45111c;--stroke:#51303a;--ink:#f4ebee;--muted:#d0b6bb;--purple:#f2818b;--cyan:#e57788;--deep:#41121c;--shine:#fa939b;--shade:#0f090c;--motif:url(muharramKarbala.webp);--gem:#af263d;--onGem:#fff3f4}

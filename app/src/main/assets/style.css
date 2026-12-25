@@ -1471,7 +1471,6 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 #accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
 #smart2 .row{gap:4px;margin-block:7px}#smart2 :is(input,select){min-width:0;flex:1}
 #smart2 small{display:block;overflow-wrap:anywhere}
-#phoneRows .localPlay bdi{direction:auto}
 .glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:1px solid var(--stroke);gap:1px}
 .glassPhone .localLine.current16{border:1px solid var(--stroke);background:linear-gradient(105deg,var(--wash),var(--card));border-radius:17px}
 .glassPhone .localPlay,.glassPhone .localCheck{background:none!important;color:var(--ink);border:0;display:flex;align-items:center;text-align:start;gap:9px;min-width:0;padding:4px;box-shadow:none}
@@ -1486,3 +1485,8 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 .phoneOption select{max-width:55%;font-size:14px}
 @media(max-width:365px){.glassPhone .localPlay{gap:5px}.glassPhone .localPlay .phoneSleeve{flex-basis:40px;height:40px}.phoneTile bdi{font-size:12px;width:calc(100% - 35px)}.phoneTile .tileMore{width:25px}.glassPhone .phoneHeader{gap:3px}.glassPhone .phoneHeader small{font-size:11px}}
 @media(max-height:520px){dialog.glassPhone[open]{display:flex;flex-direction:column;overflow:auto}.glassPhone #phoneRows{flex:1 0 180px}}
+.similarTitle{height:30px;line-height:30px;padding-inline:10px;font-size:12px;background:var(--wash);color:var(--ink);border-radius:10px 10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneTile .tileMore{bottom:14px;min-width:34px}
+.phoneTile bdi{width:calc(100% - 24px)}
+.phoneTile small[dir]{max-width:90%;font-size:10px}
+#phoneRows .localPlay bdi{unicode-bidi:isolate}

@@ -54,6 +54,24 @@ with sync_playwright() as pw:
  assert p.locator('.localLine.paused16').count()==1
  ev("mount({...deviceFiltered[38],playing:true,local:true,ready:true,index:0,ms:0})")
  shot('current')
+ ev("phoneNavigate('songs');window.chosenKey=deviceFiltered[1].key;window.Nava.longPoint=()=>JSON.stringify([45000,900000]);car=false;opt.keepLong2=true;opt.minLong2=10;opt.autoLong2='ask';phonePlay(1,false)")
+ assert p.is_visible('#resume2')
+ shot('resume')
+ click('later')
+ ev("phoneMode='duplicate';filterPhone()")
+ shot('duplicates')
+ ev("phoneMode='all';phoneNavigate('folders');phoneCfg.tree=false;rows[1].volume='external_card';startPhone()")
+ ev("phoneCfg.tree=false;phoneNavigate('folders')")
+ assert ev("phoneGroups.filter(x=>x.ambiguous).length===2")
+ ev("phoneNavigate('songs')")
+ p.mouse.move(110,315)
+ p.mouse.down()
+ p.mouse.move(115,375)
+ p.wait_for_timeout(1250)
+ p.mouse.move(0,0)
+ p.mouse.up()
+ assert not ev("selectPhone")
+
  for w,h in [(320,550),(412,874)]:
   p.set_viewport_size({'width':w,'height':h})
   for lang in ['fa','en']:
@@ -69,4 +87,16 @@ with sync_playwright() as pw:
   for light in ['light','dark']:
    ev("Object.assign(opt,{styleMode:'"+name+"',theme:'"+light+"'});Themes.apply()")
    if name in ['muharram','ramadan']:shot(name+light)
+ ev("""()=>{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  function lum(v){const node=document.createElement('span');node.style.color='var(--'+v+')';document.body.appendChild(node);ctx.fillStyle=getComputedStyle(node).color;node.remove();ctx.fillRect(0,0,1,1);const c=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(n=>n/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722+.05}
+  for(const styleMode of ['classic','seasonal','cover','custom','ramadan','muharram']){
+   for(const v of (styleMode==='seasonal'?['spring','summer','autumn','winter','auto']:styleMode==='custom'?[260,217,196,342,24,284]:[260])){
+    Object.assign(opt,{styleMode,theme:'light',hue:typeof v==='number'?v:260,season:typeof v==='string'?v:'auto'});Themes.apply();
+    for(const ink of ['ink','muted','purple','cyan'])for(const bg of ['card','bg']){
+     const ratio=lum(bg)/lum(ink);if(ratio<4.5)throw new Error([styleMode,v,ink,bg,ratio].join('/'))
+    }
+   }
+  }
+ }""")
  assert not errors,errors
