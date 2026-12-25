@@ -1,0 +1,40 @@
+name: Build 6.0.4 candidate
+on:
+  push:
+    branches: ['release/6.0.4-build637']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test assets and build without release credentials
+        run: |
+          set -euo pipefail
+          for test in lock8 storage5 storage5_boot freshness song_retrieval genre_search; do node scripts/"$test"_test.js; done
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          test -s app/src/main/assets/IRANSansX-Regular.ttf
+          gradle :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk NavaChin-6.0.4-637-unsigned.apk
+          sed -i '/namespace /a\    buildTypes { debug { applicationIdSuffix ".candidate637"; versionNameSuffix "-rc1" } }' app/build.gradle
+          gradle :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk NavaChin-6.0.4-637-TEST.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin-6.0.4-637-TEST.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NavaChin-637-candidate
+          path: NavaChin-6.0.4-637-*.apk
