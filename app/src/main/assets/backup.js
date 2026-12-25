@@ -27,7 +27,7 @@ const SettingsArchive=(()=>{
    plan:{...readPlan(),quality4:quality4(),styles5:genreQuality5(),totals5:stats5()},sites:backupSites(sources),theme:{theme:opt.theme,...Themes.clean(opt)},
    wall:wall.startsWith('personal/')?'personal':wall,
    cover:{skin:get('skin','plain'),fx:fxPrefs,hideCover:!!opt.hideCover,reactAudio},
-   player:{car,mini:get('mini15',false),positions,design:get('design15','auto'),keepScreen:!!opt.keepScreen,keep:nova.keep},
+   player:{car,keepLong2:opt.keepLong2!==false,minLong2:opt.minLong2||10,autoLong2:opt.autoLong2||'ask',mini:get('mini15',false),positions,design:get('design15','auto'),keepScreen:!!opt.keepScreen,keep:nova.keep},
    sound:{mix:JSON.parse(Nava.savedSound?.()||'{}'),profiles:Object.fromEntries(Object.keys(localStorage)
     .filter(k=>k.startsWith('studioPreset:')).map(k=>[k,get(k,{})]))},
    downloads:{quality:opt.quality,group:opt.group,folder:opt.folder,parallel:opt.parallel,wifi:opt.wifi,numbered:opt.numbered},
@@ -38,8 +38,9 @@ const SettingsArchive=(()=>{
    get offline(){
     const prefs=JSON.parse(get('offlineFolders',[])[0]||'{}');
     const plays=JSON.parse(Nava.stats?.()||'{}'),recent=JSON.parse(Nava.deviceRecent?.()||'{}');
-    const songs=JSON.parse(Nava.local?.()||'[]').filter(s=>s.filename&&s.key?.startsWith('file:')).map(s=>[s.key,norm(s.filename)+'|'+s.size+'|'+s.duration,plays[s.key]||0,recent[s.key]||0]);
-    return {prefs,songs}
+    const points=JSON.parse(Nava.longPoints?.()||'{}');
+    const songs=JSON.parse(Nava.local?.()||'[]').filter(s=>s.filename&&s.key?.startsWith('file:')).map(s=>[s.key,norm(s.filename)+'|'+s.size+'|'+s.duration,plays[s.key]||0,recent[s.key]||0,JSON.parse(points[s.key]||'null')]);
+    return {version:2,prefs,songs}
    },
    get library(){return [...tracks.values()].map(t=>({key:t.key,title:t.title,artist:t.artist||'',album:t.album||'',cat:t.cat,
     date:stamp4(t.date),release4:stamp4(t.release4),year:t.year||0,custom:t.custom||'',source:cleanURL(t.source||'').split('?')[0],links:Object.fromEntries(Object.entries(t.links).filter(([,v])=>cleanURL(v))
@@ -78,7 +79,17 @@ const SettingsArchive=(()=>{
   check(file.format==='NavaChin/2');return obj(file.parts)
  }
  function entries(parts,token,review=false){
-  const out={},options={},extra={};
+  const out={},options={},extra={},refs2=new Map();
+  function unpack(v,like){
+   if(Array.isArray(v))return v;
+   for(const pair of array(v.refs,50000)){
+    const [k,id]=array(pair,2);check(str(k).startsWith('file:'));str(id);
+    const r=refs2.get(k)||[k,id,0,0,null,false,[]];
+    if(like)r[5]=true;
+    refs2.set(k,r)
+   }
+   return v.items
+  }
   for(const [key,v] of Object.entries(parts)){
    check(Object.prototype.hasOwnProperty.call(labels,key));
    switch(key){
@@ -128,7 +139,7 @@ const SettingsArchive=(()=>{
      if(v==='personal'){
       check(typeof token==='string'&&token.length===36&&Nava.finishPhoto);
       out.myWall4=out.wall4='personal/'+Date.now()
-     }else out.wall4=one(v,['','0','1','2','3','4','5']);
+     }else out.wall4=one(v,['','0','1','2','3','4','5','6','7']);
      break;
     case 'cover':
      options.hideCover=bool(v.hideCover);
@@ -142,6 +153,7 @@ const SettingsArchive=(()=>{
      break;
     case 'player':
      options.keepScreen=bool(v.keepScreen);
+     if(v.keepLong2!==undefined)Object.assign(options,{keepLong2:bool(v.keepLong2),minLong2:one(v.minLong2,[5,10,15,30]),autoLong2:one(v.autoLong2,['ask','auto'])});
      if(v.car!==undefined){
       out.car=bool(v.car);out.mini15=bool(v.mini);extra.keep=bool(v.keep);
       out.design15=one(v.design,['auto','tape','bars','record']);out.dockPositions={};
@@ -159,14 +171,20 @@ const SettingsArchive=(()=>{
      break;
     case 'playlists':{
      const merged=lists.map(l=>({...l,keys:l.keys.slice()}));
-     for(const l of array(v,5000)){
-      const name=str(l.name,128),keys=strings(l.keys,50000);check(name.trim());
+     if(v.smart)out.smart2=array(v.smart,1000).map(raw=>{
+      const c=obj(JSON.parse(str(raw,10000)));str(c.name,64);str(c.path,2048);bool(c.any);
+      one(c.order,['added','plays','title']);one(c.source,['phone','web','both']);
+      for(const [k,val] of array(c.rules,12)){one(k,['days','length','plays','fav','artist','album','genre']);str(val,100)}
+      return JSON.stringify(c)
+     });
+     for(const l of array(unpack(v,false),5000)){
+      const name=str(l.name,128),keys=strings(l.keys,50000).filter(k=>{if(!refs2.has(k))return true;refs2.get(k)[6].push(name);return false});check(name.trim());
       const old=merged.find(x=>x.name===name);
       if(old)old.keys=[...new Set([...old.keys,...keys])];else merged.push({name,keys})
      }
      out.playlists=merged;break
     }
-    case 'favorites':out.fav=[...new Set([...fav,...strings(v,50000)])];break;
+    case 'favorites':out.fav=[...new Set([...fav,...strings(unpack(v,true),50000).filter(k=>!refs2.has(k))])];break;
     case 'marks':{
      const marks=Object.entries(obj(v));check(marks.length<=300);
      for(const [k,n] of marks){str(k,4096);range(n,0,2147483647)}
@@ -174,7 +192,7 @@ const SettingsArchive=(()=>{
     }
     case 'offline':{
      const p=obj(v.prefs),c={};
-     for(const k of ['sub','records','voice','reverse'])if(p[k]!==undefined)c[k]=bool(p[k]);
+     for(const k of ['tree','sub','records','voice','reverse'])if(p[k]!==undefined)c[k]=bool(p[k]);
      for(const k of ['hidden','pinned'])if(p[k]!==undefined)c[k]=strings(p[k],3000);
      if(p.columns!==undefined)c.columns=one(p.columns,[2,3]);
      if(p.view!==undefined)c.view=one(p.view,['folders','songs']);
@@ -184,8 +202,8 @@ const SettingsArchive=(()=>{
      if(p.kb!==undefined)c.kb=one(p.kb,[0,100,500,1024,2048]);
      out.offlineFolders=[JSON.stringify(c)];
      out.offlineRestore=array(v.songs,50000).map(row=>{
-      const [k,id,count,last]=array(row,4);check(str(k).startsWith('file:'));
-      return JSON.stringify([k,str(id),range(count,0,2147483647),range(last,0,1e14)])
+      const [k,id,count,last,pt]=array(row,5);check(str(k).startsWith('file:'));
+      return JSON.stringify([k,str(id),range(count,0,2147483647),range(last,0,1e14),pt?[range(pt[0],0,2147483647),range(pt[1],1,2147483647)]:null])
      });break
     }
     case 'history':out.history=[...new Set([...strings(v,12),...historyList])].slice(0,12);break;
@@ -205,6 +223,11 @@ const SettingsArchive=(()=>{
      out.tracks=[...all.values()];break
     }
    }
+  }
+  if(refs2.size){
+   const merged=new Map((out.offlineRestore||get('offlineRestore',[])).map(x=>{const r=JSON.parse(x);return [r[0],r]}));
+   for(const [k,r] of refs2){const old=merged.get(k);if(old&&old[1]===r[1])r.splice(2,3,...old.slice(2,5));merged.set(k,r)}
+   out.offlineRestore=[...merged.values()].map(r=>JSON.stringify(r))
   }
   if(Object.keys(options).length)out.options={...opt,...options};
   if(Object.keys(extra).length)out['nova6.options']={...nova,...extra};
@@ -229,7 +252,7 @@ const SettingsArchive=(()=>{
    return detailsPanel(L('بازیابی انجام نشد. فضای ذخیره‌سازی و فایل را بررسی کن.','Restore failed. Check storage and file.'),'')
   }
   if(token&&!out.myWall4)Nava.finishPhoto?.(token,false);
-  Object.assign(opt,out.options);Object.assign(nova,out['nova6.options']);Object.assign(fxPrefs,out.fxPrefs);
+  Object.assign(opt,out.options);if(typeof syncLong2==='function')syncLong2();Object.assign(nova,out['nova6.options']);Object.assign(fxPrefs,out.fxPrefs);
   if(parts.privacy){Nava.privateHistory?.(nova.privateMode);if(nova.privateMode){cache6.clear();resumePoint=null}}
   if(out.sources)sources=out.sources;
   if(out.sources||out.sourcePlan8)cache6.clear();
@@ -261,6 +284,11 @@ const SettingsArchive=(()=>{
    restoring?L('بازیابی','Restore'):L('انتخاب محل ذخیره','Choose destination'),()=>{
     confirmed=true;
     const chosen=Object.fromEntries([...selected].map(k=>[k,parts[k]]));
+    if(!restoring&&(chosen.favorites||chosen.playlists)){
+     const refs=parts.offline.songs.filter(([k])=>chosen.favorites?.includes(k)||chosen.playlists?.some(l=>l.keys.includes(k))).map(([k,id])=>[k,id]);
+     if(chosen.favorites)chosen.favorites={items:chosen.favorites,refs:refs.filter(([k])=>fav.has(k))};
+     if(chosen.playlists)chosen.playlists={items:chosen.playlists,refs,smart:get('smart2',[])};
+    }
     if(restoring)apply(chosen,token);else Nava.backup(JSON.stringify({format:'NavaChin/2',parts:chosen}))
    });
   if(token)accessDialog.addEventListener('close',()=>{if(!confirmed)Nava.finishPhoto?.(token,false)},{once:true});
@@ -300,7 +328,7 @@ function backupResult(raw){
 // SQLite in the local WebView. Keep frequent profile commits independent of
 // the larger music index. Both images share one atomic IndexedDB transaction.
 const Store5=(()=>{
- const userKeys=['offlineFolders','offlineRestore','sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
+ const userKeys=['smart2','offlineFolders','offlineRestore','sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
  const keys=[...userKeys,'tracks'];
  let db=null,io=null,engine=null;
  const profileSchema=`

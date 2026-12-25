@@ -150,7 +150,7 @@ public final class Player extends Service {
         MediaPlayer prev=mp;mp=staged;staged=null;
         index=stagedIndex;blend=0;linked=false;stagedReady=false;stagedIndex=-1;
         revision++;cover=null;tags=new JSONObject();pointA=pointB=-1;wasPlaying=false;heard=0;counted=false;
-        prev.release();attachPlayback();mix();loadCover(stagedSource,true);
+        prev.release();setPointKey();attachPlayback();mix();loadCover(stagedSource,true);
         if(!mp.isPlaying())play();else update(true);
         return true;
     }
@@ -160,7 +160,7 @@ public final class Player extends Service {
             mp.setOnSeekCompleteListener(p->{if(p==mp){loopingBack=false;update(true);}});
             mp.setOnCompletionListener(p->{
                 if(mp!=p)return;
-                listenTime(false,mp.getDuration(),mp.getDuration());
+                savePoint(0,mp.getDuration());pointKey="";listenTime(false,mp.getDuration(),mp.getDuration());
                 heard=0;counted=false;
                 checkTimer();
                 if(stopAtEnd||expired){stopAtEnd=false;mp.seekTo(0);pause(false);return;}
@@ -169,7 +169,7 @@ public final class Player extends Service {
                 if(target<0){
                     if(order.mode==PlayOrder.STOP)order.mode=PlayOrder.OFF;
                     mp.seekTo(0);pause(false);
-                }else if(target==index){mp.seekTo(0);play();}
+                }else if(target==index){setPointKey();mp.seekTo(0);play();}
                 else if(target!=index+1||!advancePrepared()){index=target;load();}
             });
     }
@@ -351,10 +351,28 @@ public final class Player extends Service {
     }
     private long widgetTime;
     private long checkpointAt;
+    private String pointKey="";
+    private void savePoint(int at,int duration){
+        SharedPreferences limits=getSharedPreferences("limits6",0);
+        if(pointKey.isEmpty()||limits.getBoolean("private",false)||!limits.getBoolean("keepLong2",true)||
+                duration<60000*limits.getInt("minLong2",10))return;
+        SharedPreferences.Editor edit=getSharedPreferences("long2",0).edit();
+        if(at<=3000||duration-at<=10000)edit.remove(pointKey);
+        else edit.putString(pointKey,"["+at+","+duration+"]");
+        edit.apply();
+    }
+    private void finishPoint(){
+        if(ready&&mp!=null)try{savePoint(mp.getCurrentPosition(),mp.getDuration());}catch(IllegalStateException ignored){}
+        pointKey="";
+    }
+    private void setPointKey(){
+        String id=song().optString("id");
+        pointKey=id.isEmpty()||id.startsWith("view:")?"":song().optString("key");
+    }
     private void rememberPlayback(boolean playing,int ms,int duration,boolean force){
         long time=SystemClock.elapsedRealtime();
         if(!force&&time<checkpointAt)return;
-        checkpointAt=time+3000;
+        checkpointAt=time+3000;savePoint(ms,duration);
         SharedPreferences store=getSharedPreferences("continue600",MODE_PRIVATE);
         String key=song().optString("key");
         if(!playing||key.isEmpty()||key.startsWith("view:")||duration<=0||duration-ms<1500||
@@ -418,7 +436,7 @@ public final class Player extends Service {
                 final int generation=++pendingList;
                 building=true;
                 revision++;
-                detachSound();if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
+                finishPoint();detachSound();if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
                 cover=null;queueView="[]";
 
                 // Metadata parsing and building the queue index must never run on the main looper.
@@ -572,7 +590,7 @@ public final class Player extends Service {
     }
     private void play(){
         if(!ready||closed)return;
-        resumeAfterFocus=false;
+        setPointKey();resumeAfterFocus=false;
         expired=false;
         if(audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
             if(due>0&&due<=SystemClock.elapsedRealtime()){checkTimer();return;}
@@ -600,12 +618,13 @@ public final class Player extends Service {
         failed=true;ready=false;snapshot="{\"error\":true}";stopSelf();
     }
     private void load(){
+        finishPoint();
         unstage();
         currentText=new String[]{"",""};pointA=pointB=-1;loopingBack=false;tags=new JSONObject();cover=null;
         if(artworkTask!=null)artworkTask.cancel(true);
         final int token=++revision;expired=false;gain=1f;
         ready=false;resumeAfterFocus=false;heard=0;counted=false;wasPlaying=false;
-        audioId=0;detachSound();if(mp!=null){mp.release();mp=null;}
+        audioId=0;finishPoint();detachSound();if(mp!=null){mp.release();mp=null;}
         if(song()==null){failure();return;}
         update(true);
         String id=song().optString("id"),url=song().optString("url");
@@ -643,7 +662,16 @@ public final class Player extends Service {
                     if(!audioFound){failure();return;}
                 }
                 ready=true;applySound(true);
+                setPointKey();
                 int startMs=song().optInt("resumeMs",0);
+                SharedPreferences prefs=getSharedPreferences("limits6",0);
+                if(startMs==0&&!pointKey.isEmpty()&&prefs.getBoolean("keepLong2",true)&&prefs.getBoolean("autoLong2",false)&&
+                   !prefs.getBoolean("private",false)&&p.getDuration()>=60000*prefs.getInt("minLong2",10)){
+                    try{
+                        JSONArray pos=new JSONArray(getSharedPreferences("long2",0).getString(pointKey,"[]"));
+                        if(Math.abs(pos.getInt(1)-p.getDuration())<2000)startMs=pos.getInt(0);
+                    }catch(Exception ignored){}
+                }
                 song().remove("resumeMs");
                 if(startMs>0&&startMs<p.getDuration()-1000)p.seekTo(startMs,MediaPlayer.SEEK_CLOSEST);
                 checkTimer();if(!expired)play();else update(true);}});

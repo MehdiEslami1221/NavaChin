@@ -1421,16 +1421,17 @@ body>nav button{transition:color .2s ease}
 body>nav button{min-height:48px;line-height:1.35;gap:3px;transform:none!important}
 body>nav button svg{animation:none!important}
 /* Local media browser */
-dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:radial-gradient(ellipse at 74% 14%,#8255fa17,transparent 58%),var(--bg)}
+dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:var(--bg)}
 .glassPhone>.row:first-child{grid-row:1;display:flex;flex-direction:row-reverse;justify-content:space-between}
 .glassPhone h2{flex:1;font-size:18px;font-weight:650;display:flex;align-items:center;gap:9px}
-.glassPhone h2:before{content:'';width:32px;height:24px;background:linear-gradient(110deg,#b45bff,#6283ff,#30dff5);clip-path:polygon(0 43%,17% 43%,17% 8%,27% 5%,64% 70%,64% 5%,76% 5%,76% 43%,100% 43%,100% 58%,76% 58%,76% 93%,65% 95%,29% 31%,29% 95%,17% 95%,17% 58%,0 58%)}
+.glassPhone h2{justify-content:flex-end}.glassPhone h2 svg{width:44px;height:28px}
+#selectionBar{grid-row:2}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
 .glassPhone .phoneBar{grid-row:2;height:49px;display:flex;align-items:center;padding:3px 11px 3px 4px;border-radius:19px;border:1px solid var(--stroke);background:var(--card)}
 .phoneBar input{background:none;border:none;flex:1;padding:2px;min-height:38px;text-align:start}
 .phoneBar .mini{min-height:38px;height:38px;width:40px;border:none;color:var(--cyan);background:var(--wash);border-radius:14px}
 .phoneSwitch{grid-row:3;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--stroke);background:var(--card);border-radius:19px;padding:3px}
 .phoneSwitch button{background:none;border:0;border-radius:16px;min-height:40px;color:var(--muted);gap:8px;padding:5px;font-weight:600}
-.phoneSwitch button[aria-pressed=true]{color:var(--bg);background:linear-gradient(110deg,var(--purple),var(--cyan));box-shadow:0 3px 14px #806bf428}
+.phoneSwitch button[aria-pressed=true]{color:var(--bg);background:linear-gradient(110deg,var(--purple),var(--cyan));transition:background-color .2s ease}
 .phoneSwitch svg{width:19px;height:19px}
 #phoneTools{grid-row:4}
 #phoneTools .chips{margin:0;padding:0;scrollbar-width:none}
@@ -1449,23 +1450,28 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 .glassPhone [data-a=deviceFolderMenu] svg,.glassPhone [data-a=phoneInfo] svg{stroke-width:3.6;stroke-linecap:round;width:18px}
 .phoneTile bdi{font-size:14px;font-weight:650;width:calc(100% - 48px)}
 .phoneTile small{font-size:11.5px;color:var(--muted)}
-.glassFolder{display:block;position:relative;width:min(89%,184px);aspect-ratio:1.45;margin:6px auto 8px;isolation:isolate;filter:drop-shadow(0 6px 9px hsla(var(--hue),80%,45%,.17))}
-.glassFolder:before{content:'';position:absolute;inset:23% 2% 2%;border-radius:13% / 18%;border:1px solid hsla(var(--hue),80%,80%,.8);background:linear-gradient(134deg,hsl(var(--hue),60%,68%),hsl(var(--hue),67%,20%) 80%)}
-.phoneSleeve{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 70% 27%,hsl(calc(var(--h) + 35),90%,82%) 0 7%,transparent 8%),linear-gradient(160deg,hsl(var(--h),64%,32%),hsl(calc(var(--h) + 35),74%,69%) 55%,hsl(var(--h),61%,27%));border-radius:13px;color:white}
-.phoneSleeve:before,.phoneSleeve:after{content:'';position:absolute;inset:25% -10% -10%;background:linear-gradient(180deg,hsl(var(--h),48%,37%),hsl(var(--h),45%,12%));clip-path:polygon(0 68%,26% 10%,53% 52%,65% 27%,100% 64%,100% 100%,0 100%)}
-.phoneSleeve:after{inset:44% -12% -10%;opacity:.7;transform:scaleX(-1);background:hsl(calc(var(--h) + 30),52%,21%)}
-.phoneSleeve img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:2}
-.phoneSleeve svg{z-index:1;opacity:.76}
-.glassFolder .phoneSleeve{position:absolute;top:7%;left:23%;width:57%;aspect-ratio:1;border:1px solid #ffffff7c;box-shadow:0 2px 6px #03081888;border-radius:12%;transform:rotate(-6deg)}
-.glassFolder .phoneSleeve svg{display:none}
-.glassFolder .art2{left:10%;top:10%;transform:rotate(-13deg)}
-.glassFolder .art1{left:34%;top:15%;transform:rotate(12deg)}
-.glassFolder .art0{left:20%;top:8%;transform:rotate(-3deg)}
-.glassFront{position:absolute;inset:30% 0 0;background:linear-gradient(132deg,hsla(var(--hue),89%,81%,.94),hsla(var(--hue),66%,44%,.91) 32%,hsla(var(--hue),62%,22%,.98) 72%,hsla(var(--hue),80%,54%,.98));border-radius:11% 11% 13% 13%/20% 20% 24% 24%;border:1px solid hsla(var(--hue),91%,82%,.88);box-shadow:inset 2px 3px 9px #ffffff56,inset -2px -2px 7px hsla(var(--hue),96%,69%,.62);clip-path:polygon(0 0,32% 0,35% 2%,43% 16%,47% 18%,92% 18%,96% 20%,99% 26%,100% 34%,100% 100%,0 100%)}
-.glassFront:before{content:'';position:absolute;inset:18% 0 0 44%;border-top:1px solid #ffffff85;border-radius:0 14px 0 0}
-.glassFront svg{position:absolute;bottom:13%;left:14%;width:24%;height:46%;stroke:hsl(var(--hue),98%,86%);stroke-width:1.6}
-.phonePin{position:absolute;right:9%;bottom:8%;color:#fff}
-.phonePin svg{fill:#fff;width:16px}
+.phoneTile{--tint:var(--purple)}
+.phoneTile[data-tone="1"]{--tint:var(--cyan)}
+.phoneTile[data-tone="2"]{--tint:var(--muted)}
+.phoneTile[data-tone="3"]{--tint:color-mix(in srgb,var(--cyan),var(--purple))}
+.glassFolder{position:relative;display:block;width:min(78%,115px);aspect-ratio:1.32;margin:9px auto;isolation:isolate;color:var(--tint)}
+.glassFolder:before,.glassFolder:after,.glassFront{content:'';position:absolute;inset:0;border:1px solid var(--stroke);border-radius:11%;background:var(--tint)}
+.glassFolder:before{clip-path:polygon(0 0,38% 0,48% 13%,100% 13%,100% 100%,0 100%);opacity:.73}
+.glassFolder:after{inset:19% 5% 10%;background:var(--ink);opacity:.59}
+.glassFront{z-index:1;inset:25% 0 0;background:linear-gradient(160deg,var(--tint),var(--card) 140%);box-shadow:inset 0 1px 2px var(--stroke),0 3px 6px var(--wash)}
+.waterN{position:absolute;right:9%;bottom:16%;width:35%;height:40%;stroke:var(--bg);opacity:.15}
+.phonePin{position:absolute;z-index:2;left:8%;bottom:9%;color:var(--bg)}
+.phonePin svg{width:16px}
+.phoneSleeve{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--wash);color:var(--purple);border-radius:20%;width:48px;height:48px;flex:none}
+.phoneSleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.action2{width:100%;display:flex;gap:12px;justify-content:flex-start;background:none;border:0;border-radius:0;border-bottom:1px solid var(--stroke)}
+.danger2{color:var(--rose)}
+.brief2{overflow-wrap:anywhere;line-height:1.8}
+#rename2{min-width:0}
+#accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
+#smart2 .row{gap:4px;margin-block:7px}#smart2 :is(input,select){min-width:0;flex:1}
+#smart2 small{display:block;overflow-wrap:anywhere}
+#phoneRows .localPlay bdi{direction:auto}
 .glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:1px solid var(--stroke);gap:1px}
 .glassPhone .localLine.current16{border:1px solid var(--stroke);background:linear-gradient(105deg,var(--wash),var(--card));border-radius:17px}
 .glassPhone .localPlay,.glassPhone .localCheck{background:none!important;color:var(--ink);border:0;display:flex;align-items:center;text-align:start;gap:9px;min-width:0;padding:4px;box-shadow:none}
@@ -1478,15 +1484,5 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 .localOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .phoneOption{display:flex;justify-content:space-between;align-items:center;margin-block:8px;gap:12px}
 .phoneOption select{max-width:55%;font-size:14px}
-.localEQ{display:none}
-.current16 .localEQ{display:flex;align-items:center;gap:2px;color:var(--cyan)}
-.localEQ i{background:currentColor;border-radius:4px;width:3px;height:15px;animation:eqLocal .65s infinite alternate}
-.localEQ i:nth-child(2){animation-delay:-.4s;height:20px}
-.localEQ i:nth-child(3){animation-delay:-.15s;height:11px}
-.localEQ i:last-child{animation-delay:-.55s;height:17px}
-.paused16 .localEQ i,.calm .localEQ i,.eco6 .localEQ i{animation:none}
-@keyframes eqLocal{to{transform:scaleY(.25)}}
-@media(min-height:620px) and (prefers-reduced-motion:no-preference){html:not(.calm):not(.eco6) .glassFolder{animation:openLocal .25s ease-out}}
-@keyframes openLocal{from{transform:translateY(6px) scale(.96);opacity:.5}}
 @media(max-width:365px){.glassPhone .localPlay{gap:5px}.glassPhone .localPlay .phoneSleeve{flex-basis:40px;height:40px}.phoneTile bdi{font-size:12px;width:calc(100% - 35px)}.phoneTile .tileMore{width:25px}.glassPhone .phoneHeader{gap:3px}.glassPhone .phoneHeader small{font-size:11px}}
 @media(max-height:520px){dialog.glassPhone[open]{display:flex;flex-direction:column;overflow:auto}.glassPhone #phoneRows{flex:1 0 180px}}

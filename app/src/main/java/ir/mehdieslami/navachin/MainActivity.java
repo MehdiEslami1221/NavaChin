@@ -126,6 +126,9 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
+                    if(name.matches("wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp"))try{
+                        return new WebResourceResponse("image/webp",null,getAssets().open(name));
+                    }catch(IOException ignored){}
                     if(name.matches("wall[0-5][.]jpg"))try{
                         return new WebResourceResponse("image/jpeg",null,getAssets().open(name));
                     }catch(IOException ignored){}
@@ -250,6 +253,7 @@ public class MainActivity extends Activity {
                         if(getContentResolver().delete(uri,null,null)!=1)throw new IOException();
                     }
                     getSharedPreferences(FILES,0).edit().remove(song.getString("key")).apply();
+                    getSharedPreferences("long2",0).edit().remove(song.getString("key")).apply();
                 }else{
                     ContentValues values=new ContentValues();
                     values.put("_display_name",name);
@@ -279,7 +283,7 @@ public class MainActivity extends Activity {
         android.media.RingtoneManager.setActualDefaultRingtoneUri(this,android.media.RingtoneManager.TYPE_RINGTONE,uri);
         fileMessage(uri.equals(android.media.RingtoneManager.getActualDefaultRingtoneUri(this,android.media.RingtoneManager.TYPE_RINGTONE))?"ok":"error");
     }
-    private void deviceOperation(JSONObject song,String op,boolean english){
+    private void deviceOperation(JSONObject song,String op,String value){
         if(song==null||pendingDevice!=null||checkSelfPermission(audioPermission())!=0)return;
         Uri uri=Uri.parse(song.optString("uri"));
         String filename=song.optString("filename");
@@ -295,28 +299,20 @@ public class MainActivity extends Activity {
                 return;
             }
             if(!op.matches("rename|delete|ring"))return;
-            boolean rename=op.equals("rename"),ring=op.equals("ring");
+            if(op.equals("ring")){changeRingtone(song);return;}
+            boolean rename=op.equals("rename");
             int dot=filename.lastIndexOf('.');
-            android.widget.EditText field=new android.widget.EditText(this);
-            field.setSingleLine(true);field.setText(dot>0?filename.substring(0,dot):filename);
-            AlertDialog.Builder prompt=new AlertDialog.Builder(this).setTitle(english?
-                (rename?"Rename file":ring?"Use as phone ringtone?":"Delete from this device?"):
-                (rename?"تغییر نام فایل":ring?"زنگ گوشی تغییر کند؟":"فایل از گوشی حذف شود؟"))
-                .setMessage(song.optString("folder")+filename).setNegativeButton(android.R.string.cancel,null);
-            if(rename)prompt.setView(field);
-            prompt.setPositiveButton(android.R.string.ok,(d,w)->{
-                try{
-                    if(ring){changeRingtone(song);return;}
-                    String value=field.getText().toString().trim();
-                    if(rename&&(value.isEmpty()||value.startsWith(".")||value.contains("/")||value.contains("\\")||value.length()>160)){fileMessage("error");return;}
-                    String name=rename?value+(dot>0?filename.substring(dot):""):null;
-                    if(Build.VERSION.SDK_INT>=30){
-                        java.util.List<Uri> files=java.util.Collections.singletonList(uri);
-                        requestDeviceEdit(song,name,rename?android.provider.MediaStore.createWriteRequest(getContentResolver(),files):
-                            android.provider.MediaStore.createDeleteRequest(getContentResolver(),files));
-                    }else completeDeviceEdit(song,name,false);
-                }catch(Exception ex){pendingDevice=null;fileMessage("error");}
-            }).show();
+            if(rename&&(value==null||value.trim().isEmpty()||value.startsWith(".")||value.contains("/")||value.contains("\\")||value.length()>160)){fileMessage("error");return;}
+            String name=rename?value.trim()+(dot>0?filename.substring(dot):""):null;
+            if(rename)for(JSONObject item:scanned.values()){
+                if(item.optString("volume").equals(song.optString("volume"))&&item.optString("folder").equals(song.optString("folder"))
+                   &&name.equalsIgnoreCase(item.optString("filename"))){fileMessage("error");return;}
+            }
+            if(Build.VERSION.SDK_INT>=30){
+                java.util.List<Uri> files=java.util.Collections.singletonList(uri);
+                requestDeviceEdit(song,name,rename?android.provider.MediaStore.createWriteRequest(getContentResolver(),files):
+                    android.provider.MediaStore.createDeleteRequest(getContentResolver(),files));
+            }else completeDeviceEdit(song,name,false);
         }catch(Exception ex){pendingDevice=null;fileMessage("error");}
     }
     private void readDeviceLyrics(JSONObject song,Uri uri){
@@ -852,7 +848,29 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void deviceFile(String key,String op,boolean english){
             JSONObject item=scanned.get(key);
-            runOnUiThread(()->deviceOperation(item,op,english));
+            runOnUiThread(()->deviceOperation(item,op,null));
+        }
+        @JavascriptInterface public void renameDevice(String key,String stem){
+            JSONObject item=scanned.get(key);
+            runOnUiThread(()->deviceOperation(item,"rename",stem));
+        }
+        @JavascriptInterface public void selectionTick(){
+            runOnUiThread(()->web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));
+        }
+        @JavascriptInterface public void longOptions(boolean enabled,int min,boolean auto){
+            if(min!=5&&min!=10&&min!=15&&min!=30)return;
+            getSharedPreferences("limits6",0).edit().putBoolean("keepLong2",enabled).putInt("minLong2",min).putBoolean("autoLong2",auto).apply();
+        }
+        @JavascriptInterface public String longPoint(String k){
+            return getSharedPreferences("long2",0).getString(k,"[0,0]");
+        }
+        @JavascriptInterface public String longPoints(){
+            return new JSONObject(getSharedPreferences("long2",0).getAll()).toString();
+        }
+        @JavascriptInterface public void clearLong(String k){
+            SharedPreferences.Editor e=getSharedPreferences("long2",0).edit();
+            if(k.isEmpty()){e.clear();getSharedPreferences("continue600",0).edit().clear().apply();}else e.remove(k);
+            e.apply();
         }
         @JavascriptInterface public void remapDevice(String raw){
             if(checkSelfPermission(audioPermission())!=0||raw.length()>60000)return;
@@ -866,6 +884,9 @@ public class MainActivity extends Activity {
                     JSONObject item=scanned.get(key);
                     if(item==null)continue;
                     files.putString(key,item.toString());
+                    JSONArray point=r.optJSONArray(3);
+                    if(point!=null&&point.optInt(0)>0&&point.optInt(1)==item.optInt("duration")&&point.optInt(0)<point.optInt(1))
+                        getSharedPreferences("long2",0).edit().putString(key,point.toString()).apply();
                     counts.putInt(key,Math.max(plays.getInt(key,0),r.getInt(1)));
                     dates.putLong(key,Math.max(recent.getLong(key,0),r.getLong(2)));
                 }

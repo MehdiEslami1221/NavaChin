@@ -27,16 +27,16 @@ with sync_playwright() as pw:
  assert p.is_visible('#accessDialog') and not ev('allow')
  click('allowAccess')
  assert ev('deviceFiltered.length')==10000
- click('phoneAll')
+ click('startSelect');click('phoneAll')
  assert ev('chosenPhone.size')==10000
  shot('songs')
- click('phoneAll')
+ click('exitSelect')
  p.fill('#phoneSearch','چاوشی')
- click('phoneAll');click('phoneOne')
+ click('startSelect');click('phoneAll');click('phoneOne')
  assert ev('chosenPhone.size')==2
  click('phoneSave');p.fill('#listName','سفر');click('createList')
  assert ev('lists[0].keys.length')==2
- click('phoneMusic');click('phoneAll');click('phoneSave')
+ click('phoneMusic');click('startSelect');click('phoneAll');click('phoneSave')
  assert ev('lists[0].keys.length===10000&&files.length===10000')
  ev("mount({key:'file:3',playing:true,local:true,ready:true,title:'یاور همیشه مؤمن',artist:'داریوش',album:'منتخب',duration:287000,ms:100000,count:7,index:0,tags:{composer:'نام آهنگساز',year:'2001',sampleRate:'44100',bitrate:320000,size:11500000,mime:'audio/mpeg'}});car=false;showPlayer()")
  shot('player')
