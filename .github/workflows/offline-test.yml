@@ -83,10 +83,16 @@ jobs:
           export ANDROID_AVD_HOME="$(dirname "$avdpath")"
           if ! test -f "$ANDROID_AVD_HOME/test.ini"; then printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avdpath" > "$ANDROID_AVD_HOME/test.ini"; fi
           emulator -list-avds | grep -w test
-          emulator -avd test -no-window -no-boot-anim -no-snapshot -noaudio -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          gradle --stop || true
+          df -h /; free -h
+          printf '\nhw.lcd.width=720\nhw.lcd.height=1544\nhw.lcd.density=300\n' >> "$avdpath/config.ini"
+          emulator -memory 2048 -cores 2 -avd test -no-window -no-boot-anim -no-snapshot -noaudio -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
           trap 'tail -20 /tmp/emu.log; adb emu kill || true' EXIT
           sleep 6; head -10 /tmp/emu.log; timeout 80 adb wait-for-device
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
+          adb shell wm size 720x1544
+          adb shell wm density 300
+          adb shell settings put system screen_off_timeout 600000
           adb shell input keyevent 82
           pkg=ir.mehdieslami.navachin.offlinepreview2
           adb install NavaChin-OfflinePreview2.apk
@@ -112,8 +118,19 @@ jobs:
           adb push /tmp/Art.mp3 /sdcard/Music/Art.mp3
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Art.mp3
           sleep 4
-          adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" | tee /tmp/instrument
           mkdir -p android
+          adb logcat -s LibraryShots:I AndroidRuntime:E > /tmp/shotlog &
+          adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" > /tmp/instrument &
+          proc=$!
+          while kill -0 "$proc" 2>/dev/null; do
+            sleep 3
+            for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do
+              if ! test -s "android/$p"; then adb exec-out run-as "$pkg" cat "files/$p" > "android/$p" || true; fi
+            done
+          done
+          cat /tmp/instrument
+          tail -32 /tmp/shotlog
+          free -h
           for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do adb exec-out run-as "$pkg" cat "files/$p" > "android/$p"; done
           grep -q 'result=Passed' /tmp/instrument
       - uses: actions/upload-artifact@v4

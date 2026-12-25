@@ -24,16 +24,16 @@ public class LibraryShots extends Instrumentation {
         if(!wait.await(8,TimeUnit.SECONDS)||!"true".equals(result[0]))throw new Exception(script+" => "+result[0]);
     }
     void shot(String name)throws Exception{
-        Thread.sleep(950);
+        Thread.sleep(850);android.util.Log.i("LibraryShots","Capture "+name);
         try(FileOutputStream file=getTargetContext().openFileOutput(name+".png",0)){
-            getUiAutomation().takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG,95,file);
+            android.graphics.Bitmap pic=getUiAutomation().takeScreenshot();pic.compress(android.graphics.Bitmap.CompressFormat.PNG,95,file);pic.recycle();
         }
     }
     public void onStart(){
         Bundle out=new Bundle();
         try{
             Activity a=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            Thread.sleep(4500);
+            Thread.sleep(6500);
             runOnMainSync(()->web=find(a.getWindow().getDecorView()));
             js("go(0)");
             shot("home");
@@ -67,6 +67,15 @@ public class LibraryShots extends Instrumentation {
                 js("phonePlay(deviceFiltered.findIndex(s=>s.filename==='Art.mp3'),false)");
                 Thread.sleep(2500);
                 shot(mode+"-art");
+                if(mode.equals("muharram")){
+                    js("dialog.close();startPhone()");
+                    Thread.sleep(1500);
+                    js("phonePlay(deviceFiltered.findIndex(s=>s.filename==='Rain.wav'),false)");
+                    Thread.sleep(1100);
+                    shot("continue");
+                    js("if($('#resume2'))$('#resume2').click()");
+                    Thread.sleep(1500);
+                }
                 js("car=true;showPlayer()");
                 shot(mode+"-car");
                 js("car=false;opt.theme='light';Themes.apply();showPlayer()");

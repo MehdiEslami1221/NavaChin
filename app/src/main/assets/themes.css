@@ -661,8 +661,10 @@ html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#pale
 :is(#player,#carPlayer,#fxPreview) .artBox.festive .sleeve{border-radius:20%!important;box-shadow:0 0 18px var(--wash)!important;outline:1px solid var(--stroke);animation:none!important}
 .artBox[data-fx=muharramKarbala] .sleeve{--wash:#a337482e;--stroke:#a3374866}
 .artBox[data-fx=ramadanCrescent] .sleeve{--wash:#ddbb572b;--stroke:#d9b67066}
-dialog.screen .switcher button{font-weight:600}
+html body dialog.screen:is(.driving,:not(.driving)) .switcher button{font-weight:600!important}
 html body .glassPhone h2 svg.mark603{width:42px;height:28px;background:none;border:0;padding:0}
 html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
+#accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
+#longOptions2 select{min-width:0}
