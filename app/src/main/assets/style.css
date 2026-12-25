@@ -1420,3 +1420,73 @@ body>nav button{transition:color .2s ease}
 }
 body>nav button{min-height:48px;line-height:1.35;gap:3px;transform:none!important}
 body>nav button svg{animation:none!important}
+/* Local media browser */
+dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:var(--bg)}
+.glassPhone>.row:first-child{grid-row:1;display:flex;flex-direction:row-reverse;justify-content:space-between}
+.glassPhone h2{flex:1;font-size:18px;font-weight:650;display:flex;align-items:center;gap:9px}
+.glassPhone h2{justify-content:flex-end}.glassPhone h2 svg{width:44px;height:28px}
+#selectionBar{grid-row:2}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
+.glassPhone .phoneBar{grid-row:2;height:49px;display:flex;align-items:center;padding:3px 11px 3px 4px;border-radius:19px;border:1px solid var(--stroke);background:var(--card)}
+.phoneBar input{background:none;border:none;flex:1;padding:2px;min-height:38px;text-align:start}
+.phoneBar .mini{min-height:38px;height:38px;width:40px;border:none;color:var(--cyan);background:var(--wash);border-radius:14px}
+.phoneSwitch{grid-row:3;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--stroke);background:var(--card);border-radius:19px;padding:3px}
+.phoneSwitch button{background:none;border:0;border-radius:16px;min-height:40px;color:var(--muted);gap:8px;padding:5px;font-weight:600}
+.phoneSwitch button[aria-pressed=true]{color:var(--bg);background:linear-gradient(110deg,var(--purple),var(--cyan));transition:background-color .2s ease}
+.phoneSwitch svg{width:19px;height:19px}
+#phoneTools{grid-row:4}
+#phoneTools .chips{margin:0;padding:0;scrollbar-width:none}
+#phoneTools .deviceBack{width:100%;border:0;background:none;color:var(--purple);justify-content:flex-start;padding:1px;min-height:34px}
+.deviceBack bdi,.phoneTile bdi,.phoneTile small,.localPlay bdi,.localPlay small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.glassPhone .phoneHeader{grid-row:5;gap:6px;min-height:36px}
+.glassPhone .phoneHeader small{font-size:12px}
+.glassPhone .phoneHeader .mini{background:none;border:0;width:36px;height:36px;min-height:36px;color:var(--muted)}
+.glassPhone #phoneRows{grid-row:6;min-height:0;overflow:auto;scrollbar-width:none;position:relative;padding:0}
+.glassPhone #phoneFoot{grid-row:7}
+.folderBand{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start;gap:6px}
+.phoneTile{position:relative;text-align:center;min-width:0;height:100%}
+.phoneTile .tileMain{display:flex;flex-direction:column;justify-content:flex-start;width:100%;gap:0;border:0;background:transparent;padding:0 2px;color:var(--ink)}
+.phoneTile .tileMore,.localLine [data-a=phoneInfo]{background:transparent;color:var(--muted);width:32px;height:40px;min-height:40px;padding:0;border:0}
+.phoneTile .tileMore{position:absolute;inset-inline-end:0;bottom:25px;border-radius:12px}
+.glassPhone [data-a=deviceFolderMenu] svg,.glassPhone [data-a=phoneInfo] svg{stroke-width:3.6;stroke-linecap:round;width:18px}
+.phoneTile bdi{font-size:14px;font-weight:650;width:calc(100% - 48px)}
+.phoneTile small{font-size:11.5px;color:var(--muted)}
+.phoneTile{--tint:var(--purple)}
+.phoneTile[data-tone="1"]{--tint:var(--cyan)}
+.phoneTile[data-tone="2"]{--tint:var(--muted)}
+.phoneTile[data-tone="3"]{--tint:color-mix(in srgb,var(--cyan),var(--purple))}
+.glassFolder{position:relative;display:block;width:min(78%,115px);aspect-ratio:1.32;margin:9px auto;isolation:isolate;color:var(--tint)}
+.glassFolder:before,.glassFolder:after,.glassFront{content:'';position:absolute;inset:0;border:1px solid var(--stroke);border-radius:11%;background:var(--tint)}
+.glassFolder:before{clip-path:polygon(0 0,38% 0,48% 13%,100% 13%,100% 100%,0 100%);opacity:.73}
+.glassFolder:after{inset:19% 5% 10%;background:var(--ink);opacity:.59}
+.glassFront{z-index:1;inset:25% 0 0;background:linear-gradient(160deg,var(--tint),var(--card) 140%);box-shadow:inset 0 1px 2px var(--stroke),0 3px 6px var(--wash)}
+.waterN{position:absolute;right:9%;bottom:16%;width:35%;height:40%;stroke:var(--bg);opacity:.15}
+.phonePin{position:absolute;z-index:2;left:8%;bottom:9%;color:var(--bg)}
+.phonePin svg{width:16px}
+.phoneSleeve{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--wash);color:var(--purple);border-radius:20%;width:48px;height:48px;flex:none}
+.phoneSleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.action2{width:100%;display:flex;gap:12px;justify-content:flex-start;background:none;border:0;border-radius:0;border-bottom:1px solid var(--stroke)}
+.danger2{color:var(--rose)}
+.brief2{overflow-wrap:anywhere;line-height:1.8}
+#rename2{min-width:0}
+#accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
+#smart2 .row{gap:4px;margin-block:7px}#smart2 :is(input,select){min-width:0;flex:1}
+#smart2 small{display:block;overflow-wrap:anywhere}
+.glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:1px solid var(--stroke);gap:1px}
+.glassPhone .localLine.current16{border:1px solid var(--stroke);background:linear-gradient(105deg,var(--wash),var(--card));border-radius:17px}
+.glassPhone .localPlay,.glassPhone .localCheck{background:none!important;color:var(--ink);border:0;display:flex;align-items:center;text-align:start;gap:9px;min-width:0;padding:4px;box-shadow:none}
+.glassPhone .localPlay{flex:1;height:100%}
+.glassPhone .localCheck{flex:0 0 32px;width:32px;min-height:44px}
+.glassPhone .localPlay .phoneSleeve{flex:0 0 52px;height:52px}
+.glassPhone .localPlay .fill{min-width:0;overflow:hidden}
+.glassPhone .localPlay small{font-size:11px;color:var(--muted)}
+.localCheck.picked .deviceTick{background:var(--purple);color:var(--bg);border-color:var(--purple)}
+.localOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phoneOption{display:flex;justify-content:space-between;align-items:center;margin-block:8px;gap:12px}
+.phoneOption select{max-width:55%;font-size:14px}
+@media(max-width:365px){.glassPhone .localPlay{gap:5px}.glassPhone .localPlay .phoneSleeve{flex-basis:40px;height:40px}.phoneTile bdi{font-size:12px;width:calc(100% - 35px)}.phoneTile .tileMore{width:25px}.glassPhone .phoneHeader{gap:3px}.glassPhone .phoneHeader small{font-size:11px}}
+@media(max-height:520px){dialog.glassPhone[open]{display:flex;flex-direction:column;overflow:auto}.glassPhone #phoneRows{flex:1 0 180px}}
+.similarTitle{height:30px;line-height:30px;padding-inline:10px;font-size:12px;background:var(--wash);color:var(--ink);border-radius:10px 10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneTile .tileMore{bottom:14px;min-width:34px}
+.phoneTile bdi{width:calc(100% - 24px)}
+.phoneTile small[dir]{max-width:90%;font-size:10px}
+#phoneRows .localPlay bdi{unicode-bidi:isolate}

@@ -1,0 +1,37 @@
+name: Build 638
+on:
+  push:
+    branches: [candidate/638]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          test -s app/src/main/assets/IRANSansX-Regular.ttf
+          for test in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search; do node scripts/"$test"_test.js; done
+          gradle :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > badging.txt
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='638' versionName='6.0.5'" badging.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned638
+          path: unsigned.apk

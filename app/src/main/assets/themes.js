@@ -2,13 +2,14 @@
 const Themes=(()=>{
  const root=document.documentElement;
  const light=matchMedia('(prefers-color-scheme:light)');
- const names={
+ const ritual=m=>m==='muharram'||m==='ramadan';
+ const names={muharram:['محرم','Muharram'],ramadan:['رمضان','Ramadan'],
   classic:['کلاسیک','Classic'],seasonal:['فصلی','Seasonal'],cover:['رنگ کاور','Art colour'],custom:['رنگ‌ها','Colours'],
   dark:['تیره','Dark'],light:['روشن','Light'],system:['مثل گوشی','System'],
   spring:['بهار','Spring'],summer:['تابستان','Summer'],autumn:['پاییز','Autumn'],winter:['زمستان','Winter'],
   auto:['خودکار با تقویم شمسی','Auto · Persian calendar']
  };
- const modes=['classic','seasonal','cover','custom'],seasons=['spring','summer','autumn','winter'];
+ const modes=['classic','seasonal','cover','custom','muharram','ramadan'],seasons=['spring','summer','autumn','winter'];
  const hues={spring:138,summer:49,autumn:28,winter:205};
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
@@ -60,7 +61,7 @@ const Themes=(()=>{
   };
   image.src='cover/'+key
  }
- const hue=o=>o.styleMode==='seasonal'?hues[season(o)]:o.styleMode==='cover'?(coverHue??260):o.hue;
+ const hue=o=>o.styleMode==='muharram'?352:o.styleMode==='ramadan'?164:o.styleMode==='seasonal'?hues[season(o)]:o.styleMode==='cover'?(coverHue??260):o.hue;
  const bright=o=>o.theme==='system'?light.matches:o.theme==='light';
  let lastNotice='',lastScheme='';
  function syncNotice(){
@@ -93,7 +94,7 @@ const Themes=(()=>{
   }
   window.syncWindowColors?.();syncNotice();weather()
  }
- light.addEventListener?.('change',()=>{apply();preview()});
+ light.addEventListener?.('change',()=>{if(typeof opt!=='undefined'){apply();preview()}});
  let draft=null,stopDemo=null;
  function preview(){
   const box=document.getElementById('paletteDemo');
@@ -104,6 +105,9 @@ const Themes=(()=>{
   const useArt=draft.styleMode==='cover'&&artReady&&token;
   disc.style.backgroundImage=useArt?'url("cover/'+token+'")':'';
   disc.classList.toggle('hasArt',!!useArt);
+  box.dataset.occasion=ritual(draft.styleMode)?draft.styleMode:'';
+  disc.innerHTML=icon(ritual(draft.styleMode)?draft.styleMode:'note');
+  box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!economy6&&!car&&!document.hidden);
   box.dataset.season=draft.styleMode==='seasonal'?season(draft):'';
   stopDemo?.();stopDemo=null;
   if(box.dataset.season&&draft.intensity&&!nova.calm&&!nova.contrast)
@@ -121,11 +125,11 @@ const Themes=(()=>{
   const mode=draft.styleMode;
   const content=$('#themeBody');
   let extra='';
-  if(mode==='seasonal'){
-   extra='<div class="seasonChoices">'+choices('season',['auto',...seasons])+'</div>'+
+  if(mode==='seasonal'||ritual(mode)){
+   extra=(ritual(mode)?'':'<div class="seasonChoices">'+choices('season',['auto',...seasons])+'</div>')+
     '<h3>'+L('جلوه‌های پلیر عادی','Normal player effects')+'</h3><div class="toneRow">'+
     [L('خاموش','Off'),L('ملایم','Gentle'),L('زیاد','Strong')].map((t,i)=>'<button data-field="intensity" data-value="'+i+'" aria-pressed="'+(draft.intensity===i)+'">'+t+'</button>').join('')+
-    '</div><p>'+L('با تکان گوشی برف روی دکمه‌ها می‌ریزه. ذخیرهٔ باتری شدت جلوه‌ها رو کم می‌کنه. برای دیدن انیمیشن، کاهش حرکت و کنتراست بالا باید خاموش باشن.','Shake to clear snow. Battery saver reduces effects. Turn off reduced motion and high contrast to see animations.')+'</p>'
+    '</div><p>'+(ritual(mode)?L('جلوه‌های آرام خانه و پلیر عادی','Gentle effects on Home and in the normal player'):L('با تکان گوشی برف روی دکمه‌ها می‌ریزه. ذخیرهٔ باتری شدت جلوه‌ها رو کم می‌کنه. برای دیدن انیمیشن، کاهش حرکت و کنتراست بالا باید خاموش باشن.','Shake to clear snow. Battery saver reduces effects. Turn off reduced motion and high contrast to see animations.'))+'</p>'
   }else if(mode==='custom'){
    const tones=[[260,'زنبقی','Iris'],[217,'آبی','Blue'],[196,'دریایی','Ocean'],[342,'رز','Rose'],[24,'سفالی','Clay'],[284,'یاسی','Lilac']];
    extra='<div class="toneRow swatches">'+tones.map(([h,fa,en])=>'<button data-field="hue" data-value="'+h+'" aria-pressed="'+(draft.hue===h)+'"><i style="--h:'+h+'"></i>'+L(fa,en)+'</button>').join('')+'</div>';
@@ -138,6 +142,7 @@ const Themes=(()=>{
   preview()
  }
  function wallURL(key){
+  if(/^[67]$/.test(key))return 'url("wall'+key+'.webp")';
   if(/^[0-5]$/.test(key))return 'url("wall'+key+'.jpg")';
   if(/^personal\/[0-9]+$/.test(key))return 'url("'+key+'")';
   return ''
@@ -148,20 +153,20 @@ const Themes=(()=>{
   root.style.setProperty('--wall4',url||'none')
  }
  function dimensions(){
-  const hint=$('#wallSize');
+  const hint=document.getElementById('wallSize');
   if(hint)hint.textContent=num(Math.round(innerWidth*devicePixelRatio))+' × '+num(Math.round(innerHeight*devicePixelRatio))
  }
  window.addEventListener('resize',dimensions);
  function walls(){
   const active=get('wall4',''),personal=get('myWall4','');
   const list=[['',L('پیش‌فرض','Default')],['0',L('دریاچه','Lake')],['1',L('سپیده‌دم','Dawn')],['2',L('جزیرهٔ ابر','Sky island')],
-   ['3',L('بهار شکوفه‌ها','Spring blossoms')],['4',L('ساحل آفتابی','Summer coast')],['5',L('کلبهٔ پاییزی','Autumn cottage')]];
+   ['3',L('بهار شکوفه‌ها','Spring blossoms')],['4',L('ساحل آفتابی','Summer coast')],['5',L('کلبهٔ پاییزی','Autumn cottage')],['6',L('صحرای کربلا','Karbala Plain')],['7',L('شب رمضان','Ramadan Night')]];
   if(/^personal\/[0-9]+$/.test(personal))list.push([personal,L('عکس من','My photo')]);
   $('#themeBody').innerHTML='<h3>'+L('پس‌زمینهٔ پلیر عادی','Normal player background')+'</h3>'+
    '<p>'+L('اندازهٔ پیشنهادی برای فضای پلیر (عرض × ارتفاع)','Suggested player size (width × height)')+'<br><b dir="ltr" id="wallSize"></b> '+L('پیکسل','px')+'</p>'+
    '<div class="wallList">'+list.map(([key,name])=>'<button data-wall="'+key+'" aria-pressed="'+(active===key)+'"><span></span>'+name+'</button>').join('')+'</div>'+
    '<div class="wallActions"><button id="pickWall">'+icon('plus')+L('انتخاب عکس از گوشی','Choose photo')+'</button>'+
-   (list.length>7?'<button id="clearWall">'+L('حذف کپی عکس از برنامه','Remove local copy')+'</button>':'')+
+   (/^personal\/[0-9]+$/.test(personal)?'<button id="clearWall">'+L('حذف کپی عکس از برنامه','Remove local copy')+'</button>':'')+
    '</div><p>'+L('با انتخاب تصویر، پس‌زمینه ذخیره می‌شه. تصویر از وسط برش می‌خوره. فقط یک کپی روی همین گوشی نگه می‌داریم.','Tap to save. Photos are centre cropped. Only one local copy is kept.')+'</p>';
   dimensions();
   for(const b of document.querySelectorAll('[data-wall]')){
@@ -258,6 +263,9 @@ const Themes=(()=>{
   }else weather()
  }
  function weather(){
+  const on=ritual(opt.styleMode)&&opt.intensity&&!nova.contrast&&!car;
+  root.dataset.ornament=on?String(opt.intensity):'';
+  root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!economy6&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
   const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&
    !document.hidden&&dialog.open&&dialog.classList.contains('screen')&&!car&&!accessDialog.open&&!pane.open;
   const key=enabled?[root.dataset.palette,root.dataset.theme,opt.intensity,economy6].join('/'):'';
@@ -266,8 +274,9 @@ const Themes=(()=>{
   stop?.();stop=null;active=key;
   if(key)stop=animateSeason(root.dataset.palette,opt.intensity===2,dialog,bright(opt))
  }
- document.addEventListener('visibilitychange',()=>{nextDate=0;tick()});
+ document.addEventListener('visibilitychange',()=>{nextDate=0;if(typeof opt!=='undefined')tick()});
  function accent(offset=0){
+  if(ritual(root.dataset.palette)||root.dataset.theme==='light')return getComputedStyle(root).getPropertyValue(offset?'--cyan':'--purple').trim();
   if(!root.dataset.palette)return '';
   if(root.dataset.theme==='light'&&['spring','summer'].includes(root.dataset.palette))
    return root.dataset.palette==='spring'?(offset?'#58844e':'#286241'):(offset?'#44723d':'#96701c');
