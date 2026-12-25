@@ -100,3 +100,15 @@ with sync_playwright() as pw:
   }
  }""")
  assert not errors,errors
+ ev("settings();document.querySelector('[data-a=themes]').click()")
+ for tab in ['wallTab','artTab']:
+  ev("$('#"+tab+"').click()")
+  ev("$('#themeBody').scrollTop=9999")
+  shot(tab)
+ ev("hidePane();dialog.close();now={title:'بی علی بی خدایی',artist:'محمد حسین حدادیان',duration:268000,position:66000,ready:true,playing:false,key:'file:0'}")
+ for mode,skin,wall in [('ramadan','ramadanCrescent',7),('muharram','muharramKarbala',6)]:
+  ev("save('skin','"+skin+"');save('wall4','"+str(wall)+"');opt.styleMode='"+mode+"'")
+  for light in ['dark','light']:
+   ev("opt.theme='"+light+"';Themes.apply();showPlayer()")
+   shot('player-'+mode+light)
+ assert not errors,errors

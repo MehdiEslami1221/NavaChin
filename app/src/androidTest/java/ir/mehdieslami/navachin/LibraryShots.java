@@ -25,15 +25,10 @@ public class LibraryShots extends Instrumentation {
     }
     void shot(String name)throws Exception{
         Thread.sleep(1250);android.util.Log.i("LibraryShots","Capture "+name);
-        try(FileOutputStream file=getTargetContext().openFileOutput(name+".png",0)){
-            android.graphics.Bitmap[] frame=new android.graphics.Bitmap[1];
-            runOnMainSync(()->{
-                frame[0]=android.graphics.Bitmap.createBitmap(web.getWidth(),web.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
-                web.draw(new android.graphics.Canvas(frame[0]));
-            });
-            android.graphics.Bitmap pic=frame[0];
-            pic.compress(android.graphics.Bitmap.CompressFormat.PNG,95,file);pic.recycle();
-        }
+        File mark=new File(getTargetContext().getFilesDir(),"frame");
+        try(FileOutputStream file=getTargetContext().openFileOutput("frame",0)){file.write(name.getBytes("UTF-8"));}
+        for(int i=0;mark.exists()&&i<120;i++)Thread.sleep(100);
+        if(mark.exists())throw new Exception("Capture timeout");
     }
     public void onStart(){
         Bundle out=new Bundle();

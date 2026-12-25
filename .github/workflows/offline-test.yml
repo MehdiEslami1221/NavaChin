@@ -61,7 +61,7 @@ jobs:
           gradle :app:assembleDebug :app:assembleDebugAndroidTest
           cp app/build/outputs/apk/debug/app-debug.apk NavaChin-OfflinePreview2.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify NavaChin-OfflinePreview2.apk
-      - name: Android 34 device test
+      - name: Android 33 device test
         if: always()
         timeout-minutes: 9
         run: |
@@ -70,7 +70,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          sys="system-images;android-34;google_apis;x86_64"
+          sys="system-images;android-33;google_apis;x86_64"
           sdkmanager "$sys" "emulator" >/dev/null
           export ANDROID_USER_HOME="$HOME/.android"
           export ANDROID_AVD_HOME="$HOME/.android/avd"
@@ -81,7 +81,7 @@ jobs:
           if ! test -d "$avdpath"; then avdpath="$(find "$HOME" -type d -name test.avd -print -quit)"; fi
           test -d "$avdpath"
           export ANDROID_AVD_HOME="$(dirname "$avdpath")"
-          if ! test -f "$ANDROID_AVD_HOME/test.ini"; then printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avdpath" > "$ANDROID_AVD_HOME/test.ini"; fi
+          if ! test -f "$ANDROID_AVD_HOME/test.ini"; then printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-33\n' "$avdpath" > "$ANDROID_AVD_HOME/test.ini"; fi
           emulator -list-avds | grep -w test
           gradle --stop || true
           df -h /; free -h
@@ -123,12 +123,13 @@ jobs:
           adb shell pm list instrumentation | grep navachin
           adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" > /tmp/instrument &
           proc=$!
-          sleep 13
           while kill -0 "$proc" 2>/dev/null; do
-            sleep 3
-            for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do
-              if ! test -s "android/$p"; then adb exec-out run-as "$pkg" cat "files/$p" > "android/$p" || true; fi
-            done
+            sleep 0.4
+            name="$(adb shell run-as "$pkg" cat files/frame 2>/dev/null | tr -d '\r' || true)"
+            if [[ "$name" =~ ^[a-z-]+$ ]]; then
+              adb exec-out screencap -p > "android/$name.png"
+              adb shell run-as "$pkg" rm files/frame
+            fi
           done
           cat /tmp/instrument
           tail -45 /tmp/shotlog
