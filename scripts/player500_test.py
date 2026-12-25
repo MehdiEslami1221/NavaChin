@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  ev("tracks.set(\x27k75\x27,{key:\x27k75\x27,title:\x27test\x27,links:{auto:\x27https://example.org/song.mp3\x27}})")
  ev("""reactAudio=true;mount({title:'شب‌های روشن',artist:'داریوش',duration:272000,playing:true,key:'k75',local:false,index:0,count:4,ms:75000,ready:true,eqOk:true,bassOk:true,hz:[60,230,910,3600,14000],sound:{on:true,bands:[3,1,4,-3,5]},pointA:-1,pointB:-1,sleep:65000});car=false;showPlayer()""")
  p.wait_for_timeout(2300)
- ev("""window.signal='48000:'+btoa(String.fromCharCode(...Array.from({length:1024},(_,i)=>128+Math.round(75*Math.sin(i*2*Math.PI*94/48000)))));Nava.audioFrame=()=>signal;car=true;showPlayer();animateWave()""")
+ ev("""window.signal='48000:'+btoa(String.fromCharCode(...Array.from({length:1024},(_,i)=>128+Math.round(75*Math.sin(i*2*Math.PI*94/48000)))));Nava.audioFrame=()=>signal;save('skin','radial');car=true;showPlayer();animateWave()""")
  p.wait_for_timeout(380)
  def shot(name):
   if os.getenv('PREVIEW'):p.screenshot(path=name+'500.png')
