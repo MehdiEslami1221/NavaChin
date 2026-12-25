@@ -17,9 +17,12 @@ final class Artwork {
     final String token=java.util.UUID.randomUUID().toString();
     private Artwork(Bitmap image){
         // Keep the notification and media-session bitmap small. Only WebView needs high DPI.
-        int longest=Math.max(image.getWidth(),image.getHeight());
-        bitmap=longest<=480?image:Bitmap.createScaledBitmap(image,
-            Math.max(1,image.getWidth()*480/longest),Math.max(1,image.getHeight()*480/longest),true);
+        int w=image.getWidth(),h=image.getHeight(),side=Math.min(w,h);
+        int left=(w-side)/2,top=(h-side)/2;
+        bitmap=Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888);
+        new android.graphics.Canvas(bitmap).drawBitmap(image,
+            new android.graphics.Rect(left,top,left+side,top+side),
+            new android.graphics.RectF(0,0,512,512),new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
         ByteArrayOutputStream out=new ByteArrayOutputStream();
         image.compress(Bitmap.CompressFormat.JPEG,94,out);
         jpeg=out.toByteArray();

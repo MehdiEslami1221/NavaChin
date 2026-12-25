@@ -819,8 +819,25 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void lockFeedback(){
             runOnUiThread(()->{
-                if(web!=null && web.hasWindowFocus())
-                    web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                WebView target=web;
+                if(target==null || !target.hasWindowFocus())return;
+                try{
+                    Vibrator motor;
+                    if(Build.VERSION.SDK_INT>=31){
+                        VibratorManager manager=getSystemService(VibratorManager.class);
+                        motor=manager==null?null:manager.getDefaultVibrator();
+                    }else{
+                        motor=getSystemService(Vibrator.class);
+                    }
+                    if(motor!=null && motor.hasVibrator()){
+                        motor.vibrate(VibrationEffect.createOneShot(90,VibrationEffect.DEFAULT_AMPLITUDE));
+                        return;
+                    }
+                }catch(RuntimeException ignored){
+                    // Devices without an available vibration service can still provide touch feedback.
+                }
+                if(!target.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS))
+                    target.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
             });
         }
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}

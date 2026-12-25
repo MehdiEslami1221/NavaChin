@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  assert rank('داریوش شب','شب آخر','داریوش')==70
  assert rank('داریوش شب','شبنم','داریوش')==0
  assert rank('داریوش شب','شب','دیگری')==0
- assert rank('داریوش شب','Shab','Dariush')==60
+ assert rank('داریوش شب','Shab','Dariush')==96
  assert rank('سفر سامن','سفر','سامان')==60
  assert rank('بارانِ بهاری کیان','باران بهاری','كيان')==100
  assert ev("voiceMatches('داریوش شب',[{title:'داریوش شب آخر'}]).length===0")
@@ -40,6 +40,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(100)
   if ev('!run'):break
  assert ev("!run&&result.hits.size===2&&visible().length===1&&!calls.some(s=>s.endsWith('/no.mp3'))"),(ev('[calls,visible(),run?.pages]'),errors)
+ p.locator('#filters14 summary').first.click(timeout=2000)
  p.locator('[data-a=related]').click(timeout=4000)
  assert ev("visible().length===2&&visible()[0].title==='شب'&&visible()[0].artist==='داریوش'&&document.body.scrollWidth<=innerWidth")
  assert not errors,errors

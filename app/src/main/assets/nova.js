@@ -1,6 +1,6 @@
 'use strict';
 // Private, device-only preferences. A WebView reload always releases the screen lock.
-const readNova=(k,f)=>{try{return JSON.parse(localStorage.getItem('nova6.'+k))??f}catch{return f}};
+const readNova=(k,f)=>{try{if(k==='cues'&&typeof Store5!=='undefined'&&Store5.has('nova6.cues'))return Store5.read('nova6.cues');return JSON.parse(localStorage.getItem('nova6.'+k))??f}catch{return f}};
 const oldOptions=readNova('options',{})||{};
 const nova={depth:'adaptive',privateMode:!!oldOptions.privateMode,calm:!!oldOptions.calm,contrast:!!oldOptions.contrast,keep:!!oldOptions.keep};
 let economy6=false;

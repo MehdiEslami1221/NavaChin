@@ -324,7 +324,7 @@ public final class Player extends Service {
             fallbackArt=android.graphics.Bitmap.createBitmap(512,512,android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Paint wash=new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
             wash.setShader(new android.graphics.LinearGradient(0,40,512,472,
-                new int[]{0xff583778,0xff35386b,0xff245e70},null,android.graphics.Shader.TileMode.CLAMP));
+                new int[]{0xff663bb1,0xff334894,0xff157e9a},null,android.graphics.Shader.TileMode.CLAMP));
             new android.graphics.Canvas(fallbackArt).drawPaint(wash);
         }
         return fallbackArt;

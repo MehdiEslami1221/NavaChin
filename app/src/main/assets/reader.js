@@ -70,9 +70,50 @@ function syncLines(ms){
  }
  scroll10=requestAnimationFrame(glide)
 }
-const webRoots=['musico.ir','rozmusic.com','musictag.ir','mytehranmusic.com','musics-fa.com','bir-music.com','nex1music.com','musicdel.ir','upmusics.com','4zarb.com','musics-mehr.com','musiceman.net'];
-const directories={'www.google.com':'Google','www.bing.com':'Bing','api.openverse.org':'Openverse','archive.org':'Internet Archive','play.radiojavan.com':'Radio Javan','itunes.apple.com':'iTunes','musicbrainz.org':'MusicBrainz','open.spotify.com':'Spotify','music.youtube.com':'YouTube Music','soundcloud.com':'SoundCloud'};
-const indexedHosts=['open.spotify.com','music.youtube.com','soundcloud.com','play.radiojavan.com'];
+const defaultSites=[
+ "behmusics.com",
+ "www.teh-music.com",
+ "gisomusic.com",
+ "nakaman-music.ir",
+ "musictag.ir",
+ "kashoob.com",
+ "nicmusic.net",
+ "musico.ir",
+ "rozmusic.com",
+ "musicshah.ir",
+ "biamusic.ir",
+ "musiceman.net",
+ "sevilmusics.com",
+ "4zarb.com",
+ "itunes.apple.com",
+ "pop-music.ir",
+ "abanmelody.com",
+ "tiarin.ir",
+ "mytehranmusic.com",
+ "beatmastering.ir",
+ "musicdel.ir",
+ "bir-music.com",
+ "archive.org",
+ "nexoramusic.ir",
+ "vaezin.com",
+ "ava-music.com",
+ "worldofmusic.ir",
+ "rapop.ir",
+ "yme.ir",
+ "api.openverse.org",
+ "upmusics.com",
+ "musics-fa.com",
+ "musics-mehr.com",
+ "mokhtalefmusic.com"
+];
+const directories={'itunes.apple.com':'iTunes','archive.org':'Internet Archive','api.openverse.org':'Openverse'};
+const webRoots=defaultSites.filter(h=>!(h in directories));
+const retired8=new Set(['google.com','bing.com','radiojavan.com','play.radiojavan.com','spotify.com','open.spotify.com','music.youtube.com','soundcloud.com','musicbrainz.org']);
+function host8Key(h){return h.toLowerCase().replace(/^www[.]/,'')}
+function canonical8(h){
+ const key=host8Key(h);
+ return defaultSites.find(x=>host8Key(x)===key)||h
+}
 function safeHost(raw){
  const s=String(raw||'').trim();
  try{
@@ -85,20 +126,26 @@ function safeHost(raw){
 function readPlan(){
  const o=get('sourcePlan8',{});
  const moved={'music-fa.com':'musics-fa.com','nex1music.ir':'nex1music.com','musicmehr.com':'musics-mehr.com'};
- const migrate=a=>[...new Set((a||[]).map(h=>moved[h]||h))];
- return {custom:migrate(o.custom),off:migrate(o.off),removed:migrate(o.removed)}
+ const migrate=a=>[...new Set((a||[]).map(h=>canonical8(moved[h]||h)))];
+ return {custom:migrate(o.custom).filter(h=>!defaultSites.includes(h)&&!retired8.has(host8Key(h))),off:migrate(o.off),removed:migrate(o.removed)}
 }
 function hostList(plan){
- return [...new Set([...plan.custom,...webRoots,...Object.keys(directories)])].filter(h=>!plan.removed.includes(h))
+ const hosts=new Map();
+ for(const h of [...defaultSites,...plan.custom]){
+  const key=host8Key(h);
+  if(!hosts.has(key)&&!retired8.has(key)&&!plan.removed.some(x=>host8Key(x)===key))hosts.set(key,h)
+ }
+ return [...hosts.values()]
 }
-function sourceOn(plan,h){return !plan.off.includes(h)&&!plan.removed.includes(h)}
+function sourceOn(plan,h){
+ const key=host8Key(h);
+ return !retired8.has(key)&&![...plan.off,...plan.removed].some(x=>key===host8Key(x)||key.endsWith('.'+host8Key(x)))
+}
 function allowedSearch(r,url){
  if(!r?.query||!r.plan)return true;
  try{
-  const h=new URL(url).hostname;
-  if(!sourceOn(r.plan,h))return false;
-  if(h in directories||r.seeds.has('https://'+h))return true;
-  return (sourceOn(r.plan,'www.bing.com')||sourceOn(r.plan,'www.google.com'))&&!webRoots.includes(h)&&!r.plan.custom.includes(h)
+  const u=new URL(url);
+  return sourceOn(r.plan,u.hostname)&&(u.hostname in directories||r.seeds.has(u.origin))
  }catch{return false}
 }
 function sourceMenu(){
@@ -122,21 +169,22 @@ function manageHosts(plan){
   notice.textContent='';
   switch(b.dataset.a){
    case 'addHost8':{
-    const h=safeHost(field8.value);
-    if(!h||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/.test(h)||(!(h in directories)&&linkedService(new URL('https://'+h)))){notice.textContent=L('دامنهٔ عمومی HTTPS معتبر وارد کن.','Enter a public HTTPS domain.');return}
-    if(!plan.custom.includes(h)){
+    const h=canonical8(safeHost(field8.value));
+    if(!h||retired8.has(host8Key(h))||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/.test(h)||(!(h in directories)&&linkedService(new URL('https://'+h)))){notice.textContent=L('دامنهٔ عمومی HTTPS معتبر وارد کن.','Enter a public HTTPS domain.');return}
+    if(defaultSites.includes(h)){notice.textContent=L('این منبع در جست‌وجو هست.','Already included in search.');return}
+    if(!plan.custom.some(x=>host8Key(x)===host8Key(h))){
      if(plan.custom.length>=20){notice.textContent=L('حداکثر ۲۰ منبع سفارشی','Up to 20 custom sources');return}
      plan.custom.unshift(h)
     }
-    plan.off=plan.off.filter(x=>x!==h);plan.removed=plan.removed.filter(x=>x!==h);
+    plan.off=plan.off.filter(x=>host8Key(x)!==host8Key(h));plan.removed=plan.removed.filter(x=>host8Key(x)!==host8Key(h));
     field8.value='';notice.textContent=L('فعال شد · ','Enabled · ')+h;break
    }
    case 'delete8':{
     const h=plan.custom[+b.dataset.v];if(!h)return;
     plan.custom=plan.custom.filter(x=>x!==h);if(!(h in directories)&&!webRoots.includes(h))plan.removed.push(h);break
    }
-   case 'none8':plan.off=plan.custom;break;
-   case 'all8':plan.off=[];break;
+   case 'none8':plan.off=[...new Set([...plan.off,...plan.custom])];break;
+   case 'all8':plan.off=plan.off.filter(h=>!plan.custom.includes(h));break;
    case 'restore8':plan.removed=[];plan.off=[];break;
    default:return
   }
@@ -445,6 +493,6 @@ function customSource15(raw){
  if(!raw)return '';
  try{
   const host=new URL(raw).hostname;
-  return [...readPlan().custom,...sources.map(x=>safeHost(x))].some(h=>h&&(host===h||host.endsWith('.'+h)))?raw:''
+  return readPlan().custom.some(h=>host8Key(host)===host8Key(h)||host.endsWith('.'+host8Key(h)))?raw:''
  }catch{return ''}
 }
