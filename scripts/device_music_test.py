@@ -16,6 +16,7 @@ with sync_playwright() as pw:
  savePhone:keys=>{const set=new Set(JSON.parse(keys));files=dataRows.filter(d=>set.has(d.key));phoneSaved('ok')},
  exit:all=>exitCalls.push(all)}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  click=lambda a:p.locator('[data-a='+a+']').first.click()
  def shot(name):
@@ -60,7 +61,7 @@ with sync_playwright() as pw:
   click('save')
   ev('back()')
  assert ev('exitCalls')==[False,True]
- p.reload();assert ev('opt.exitMode')=='quit'
+ p.reload();p.wait_for_selector('body.rendered21');assert ev('opt.exitMode')=='quit'
  assert not errors,errors
  print('Device music, all / filtered / partial selection, merging, metadata, exit and player sizes passed')
  b.close()

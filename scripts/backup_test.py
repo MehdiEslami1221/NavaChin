@@ -13,6 +13,7 @@ with sync_playwright() as pw:
     p.add_init_script("""window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',
         shared:()=>'',stats:()=>'{}',backup:value=>window.payload=value}""")
     p.goto((root/'app/src/main/assets/index.html').as_uri())
+    p.wait_for_selector('body.rendered21')
     p.evaluate("sources=['https://example.org/music?secret=123'];opt.folder='Car';settings()")
     for lang,phrase in [('en-US','Next'),('fa-IR','بعدی')]:
         p.select_option('#voiceLang',lang)
@@ -37,6 +38,7 @@ with sync_playwright() as pw:
     p.click('[data-a=allowAccess]')
     assert p.evaluate("opt.folder==='Car'&&sources.join(',')==='https://example.com/,https://example.org/music'")
     p.reload()
+    p.wait_for_selector('body.rendered21')
     assert p.evaluate("opt.folder==='Car'&&sources.length===2")
     assert not errors,errors
     print('Voice guide, privacy, sanitization, cancel, merge and reload passed')

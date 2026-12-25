@@ -57,14 +57,21 @@ public class LibraryShots extends Instrumentation {
                 shot(mode+"-folders");
                 js("phoneSettings()");
                 shot(mode+"-settings");
-                js("closeAccess();phoneNavigate('songs');if(!deviceFiltered.length)throw Error('No media');phonePlay(0,false)");
+                js("closeAccess();phoneNavigate('songs');if(!deviceFiltered.length)throw Error('No media');phonePlay(deviceFiltered.findIndex(s=>s.filename==='Rain.wav'),false)");
                 Thread.sleep(2500);
                 shot(mode+"-player");
+                js("if(!now.ready)throw Error('Playback not ready');Nava.music('pause','');Nava.music('seek','65000')");
+                Thread.sleep(1000);
+                js("dialog.close();startPhone()");
+                Thread.sleep(1500);
+                js("phonePlay(deviceFiltered.findIndex(s=>s.filename==='Art.mp3'),false)");
+                Thread.sleep(2500);
+                shot(mode+"-art");
                 js("car=true;showPlayer()");
                 shot(mode+"-car");
                 js("car=false;opt.theme='light';Themes.apply();showPlayer()");
                 shot(mode+"-light");
-                js("dialog.close();go(0)");
+                js("dialog.close();go(0);opt.keepLong2=false;Nava.music('stop','');car=false");
                 shot(mode+"-light-home");
             }
             out.putString("result","Passed");finish(Activity.RESULT_OK,out);

@@ -662,3 +662,7 @@ html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#pale
 .artBox[data-fx=muharramKarbala] .sleeve{--wash:#a337482e;--stroke:#a3374866}
 .artBox[data-fx=ramadanCrescent] .sleeve{--wash:#ddbb572b;--stroke:#d9b67066}
 dialog.screen .switcher button{font-weight:600}
+html body .glassPhone h2 svg.mark603{width:42px;height:28px;background:none;border:0;padding:0}
+html body .glassPhone .phoneChips{gap:4px}
+html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
+html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
