@@ -86,7 +86,7 @@ jobs:
           gradle --stop || true
           df -h /; free -h
           printf '\nhw.lcd.width=720\nhw.lcd.height=1544\nhw.lcd.density=300\n' >> "$avdpath/config.ini"
-          emulator -memory 2048 -cores 2 -avd test -no-window -no-boot-anim -no-snapshot -noaudio -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          emulator -memory 2048 -cores 2 -avd test -no-window -no-boot-anim -no-snapshot -noaudio -gpu off -feature -Vulkan -no-metrics > /tmp/emu.log 2>&1 &
           trap 'tail -20 /tmp/emu.log; adb emu kill || true' EXIT
           sleep 6; head -10 /tmp/emu.log; timeout 80 adb wait-for-device
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
@@ -119,9 +119,12 @@ jobs:
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Art.mp3
           sleep 4
           mkdir -p android
-          adb logcat -s LibraryShots:I AndroidRuntime:E > /tmp/shotlog &
+          adb logcat -s LibraryShots:I AndroidRuntime:E chromium:E > /tmp/shotlog &
+          adb shell pm list instrumentation | grep navachin
           adb shell am instrument -w "$pkg.test/ir.mehdieslami.navachin.LibraryShots" > /tmp/instrument &
           proc=$!
+          sleep 13
+          adb exec-out screencap -p > android/launch.png || true
           while kill -0 "$proc" 2>/dev/null; do
             sleep 3
             for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do
@@ -129,7 +132,7 @@ jobs:
             done
           done
           cat /tmp/instrument
-          tail -32 /tmp/shotlog
+          tail -45 /tmp/shotlog
           free -h
           for p in $(adb shell run-as "$pkg" ls files | grep png | tr -d '\r'); do adb exec-out run-as "$pkg" cat "files/$p" > "android/$p"; done
           grep -q 'result=Passed' /tmp/instrument

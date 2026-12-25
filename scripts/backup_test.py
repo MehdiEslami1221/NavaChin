@@ -36,6 +36,7 @@ with sync_playwright() as pw:
     assert p.evaluate("opt.folder==='New'&&sources.length===1")
     p.evaluate("backupResult(payload)")
     p.click('[data-a=allowAccess]')
+    p.wait_for_function("opt.folder==='Car' && sources.length===2")
     assert p.evaluate("opt.folder==='Car'&&sources.join(',')==='https://example.com/,https://example.org/music'")
     p.reload()
     p.wait_for_selector('body.rendered21')

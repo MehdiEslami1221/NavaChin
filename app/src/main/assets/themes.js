@@ -94,7 +94,7 @@ const Themes=(()=>{
   }
   window.syncWindowColors?.();syncNotice();weather()
  }
- light.addEventListener?.('change',()=>{apply();preview()});
+ light.addEventListener?.('change',()=>{if(typeof opt!=='undefined'){apply();preview()}});
  let draft=null,stopDemo=null;
  function preview(){
   const box=document.getElementById('paletteDemo');
@@ -153,7 +153,7 @@ const Themes=(()=>{
   root.style.setProperty('--wall4',url||'none')
  }
  function dimensions(){
-  const hint=$('#wallSize');
+  const hint=document.getElementById('wallSize');
   if(hint)hint.textContent=num(Math.round(innerWidth*devicePixelRatio))+' × '+num(Math.round(innerHeight*devicePixelRatio))
  }
  window.addEventListener('resize',dimensions);
@@ -274,7 +274,7 @@ const Themes=(()=>{
   stop?.();stop=null;active=key;
   if(key)stop=animateSeason(root.dataset.palette,opt.intensity===2,dialog,bright(opt))
  }
- document.addEventListener('visibilitychange',()=>{nextDate=0;tick()});
+ document.addEventListener('visibilitychange',()=>{nextDate=0;if(typeof opt!=='undefined')tick()});
  function accent(offset=0){
   if(ritual(root.dataset.palette)||root.dataset.theme==='light')return getComputedStyle(root).getPropertyValue(offset?'--cyan':'--purple').trim();
   if(!root.dataset.palette)return '';

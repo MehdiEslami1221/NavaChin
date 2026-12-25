@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 320, 'height': 550}, has_touch=True, is_mobile=True)
     page.set_default_timeout(3000)
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('pageerror', lambda e: errors.append(e.stack))
     page.add_init_script("""window.calls=[];window.netState='online';
       window.Nava={network:()=>netState,api:()=>34,jobs:()=>'[]',shared:()=>'',stats:()=>'{}',
       snowMotionEnabled:v=>calls.push(v),vpnSettings:()=>calls.push('vpn')}""")

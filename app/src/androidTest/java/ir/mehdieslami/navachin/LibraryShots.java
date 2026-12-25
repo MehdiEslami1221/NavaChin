@@ -24,7 +24,7 @@ public class LibraryShots extends Instrumentation {
         if(!wait.await(8,TimeUnit.SECONDS)||!"true".equals(result[0]))throw new Exception(script+" => "+result[0]);
     }
     void shot(String name)throws Exception{
-        Thread.sleep(850);android.util.Log.i("LibraryShots","Capture "+name);
+        Thread.sleep(1250);android.util.Log.i("LibraryShots","Capture "+name);
         try(FileOutputStream file=getTargetContext().openFileOutput(name+".png",0)){
             android.graphics.Bitmap pic=getUiAutomation().takeScreenshot();pic.compress(android.graphics.Bitmap.CompressFormat.PNG,95,file);pic.recycle();
         }
@@ -32,8 +32,8 @@ public class LibraryShots extends Instrumentation {
     public void onStart(){
         Bundle out=new Bundle();
         try{
-            Activity a=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            Thread.sleep(6500);
+            android.util.Log.i("LibraryShots","Launching");Activity a=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            android.util.Log.i("LibraryShots","Opened");Thread.sleep(8500);
             runOnMainSync(()->web=find(a.getWindow().getDecorView()));
             js("go(0)");
             shot("home");
