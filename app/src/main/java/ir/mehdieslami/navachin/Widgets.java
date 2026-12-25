@@ -62,40 +62,50 @@ public class Widgets extends AppWidgetProvider {
         int sec=Math.max(0,ms)/1000;
         return (sec/60)+":"+(sec%60<10?"0":"")+(sec%60);
     }
-    // A decorative waveform. Only its playhead and filled fraction represent audio data.
-    private static Bitmap wave(int position,int duration){
+    private static SharedPreferences colors(Context c){
+        return c.getSharedPreferences("playerPalette",Context.MODE_PRIVATE);
+    }
+    private static Bitmap seekRail(int position,int duration,int ink,int accent,int widthDp){
         float fraction=duration<=0?0:Math.min(1f,Math.max(0,position)/(float)duration);
-        Bitmap b=Bitmap.createBitmap(480,60,Bitmap.Config.ARGB_8888);
+        int width=2*Math.min(850,Math.max(90,widthDp-104));
+        Bitmap b=Bitmap.createBitmap(width,60,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(b);
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setStrokeWidth(5);paint.setStrokeCap(Paint.Cap.ROUND);
-        LinearGradient tint=new LinearGradient(0,0,480,0,0xffb49aff,0xff56f7e1,Shader.TileMode.CLAMP);
-        float x=10+460*fraction;
-        for(int i=0;i<58;i++){
-            float at=12+8*i;
-            float half=(float)(3+15*Math.abs(Math.sin(.42*i)*Math.cos(.17*i))+3*Math.sin(i*2.7));
-            paint.setColor(0x86a8bcd8);
-            paint.setShader(at<=x&&duration>0?tint:null);
-            canvas.drawLine(at,30-half,at,30+half,paint);
-        }
+        paint.setStrokeWidth(7);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setColor(ink);
+        paint.setAlpha(55);
+        canvas.drawLine(14,30,width-14,30,paint);
         if(duration>0){
-            paint.setShader(null);paint.setColor(0x5067f7e7);canvas.drawCircle(x,30,10,paint);
-            paint.setColor(0xffe6fffb);canvas.drawCircle(x,30,6,paint);
+            float x=14+(width-28)*fraction;
+            paint.setColor(accent);
+            canvas.drawLine(14,30,x,30,paint);
+            paint.setAlpha(44);
+            canvas.drawCircle(x,30,16,paint);
+            paint.setAlpha(255);
+            canvas.drawCircle(x,30,11,paint);
         }
         return b;
     }
-    private static void timeline(Context c,RemoteViews v,int ms,int duration,boolean en){
-        v.setImageViewBitmap(R.id.w_progress,wave(ms,duration));
-        label(c,v,R.id.w_elapsed,clock(ms),155,0xfff0f3ff,en);
-        label(c,v,R.id.w_left,duration>0?"‎−"+clock(duration-ms):"–:––",172,0xff84f7e7,en);
+    private static void timeline(Context c,RemoteViews v,int ms,int duration,boolean en,int widthDp){
+        SharedPreferences palette=colors(c);
+        int ink=palette.getInt("ink",0xfffafaff),accent=palette.getInt("accent",0xffb4a1ff);
+        v.setImageViewBitmap(R.id.w_progress,seekRail(ms,duration,ink,accent,widthDp));
+        label(c,v,R.id.w_elapsed,clock(ms),155,accent,en);
+        label(c,v,R.id.w_left,duration>0?"‎−"+clock(Math.max(0,duration-ms)):"–:––",172,ink,en);
     }
     static void progress(Context c,int position,int duration){
         try{
             int[] targets=ids(c,Deck.class);
             if(targets.length==0)return;
-            RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_deck);
-            timeline(c,v,position,duration,prefs(c).getBoolean("en",false));
-            AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(targets,v);
+            AppWidgetManager manager=AppWidgetManager.getInstance(c);
+            boolean wide=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            for(int id:targets){
+                int width=manager.getAppWidgetOptions(id).getInt(wide?AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH:AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,310);
+                RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_deck);
+                timeline(c,v,position,duration,prefs(c).getBoolean("en",false),width);
+                manager.partiallyUpdateAppWidget(id,v);
+            }
         }catch(Exception ignored){}
     }
     private static Bitmap tile(Bitmap original){
@@ -158,6 +168,15 @@ public class Widgets extends AppWidgetProvider {
         int padding=Math.max(0,Math.min(deck?18:14,(heightDp-(deck?(expanded?165:120):46))/2));
         float density=c.getResources().getDisplayMetrics().density;
         int inset=Math.round(density*10),vertical=Math.round(density*padding);
+        if(deck){
+            int spare=Math.max(0,heightDp-(expanded?165:120));
+            int gap=Math.min(18,spare/(expanded?5:4));
+            int px=Math.round(density*gap);
+            v.setViewPadding(R.id.w_gap_seek,0,px,0,0);
+            v.setViewPadding(R.id.w_gap_controls,0,px,0,0);
+            v.setViewPadding(R.id.w_gap_extra,0,expanded?px:0,0,0);
+            vertical=Math.round(density*Math.min(18,(spare-gap*(expanded?3:2))/2));
+        }
         v.setViewPadding(R.id.w_root,inset,vertical,inset,vertical);
         String title=en?"Say a song name":"اسم آهنگ رو بگو",sub=en?"Voice search":"جست‌وجوی صوتی";
         if(!deck&&!lists&&widthDp<216){
@@ -166,7 +185,14 @@ public class Widgets extends AppWidgetProvider {
         }
         String open=lists?"lists":deck?"player":"voice";
         if(!lists)tap(v,R.id.w_talk,launch(c,id,"voice"),en?"Voice search":"جست‌وجوی صوتی");
+        int ink=Color.WHITE,accent=0xff86f1e7;
         if(deck){
+            SharedPreferences palette=colors(c);
+            ink=palette.getInt("ink",0xfffafaff);
+            accent=palette.getInt("accent",0xffb4a1ff);
+            int surface=palette.getInt("surface",0xff171b2e);
+            v.setInt(R.id.w_surface,"setColorFilter",surface);
+            v.setInt(R.id.w_accent,"setColorFilter",accent);
             JSONObject now=new JSONObject(Player.snapshot);
             boolean live=now.has("title"),playing=now.optBoolean("playing");
             title=now.optString("title",en?"Open player":"باز کردن پلیر");
@@ -179,7 +205,12 @@ public class Widgets extends AppWidgetProvider {
             v.setImageViewResource(R.id.w_shuffle,now.optBoolean("shuffle")?R.drawable.w_shuffle_on:R.drawable.w_shuffle);
             v.setImageViewResource(R.id.w_repeat,now.optBoolean("repeat")?R.drawable.w_repeat_on:R.drawable.w_repeat);
             v.setViewVisibility(R.id.w_extra,expanded?android.view.View.VISIBLE:android.view.View.GONE);
-            timeline(c,v,now.optInt("ms"),now.optInt("duration"),en);
+            for(int icon:new int[]{R.id.w_talk,R.id.w_prev,R.id.w_next,R.id.w_lists,R.id.w_stop,R.id.w_timer})
+                v.setInt(icon,"setColorFilter",ink);
+            v.setInt(R.id.w_toggle,"setColorFilter",surface);
+            v.setInt(R.id.w_shuffle,"setColorFilter",now.optBoolean("shuffle")?accent:ink);
+            v.setInt(R.id.w_repeat,"setColorFilter",now.optBoolean("repeat")?accent:ink);
+            timeline(c,v,now.optInt("ms"),now.optInt("duration"),en,widthDp);
             for(int step=0;step<SEGMENTS.length;step++){
                 Intent event=new Intent(c,Deck.class).setAction("control.scrub."+step);
                 tap(v,SEGMENTS[step],live?PendingIntent.getBroadcast(c,id,event,FLAGS):launch(c,id,"player"),
@@ -189,8 +220,8 @@ public class Widgets extends AppWidgetProvider {
             String[] ops={"shuffle","prev","toggle","next","repeat","minus","plus","stop"};
             String[] names=en?new String[]{"Shuffle","Previous",playing?"Pause":"Play","Next","Repeat","Back 10 seconds","Forward 10 seconds","Stop"}:
                 new String[]{"تصادفی","قبلی",playing?"مکث":"پخش","بعدی","تکرار","ده ثانیه عقب","ده ثانیه جلو","توقف"};
-            label(c,v,R.id.w_minus,"−10",140,0xff8cefe0,en);
-            label(c,v,R.id.w_plus,"+10",140,0xff8cefe0,en);
+            label(c,v,R.id.w_minus,"−10",140,accent,en);
+            label(c,v,R.id.w_plus,"+10",140,accent,en);
             for(int k=0;k<ops.length;k++){
                 Intent event=new Intent(c,Deck.class).setAction("control."+ops[k]);
                 tap(v,controls[k],live?PendingIntent.getBroadcast(c,id,event,FLAGS):launch(c,id,"player"),names[k]);
@@ -224,8 +255,8 @@ public class Widgets extends AppWidgetProvider {
         }
         int space=Math.max(70,Math.min(350,widthDp-(lists?186:112)));
         int width=space*64/25;
-        label(c,v,R.id.w_title,title,width,Color.WHITE,en);
-        label(c,v,R.id.w_sub,sub,space*64/19,0xff86f1e7,en);
+        label(c,v,R.id.w_title,title,width,ink,en);
+        label(c,v,R.id.w_sub,sub,space*64/19,accent,en);
         v.setOnClickPendingIntent(R.id.w_root,launch(c,id,open));
         AppWidgetManager.getInstance(c).updateAppWidget(id,v);
     }

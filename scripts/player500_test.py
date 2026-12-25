@@ -19,7 +19,7 @@ with sync_playwright() as pw:
  def shot(name):
   if os.getenv('PREVIEW'):p.screenshot(path=name+'500.png')
  shot('car')
- assert ev("""(()=>{let c=$('#roadEq');return c.width>300&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)})()"""),errors
+ assert ev("""(()=>{let c=$('#carPlayer .fine630');return !$('#roadEq')&&c.width>100&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)})()"""),errors
  assert ev("getComputedStyle($('#songtitle')).userSelect==='none' && document.body.scrollWidth<=innerWidth")
  assert ev("""!$('#songtitle').dispatchEvent(new Event('copy',{cancelable:true,bubbles:true}))""")
  ev('dialog.close();expandDock()')
@@ -29,4 +29,4 @@ with sync_playwright() as pw:
  assert ev("""tidyFile({title:'[ MusicViral.ir ]',artist:'www.musicviral.ir',filename:'Shadmehr - Ghazi.mp3'}).title==='Ghazi'""")
  assert ev("""pageTracks('<script type="application/ld+json">{"@graph":[{"name":"Ghazi","byArtist":{"name":"Shadmehr"},"audio":{"contentUrl":"/track.mp3"}}]}</script>','https://example.org/').found.some(x=>x.title==='Ghazi'&&x.artist==='Shadmehr')""")
  assert not errors,errors
- print('Car spectrum, selection, editing and metadata passed')
+ print('Car circular cover without side bars, selection, editing and metadata passed')

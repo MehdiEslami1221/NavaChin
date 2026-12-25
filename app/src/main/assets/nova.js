@@ -11,19 +11,25 @@ try{
  localStorage.setItem('nova6.options',JSON.stringify(nova));
 }catch{}
 let guardMode='',guardHold=0,confirmUntil=0,guardTimer;
+function guardIcon(mode){
+ const shackle=mode?'M8 10V7a4 4 0 0 1 8 0v3':'M8 10V7a4 4 0 0 1 8 0';
+ const mark=mode==='stay'?'M10.5 13l4 2.5-4 2.5z':'M12 14v3';
+ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z'+shackle+'"/><path d="'+mark+'" fill="currentColor"/></svg>'
+}
 function guardButton(){
- return '<button class="guardKey" type="button" aria-label="'+L('قفل صفحه پخش','Lock player')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 14v3"/></svg></button>'
+ return '<button class="guardKey" type="button" aria-label="'+L('قفل صفحه پخش','Lock player')+'">'+guardIcon(guardMode)+'</button>'
 }
 function guardHint(){
  const note=$('#guardNote');if(!note)return;
  note.hidden=false;clearTimeout(guardTimer);guardTimer=setTimeout(()=>note.hidden=true,3600)
 }
 function releaseGuard(){
+ if(guardMode)Nava.lockFeedback?.();
  clearTimeout(guardHold);guardHold=0;confirmUntil=0;guardMode='';
  delete dialog.dataset.guard;
  for(const el of dialog.querySelectorAll('[data-guarded]')){el.removeAttribute('inert');el.removeAttribute('data-guarded')}
  $('#guardNote')?.remove();$('#guardPick')?.remove();
- const key=$('.guardKey');if(key){key.setAttribute('aria-label',L('قفل صفحه پخش','Lock player'));key.focus()}
+ const key=$('.guardKey');if(key){key.innerHTML=guardIcon('');key.setAttribute('aria-label',L('قفل صفحه پخش','Lock player'));key.focus()}
  syncScreen();if(!now.title&&dialog.classList.contains("screen"))dialog.close()
 }
 function guardPick(){
@@ -35,9 +41,11 @@ function guardPick(){
  pick.querySelector('button').focus()
 }
 function setGuard(mode){
- $('#guardPick')?.remove();guardMode=mode;dialog.dataset.guard=mode;
- const key=$('.guardKey');key.setAttribute('aria-label',L('باز کردن قفل، دو بار فعال کن','Unlock, activate twice'));key.focus();
- for(const el of dialog.querySelectorAll('.playerHead>*:not(.guardKey),'+(mode==='full'?'.playerBody':'.playerTools,.trackInfo button,.voicePanel'))){
+ $('#guardPick')?.remove();guardMode=mode;dialog.dataset.guard=mode;Nava.lockFeedback?.();
+ const key=$('.guardKey');key.innerHTML=guardIcon(mode);
+ const label=mode==='full'?L('قفل کامل','Full lock'):L('قفل خروج','Stay in player');
+ key.setAttribute('aria-label',label+' · '+L('باز کردن قفل، دو بار فعال کن','Unlock, activate twice'));key.focus();
+ for(const el of dialog.querySelectorAll('.playerHead>*:not(.guardKey),.homeGrip,'+(mode==='full'?'.playerBody':'.playerTools,.trackInfo button,.voiceKey'))){
   if(!el.hasAttribute('inert')){el.setAttribute('inert','');el.dataset.guarded='1'}
  }
  dialog.insertAdjacentHTML('beforeend','<small id="guardNote" role="status">'+L('برای باز کردن، قفل رو ۲ ثانیه نگه دار یا دو بار بزن','Hold for 2s or tap twice to unlock')+'</small>');

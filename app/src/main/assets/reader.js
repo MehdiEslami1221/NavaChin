@@ -27,7 +27,7 @@ function timedLines(raw,duration){
 }
 let syncRows=[],syncIndex=-2,syncToken='';
 function lyricsButton(){
- return btn('lyrics8','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 10h8M4 15h5M17 17V9l4-1"/><ellipse cx="14.5" cy="18" rx="2.5" ry="2"/></svg>','mini lyrics8','',L('متن آهنگ','Lyrics'))
+ return btn('lyrics8','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h18M2 9h11M2 14h7M15 19v-8l7-3v9"/><ellipse cx="12.5" cy="19" rx="2.5" ry="1.8"/><ellipse cx="19.5" cy="17" rx="2.5" ry="1.8"/></svg>','mini lyrics8','',L('متن آهنگ','Lyrics'))
 }
 function openLines(){
  if(car||guardMode||!$('#player')||accessDialog.open)return;

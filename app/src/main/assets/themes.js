@@ -91,7 +91,7 @@ const Themes=(()=>{
    root.dataset.palette=cfg.styleMode==='seasonal'?season(cfg):cfg.styleMode;
    root.style.setProperty('--tone',hue(cfg))
   }
-  syncNotice();weather()
+  window.syncWindowColors?.();syncNotice();weather()
  }
  light.addEventListener?.('change',()=>{apply();preview()});
  let draft=null,stopDemo=null;
@@ -194,7 +194,7 @@ const Themes=(()=>{
    $('#artTab').setAttribute('aria-pressed',String(art));
    stopDemo?.();stopDemo=null;
    if(wall)walls();else if(art){
-    body.innerHTML=coverControls(true);skin();
+    body.innerHTML=coverControls();skin();
     let last=0,beat=0,frame;
     function demo(t){
      if(!body.querySelector('#fxPreview'))return;
@@ -297,7 +297,7 @@ function animateSeason(kind,strong,host,light){
   canvas.width=w*ratio;canvas.height=h*ratio;
   ctx.setTransform(ratio,0,0,ratio,0,0);
   info=host.querySelector('.trackInfo')?.getBoundingClientRect();
-  targets=demo?[]:[...host.querySelectorAll('#player .transport button,#player .sleeve')].map(el=>{
+  targets=demo?[]:[...host.querySelectorAll('#player .transport button.primary,#player .sleeve')].map(el=>{
    const r=el.getBoundingClientRect(),large=el.matches('.sleeve,.primary');
    const cover=el.classList.contains('sleeve');
    const flat=cover&&el.parentElement.dataset.fx==='plain';
@@ -392,6 +392,39 @@ function animateSeason(kind,strong,host,light){
    ctx.lineTo(w,h);ctx.fillStyle=['#7dc58040','#a4d97036','#ffcd522b'][i];ctx.fill()
   }
  }
+ // Near flakes settle against the glass before gravity carries them away.
+ const nearSnow=[];
+ let nextFlurry=2.2;
+ function flurry(dt){
+  if(eco||demo||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  nextFlurry-=dt;
+  if(nextFlurry<=0){
+   nextFlurry=7+rand()*7;
+   const side=rand()<.5?1:-1;
+   for(let i=0;i<(strong?6:4);i++){
+    const x=(.08+rand()*.84)*w,y=(.13+rand()*.39)*h;
+    nearSnow.push({x,y,side,age:-i*.18,rest:.45+rand()*.8,r:3+rand()*3,phase:rand()*tau})
+   }
+  }
+  for(let i=nearSnow.length-1;i>=0;i--){
+   const f=nearSnow[i],age=f.age+=dt;
+   if(age<0)continue;
+   const fall=Math.min(1,age/.78),slide=Math.max(0,age-.78-f.rest);
+   const x=f.x-f.side*(1-fall)**2*w*.36+Math.sin(f.phase+slide*3)*slide*4;
+   const y=f.y-(f.y+12)*(1-fall)**2+slide*slide*(29+f.r*3);
+   if(y>h+12||slide>3.1){nearSnow.splice(i,1);continue}
+   const r=f.r*(.5+.5*fall)*(1-slide*.14);
+   ctx.save();ctx.translate(x,y);ctx.rotate(f.phase+fall*1.6+slide*.22);
+   ctx.globalAlpha=Math.min(1,age*4,3.1-slide)*(info&&y>info.top&&y<info.bottom?.22:.78);
+   ctx.fillStyle=light?'#5487ae38':'#c5eaff38';ball(0,0,r*1.28);
+   ctx.strokeStyle=light?'#4f81a9':'#f3fcff';ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();
+   for(let arm=0;arm<6;arm++){
+    ctx.moveTo(0,0);ctx.lineTo(r,0);ctx.moveTo(.83*r,-.23*r);
+    ctx.lineTo(.57*r,0);ctx.lineTo(.83*r,.23*r);ctx.rotate(tau/6)
+   }
+   ctx.stroke();ctx.restore()
+  }
+ }
  function paint(t){
   if(!canvas.isConnected)return;
   frame=requestAnimationFrame(paint);
@@ -430,6 +463,7 @@ function animateSeason(kind,strong,host,light){
   }
   ctx.globalAlpha=1;
   if(rain)glass(dt);
+  if(snow)flurry(dt);
   if(snow)for(const b of targets){
    b.depth=Math.min(5.5,b.depth+dt*.15);
    if(b.depth<.3)continue;
@@ -470,3 +504,44 @@ function animateSeason(kind,strong,host,light){
   }
  }
 }
+
+// Resolve the window edges independently of the notification palette.
+(() => {
+ if(!window.Nava?.systemBars)return;
+ const screen=document.querySelector('dialog'),root=document.documentElement;
+ const probe=document.createElement('span');
+ probe.hidden=true;root.appendChild(probe);
+ function rgb(value){
+  probe.style.color=value;
+  const [r,g,b]=getComputedStyle(probe).color.match(/\d+/g).map(Number);
+  return (r<<16)|(g<<8)|b
+ }
+ function syncBars(){
+  const studio=document.querySelector('#choicePane.themeStudio[open]');
+  const player=!studio&&screen.matches('dialog.screen[open]');
+  const style=getComputedStyle(player?screen:root);
+  const color=name=>style.getPropertyValue('--'+name).trim();
+  let top=color('bg'),bottom=color('card');
+  if(player){
+   top=color('pTop');bottom=screen.dataset.pulling==='exit'?getComputedStyle(root).getPropertyValue('--card'):color('pBottom')
+  }
+  if(studio)bottom=top;
+  if(root.classList.contains('nccontrast'))top=bottom='#000';
+  const colors=[rgb(top||color('bg')),rgb(bottom||color('bg'))];
+  if(syncBars.last!==colors.join()){
+   syncBars.last=colors.join();Nava.systemBars(...colors)
+  }
+ }
+ window.syncWindowColors=syncBars;
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncBars.last=null;syncBars()}});
+ window.addEventListener('pageshow',syncBars);
+ const observer=new MutationObserver(syncBars);
+ document.addEventListener('DOMContentLoaded',()=>{
+  const sheet=document.getElementById('choicePane');
+  if(sheet)observer.observe(sheet,{attributes:true,attributeFilter:['class','open']});
+  syncBars()
+ });
+ observer.observe(screen,{attributes:true,attributeFilter:['class','open']});
+ observer.observe(root,{attributes:true,attributeFilter:['class','data-theme','data-palette','style']});
+ syncBars()
+})();

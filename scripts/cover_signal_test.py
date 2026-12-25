@@ -35,7 +35,7 @@ with sync_playwright() as pw:
         amp=100;animateWave();
         return [fx,silent,+sleeve.style.scale,liveAudio]
     })""")
-    assert len(results)==15
+    assert len(results)==16
     for fx,low,high,live in results:
         assert live and low==1 and high>low,(fx,low,high,live)
     ev("amp=0;coverMenu()")
@@ -45,4 +45,4 @@ with sync_playwright() as pw:
     ev("amp=100;animateWave()")
     assert ev("+$('#fxPreview .sleeve').style.scale>1.003")
     assert not errors,errors
-    print('15 covers, live preview and 8 notification palettes passed')
+    print('16 covers, live preview and 8 notification palettes passed')

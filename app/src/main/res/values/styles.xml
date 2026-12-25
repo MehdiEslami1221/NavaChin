@@ -1,5 +1,5 @@
 <resources>
- <color name="ink">#060B1B</color>
+ <color name="ink">#080C1A</color>
  <style name="Nava" parent="android:style/Theme.Material.NoActionBar">
   <item name="android:windowBackground">@color/ink</item>
   <item name="android:statusBarColor">@color/ink</item>

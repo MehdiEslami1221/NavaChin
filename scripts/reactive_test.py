@@ -25,7 +25,7 @@ with sync_playwright() as pw:
  ev("granted=true;accessResult('mic')")
  p.tap('[data-v=spectrum][data-a=coverStyle]')
  p.wait_for_timeout(450)
- assert ev("liveAudio&&accessDialog.open")
+ assert ev("liveAudio&&pane.open&&!accessDialog.open")
  ev('signal=tone(94,90)')
  p.wait_for_timeout(125)
  bass=ev("[pulseMeter.low,pulseMeter.kick,...pulseMeter.bands]")
@@ -43,8 +43,8 @@ with sync_playwright() as pw:
  p.tap('[data-v=notes][data-a=coverStyle]')
  ev('signal=tone(93,100)')
  p.wait_for_timeout(260)
- assert ev("!!$('#fxPreview .spark')"),errors
- ev("closeAccess();mount({...now,playing:false})")
- assert not ev("!!$('.spark')||liveAudio")
+ assert ev("!!$('#fxPreview [data-fx=notes] .fine630')&&$('#fxPreview .sleeve').energy630>0"),errors
+ ev("hidePane();mount({...now,playing:false})")
+ assert not ev("pane.open||liveAudio")
  assert not errors,errors
  print('FFT, bass, treble, silence, notes, preview, permission, power saver and pause passed')

@@ -317,6 +317,18 @@ public final class Player extends Service {
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
             PendingIntent.getService(this,6,new Intent(this,Player.class).setAction(op),PendingIntent.FLAG_IMMUTABLE)).build();
     }
+    private android.graphics.Bitmap fallbackArt;
+    private android.graphics.Bitmap mediaArt(){
+        if(cover!=null && cover.bitmap!=null)return cover.bitmap;
+        if(fallbackArt==null){
+            fallbackArt=android.graphics.Bitmap.createBitmap(512,512,android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Paint wash=new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
+            wash.setShader(new android.graphics.LinearGradient(0,40,512,472,
+                new int[]{0xff583778,0xff35386b,0xff245e70},null,android.graphics.Shader.TileMode.CLAMP));
+            new android.graphics.Canvas(fallbackArt).drawPaint(wash);
+        }
+        return fallbackArt;
+    }
     private Notification notification(boolean playing){
         PendingIntent open=PendingIntent.getActivity(this,7,new Intent(this,MainActivity.class).setAction("player"),PendingIntent.FLAG_IMMUTABLE);
         String by=tags.optString("artist",song()==null?"":song().optString("artist"));
@@ -328,7 +340,7 @@ public final class Player extends Service {
             .setColor(accent).setColorized(true)
             .setContentIntent(open).setContentTitle(title()).setContentText(Exit.digits(by,en))
             .setCustomContentView(Exit.playerPanel(this,title(),by,en,surface,ink,accent))
-            .setLargeIcon(cover!=null?cover.bitmap:android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.logo))
+            .setLargeIcon(mediaArt())
             .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true).setOngoing(playing)
             .addAction(button(android.R.drawable.ic_media_previous,tr("قبلی","Previous"),"prev"))
             .addAction(button(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?tr("مکث","Pause"):tr("پخش","Play"),"toggle"))
@@ -379,7 +391,7 @@ public final class Player extends Service {
             String artist=tags.optString("artist",song().optString("artist")),album=tags.optString("album",song().optString("album"));
             if(!artist.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ARTIST,Exit.digits(artist,en));
             if(!album.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ALBUM,Exit.digits(album,en));
-            if(cover!=null)metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,cover.bitmap);
+            metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,mediaArt());
             session.setMetadata(metadata.build());
             session.setPlaybackState(new PlaybackState.Builder().setState(!ready?PlaybackState.STATE_BUFFERING:
                 playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,ms,playing?rate:0)

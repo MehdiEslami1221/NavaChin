@@ -10,6 +10,7 @@ const paths={
  down:'M12 3v12m-5-5 5 5 5-5M3 15v2a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-2',
  note:'M9 17V5l12-3v12M9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M21 14a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.2',
+ resetMix:'M3 11a9 9 0 1 1 2.4 7M3 5v6h6',
  arrow:'M20 12H4m7-7-7 7 7 7',play:'M6 5.2Q6 2 9 3.8l11 6.7q2.4 1.5 0 3L9 20.2Q6 22 6 18.8Z',heart:'M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z',
  close:'M5 5l14 14M5 19 19 5',flash:'M7 8h10v13H7zM9 8V2h6v6M12 14v3'
 };
@@ -127,7 +128,28 @@ document.addEventListener('click',e=>{
 },true);
 window.addEventListener('blur',cancelTool);
 document.addEventListener('visibilitychange',cancelTool);
-function pop(t,body){dialog.removeAttribute("aria-label");
+// Child tools reuse the same dialog. Keep the origin through nested tools.
+let playerOrigin=null;
+function rememberPlayer(){
+ if(dialog.open&&dialog.classList.contains('screen')){
+  playerOrigin={car,action:document.activeElement?.dataset.a};
+ }
+}
+function returnToPlayer(){
+ const origin=playerOrigin;
+ playerOrigin=null;
+ if(!origin||!now.title||guardMode)return false;
+ car=origin.car;showPlayer();
+ if(origin.action)dialog.querySelector('[data-a="'+CSS.escape(origin.action)+'"]')?.focus({preventScroll:true});
+ return true
+}
+function closeTool(){
+ // Keep the modal open while replacing player tools to avoid a flash of home.
+ if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()
+}
+function pop(t,body){
+ rememberPlayer();
+ dialog.removeAttribute("aria-label");
  dialog.dataset.cover='';dialog.style.removeProperty('--art');dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
  dialog.innerHTML=`<div class="row"><h2>${t}</h2>${mini('close','close',L('بستن','Close'))}</div>${body}`;
  const page=dialog.classList.contains('shelfDialog');
@@ -142,18 +164,18 @@ function network(){
 }
 function reset(){resultFilters={source:"",quality:"",saved:""};artistFilter='';mode='';filter='';album='';selected.clear();limit=40}
 function go(i,offerLink=true){if(guardMode)return;
+ playerOrigin=null;
  if(run&&i!==1)run.autoSong=false;
  const prev=tab;
- tab=i;reset();window.scrollTo(0,0);draw();
+ tab=i;reset();document.body.scrollTop=0;window.scrollTo(0,0);draw();
  clipRequest=null;
  if(offerLink&&i===2&&prev!==2)suggestSite();
  if(nova.calm||prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const x=Math.sign(i-prev)*(en?1:-1)*10;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
- const target=$('nav .active');
- target.animate([{backgroundColor:'transparent',transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
+
 }
-function back(){if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open)hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open)dialog.close();else if(tab)go(0);else exitPrompt();return true}
+function back(){if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))homeFromPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
  progressOnly=false;
@@ -177,12 +199,30 @@ function syncJobs(){
  return full||changed.length>0
 }
 function currentJobs(){syncJobs();return jobs}
+$('#brandTap').onclick=()=>{
+ if(nova.calm||economy6||reduced.matches)return;
+ const mark=$('#brandTap .mark603');
+ mark.getAnimations().forEach(a=>a.cancel());
+ mark.animate([{transform:'scale(1)'},{transform:'scale(.91)',offset:.22},
+  {transform:'scale(1.05)',filter:'brightness(1.28)',offset:.57},{transform:'scale(1)'}],
+  {duration:520,easing:'ease-in-out'})
+};
 function draw(){novaAppearance();refreshPower6();
  const html=document.documentElement;
  html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
  $('#info').innerHTML=icon('settings');$('#info').ariaLabel=L('تنظیمات','Settings');network();
- $('nav').innerHTML=(en?['Home','Search','Sites','Queue','Library']:['خانه','جستجو','منابع','دانلودها','کتابخانه']).map((n,i)=>btn('go',icon(tabIcons[i])+n,i===tab?'active':'',i)).join('');
+ const nav=$('nav');
+ if(nav.lang!==html.lang||!nav.children.length){
+  nav.lang=html.lang;
+  nav.innerHTML=(en?['Home','Search','Sites','Queue','Library']:['خانه','جستجو','منابع','دانلودها','کتابخانه'])
+   .map((n,i)=>btn('go',icon(tabIcons[i])+n,'',i)).join('')
+ }
+ for(const button of nav.children){
+  const active=+button.dataset.v===tab;
+  button.classList.toggle('active',active);
+  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
+ }
  syncJobs();
  main.innerHTML=[home,search,sites,downloads,library][tab]();
  updateLive();results()
@@ -250,7 +290,7 @@ function horizon(){
  const label=previous?L('آخرین آهنگ','Last track')+' · '+clock(resumePoint.ms):live?(now.playing?L('در حال پخش','Now playing'):L('مکث','Paused')):L('پخش سریع','Quick play');
  const art=get('design15','auto')==='auto'&&/^[a-f0-9-]{36}$/.test(now.cover||'')?'<img class="sleeve13" alt="" src="cover/'+now.cover+'">':'<div aria-hidden="true" class="tape13"><i></i><div class="paper13"><em>NAVA MIX</em><div><b></b><span></span><b></b></div></div></div>';
  const design=get('design15','auto');
- return '<section class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+btn('theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
+ return '<section '+(live?'data-a="fullPlayer" ':'')+'class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+btn(live?'fullPlayer':'theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',live?L('پخش‌کننده','Player'):L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
  btn(live?'fullPlayer':'shelf','<bdi>'+esc(previous?playingName(previous):live?playingName(now):L('موسیقی من','My music'))+'</bdi>','title13')+
  '<div class="row">'+(live?btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'))+mini('studio','wave',L('تنظیم صدا','Sound settings'),'','studio13'):
  previous?btn('continue600',icon('play')+L('ادامهٔ پخش','Resume'),'action13')+mini('shelf','list',L('انتخاب آهنگ','Choose music'),'','studio13'):
@@ -264,10 +304,10 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.2','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.3','text')+'</footer></div>'
 }
 function coverModes(){
- return [['comets',L('دنباله‌دار','Comets')],['tides',L('موج ابریشمی','Silk waves')],['stars',L('ستاره‌باران','Starlight')],
+ return [['radial',L('مدار ضربان','Orbit beats')],['comets',L('دنباله‌دار','Comets')],['tides',L('موج ابریشمی','Silk waves')],['stars',L('ستاره‌باران','Starlight')],
  ['aurora',L('شفق','Aurora')],['notes',L('بارش نت','Notes')],['orbit',L('مدار','Orbit')],
  ['halo',L('هاله','Halo')],['vinyl',L('صفحه','Vinyl')],['pulse',L('موج','Pulse')],
  ['solar',L('غروب','Sunset')],['spectrum',L('طیف','Spectrum')],['prism',L('منشور','Prism')],['eclipse',L('کسوف','Eclipse')],['petals',L('گلبرگ','Petals')],['plain',L('ساده','Still')]]
@@ -275,8 +315,7 @@ function coverModes(){
 const pulseMeter=new PulseMeter();
 const fxPrefs={response:65,sensitivity:60,glow:65,motion:55,auto:true,eco:false,...get('fxPrefs',{})};
 let artHue='',colorKey='',liveAudio=false,coverRequest=false;
-function artColor(){
- const key=dialog.dataset.cover||'';
+function artColor(key=dialog.dataset.cover||''){
  if(colorKey===key)return;
  colorKey=key;artHue='';
  if(!key)return;
@@ -296,6 +335,7 @@ function artColor(){
     }
    }
   }catch{artHue=''}
+  refreshCover630()
  };
  image.src='cover/'+key
 }
@@ -304,12 +344,12 @@ function coverMenu(){
  save('coverLearn15',true);
  if(!pane.open)Themes.open($('#player .artBox .sleeve'),true)
 }
-function coverControls(studio){
- const slider=(key,label)=>'<label class="fxRange">'+label+'<input type="range" dir="ltr" data-fxp="'+key+'" value="'+fxPrefs[key]+'"><output>'+num(fxPrefs[key])+'</output></label>';
+function coverControls(){
+ const slider=(key,label)=>'<label class="fxRange"><span>'+label+'</span><input type="range" dir="ltr" min="0" max="100" step="1" aria-label="'+label+'" data-fxp="'+key+'" value="'+fxPrefs[key]+'" style="--level:'+fxPrefs[key]+'%"><output>'+num(fxPrefs[key])+'</output></label>';
  const flag=(key,label)=>'<label class="fxFlag">'+label+'<input type="checkbox" data-fxp="'+key+'" '+(fxPrefs[key]?'checked':'')+'></label>';
  return `
- <small class="tip15">${studio?L("تغییرات کاور بلافاصله ذخیره می‌شن و تم برنامه رو عوض نمی‌کنن.","Cover changes save instantly without changing the app theme."):coverTip15()}</small><div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
- ${studio?'':` <button data-a="syncCover" id="syncCover">${icon('wave')}<span></span></button>`}
+ <small class="tip15">${L("تغییرات کاور بلافاصله ذخیره می‌شن و تم برنامه رو عوض نمی‌کنن.","Cover changes save instantly without changing the app theme.")}</small><div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
+ <button type="button" data-a="syncCover" id="syncCover">${icon('wave')}<span></span></button>
  <div class="coverChoices">${coverModes().map(([v,t])=>btn('coverStyle','<span class="swatch fx-'+v+'">'+(v==='notes'?icon('note'):'')+'</span>'+t,'',v)).join('')}</div>
  <div class="fxPanel">${slider('response',L('واکنش کاور به صدا','Cover response'))}${slider('sensitivity',L('حساسیت ضرب','Sensitivity'))}${slider('glow',L('شدت نور','Glow'))}${slider('motion',L('تپش کاور','Pulsation'))}
  ${flag('auto',L('رنگ از تصویر آهنگ','Match artwork'))}${flag('eco',L('حالت کم‌مصرف','Battery saver'))}</div>`
@@ -317,7 +357,7 @@ function coverControls(studio){
 function syncState(){
  const b=$('#syncCover');if(!b)return;
  const text=nova.calm||reduced.matches?L('کاهش حرکت فعاله','Reduced motion is on'):
- !reactAudio?L('فعال‌سازی هماهنگی با آهنگ','Enable music sync'):
+ !reactAudio?L('پیش‌نمایش نمونه · فعال‌سازی هماهنگی با آهنگ','Demo · Enable music sync'):
  !now.playing?L('هماهنگی فعاله · پخش متوقفه','Sync on · Paused'):
  liveAudio?L('هماهنگ با آهنگ · خاموش کردن','Synced · Turn off'):L('سیگنال در دسترس نیست · خاموش کردن','No signal · Turn off');
  if(b.lastElementChild.textContent!==text)b.lastElementChild.textContent=text;
@@ -332,13 +372,19 @@ function syncCover(){
    Nava.managePermission('mic')
   });return
  }
- reactAudio=!reactAudio;save('reactAudio',reactAudio);liveAudio=false;clearPulse();syncState()
+ reactAudio=!reactAudio;save('reactAudio',reactAudio);
+ if($('#reactAudio'))$('#reactAudio').checked=reactAudio;
+ clearPulse();syncState()
 }
 document.addEventListener('input',e=>{
  const field=e.target,key=field.dataset.fxp;if(!key)return;
  fxPrefs[key]=field.type==='checkbox'?field.checked:+field.value;
- if(field.type==='range')field.nextElementSibling.textContent=num(field.value);
- save('fxPrefs',fxPrefs);if(pane.open)paintBeat({power:.21,kick:0,beat:false,bands:quietBands})
+ if(field.type==='range'){
+  field.style.setProperty('--level',field.value+'%');
+  field.nextElementSibling.textContent=num(field.value)
+ }
+ save('fxPrefs',fxPrefs);
+ refreshCover630()
 });
 let coverHold;
 function cancelCover(){
@@ -366,16 +412,20 @@ dialog.addEventListener('keydown',e=>{
  if(e.target.closest('#player .artBox .sleeve')&&['Enter',' '].includes(e.key)){e.preventDefault();coverMenu()}
 });
 // The cover radius is 100 design units. Keep motion independent of microphone access.
+function coverResolution(canvas){
+ const eco=economy6||fxPrefs.eco;
+ return Math.min(eco?660:1440,Math.ceil(canvas.clientWidth*(devicePixelRatio||1)*(eco?1:1.28)))
+}
 function drawCover630(canvas,fx,t,level,bands){
  const ctx=canvas.getContext('2d'),tau=2*Math.PI;
- const size=Math.min(economy6||fxPrefs.eco?520:1152,Math.round(canvas.clientWidth*Math.min(3,devicePixelRatio||1)));
+ const size=coverResolution(canvas);
  if(!size)return;
  if(canvas.width!==size)canvas.width=canvas.height=size;
  ctx.setTransform(size/320,0,0,size/320,size/2,size/2);
  ctx.clearRect(-160,-160,320,320);
  const css=getComputedStyle(canvas),light=document.documentElement.dataset.theme==='light';
  const ink=css.getPropertyValue('--purple').trim(),sky=css.getPropertyValue('--cyan').trim();
- const a=Themes.accent()||(fxPrefs.auto&&artHue)||ink,b=Themes.accent(20)||sky;
+ const a=(fxPrefs.auto&&artHue)||Themes.accent()||ink,b=Themes.accent(20)||sky;
  const c=light?'#81518b':'#ffbee1',white=light?'#382a63':'#fff7ee';
  const palette=[a,b,c,white],sin=Math.sin,cos=Math.cos;
  const gradient=ctx.createLinearGradient(-94,-92,90,104);
@@ -427,19 +477,81 @@ function drawCover630(canvas,fx,t,level,bands){
    }
    ctx.restore()
   }
- }else if(fx==='comets'||fx==='orbit'){
+ }else if(fx==='radial'){
+  const first=(fxPrefs.auto&&artHue)||css.getPropertyValue('--pA').trim()||a;
+  const last=css.getPropertyValue('--pB').trim()||b;
+  const rim=ctx.createLinearGradient(-90,-68,88,65);
+  rim.addColorStop(0,first);rim.addColorStop(1,last);
+  arc(102,0,tau,rim,.85,.82);
+  arc(140,0,tau,rim,.7,.11);
+  arc(129,0,tau,rim,.65,.24);
+  for(let i=0;i<116;i++){
+   const q=i*tau/116-Math.PI/2;
+   const breathing=motion*(1.8*sin(5*q-t*1.6)+1.2*cos(11*q+t)+sin(18*q-t*2));
+   const r=Math.min(125,115+breathing+sound(q)*9+power*2);
+   ctx.beginPath();ctx.moveTo(106*cos(q),106*sin(q));ctx.lineTo(r*cos(q),r*sin(q));
+   line(rim,1.55,.84+.15*power)
+  }
+  for(let i=0;i<2;i++){
+   const q=t*.16*motion-1.06+i*3;
+   const color=i?last:first;
+   arc(123,q+.04,1.01,color,.78,.37);
+   arc(129,q-1.66,1.66,color,1,.95);
+   const x=129*cos(q),y=129*sin(q);
+   point(x,y,5+power*2,color,fxPrefs.glow*.003);
+   point(x,y,1.85,color)
+  }
+ }else if(fx==='orbit'){
+  const rim=ctx.createLinearGradient(-84,-100,84,108);
+  const first=(fxPrefs.auto&&artHue)||css.getPropertyValue('--pA').trim()||a;
+  const last=css.getPropertyValue('--pB').trim()||b;
+  rim.addColorStop(0,first);rim.addColorStop(1,last);
+  arc(102,0,tau,rim,.8,.68);
+  arc(140,0,tau,rim,.7,.13);
+  arc(129,0,tau,rim,.55,.24);
+  for(let i=0;i<116;i++){
+   const q=i*tau/116,r=112+sound(q)*13+power*2;
+   ctx.beginPath();ctx.moveTo(106*cos(q),106*sin(q));ctx.lineTo(r*cos(q),r*sin(q));
+   line(rim,1.55,.76+.22*power)
+  }
+  for(let i=0;i<2;i++){
+   const q=t*.18*motion-.99+i*Math.PI;
+   const color=i?last:first;
+   arc(129,q-1.68,1.68,color,1,.92);
+   const x=129*cos(q),y=129*sin(q);
+   point(x,y,5+power*2,color,fxPrefs.glow*.0025);
+   point(x,y,1.85,color)
+  }
+ }else if(fx==='comets'){
+  // Sweep a tapered ribbon backwards from each moving head.
+  const glow=fxPrefs.glow/100;
   for(let k=0;k<3;k++){
-   const orbit=fx==='orbit',head=t*(.47+k*.13)*(k===1?-1:1)+k*2.09;
-   const radius=108+8*k+power*4+sound(.32+k*1.12)*7;
-   ctx.save();
-   if(orbit){ctx.rotate(k*2.09+t*.09);ctx.scale(1.07,102/radius);arc(radius,0,tau,gradient,.72,.5)}
-   for(let j=0;j<44;j++){
-    const f=1-j/44,w=orbit?.014:.032;
-    arc(radius,head-j*w,w+.002,palette[k],.25+1.65*f,f*f*.86)
+   const head=t*(.54+.047*k)+k*tau/3-.72;
+   const beat=sound(head),r=108+k*10+2*power+3*beat;
+   const span=1.65-k*.18+beat*.24,color=k===1?b:a;
+   ctx.save();ctx.rotate(head);
+   const tail=ctx.createLinearGradient(r*cos(span),-r*sin(span),r,0);
+   tail.addColorStop(0,'transparent');tail.addColorStop(.58,color);tail.addColorStop(1,white);
+   for(const wide of [true,false]){
+    if(wide&&!glow)continue;
+    ctx.beginPath();
+    for(const side of [1,-1])for(let n=0;n<=40;n++){
+     const u=side===1?n/40:1-n/40,q=(u-1)*span;
+     const radius=r+side*u*u*(wide?3.7:1.04)*(1+beat*.4);
+     ctx.lineTo(cos(q)*radius,sin(q)*radius)
+    }
+    ctx.closePath();ctx.fillStyle=tail;ctx.globalAlpha=wide?.22*glow:.96;ctx.fill()
    }
-   const x=cos(head)*radius,y=sin(head)*radius;
-   ctx.shadowColor=palette[k];ctx.shadowBlur=fxPrefs.glow*.13;
-   point(x,y,2.1+power*1.4,palette[k]);point(x,y,1.1,'white');ctx.restore()
+   for(let n=1;n<=8;n++){
+    const u=(t*.55+n*.618+k*.21)%1,q=-span*u;
+    const d=r+sin(n*8+k)*u*9;
+    point(cos(q)*d,sin(q)*d,1.05-u*.64,color,(1-u)*.74)
+   }
+   const flare=ctx.createRadialGradient(r,0,0,r,0,11);
+   flare.addColorStop(0,color);flare.addColorStop(1,'transparent');
+   point(r,0,11,flare,.8*glow);
+   point(r,0,2.7+beat,color);point(r,0,1.65+power,white);
+   ctx.restore()
   }
  }else if(fx==='stars'){
   for(let i=0;i<38;i++){
@@ -472,10 +584,29 @@ function drawCover630(canvas,fx,t,level,bands){
     line(light?'#ac592e':'#ffcd86',.85,.78)
    }
   }else if(eclipse){
-   ctx.save();ctx.rotate(q);ctx.translate(3,0);
-   arc(r+1,-1.65,3.3,gradient,1.25,.85);
-   for(let i=0;i<16;i++)arc(r+1,-.07*i,.14*i,b,1+(16-i)*.21,.1);
-   glint(r+1,0,6+sin(t*2)+7*sound(q),white,1);ctx.restore()
+   // A shadowed limb, a moving crescent and one bright point on the rim.
+   const glow=fxPrefs.glow/100,phase=q-1.08,peak=sound(phase);
+   ctx.save();ctx.rotate(phase);
+   const corona=ctx.createRadialGradient(0,0,100,0,0,134);
+   corona.addColorStop(0,a);corona.addColorStop(.34,b);corona.addColorStop(1,'transparent');
+   arc(117,0,tau,corona,34,.24*glow);
+   for(let i=0;i<96;i++){
+    const angle=i*tau/96,weight=Math.pow((1+cos(angle))/2,3);
+    const len=5+(8+6*sin(7*angle-t)+4*sin(11*angle+t))*weight+peak*5;
+    ctx.beginPath();ctx.moveTo(102*cos(angle),102*sin(angle));
+    ctx.lineTo((102+len)*cos(angle),(102+len)*sin(angle));
+    line(i%2?a:b,.8,glow*(.07+.22*weight))
+   }
+   const rim=ctx.createLinearGradient(-104,0,106,0);
+   rim.addColorStop(0,'transparent');rim.addColorStop(.52,a);rim.addColorStop(.94,b);rim.addColorStop(1,white);
+   const shift=4.5+1.3*sin(t*.65)+2*power;
+   ctx.beginPath();ctx.arc(shift,0,102+shift,0,tau);ctx.arc(0,0,102,0,tau,true);
+   ctx.fillStyle=rim;ctx.globalAlpha=.92;ctx.fill('evenodd');
+   const x=102+2*shift,halo=ctx.createRadialGradient(x,0,0,x,0,24);
+   halo.addColorStop(0,white);halo.addColorStop(.25,b);halo.addColorStop(1,'transparent');
+   point(x,0,24,halo,glow*.84);
+   glint(x,0,10+peak*5+sin(t*1.6),white,.96);point(x,0,2.5,white);
+   ctx.restore()
   }else{
    for(let k=0;k<3;k++){
     const start=q+k*tau/3;
@@ -498,11 +629,11 @@ function refreshCover630(){
  function paint(ms){
   pendingCover630=0;
   const preview=$('#fxPreview .fine630');
-  const canvas=preview||(!pane.open&&dialog.open&&!opt.hideCover&&$('#player .fine630'));
-  if(!canvas||document.hidden)return;
+  const canvas=preview||(!pane.open&&dialog.open&&!opt.hideCover&&$('.playerBody .fine630'));
+  if(!canvas||document.hidden||dialog.hasAttribute('data-pulling')||!canvas.clientWidth)return;
   const active=(preview||now.playing)&&!nova.calm&&!reduced.matches;
   if(active)pendingCover630=requestAnimationFrame(paint);
-  if(last&&active&&ms-last<(economy6||fxPrefs.eco?65:30))return;
+  if(last&&active&&ms-last<(economy6||fxPrefs.eco?65:16))return;
   if(last&&active)phase+=Math.min(.1,(ms-last)*.001)*(1+(canvas.parentElement.energy630||0)*fxPrefs.motion*.017);
   last=ms;
   const sleeve=canvas.parentElement;
@@ -513,8 +644,8 @@ function refreshCover630(){
 document.addEventListener('visibilitychange',refreshCover630);
 
 function skin(){
- const box=$('#player .artBox');if(!box&&!$('#fxPreview'))return;
- const fx=get('skin','halo');
+ const box=$('.playerBody .artBox');if(!box&&!$('#fxPreview'))return;
+ const fx=get('skin','plain');
  for(const b of document.querySelectorAll('[data-a=coverStyle]')){
   b.classList.toggle('active',fx===b.dataset.v);b.setAttribute('aria-pressed',String(fx===b.dataset.v))
  }
@@ -525,6 +656,7 @@ function skin(){
   if(target!==box){
    target.parentElement.classList.toggle('spinning',!!now.playing);
    const key=/^[a-f0-9-]{36}$/.test(now.cover||'')?now.cover:'';
+   artColor(key);
    target.parentElement.classList.toggle('withArt',!!key);
    target.style.setProperty('--art',key?'url("cover/'+key+'")':'')
   }
@@ -536,7 +668,7 @@ function skin(){
   target.classList.toggle('fineStyle630',fine);
   if(['pulse','spectrum'].includes(fx))sleeve.insertAdjacentHTML('beforeend','<canvas class="fftRing" aria-hidden="true"></canvas>');
   else if(fine)sleeve.insertAdjacentHTML('beforeend','<canvas class="fine630" aria-hidden="true"></canvas>');
-  if(target===box){
+  if(target===box&&!car){
    sleeve.tabIndex=0;sleeve.setAttribute('role','button');
    sleeve.setAttribute('aria-label',L('برای تغییر جلوه، کاور رو نگه دار','Hold cover to change effects'))
   }
@@ -544,34 +676,13 @@ function skin(){
  refreshCover630();if(!now.playing)clearPulse();syncState()
 }
 function clearPulse(){
- const road=$("#roadEq");if(road)road.width=road.width; pulseMeter.reset();liveAudio=false;
- for(const el of document.querySelectorAll('.artBox .sleeve')){
+ pulseMeter.reset();liveAudio=false;
+ for(const el of document.querySelectorAll('.artBox .sleeve,.roadArt .sleeve')){
   el.style.removeProperty('scale');el.style.removeProperty('box-shadow');
   el.energy630=0;el.bands630=null;
   const c=el.querySelector('.fftRing');if(c)c.width=c.width
  }
  syncState()
-}
-function roadSpectrum(c,frame){
- const w=c.clientWidth,h=c.clientHeight;
- if(!w||!h)return;
- if(c.width!==2*w||c.height!==2*h){c.width=2*w;c.height=2*h}
- const ctx=c.getContext('2d'),gap=c.nextElementSibling.offsetWidth/2+12;
- ctx.setTransform(2,0,0,2,w,h);ctx.clearRect(-w/2,-h/2,w,h);
- const space=w/2-gap,count=Math.min(22,Math.floor(space/5));
- if(count<3||frame.power<.008)return;
- const step=space/count,grad=ctx.createLinearGradient(0,-h*.35,0,h*.35);
- const palette=getComputedStyle(c);
- grad.addColorStop(0,palette.getPropertyValue('--purple'));grad.addColorStop(.55,palette.getPropertyValue('--cyan'));grad.addColorStop(1,palette.getPropertyValue('--purple'));
- ctx.strokeStyle=grad;ctx.lineWidth=Math.min(4,step*.56);ctx.lineCap='round';
- for(let i=0;i<count;i++){
-  const t=(i+.5)/count,x=gap+t*space;
-  const level=sampleBand(frame.bands,t);
-  const a=(1-t*.58)*(level*frame.power*.28+frame.power*.06+frame.kick*.055);
-  ctx.globalAlpha=.35+level*.5;ctx.beginPath();
-  for(const sign of [-1,1]){ctx.moveTo(sign*x,-h*a);ctx.lineTo(sign*x,h*a)}
-  ctx.stroke()
- }
 }
 function sampleBand(b,t){
  const index=t*(b.length-1),lo=Math.floor(index);
@@ -587,28 +698,27 @@ function coverFrame(frame){
  return {...frame,power:shape(frame.power),kick:shape(frame.kick),bands:coverBands}
 }
 function paintBeat(frame){
- const road=$('#roadEq');if(road)roadSpectrum(road,frame);
- const box=$('#fxPreview .artBox')||$('#player .artBox');
- if(!box||(opt.hideCover&&box.closest('#player')))return;
- const fx=box.dataset.fx,el=box.querySelector('.sleeve');
  const moving=!nova.calm&&!reduced.matches;
  if(moving)frame=coverFrame(frame);
+ const box=$('#fxPreview .artBox')||$('.playerBody .artBox');
+ if(!box||(opt.hideCover&&box.closest('.playerBody')))return;
+ const fx=box.dataset.fx,el=box.querySelector('.sleeve');
  const bass=frame.bands[1]*.4+frame.bands[3]*.35+frame.bands[5]*.25;
  const target=moving?Math.min(1,frame.power*.55+bass*.24+frame.kick*.65):0;
  const old=el.energy630||0;
- const energy=moving&&frame.power+frame.kick>.0001?old+(target-old)*(target>old?.85:.34):0;
+ const energy=moving&&frame.power+frame.kick>.0001?old+(target-old)*(target>old?.54:.24):0;
  el.bands630=moving?frame.bands:null;
 
- const color=Themes.accent()||(fxPrefs.auto&&artHue)||(fx==='solar'?'#ff9577':fx==='pulse'?'#829de3':'#b59aff');
+ const color=(fxPrefs.auto&&artHue)||Themes.accent()||(fx==='solar'?'#ff9577':fx==='pulse'?'#829de3':'#b59aff');
  const glow=fxPrefs.glow/100*(document.documentElement.dataset.theme==='light'?.45:.76);
  el.style.setProperty('--accent',color);
  el.energy630=energy;
  const fine=box.classList.contains('fineStyle630')||fx==='plain'||fx==='vinyl';
- el.style.scale=String(1+fxPrefs.motion*(fx==='plain'?.00042:fine?.00082:.00125)*energy);
+ el.style.scale=String(1+fxPrefs.motion*(fx==='plain'?.00024:fine?.00042:.00062)*energy);
  el.style.boxShadow=glow&&energy?'0 0 '+(glow*(fine?5+energy*17:9+energy*45))+'px '+(glow*energy*(fine?2:10))+'px '+color:'none';
  const c=el.querySelector('.fftRing');
  if(c){
-  const size=(economy6||fxPrefs.eco)?256:540;
+  const size=coverResolution(c);if(!size)return;
   if(c.width!==size)c.width=c.height=size;
   const ctx=c.getContext('2d');ctx.setTransform(size/540,0,0,size/540,size/2,size/2);
   ctx.clearRect(-270,-270,540,540);
@@ -650,10 +760,8 @@ function studio(){
  mix.bands=hz.map((_,i)=>mix.bands?.[i]||0);
  const range=(key,title,val,min,max,step=1)=>'<label><span>'+title+'</span><input type="range" dir="ltr" data-mix="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output dir="ltr"></output></label>';
  const presets=[L('صاف','Flat'),L('بیس','Bass'),L('وکال','Vocal'),L('راک','Rock'),L('پاپ','Pop'),L('شب','Night'),L('آکوستیک','Acoustic')];
- const skins=coverModes();
  pop(L('صدا و جلوه‌ها','Sound & effects'),'<div id="studio">'+
- '<div class="row">'+btn('fullPlayer',icon('arrow')+L('پخش‌کننده','Player'),'primary fill')+btn('bluetooth',icon('bluetooth'), 'mini','',L('بلوتوث','Bluetooth'))+btn('resetSound',L('بازنشانی','Reset'),'text')+'</div>'+
- '<h3>'+L('جلوهٔ کاور','Cover style')+'</h3><small class="tip15">'+coverTip15()+'</small><div class="choices">'+skins.map(([v,t])=>btn('skin',t,v===get('skin','halo')?'active':'',v)).join('')+'</div>'+
+ '<div class="row">'+btn('fullPlayer',icon('play')+L('پخش‌کننده','Player'),'primary fill')+btn('resetSound',icon('resetMix')+L('بازنشانی','Reset'),'text')+'</div>'+
  '<div class="row"><h3 class="fill">'+L('اکولایزر','Equalizer')+'</h3>'+(hz.length?btn('eqOn','','',''):'')+'</div>'+
  (hz.length?'<div class="choices genres">'+presets.map((t,i)=>btn('preset',t,'',i)).join('')+'</div><div class="eqGraph"><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lineMix"><stop stop-color="#ffbf75"/><stop offset=".5" stop-color="#ff77aa"/><stop offset="1" stop-color="#a383ff"/></linearGradient></defs><polyline stroke="url(#lineMix)" stroke-width="3"/></svg></div><div class="bands" dir="ltr">'+hz.map((f,i)=>range(i,f>=1000?+(f/1000).toFixed(1)+'k':f+' Hz',mix.bands[i],-10,10)).join('')+'</div>':'<p>'+L('اکولایزر برای این خروجی در دسترس نیست.','Equalizer unavailable on this output.')+'</p>')+
  '<div class="mixLevels">'+range('vol',L('بلندی صدا','Volume'),mix.vol,0,100)+range('pan',L('چپ / راست','Balance'),mix.pan,-100,100)+range('speed',L('سرعت','Speed'),mix.speed,75,150,5)+range('pitch',L('زیر و بمی','Pitch'),mix.pitch,-6,6)+(now.bassOk?range('bass',L('تقویت بیس','Bass boost'),mix.bass,0,100,5):'<small>'+L('تقویت بیس روی این خروجی فعال نیست.','Bass boost unavailable on this output.')+'</small>')+'</div><small id="mixNote"></small>'+
@@ -680,7 +788,6 @@ function studio(){
  root.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {a,v}=b.dataset;
-  if(a==='skin'){save('skin',v);root.querySelectorAll('[data-a=skin]').forEach(x=>x.classList.toggle('active',x===b));return}
   const status=root.querySelector('#soundStatus');
   status.textContent='';
   if(a==='keepSound'){
@@ -1270,7 +1377,9 @@ function refreshAccess(){
  const oldNotice=$('#prefsNotice');if(oldNotice)oldNotice.textContent='';
  const mic=permission('mic');
  if(coverRequest&&mic==='on'){
-  coverRequest=false;reactAudio=true;save('reactAudio',true);coverMenu()
+  coverRequest=false;reactAudio=true;save('reactAudio',true);
+  if($('#reactAudio'))$('#reactAudio').checked=true;
+  syncState();coverMenu()
  }
  if(mic!=='on'&&reactAudio&&Nava.permissionState){
   reactAudio=false;save('reactAudio',false);Nava.stopMeter?.()
@@ -1336,9 +1445,10 @@ function prefLink(action,i,label,key='',sub=''){
  return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${key?'<span class="accessState" id="state-'+key+'"></span>':''}${icon('arrow')}`,'pref',key)
 }
 function settings(){
+ rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.2</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.3</span></div>
  <div id="prefScroll"><div class="prefInner">
  ${section(L('زبان و ظاهر','Language & appearance'),
  check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
@@ -1349,7 +1459,7 @@ function settings(){
  check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
  prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))+
- check('reactAudio','wave',L('موج هماهنگ با موسیقی','Audio-reactive wave'),reactAudio,L('حرکت نوار با صدای آهنگ','Animate to the music')),'aqua')}
+ check('reactAudio','wave',L('هماهنگی جلوه‌ها با موسیقی','Audio-reactive effects'),reactAudio,L('واکنش کاور و مینی‌پلیر به صدا','Animate the cover and mini player')),'aqua')}
  ${section(L('ویجت‌های صفحه اصلی','Home screen widgets'),
  prefLink('pinWidget','mic',L('جست‌وجوی صوتی','Voice search'),'voice',L('۳×۱ · اول کتابخانه، بعد جست‌وجوی وب','3×1 · Library first, then web'))+
  prefLink('pinWidget','play',L('پخش‌کنندهٔ موسیقی','Music player'),'deck',L('۴×۲ · روی موج بزن تا آهنگ جلو یا عقب بره. برای تایمر ارتفاع ویجت رو بیشتر کن.','4×2 · Tap the wave to seek. Resize taller for the timer.'))+
@@ -1369,7 +1479,7 @@ function settings(){
  check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)+
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
  '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
- ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('ذخیره تنظیمات و منابع','Export settings & sites'))+prefLink('restorePrefs','folder',L('بازیابی از فایل','Restore from file')))}
+ ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('پشتیبان‌گیری انتخابی','Choose what to back up'))+prefLink('restorePrefs','folder',L('بازیابی انتخابی از فایل','Choose what to restore')))}
  ${section(L('حریم خصوصی','Privacy'),check('privateMode','info',L('توقف ثبت سابقه جست‌وجو و پخش','Pause search and play history'),nova.privateMode)+check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
  ${section(L('نظر و پشتیبانی','Feedback & support'),prefLink('rateBazaar','star',rateText(),'',L('تجربه‌ات از نواچین رو بنویس','Share your experience with NavaChin'))+prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
  </div></div>
@@ -1396,7 +1506,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.2',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.3',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -1820,7 +1930,7 @@ document.addEventListener('click',e=>{
   break
  }
  case 'expandDock':expandDock();break;
- case 'close':dialog.close();break;
+ case 'close':closeTool();break;
  case 'profile':settings();break;
  case 'about':about();break;
  case 'save':
@@ -1886,7 +1996,7 @@ document.addEventListener('click',e=>{
   break
  }
  case 'sourceMenu8':filterPanel(true);break;
- case 'fullTitle':if(el.scrollWidth>el.clientWidth)toast(el.textContent);break;
+ case 'fullTitle':toast(el.textContent);break;
  case 'lyrics8':openLines();break;
  case 'lyAction':lyricAction(v);break;
  case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms+lyricState.shift);break;
@@ -1896,6 +2006,10 @@ document.addEventListener('click',e=>{
  case 'savePlaying':submit([t]);break;
  case 'one':submit([t]);break;
  case 'lists':listMenu();break;
+ case 'externalList':
+  listMenu();
+  toast(L('برای ذخیرهٔ این فایل، ابتدا آن را از گوشی وارد کنید.','Import this file from your phone before saving it.'));
+  break;
  case 'addSong':listMenu([v]);break;
  case 'addGroup':listMenu(selection());break;
  case 'createList':chooseList(-1);break;
@@ -1915,7 +2029,7 @@ document.addEventListener('click',e=>{
  case 'listen':startMusic(v,false);break;
  case 'like':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);el.classList.toggle('liked',fav.has(v));results();break;
  case 'support':Nava.open(support);break;
- case 'dismiss':case 'quit':dialog.close();lockPage();persist();Nava.exit(a==='quit');break;
+ case 'dismiss':case 'quit':playerOrigin=null;dialog.close();lockPage();persist();Nava.exit(a==='quit');break;
  case 'fullPlayer':showPlayer();break;
  case 'music':if(v==='repeat'){cycle18();break}Nava.music(v,'');if(v==='stop'){dialog.close();mount({})}break;
  case 'pauseAll':case 'resumeAll':
@@ -2250,7 +2364,7 @@ function playerExtras(){
  const info9=JSON.parse(Nava.queueInfo?.()||'[]');
  const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
  pop(L('صف پخش','Up next'),`<section class="queuePanel">
- <div class="queueButtons">${btn('fullPlayer',icon('arrow')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
+ <div class="queueButtons">${btn('fullPlayer',icon('play')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
  ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
  ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'timerKey')}</div>
  ${cueButtons()}<div class="queueCount"><small>${num(list.length)} ${L('آهنگ',list.length===1?'track':'tracks')}</small>${list.length>1?multiButton('queue'):''}</div>
@@ -2259,7 +2373,7 @@ function playerExtras(){
  windowRows(dialog.querySelector('.shelfList'),list,62,(t,i)=>{
   const current=i===now.index;
   const label='<span class="rank">'+num(i+1)+'</span><span class="qTitle"><bdi>'+badge9(info9[i])+esc(clean15(t))+'</bdi>'+searchSite(info9[i])+'</span>';
-  return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'">'+icon('wave')+'</span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
+  return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+(current?'<span class="nowMark" role="img" aria-label="'+L('آهنگ فعلی','Current track')+'"></span>':mini('dropQueue','bins',L('حذف از صف','Remove from queue'),i))+'</div>'
  },now.index)
 }
 
@@ -2344,9 +2458,103 @@ const clock=ms=>{
  return (t>=3600?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60):Math.floor(t/60))+':'+pad(t%60)
 };
 let previewSeek=null,seekPending=null;
+function updateSeekTip(box,position,length,formatted){
+ const tip=box.querySelector('.seekTip');
+ const ratio=length?position/length:0;
+ tip.textContent=formatted;
+ tip.style.left='clamp(40px,'+ratio*100+'%,100% - 40px)';
+ tip.classList.toggle('visible',previewSeek!==null)
+}
+
+function resetGrip(){
+ dialog.style.removeProperty('transform');
+ dialog.removeAttribute('data-pulling');
+ window.syncWindowColors?.();
+ if(dialog.open)refreshCover630()
+}
+function homeFromPlayer(offset=0){
+ const grip=$('.playerBody .homeGrip');
+ if(!grip||guardMode||pane.open||accessDialog.open||!dialog.open||grip.busy)return;
+ function finish(){
+  grip.busy=false;
+  if(guardMode||!grip.isConnected||!dialog.open||pane.open||accessDialog.open){resetGrip();return}
+  dialog.close();resetGrip();lockPage();go(0);
+  $('nav .active')?.focus({preventScroll:true})
+ }
+ if(nova.calm||reduced.matches)return finish();
+ grip.busy=true;
+ dialog.dataset.pulling='exit';
+ window.syncWindowColors?.();
+ const animation=dialog.animate([{transform:'translate3d(0,'+offset+'px,0)'},{transform:'translate3d(0,-100%,0)'}],
+  {duration:Math.min(320,Math.max(150,(innerHeight+offset)/2)),easing:'cubic-bezier(.22,.62,.32,1)',fill:'forwards'});
+ animation.onfinish=()=>{finish();animation.cancel()};
+ animation.oncancel=()=>{if(grip.isConnected&&grip.busy){grip.busy=false;resetGrip()}}
+}
+function bindGrip(grip){
+ let drag,moved=false,offset=0,rebound,frame,shine;
+ const allowed=()=>!guardMode&&!grip.busy&&!pane.open&&!accessDialog.open&&dialog.open;
+ function settle(){
+  resetGrip();
+  if(!allowed()||!grip.isConnected||nova.calm||reduced.matches)return;
+  shine=light.animate([
+   {transform:'scale(.28,.2)',opacity:0},
+   {transform:'scale(.72,1)',opacity:.34,offset:.26},
+   {transform:'scale(1,.54)',opacity:0}
+  ],{duration:420,easing:'ease-out'})
+ }
+ const light=document.createElement('span');
+ light.className='gripLight';light.setAttribute('aria-hidden','true');dialog.append(light);
+ grip.onpointerdown=e=>{
+  if(!allowed()||!e.isPrimary||e.button!==0||drag)return;
+  offset=rebound?Math.min(0,dialog.getBoundingClientRect().top):0;
+  rebound?.cancel();shine?.cancel();rebound=null;moved=false;
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,start:offset,height:dialog.clientHeight,peak:0};
+  dialog.dataset.pulling='drag';grip.setPointerCapture(e.pointerId)
+ };
+ function move(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const up=drag.y-e.clientY,dx=Math.abs(drag.x-e.clientX);
+  moved ||= Math.max(dx,Math.abs(up))>6;
+  drag.peak=Math.max(drag.peak,up);
+  if(!allowed()||nova.calm||reduced.matches)return;
+  if(!drag.vertical&&up>dx&&up>3)drag.vertical=true;
+  if(!drag.vertical)return;
+  offset=Math.min(0,Math.max(-drag.height,drag.start-up));
+  if(!frame)frame=requestAnimationFrame(()=>{
+   frame=0;dialog.style.transform='translate3d(0,'+offset+'px,0)'
+  })
+ }
+ function end(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  cancelAnimationFrame(frame);frame=0;
+  const up=drag.y-e.clientY,dx=Math.abs(drag.x-e.clientX);
+  moved ||= e.type!=='pointerup'||Math.max(dx,Math.abs(up))>6;
+  const reversed=drag.peak-up>Math.max(16,drag.height*.035);
+  const commit=e.type==='pointerup'&&allowed()&&!reversed&&up>=drag.height*.6&&up>dx;
+  drag=null;
+  if(commit)homeFromPlayer(offset);
+  else if(moved&&allowed()&&!nova.calm&&!reduced.matches){
+   const duration=Math.min(365,135+Math.abs(offset)*.38);
+   rebound=dialog.animate([{transform:'translate3d(0,'+offset+'px,0)'},{transform:'translate3d(0,0,0)'}],
+    {duration,easing:'cubic-bezier(.18,.76,.26,1)'});
+   dialog.style.removeProperty('transform');
+   rebound.onfinish=()=>{rebound=null;settle()}
+  }else resetGrip()
+ }
+ grip.onpointermove=move;
+ grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=end;
+ grip.onclick=e=>{if(!moved||(!e.detail&&!e.pointerType))homeFromPlayer()}
+}
+dialog.addEventListener('close',resetGrip);
+dialog.addEventListener('cancel',e=>{
+ if(playerOrigin){e.preventDefault();closeTool();return}
+ if($('.homeGrip')&&!guardMode){e.preventDefault();homeFromPlayer()}
+});
+
 function timeline(id){
+ const indicator=id==='seek'?'<span class="seekTip" aria-hidden="true"></span>':'';
  return `<div class="timeline" dir="ltr">
- <div class="railWrap"><canvas class="wave" aria-hidden="true"></canvas><input id="${id}" class="scrubber" type="range" dir="ltr" min="0" max="1" value="0" step="1" disabled aria-label="${L('موقعیت پخش','Playback position')}"></div>
+ <div class="railWrap">${indicator}<input id="${id}" class="scrubber" type="range" dir="ltr" min="0" max="1" value="0" step="1" disabled aria-label="${L('موقعیت پخش','Playback position')}"></div>
  <div class="readout"><span class="passed">0:00</span><span class="length">–:––</span><span class="remaining">–:––</span></div></div>`
 }
 function syncClocks(){
@@ -2374,9 +2582,10 @@ function syncClocks(){
   if(+slider.value!==position)slider.value=position;
   slider.style.setProperty('--pos',(length?position*100/length:0)+'%');
   slider.setAttribute('aria-valuetext',length?formatted+L(' از ',' of ')+total:L('زمان نامشخص','Unknown duration'));
+  if(slider.id==='seek')updateSeekTip(box,position,length,formatted);
   box.querySelector('.passed').textContent=formatted;
   box.querySelector('.length').textContent=length?total:'–:––';
-  box.querySelector('.remaining').textContent=length?'−'+clock(Math.max(0,Math.floor(length/1000)-Math.floor(position/1000))*1000):'–:––'
+  box.querySelector('.remaining').textContent=length?'−'+digits(clock(Math.max(0,Math.floor(length/1000)-Math.floor(position/1000))*1000)):'–:––'
  }
 }
 function seekTo(ms){
@@ -2393,6 +2602,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.matches('.scrubber'))seekTo(+e.target.value)});
 document.addEventListener('pointercancel',e=>{if(e.target.matches('.scrubber')){previewSeek=null;syncClocks()}});
 function showPlayer(){if(guardMode)return;
+ playerOrigin=null;
  if(!now.title)return;
  previewSeek=null;
  const switching=dialog.open&&dialog.classList.contains('screen');
@@ -2417,14 +2627,15 @@ function showPlayer(){if(guardMode)return;
  ${musicBtn('stop','close',L('توقف پخش','Stop playback'))}
  </div>`;
  dialog.innerHTML=`<div class="playerHead">
- ${mini('close','chevron',L('کوچک کردن','Minimize'))}${mode}
+ ${car?mini('bluetooth','bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}${mode}
  ${guardButton()}
- ${car?mini('bluetooth' ,'bluetooth',L('صدای ماشین','Car audio')):mini('studio','settings',L('اکولایزر و جلوه‌ها','Sound & effects'))}</div>
+ </div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
- ${car?'<div class="roadArt" aria-hidden="true"><canvas id="roadEq"></canvas><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
- <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><small id="source"></small> <span class="playOrder" dir="ltr"></span></div>
+ ${car?'<div class="roadArt artBox" aria-hidden="true"><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
+ <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><span class="sourceGroup"><small id="source"></small> <span class="playOrder" dir="ltr"></span></span></div>
  ${timeline('seek')}${controls}${tools}
- <small class="voiceHint"></small></section>`;
+ <small class="voiceHint"></small><button type="button" class="homeGrip" aria-label="${L('بازگشت به خانه','Return home')}"></button></section>`;
+ bindGrip($('.playerBody .homeGrip'));
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;lockPage();
@@ -2436,6 +2647,7 @@ function showPlayer(){if(guardMode)return;
  paint(true)
 }
 function mount(s){
+ if(!s.title||s.error)playerOrigin=null;
  if(s.title)resumePoint=null;
  if(s.tags?.hasLyrics)markLyrics9(s.key);
  if(now.key!==s.key){clearPulse();previewSeek=null;seekPending=null}
@@ -2501,11 +2713,24 @@ function paint(changed){
  if(!car){if(!oldLyrics)$('#songtitle').parentElement.insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
  $('#songtitle').textContent=playingName(now);
  $('#trackBy bdi').textContent=artist||L('اطلاعات آهنگ','Track details');
- $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):'';
- const status=!now.ready?L('در حال آماده‌سازی…','Loading…'):!now.playing?L('مکث','Paused'):car?L('در حال پخش','Playing'):now.local?L('از حافظه گوشی','On device'):L('پخش آنلاین','Streaming');
- $('#source').textContent=[status,outputName()].filter(Boolean).join(' · ');
- skin();$('.playerHead [data-a=bluetooth]')?.classList.toggle('linked',now.route==='bt');
- $('.playOrder').textContent=now.count?(now.index+1)+' / '+now.count:'';
+ $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):mini('externalList','plus',L('وارد کردن برای پلی‌لیست','Import for playlists'));
+ const status=!now.ready?L('در حال آماده‌سازی…','Loading…'):!now.playing?L('مکث','Paused'):'';
+ const source=$('#source');
+ const output=[outputName(),now.device].filter(Boolean).join(' · ');
+ {
+  const origin=now.local?L('فایل محلی','Local file'):L('آنلاین','Online');
+  source.innerHTML=now.local?'<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>':icon('globe');
+  if(status)source.append(status);
+  source.setAttribute('role','img');
+  source.setAttribute('aria-label',[origin,status,output&&L('خروجی صدا ','Output ')+output].filter(Boolean).join(' · '));
+  source.title=output
+ }
+ skin();const bluetooth=$('.playerHead [data-a=bluetooth]');
+ if(bluetooth){
+  bluetooth.classList.toggle('linked',now.route==='bt');
+  bluetooth.setAttribute('aria-label',[L('صدای ماشین','Car audio'),output].filter(Boolean).join(' · '))
+ }
+ $('.playOrder').textContent=Number.isInteger(now.index)&&now.index>=0&&now.index<now.count?digits((now.index+1)+' / '+now.count):'';
  body.classList.toggle('spinning',!!now.playing);
  body.querySelector('[data-v=toggle]').innerHTML=icon(now.playing?'pause':'play');
  if(car)return;
@@ -2513,7 +2738,7 @@ function paint(changed){
  for(const name of ['shuffle']){
   const b=body.querySelector('[data-v='+name+']');b.classList.toggle('active',!!now[name]);b.setAttribute('aria-pressed',String(!!now[name]))
  }
- $('.voiceHint').textContent=opt.hideCover||get('coverLearn15',false)?'':L('برای تغییر جلوه، کاور رو ۲ ثانیه نگه دار','Hold the cover for 2 seconds to change effects');
+ $('.voiceHint').textContent='';
  const downloadTool=!now.local&&tracks.has(now.key)&&!jobs.some(j=>j.key===now.key)?mini('savePlaying','down',L('دانلود این آهنگ','Download track'),now.key):'';
  if($('#saveSong').dataset.markup!==downloadTool){$('#saveSong').innerHTML=downloadTool;$('#saveSong').dataset.markup=downloadTool}
 }
@@ -2527,6 +2752,7 @@ dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModa
   if($('#qRows')&&tab===3){syncJobs();main.innerHTML=downloads()}
   managerRows=[];managerPicked.clear();
   dialog.replaceChildren();shelfSource=[];shelf=[];shelfScores={};artistRows=[];
+  returnToPlayer();
  }
  applyArt();previewSeek=null;lockPage();syncClocks()});
 let screenState;
@@ -2540,7 +2766,10 @@ function syncScreen(){
 function pollPlayer(){
  if(document.hidden||opening||!Nava.now)return;
  const json=Nava.now();
- if(json===lastPlayer){if(seekPending)syncClocks();return;}
+ if(json===lastPlayer){
+  if(seekPending)syncClocks();
+  return
+ }
  lastPlayer=json;
  const s=JSON.parse(json);
  if(s.building)return;
@@ -2552,12 +2781,18 @@ function pollPlayer(){
    (now.cover!==s.cover||now.duration!==s.duration||JSON.stringify(now.tags)!==JSON.stringify(s.tags));
  if(s.error||!s.title){
   if($('#lyLines'))closeAccess();
-  if(guardMode){now={};syncScreen();$('#source').textContent=L('پخش متوقف شد','Playback stopped');guardHint();return}
+  if(guardMode){
+   now={};syncScreen();syncClocks();
+   const source=$('#source');
+   source.removeAttribute('aria-label');source.removeAttribute('role');source.removeAttribute('title');
+   source.textContent=L('پخش متوقف شد','Playback stopped');
+   $('.playOrder').textContent='';guardHint();return
+  }
   if($('#player')||$('#carPlayer'))dialog.close();
   if(s.error&&now.title)toast(L('پخش نشد. لینک یا فایل رو بررسی کن.','Could not play this track. Check the file or link.'));
   mount({});return
  }
- if(JSON.stringify(now.tags)!==JSON.stringify(s.tags)||['index','artist','album','route','device','cover','key','title','playing','ready','repeatMode','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
+ if(JSON.stringify(now.tags)!==JSON.stringify(s.tags)||['index','count','artist','album','route','device','cover','key','title','playing','ready','repeatMode','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
  else {now=s;paint(false)}
  if($('#loopReadout'))loopReadout();
  if(refreshInfo){const y=accessDialog.scrollTop;trackDetails();accessDialog.scrollTop=y}
@@ -2697,6 +2932,13 @@ document.addEventListener('click',e=>{
 },true);
 dockPanel.addEventListener('focusout',()=>{if(!folded()&&!holding)expandDock()});
 window.addEventListener('resize',placeDock);
+function restoreTimeline(){
+ if(!document.hidden&&dialog.open&&$('.playerBody #seek')){
+  syncClocks();refreshCover630()
+ }
+}
+window.addEventListener('resize',restoreTimeline);
+document.addEventListener('visibilitychange',restoreTimeline);
 const placeObserver=new ResizeObserver(placeDock);
 placeObserver.observe(dockPanel);
 placeObserver.observe($('nav'));
@@ -2704,24 +2946,16 @@ dialog.addEventListener('close',expandDock);
 document.addEventListener('visibilitychange',expandDock);
 let reactAudio=get('reactAudio',permission('mic')==='on'),capturing=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let previous=null;
 function animateWave(){
+ if(dialog.hasAttribute("data-pulling"))return;
  const preview=!!$('#fxPreview .artBox');
- const active=now.playing&&!nova.calm&&!document.hidden&&!reduced.matches&&
-  (preview|| (dialog.open?dialog.classList.contains('screen'):!document.body.classList.contains('folded')));
- const canvas=active&&!preview?$(dialog.open?'dialog canvas.wave':'#dock canvas.wave'):null;
- const previewAudio=preview&&active&&reactAudio;
- if(capturing&&!previewAudio&&(!canvas||!reactAudio)){Nava.stopMeter?.();capturing=false}
- if(!canvas&&!previewAudio){
+ const active=now.playing&&reactAudio&&!nova.calm&&!document.hidden&&!reduced.matches&&
+  (preview||dialog.open&&dialog.classList.contains('screen')&&!opt.hideCover&&!pane.open);
+ if(!active){
+  if(capturing){Nava.stopMeter?.();capturing=false}
   if(liveAudio)clearPulse();
-  if(previous){previous.width=previous.width;previous=null}
   return
  }
- if(!reactAudio&&previous===canvas&&!liveAudio)return;
- previous=canvas;
- const w=canvas?.clientWidth,h=canvas?.clientHeight;
- if(canvas&&(!w||!h)&&!$('#player .artBox'))return;
- if(canvas&&(canvas.width!==2*w||canvas.height!==2*h)){canvas.width=w*2;canvas.height=h*2}
  let frame=null;
  const time=performance.now(),gain=.4+fxPrefs.sensitivity*.014;
  if(reactAudio){
@@ -2735,21 +2969,10 @@ function animateWave(){
 
  if(preview){if(frame)paintBeat(frame);return}
  if(dialog.open&&!pane.open)paintBeat(frame||{power:0,kick:0,beat:false,bands:quietBands});
- const ctx=canvas.getContext('2d');
- ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,w,h);
- if(!frame||frame.power<.008)return;
- const pos=+canvas.nextElementSibling.value/+canvas.nextElementSibling.max;
- ctx.fillStyle=getComputedStyle(canvas).color;
- for(let x=2;x<w;x+=5){
-  const level=sampleBand(frame.bands,Math.abs(2*x/w-1));
-  const size=(h-2)*(.78*level*frame.power+.12*frame.power+.1*frame.kick);
-  ctx.globalAlpha=x<w*pos ? .72:.25;
-  ctx.fillRect(x,(h-size)/2,2.4,size)
- }
 }
 const quietBands=new Float32Array(24);
 function waveLoop(){
- setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||nova.calm||reduced.matches||(!dialog.open&&folded()&&!$('#fxPreview'))?220:(economy6||fxPrefs.eco)?80:30);
+ setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||nova.calm||reduced.matches||(!dialog.open&&!$('#fxPreview'))?220:(economy6||fxPrefs.eco)?80:30);
  animateWave()
 }
 waveLoop();
@@ -3108,44 +3331,6 @@ function switchDock(next){
  const clean=()=>{morph.cancel();shell.remove()};
  glide.onfinish=glide.oncancel=clean
 }
-function backupSites(list){
- return [...new Set(list.map(s=>{
-  if(typeof s!=='string'||!cleanURL(s))throw Error();
-  return cleanURL(s).split('?')[0]
- }))]
-}
-function archivePrefs(){
- explain('folder',L('ذخیره پشتیبان','Export backup'),L('تنظیمات ذخیره‌شده، نام پوشه و آدرس سایت‌ها بدون پارامترهای بعد از علامت سؤال، در فایل JSON بدون رمز ذخیره می‌شن. فایل رو خصوصی نگه دار. آهنگ، مجوز و سابقه پخش داخلش نیست.','Saved settings, folder name and site URLs without query strings go into a plain JSON file. Keep it private. No music, permissions or listening history.'),L('انتخاب محل ذخیره','Choose destination'),()=>{
-  Nava.backup(JSON.stringify({format:'NavaChin/1',opt,en,voiceLang,sites:backupSites(sources)}))
- })
-}
-function backupResult(raw){
- const notify=t=>detailsPanel(t,'');
- if(raw==='ok')return notify(L('پشتیبان ذخیره شد','Backup saved'));
- try{
-  const b=JSON.parse(raw),values={};
-  if(b.format!=='NavaChin/1'||typeof b.en!=='boolean'||!['fa-IR','en-US'].includes(b.voiceLang)||!Array.isArray(b.sites)||b.sites.length>30)throw Error();
-  for(const [k,allowed] of Object.entries({theme:['system','dark','light'],group:['cat','artist','album'],parallel:[1,2,3,4,5],quality:['128','256','320'],depth:[30,100,300,1000],numbered:[true,false],wifi:[true,false]})){
-   if(!allowed.includes(b.opt[k]))throw Error();
-   values[k]=b.opt[k]
-  }
-  if(!validFolder(b.opt.folder))throw Error();
-  values.exitMode=['background','quit'].includes(b.opt.exitMode)?b.opt.exitMode:'ask';values.folder=b.opt.folder;values.keepScreen=b.opt.keepScreen===true;
-  Object.assign(values,Themes.clean(b.opt),{hideCover:b.opt.hideCover===true,vpnWarning:b.opt.vpnWarning!==false});
-  const sites=backupSites(b.sites);
-  const merged=[...new Set([...sources,...sites])].slice(0,30);
-  const n=merged.length-sources.length;
-  explain('folder',L('برگردوندن تنظیمات','Restore preferences'),L(`فقط فایل مطمئن رو تأیید کن. تنظیمات و زبان فعلی جایگزین می‌شن. از ${sites.length} منبع، ${n} مورد تازه جا می‌گیره. جست‌وجوهای بعدی به این سایت‌ها هم فرستاده می‌شن. فایل‌های قبلی جابه‌جا نمی‌شن.`,`Only restore trusted files. Replace preferences and language, adding ${n} of ${sites.length} sources. Sites may receive future searches. Existing files stay in place.`),L('بازیابی','Restore'),()=>{
-   const entries={options:values,voiceLang:b.voiceLang,en:b.en,sources:merged};
-   const old=Object.keys(entries).map(k=>[k,localStorage.getItem(k)]);
-   try{for(const [k,v] of Object.entries(entries))localStorage.setItem(k,JSON.stringify(v))}
-   catch{for(const [k,v] of old)v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return notify(L('فضای کافی نیست','Storage full'))}
-   Object.assign(opt,values);syncScreen();voiceLang=b.voiceLang;en=b.en;sources=merged;publishWidgets();
-   dialog.close();reset();draw();translateNumbers(document.body);toast(L('تنظیمات برگشت','Settings restored'))
-  })
- }catch{notify(L('فایل نامعتبره یا دسترسی بهش ممکن نیست','Invalid or inaccessible backup'))}
-}
-
 function validFolder(name){return !(typeof name!=='string'||name.length>128||/[\\/<>\x00-\x1f]/.test(name)||/^\.\.?$/.test(name))}
 
 function showLoop15(){
@@ -3181,7 +3366,7 @@ function tips15(){
  audio:['برای انتخاب چند آهنگ از حافظهٔ گوشی.','Browse and select music stored on your phone.'],
  mic:['برای فرمان صوتی و جلوه‌های هماهنگ با صدا.','Used for voice commands and audio effects.'],
  alerts:['پیشرفت دانلود و کنترل پخش رو در اعلان‌ها ببین.','See download progress and playback controls.'],
- exportPrefs:['تنظیمات و لینک‌ها ذخیره می‌شن، فایل آهنگ‌ها داخل پشتیبان نیست.','Saves settings and links. Audio files are excluded.'],
+ exportPrefs:['بخش‌های دلخواه را انتخاب کن. فایل آهنگ‌ها ذخیره نمی‌شود.','Select the sections to save. Audio files are excluded.'],
  restorePrefs:['فایل پشتیبان قبلی نواچین رو انتخاب کن.','Select a previous NavaChin backup.']
  };
  for(const el of dialog.querySelectorAll('.pref')){
@@ -3207,3 +3392,63 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{if(hold15&&Math.hypot(e.clientX-hold15.x,e.clientY-hold15.y)>10)release15()});
 for(const event of ['pointerup','pointercancel','visibilitychange'])document.addEventListener(event,release15,true);
 document.addEventListener('click',e=>{if(performance.now()<block15&&e.target.closest('.deck13')){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+// Passive edge feedback for the page and nested vertical lists, including modal sheets.
+(()=>{
+ let gesture,last=0;
+ function scrollParent(el){
+  for(;el&&el!==document.documentElement;el=el.parentElement){
+   if(el.scrollHeight>el.clientHeight+1&&/auto|scroll/.test(getComputedStyle(el).overflowY))return el;
+   if(el.tagName==='DIALOG')break
+  }
+ }
+ function flash(el,top){
+  if(!el||nova.calm||reduced.matches||guardMode||performance.now()-last<380)return;
+  const r=el.getBoundingClientRect(),host=el.closest('dialog[open]')||document.body;
+  const visibleBottom=host===document.body?$('nav').getBoundingClientRect().top:innerHeight;
+  const y=top?Math.max(0,r.top):Math.min(r.bottom,visibleBottom);
+  if(y<0||y>innerHeight)return;
+  last=performance.now();
+  const edge=document.createElement('span');
+  edge.className='listEdgeFeedback';edge.setAttribute('aria-hidden','true');
+  Object.assign(edge.style,{width:r.width+'px',left:r.left+'px',top:y+'px'});
+  host.append(edge);
+  const sign=top?1:-1;
+  const anim=edge.animate([.04,1,.05].map((v,i)=>({
+   transform:'scaleY('+sign*v+')',opacity:i===1?.26:0,offset:[0,.28,1][i]
+  })),{duration:420,easing:'ease-out'});
+  anim.onfinish=anim.oncancel=()=>edge.remove()
+ }
+ function check(g,dy){
+  if(!g||g.shown||!dy)return;
+  const el=g.el,top=dy<0;
+  if(top?el.scrollTop<=0:el.scrollTop+el.clientHeight>=el.scrollHeight-1){
+   g.shown=true;flash(el,top)
+  }
+ }
+ const passive={passive:true,capture:true};
+ document.addEventListener('touchstart',e=>{
+  gesture=null;
+  if(e.touches.length!==1||e.target.closest('input,textarea,nav,#dock,.homeGrip,.artBox,.timeline,.screen'))return;
+  const el=scrollParent(e.target),t=e.touches[0];
+  if(el)gesture={el,x:t.clientX,y:t.clientY,dy:0}
+ },passive);
+ document.addEventListener('touchmove',e=>{
+  if(!gesture||e.touches.length!==1)return;
+  const t=e.touches[0],dy=gesture.y-t.clientY;
+  if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(gesture.x-t.clientX))return;
+  gesture.dy=dy;check(gesture,dy)
+ },passive);
+ document.addEventListener('scroll',e=>{
+  if(gesture?.el===e.target)check(gesture,gesture.dy)
+ },passive);
+ document.addEventListener('touchend',()=>{
+  const g=gesture;
+  if(g)setTimeout(()=>{if(gesture===g)gesture=null},950)
+ },passive);
+ document.addEventListener('touchcancel',()=>{gesture=null},passive);
+ document.addEventListener('wheel',e=>{
+  const el=scrollParent(e.target);
+  if(el&&Math.abs(e.deltaY)>Math.abs(e.deltaX))check({el},e.deltaY)
+ },passive)
+})();

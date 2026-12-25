@@ -16,9 +16,12 @@ final class Artwork {
     final byte[] jpeg;
     final String token=java.util.UUID.randomUUID().toString();
     private Artwork(Bitmap image){
-        bitmap=image;
+        // Keep the notification and media-session bitmap small. Only WebView needs high DPI.
+        int longest=Math.max(image.getWidth(),image.getHeight());
+        bitmap=longest<=480?image:Bitmap.createScaledBitmap(image,
+            Math.max(1,image.getWidth()*480/longest),Math.max(1,image.getHeight()*480/longest),true);
         ByteArrayOutputStream out=new ByteArrayOutputStream();
-        image.compress(Bitmap.CompressFormat.JPEG,88,out);
+        image.compress(Bitmap.CompressFormat.JPEG,94,out);
         jpeg=out.toByteArray();
     }
     static Artwork read(Context context,String source,boolean local,org.json.JSONObject tags){
@@ -31,7 +34,7 @@ final class Artwork {
             int size=Math.max(opts.outWidth,opts.outHeight);
             if(size<1||size>24000)return null;
             opts.inSampleSize=1;
-            while(size/opts.inSampleSize>480)opts.inSampleSize*=2;
+            while(size/opts.inSampleSize>960)opts.inSampleSize*=2;
             opts.inJustDecodeBounds=false;
             Bitmap image=BitmapFactory.decodeByteArray(data,0,data.length,opts);
             return image==null?null:new Artwork(image);

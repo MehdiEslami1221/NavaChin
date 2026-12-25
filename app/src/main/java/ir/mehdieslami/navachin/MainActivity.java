@@ -50,11 +50,39 @@ public class MainActivity extends Activity {
         }
         LaunchArt art=launch;
         launch=null;
+        fadingLaunch=art;
         web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        art.animate().alpha(0f).setDuration(200).withEndAction(()->{
+        art.animate().alpha(0f).setDuration(200).setUpdateListener(animation->applyEdges()).withEndAction(()->{
+            fadingLaunch=null;
+            applyEdges();
             if(art.getParent() instanceof android.view.ViewGroup)
                 ((android.view.ViewGroup)art.getParent()).removeView(art);
         }).start();
+    }
+    private LaunchArt fadingLaunch;
+    private int edgeTop=0xff080c1a,edgeBottom=0xff080c1a;
+    private static int blendEdge(int color,float amount){
+        if(amount>=1)return color;
+        return android.graphics.Color.rgb(
+            Math.round(8+amount*(android.graphics.Color.red(color)-8)),
+            Math.round(12+amount*(android.graphics.Color.green(color)-12)),
+            Math.round(26+amount*(android.graphics.Color.blue(color)-26)));
+    }
+    private void applyEdges(){
+        if(isDestroyed()||isFinishing())return;
+        android.view.Window w=getWindow();
+        float amount=launch!=null?0f:fadingLaunch!=null?1f-fadingLaunch.getAlpha():1f;
+        int status=blendEdge(edgeTop,amount);
+        int nav=blendEdge(edgeBottom,amount);
+        w.setStatusBarColor(status);
+        w.setNavigationBarColor(nav);
+        android.view.View decor=w.getDecorView();
+        int lightTop=android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        int lightBottom=android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int flags=decor.getSystemUiVisibility() & ~(lightTop|lightBottom);
+        if(android.graphics.Color.luminance(status)>.18)flags|=lightTop;
+        if(android.graphics.Color.luminance(nav)>.18)flags|=lightBottom;
+        if(flags!=decor.getSystemUiVisibility())decor.setSystemUiVisibility(flags);
     }
     private void attachLaunch(boolean cold){
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);
@@ -67,6 +95,9 @@ public class MainActivity extends Activity {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
 
         attachLaunch(!launched&&state==null&&Intent.ACTION_MAIN.equals(getIntent().getAction())&&Player.audioId==0);
+        getWindow().setStatusBarContrastEnforced(false);
+        getWindow().setNavigationBarContrastEnforced(false);
+        applyEdges();
         launched=true;
         // Retire only private copies managed by the previous beta.
         deleteFile("nava-qwen25-q8.gguf");
@@ -77,7 +108,9 @@ public class MainActivity extends Activity {
         }
         dm=getSystemService(DownloadManager.class);
         web=new WebView(this);
-        web.setBackgroundColor(0xff060b1b);
+        web.setVerticalScrollBarEnabled(false);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        web.setBackgroundColor(0xff080c1a);
         WebSettings s=web.getSettings();
         s.setSupportZoom(false);s.setBuiltInZoomControls(false);s.setDisplayZoomControls(false);
         s.setUseWideViewPort(false);s.setLoadWithOverviewMode(false);web.setHorizontalScrollBarEnabled(false);
@@ -110,7 +143,7 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index.html|themes.js|themes.css|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                    if(name.matches("index.html|backup.js|themes.js|themes.css|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
@@ -241,15 +274,51 @@ public class MainActivity extends Activity {
             runOnUiThread(()->callback("imported",count));
         });
     }
-    private static final int EXPORT=190, RESTORE=191, LIMIT=262144;
+    private static final int EXPORT=190, RESTORE=191, LIMIT=12*1024*1024;
     private String pendingBackup;
+    // Keep the photo outside the JS bridge. Only commit the staged JPEG on confirmation.
+    private volatile String stagedPhoto="";
+    private String packSettings(String payload)throws Exception{
+        JSONObject root=new JSONObject(payload);
+        JSONObject parts=root.optJSONObject("parts");
+        if(parts==null||!"personal".equals(parts.optString("wall")))return payload;
+        File file=getFileStreamPath("wall.jpg");
+        if(file.length()<=0||file.length()>8*1024*1024)throw new IOException();
+        byte[] image=java.nio.file.Files.readAllBytes(file.toPath());
+        root.put("photo",android.util.Base64.encodeToString(image,android.util.Base64.NO_WRAP));
+        return root.toString();
+    }
+    private String unpackSettings(JSONObject root)throws Exception{
+        stagedPhoto="";
+        File file=getCacheDir();
+        File temp=new File(file,"restore-wall.jpg");
+        temp.delete();
+        JSONObject parts=root.optJSONObject("parts");
+        if("NavaChin/2".equals(root.optString("format"))&&parts!=null&&"personal".equals(parts.optString("wall"))){
+            byte[] data=android.util.Base64.decode(root.getString("photo"),android.util.Base64.DEFAULT);
+            android.graphics.BitmapFactory.Options info=new android.graphics.BitmapFactory.Options();
+            info.inJustDecodeBounds=true;
+            android.graphics.BitmapFactory.decodeByteArray(data,0,data.length,info);
+            if(!"image/jpeg".equals(info.outMimeType)||info.outWidth<1||info.outHeight<1||
+                    info.outWidth>2560||info.outHeight>2560)throw new IOException();
+            android.graphics.Bitmap image=android.graphics.BitmapFactory.decodeByteArray(data,0,data.length);
+            if(image==null)throw new IOException();
+            try(FileOutputStream out=new FileOutputStream(temp)){
+                if(!image.compress(android.graphics.Bitmap.CompressFormat.JPEG,95,out))throw new IOException();
+            }finally{image.recycle();}
+            stagedPhoto=java.util.UUID.randomUUID().toString();
+            root.put("photoToken",stagedPhoto);
+        }else root.remove("photoToken");
+        root.remove("photo");
+        return root.toString();
+    }
     private void preferenceFile(Uri uri, String payload, boolean writing){
         pool.execute(()->{
             String result;
             try{
                 if(!"content".equals(uri.getScheme()))throw new IOException();
                 if(writing){
-                    byte[] bytes=payload.getBytes("UTF-8");
+                    byte[] bytes=packSettings(payload).getBytes("UTF-8");
                     if(bytes.length>LIMIT)throw new IOException();
                     try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
                         out.write(bytes);
@@ -263,7 +332,7 @@ public class MainActivity extends Activity {
                             if(out.size()+n>LIMIT)throw new IOException();
                             out.write(bytes,0,n);
                         }
-                        result=new JSONObject(out.toString("UTF-8")).toString();
+                        result=unpackSettings(new JSONObject(out.toString("UTF-8")));
                     }
                 }
             }catch(Exception e){result="error";}
@@ -371,6 +440,7 @@ public class MainActivity extends Activity {
     private int untimedLinkHash;
     @Override public void onWindowFocusChanged(boolean focused){
         super.onWindowFocusChanged(focused);
+        if(focused)applyEdges();
         if(focused&&visible&&checkOnReturn&&web!=null){
             checkOnReturn=false;
             web.evaluateJavascript("window.suggestSite && suggestSite()",null);
@@ -610,6 +680,7 @@ public class MainActivity extends Activity {
             SharedPreferences prefs=getSharedPreferences("playerPalette",MODE_PRIVATE);
             prefs.edit().putInt("surface",surface|0xff000000).putInt("ink",ink|0xff000000)
                 .putInt("accent",accent|0xff000000).apply();
+            Widgets.refresh(MainActivity.this,Widgets.Deck.class);
         }
         @JavascriptInterface public String audioFrame(){
             if(!visible||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)return "";
@@ -632,6 +703,18 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void bluetoothSettings(){
             launch(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+        }
+        @JavascriptInterface public boolean finishPhoto(String token,boolean apply){
+            if(stagedPhoto.isEmpty()||!stagedPhoto.equals(token))return false;
+            stagedPhoto="";
+            File temp=new File(getCacheDir(),"restore-wall.jpg");
+            return apply?temp.renameTo(getFileStreamPath("wall.jpg")):temp.delete();
+        }
+        @JavascriptInterface public String savedSound(){
+            return getSharedPreferences("audio",0).getString("mix","{}");
+        }
+        @JavascriptInterface public void restoreSound(String value){
+            if(value!=null&&value.length()<=4096)getSharedPreferences("audio",0).edit().putString("mix",value).apply();
         }
         @JavascriptInterface public void backup(String payload){
             runOnUiThread(()->{
@@ -734,6 +817,12 @@ public class MainActivity extends Activity {
                 });
             });
         }
+        @JavascriptInterface public void lockFeedback(){
+            runOnUiThread(()->{
+                if(web!=null && web.hasWindowFocus())
+                    web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+            });
+        }
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
         @JavascriptInterface public String changes(long revision){return Transfers.changes(MainActivity.this,revision);}
         @JavascriptInterface public void addBatch(String batch){
@@ -774,6 +863,12 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String timedText(String token){return Player.timedText(token);}
         @JavascriptInterface public String now(){return Player.snapshot;}
+        @JavascriptInterface public void systemBars(int top,int bottom){
+            runOnUiThread(()->{
+                edgeTop=top|0xff000000;edgeBottom=bottom|0xff000000;
+                applyEdges();
+            });
+        }
         @JavascriptInterface public void music(String command,String value){
             if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|loopMark|sound|dropQueue|append|jump"))return;
             runOnUiThread(()->{
