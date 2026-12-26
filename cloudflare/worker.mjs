@@ -1,3 +1,4 @@
+import {signed4} from './signed.mjs';
 import data from './knowledge.json' with {type:'json'};
 import {validFeedback,collect,train} from './learning.mjs';
 import {current,manage,daily,digest,publicPack,reportV3} from './management.mjs';
@@ -73,14 +74,23 @@ async function admin(request,env,url){
  headers['X-Persistent']=String(session.persistent);
  let x;
  try{x=await parse(request,131072)}catch{return reply(400,'input')}
- try{return Response.json(await manage(env.DB,data,x),{headers})}
+ try{
+  if(x.action==='revoke'){
+   await db.prepare('DELETE FROM admin_sessions WHERE token<>?').bind(id).run();
+   return Response.json({ok:true},{headers});
+  }
+  const value=await manage(env.DB,data,x);
+  if(x.action==='read')value.sessions=(await db.prepare('SELECT expires,persistent,token=? AS own FROM admin_sessions WHERE generation=? AND expires>? ORDER BY expires DESC LIMIT 50').bind(id,env.ADMIN_SALT,now).all()).results;
+  return Response.json(value,{headers});
+ }
  catch(e){return reply(e.message==='conflict'?409:e.message==='input'?400:503,'failed')}
 }
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if(!url.search && (url.pathname==='/admin'||url.pathname.startsWith('/admin/')))return admin(request,env,url);
-    const v3=url.pathname==='/v3/sync';
+    const v4=url.pathname==='/v4/sync';
+    const v3=v4||url.pathname==='/v3/sync';
     const v2=v3||url.pathname==='/v2/sync';
     if ((!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
     if (request.method !== 'POST') return reply(405,'POST');
@@ -94,11 +104,17 @@ export default {
     if(v3){
       let state;
       try{state=await current(env.DB,data)}catch{return reply(503,'keep-local')}
-      if(Object.keys(input).length>1)receipt=await reportV3(input,request,env,state);
+      if(Object.keys(input).length>1)receipt=await reportV3(input,request,env,state,v4);
       if(receipt==='invalid')return reply(400,'feedback');
       const headers={'Cache-Control':'no-store','X-Report-Status':receipt,
-       'X-Knowledge-Version':String(state.version),'X-Source-Model':'source-mean-v3',
+       'X-Knowledge-Version':String(state.version),'X-Source-Model':v4?'source-mean-v4':'source-mean-v3',
        'X-Feedback-Window':String(Math.floor(Date.now()/1209600000))};
+      if(v4){
+        if(!env.NC_SIGNING)return reply(503,'keep-local');
+        if(input.version>state.version)return reply(409,'keep-local');
+        if(input.version===state.version)return new Response(null,{status:204,headers});
+        try{return Response.json(await signed4(state,env),{headers})}catch{return reply(503,'keep-local')}
+      }
       return input.version>=state.version?new Response(null,{status:204,headers}):
         Response.json(publicPack(state),{headers});
     }

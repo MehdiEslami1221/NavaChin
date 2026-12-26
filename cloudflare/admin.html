@@ -15,8 +15,9 @@
 'use strict';
 const $=q=>document.querySelector(q),fa=n=>n.toLocaleString('fa-IR'), date=d=>new Date(d*86400000).toLocaleDateString('fa-IR',{timeZone:'UTC'});
 document.querySelectorAll('.brand').forEach(e=>e.append($('#logo').content.cloneNode(true)));
-const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
+const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات','سلامت منابع','آزمایش تاریخ'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
 DERIVE_FUNCTION
+FRESHNESS_MODULE
 const salt='PUBLIC_SALT';
 let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
@@ -68,6 +69,20 @@ function sourceList(){
  btn('up','↑',i,'icon')+btn('down','↓',i,'icon')+btn('toggle',off?'فعال کن':'توقف',i)+btn('delete','حذف',i,'danger')+'</div>';
  }).join('')||'<p class="hint">منبعی پیدا نشد.</p>';
 }
+const metricLabels={dateTrust:'اعتبار تاریخ انتشار',timely:'پوشش آثار تازه',playable:'پخش موفق',fast:'پاسخ سریع',unique:'نتیجه غیرتکراری',structured:'سلامت استخراج',relevant:'ارتباط نتیجه'};
+function labelOf(g){return metricLabels[g]||labels[state.genres.indexOf(g)]||'کلی'}
+function lab(){
+ const mode=$('#labMode').value;
+ const today=calendarDay($('#labToday').value),old=calendarDay($('#labOld').value);
+ if(today===null||old===null)return toast('تاریخ‌ها را کامل وارد کن');
+ const demo=(edition,match,date,kind)=>({edition,match,fit:100,playable:true,matches:true,evidence:[{edition,date,kind,origin:'demo'}]});
+ const songs=[demo('اثر قدیمی با عنوان «جدید»',100,$('#labOld').value,'official'),demo('اثر تازه',88,$('#labToday').value,'catalog'),demo('فقط تاریخ صفحه',97,$('#labToday').value,'page')];
+ songs[0].evidence.push({edition:songs[0].edition,date:$('#labToday').value,kind:'modified',origin:'demo'});
+ const rows=rankFresh(songs,mode,today);
+ $('#labRows').innerHTML=rows.map((r,i)=>actionRow(fa(i+1)+' · '+r.edition,
+  r.time.day===null?'تاریخ اثر نامشخص':date(r.time.day)+' · اطمینان '+fa(r.time.confidence)+'٪','')).join('');
+}
+
 function render(){
  const n=Object.keys(state.review.items).length,today=state.counts.find(r=>r.day===state.day)?.n||0;
  $('#ver').textContent='نسخه '+fa(state.version)+' · '+date(state.day);
@@ -82,10 +97,10 @@ function render(){
  '<section>'+actionRow('آخرین تحلیل',state.review.day?date(state.review.day):'در انتظار اولین اجرای روزانه',btn('tab','بررسی پیشنهادها',2))+
  actionRow('نسخه‌های پشتیبان',fa(state.backups.length)+' نسخه روزانه',btn('tab','مدیریت',4))+'</section>';
  }
- if(tab===1)v='<section><h2>منابع جست‌وجو</h2><div class="bar"><input class="grow" id="host" dir="ltr" placeholder="example.com">'+btn('add','افزودن')+'</div><div class="bar"><input class="grow" id="search" placeholder="جست‌وجوی دامنه" value="'+escapeText(search)+'"><select id="filter"><option value="">همه</option><option value="on">فعال</option><option value="off">خاموش</option></select><select id="genre"><option value="">امتیاز کلی</option>'+state.genres.map((g,i)=>'<option value="'+g+'">'+labels[i]+'</option>').join('')+'</select></div><p class="hint">امتیاز بین ۰ تا ۱۰۰ است. کادر خالی یعنی هنوز امتیازی ثبت نشده. فلش‌ها ترتیب کلی را عوض می‌کنند.</p><div id="list"></div></section>';
+ if(tab===1)v='<section><h2>منابع جست‌وجو</h2><div class="bar"><input class="grow" id="host" dir="ltr" placeholder="example.com">'+btn('add','افزودن')+'</div><div class="bar"><input class="grow" id="search" placeholder="جست‌وجوی دامنه" value="'+escapeText(search)+'"><select id="filter"><option value="">همه</option><option value="on">فعال</option><option value="off">خاموش</option></select><select id="genre"><option value="">امتیاز کلی</option>'+[...state.genres,...signalNames].map((g,i)=>'<option value="'+g+'">'+labelOf(g)+'</option>').join('')+'</select></div><p class="hint">امتیاز بین ۰ تا ۱۰۰ است. کادر خالی یعنی هنوز امتیازی ثبت نشده. فلش‌ها ترتیب کلی را عوض می‌کنند.</p><div id="list"></div></section>';
  if(tab===2)v='<section><h2>پیشنهادهای مدل</h2><p class="hint">تحلیل روزانه ساعت ۰۲:۱۷ به وقت جهانی · '+(p.automatic?'انتشار محدود خودکار روشن است':'انتشار فقط با تأیید مدیر')+'</p>'+
  (n?Object.entries(state.review.items).map(([k,c],i)=>{
- const [h,g]=k.split('@');return actionRow('<bdi>'+h+'</bdi> · '+(g?labels[state.genres.indexOf(g)]:'کلی')+' · '+fa(p.quality[k]??50)+' به '+fa(c.score),fa(c.count)+' گزارش در '+fa(c.days??0)+' روز · '+fa(c.excluded)+' پرت',btn('accept','تأیید',i,'primary')+btn('reject','رد',i,'danger'))
+ const [h,g]=k.split('@');return actionRow('<bdi>'+h+'</bdi> · '+labelOf(g)+' · '+fa(p.quality[k]??50)+' به '+fa(c.score),fa(c.count)+' گزارش در '+fa(c.days??0)+' روز · '+fa(c.excluded)+' پرت',btn('accept','تأیید',i,'primary')+btn('reject','رد',i,'danger'))
  }).join('')+btn('all','تأیید همه'):'<p>پیشنهادی برای بررسی وجود ندارد.</p>')+'</section>';
  if(tab===3)v='<section><h2>اصلاحات فارسی</h2><p class="hint">این پیشنهادها برای عبارت جست‌وجو هستند. عنوان اصلی آهنگ تغییر نمی‌کند.</p><div class="bar"><input id="from" class="grow" placeholder="عبارت ورودی"><input class="grow" id="to" placeholder="پیشنهاد درست">'+btn('word','افزودن')+'</div>'+p.words.map(([a,b],i)=>actionRow(escapeText(a)+' ← '+escapeText(b),'',btn('unword','حذف',i,'danger'))).join('')+'</section>';
  if(tab===4){
@@ -94,7 +109,19 @@ function render(){
  state.history.map(r=>actionRow('نسخه '+fa(r.version)+' · '+reasons[r.reason],new Date(r.created*1000).toLocaleString('fa-IR'),r.version===state.version?'<span class="tag">فعلی</span>':btn('restore','بازگردانی',r.version))).join('')+actionRow('نسخه پایه','۳۴ منبع اولیه',state.version===1?'فعلی':btn('restore','بازگردانی',1))+'</section><section><h2>نسخه‌های روزانه</h2>'+ (state.backups.map(r=>actionRow(date(r.day),'نسخه '+fa(r.version),btn('day','بازگردانی',r.day))).join('')||'اولین نسخه در اجرای روزانه ساخته می‌شود.')+'</section>';
  }
  if(tab===5)v='<section><h2>یادگیری و انتشار</h2>'+[['reports','پذیرش گزارش آماری','فقط با رضایت کاربر و بدون متن جست‌وجو'],['automatic','انتشار محدود خودکار','حداقل ۴۰ گزارش در ۵ روز، حداکثر ۳ امتیاز برای ۵ مورد در هر ۱۴ روز. گزارش‌ها هویت مستقل کاربران را اثبات نمی‌کنند.']].map(([k,t,d])=>actionRow(t,d,'<label><input type="checkbox" data-flag="'+k+'" '+(p[k]?'checked':'')+'>فعال</label>')).join('')+'</section><section><h2>فونت پنل</h2><p class="hint">فونت پیش‌فرض پنل ایران‌سنس ایکس است. تغییر فونت فقط روی این مرورگر اعمال می‌شود.</p><div class="bar"><label class="file">انتخاب فونت<input id="font" type="file" hidden accept=".ttf"></label>'+btn('resetFont','فونت پیش‌فرض')+'</div></section>';
+ if(tab===3)v+='<section><h2>نام‌های دیگر خواننده</h2><p class="hint">املای فارسی، لاتین یا نام هنری را به نام مرجع مرتبط کن.</p><div class="bar"><input id="alias" class="grow" placeholder="نام دیگر"><input id="artist" class="grow" placeholder="نام مرجع">'+btn('alias','افزودن')+'</div>'+(p.aliases||[]).map(([a,b],i)=>actionRow(escapeText(a)+' ← '+escapeText(b),'',btn('unalias','حذف',i,'danger'))).join('')+'</section>';
+ if(tab===5)v+='<section><h2>نشست‌های فعال</h2>'+(state.sessions||[]).map(s=>actionRow(s.own?'این دستگاه':'نشست دیگر','انقضا '+new Date(s.expires*1000).toLocaleString('fa-IR'),s.persistent?'ماندگار':'موقت')).join('')+btn('revoke','خروج سایر دستگاه‌ها','','danger')+'</section>';
+ if(tab===6){
+  const g=signalNames.includes(genre)?genre:'dateTrust';
+  v='<section><h2>اعتبار زمانی و سلامت منابع</h2><select id="measure">'+signalNames.map(s=>'<option value="'+s+'" '+(g===s?'selected':'')+'>'+labelOf(s)+'</option>').join('')+'</select><p class="hint">فقط امتیازهای منتشرشده یا در حال ویرایش نمایش داده می‌شوند. نبود شواهد به معنی خرابی منبع نیست.</p>'+
+  [...p.hosts].sort((a,b)=>(p.quality[b+'@'+g]??-1)-(p.quality[a+'@'+g]??-1)).map(h=>{
+    const n=p.quality[h+'@'+g],s=p.disabled.includes(h)?'خاموش':n===undefined?'بدون امتیاز':n>=75?'خوب':n>=50?'نیازمند بررسی':'ضعیف';
+    return actionRow('<bdi>'+h+'</bdi>',s,n===undefined?'—':fa(n)+' از ۱۰۰');
+  }).join('')+'</section>';
+ }
+ if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><select id="labMode"><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';
  $('#view').innerHTML=v;
+ if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
 }
 async function publish(action,extra,msg){
@@ -106,6 +133,14 @@ async function publish(action,extra,msg){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.i),h=p.hosts[i];
+ if(a==='lab'){lab();return}
+ if(a==='revoke'){if(!dirty&&confirm('نشست‌های دیگر بسته شوند؟'))run(async()=>{await api('revoke');await load();toast('نشست‌های دیگر بسته شدند')});else if(dirty)toast('ابتدا تغییرات را ذخیره کن');return}
+ if(a==='alias'){
+  const from=$('#alias').value.trim(),to=$('#artist').value.trim();
+  if(!from||!to||from===to||(p.aliases||[]).some(x=>x[0].toLowerCase()===from.toLowerCase()))return toast('دو نام متفاوت و غیرتکراری وارد کن');
+  (p.aliases??=[]).unshift([from,to]);
+ }
+ if(a==='unalias')p.aliases.splice(i,1);
  if(a==='out'){if(!dirty||confirm('بدون ذخیره خارج می‌شوی؟'))run(async()=>{await session('logout');out();toast('از پنل خارج شدی')});return}
  if(a==='tab'){tab=i;render();return}
  if(a==='reload'||a==='cancel'){
@@ -167,6 +202,7 @@ async function font(s){
 try{const s=localStorage.getItem('ncFont');if(s)font(s).catch(()=>{})}catch{}
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='measure'){genre=t.value;render();return}
  if(t.id==='genre'){genre=t.value;sourceList()}
  if(t.id==='filter'){filter=t.value;sourceList()}
  if(t.dataset.flag){p[t.dataset.flag]=t.checked;changed(false)}

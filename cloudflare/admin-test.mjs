@@ -79,3 +79,26 @@ for(const [i,minimum] of [[700,24],[850,48],[950,1001]]){
  if(i<950)assert.equal(await submit(minimum),'received');
 }
 console.log('Budget tiers and pause verified');
+const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+env.NC_SIGNING=JSON.stringify({kid:'test',privateKey:await crypto.subtle.exportKey('jwk',pair.privateKey)});
+const v4=body=>call(body,'/v4/sync');
+const nextPack={...s.pack,aliases:[['Dariush','داریوش']],quality:{[host+'@dateTrust']:70}};
+assert.equal((await call({action:'save',version:9,pack:nextPack})).status,200);
+const signed=await (await v4({version:0})).json();
+const content=Buffer.from(signed.payload,'base64');
+const valid=bytes=>crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(signed.signature,'base64'),bytes);
+assert(await valid(content));
+assert(!await valid(content.subarray(1)));
+assert.equal(JSON.parse(content).metrics[host].dateTrust,70);
+assert.deepEqual((await (await sync({version:0})).json()).quality,{});
+assert.equal((await v4({version:10})).status,204);
+assert.equal((await v4({version:11})).status,409);
+sql.exec('DELETE FROM observations');
+const report={...input,version:10,items:[{host,metric:'dateTrust',trials:15,hits:4}]};
+assert.equal((await v4({...report,query:'text'})).status,400);
+assert.equal((await v4({...report,items:[{...report.items[0],genre:'pop'}]})).status,400);
+assert.equal((await v4(report)).headers.get('X-Report-Status'),'received');
+assert.equal((await v4(report)).headers.get('X-Report-Status'),'duplicate');
+assert.equal((await sync(report)).status,400);
+assert.equal((await call({action:'revoke'})).status,200);
+console.log('Signed v4, wire compatibility, temporal metrics and revocation checked');

@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: '24'
       - run: sh prepare-font.sh
-      - run: node bundle.mjs && node admin-test.mjs && node test.mjs && node learning-test.mjs && node deploy-test.mjs
+      - run: node bundle.mjs && node freshness-test.mjs && node admin-test.mjs && node test.mjs && node learning-test.mjs && node deploy-test.mjs
       - run: node deploy.mjs
         if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
         env:

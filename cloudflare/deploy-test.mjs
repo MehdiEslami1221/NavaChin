@@ -6,6 +6,7 @@ async function mock(path,method='GET',body){
   if(path.startsWith('/zones?'))return [{name:'mehdieslami.ir',id:'zone',account:{id:'acct'},status:'active'}];
   if(path.includes('/domains?'))return ready?[{service:'navachin-sync',hostname:'navachin.mehdieslami.ir',zone_id:'zone'}]:[];
   if(path.includes('/dns_records?'))return blocked?[{}]:[];
+  if(path.endsWith('/secrets'))return [{name:'NC_SIGNING'}];
   if(path.endsWith('/scripts'))return ready?[{id:'navachin-sync',tags:['navachin-sync-v1']}]:[];
   if(path.includes('/database?'))return ready?[{name:'navachin-feedback',uuid:'db'}]:[];
   if(path.endsWith('/database')){creates++;return {uuid:'db'}}

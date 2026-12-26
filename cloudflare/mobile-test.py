@@ -20,10 +20,12 @@ with sync_playwright() as pw:
  p.wait_for_selector('#dash')
  p.click('nav button:last-child')
 
- for n in range(1,7):
+ for n in range(1,9):
   p.click(f'nav button:nth-child({n})')
   assert p.evaluate("document.documentElement.scrollWidth<=360"),n
   if n==1:p.screenshot(path='/tmp/mobile.png')
+ assert p.locator('#labRows .row').count()==3
+ assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
  p.click('nav button:nth-child(2)')
  p.fill('#host','newmusic.ir')
  p.click('[data-a=add]')

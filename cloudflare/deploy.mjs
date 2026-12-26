@@ -1,5 +1,5 @@
 import {derive} from './credential.mjs';
-import {createHash,randomBytes} from 'node:crypto';
+import {generateKeyPairSync,createHash,randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const zoneName='mehdieslami.ir', hostname='navachin.'+zoneName;
@@ -47,9 +47,20 @@ export async function deploy(call=api) {
   const form=new FormData();
   const salt=randomBytes(16).toString('hex');
   const key=call===api ? await derive(process.env.NAVACHIN_ADMIN_KEY||'',salt) : 'fixture';
+  const secrets=existing?await call(script+'/secrets'):[];
+  let signing={name:'NC_SIGNING',type:'inherit'};
+  if(!secrets.some(s=>s.name==='NC_SIGNING')){
+    if(process.env.EXPECTED_KID)throw Error('Missing signing key, do not rotate silently');
+    const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+    const spki=publicKey.export({format:'der',type:'spki'});
+    const kid=createHash('sha256').update(spki).digest('hex').slice(0,16);
+    console.log('PUBLIC_SPKI',spki.toString('base64'),'KID',kid);
+    signing={name:'NC_SIGNING',type:'secret_text',text:JSON.stringify({kid,privateKey:privateKey.export({format:'jwk'})})};
+    if(call===api)await import('node:fs').then(fs=>fs.appendFileSync(process.env.GITHUB_ENV,'VERIFY_SPKI='+spki.toString('base64')+'\n'));
+  }
   const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
-    {type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
+    signing,{type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
     {type:'ratelimit',name:'AUTH',namespace_id:'6392462',simple:{limit:8,period:60}},
     {type:'plain_text',name:'ADMIN_SALT',text:salt},
     {type:'plain_text',name:'ADMIN_MODE',text:'1'},

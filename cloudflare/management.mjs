@@ -1,3 +1,4 @@
+import {signalNames} from './freshness.mjs';
 import {dayNow,train,collect,validFeedback} from './learning.mjs';
 export const genres=['pop','traditional','rap','religious','classic','remix','international','other'];
 const dictionary=[['اهنگ','آهنگ'],['ریمکس','ریمیکس'],['گندوم','گندم']]
@@ -10,16 +11,20 @@ export function allowedHost(h) {
  return typeof h==='string' && domain.test(h) && !retired.some(d=>h===d||h.endsWith('.'+d));
 }
 export function validPack(p) {
- if(!keysOnly(p,['hosts','disabled','quality','words','automatic','reports'])) return false;
+ if(!keysOnly(p,['hosts','disabled','quality','words','automatic','reports','aliases'])) return false;
  const {hosts,disabled,quality,words,automatic,reports}=p;
- return Array.isArray(hosts)&&hosts.length>=1&&hosts.length<=80&&hosts.every(allowedHost)
+ const aliases=p.aliases??[];
+ if(!Array.isArray(aliases)||aliases.length>100||aliases.some(a=>!Array.isArray(a)||a.length!==2||
+  a[0]===a[1]||a.some(w=>typeof w!=='string'||!/^[-a-zA-Z0-9 .‌آ-غف-ی]{2,64}$/u.test(w)||w.trim()!==w))
+  ||new Set(aliases.map(a=>a[0].toLowerCase())).size!==aliases.length)return false;
+ return JSON.stringify(p).length<84000 && Array.isArray(hosts)&&hosts.length>=1&&hosts.length<=80&&hosts.every(allowedHost)
   && new Set(hosts).size===hosts.length && Array.isArray(disabled)
   && new Set(disabled).size===disabled.length && disabled.every(h=>hosts.includes(h))
   && disabled.length<hosts.length && typeof automatic==='boolean' && typeof reports==='boolean'
   && Array.isArray(words)&&words.length<=200&&words.every(a=>Array.isArray(a)&&a.length===2
     && a.every(w=>typeof w==='string'&&word.test(w)&&w.trim()===w)&&a[0]!==a[1])
   && new Set(words.map(a=>a[0])).size===words.length
-  && keysOnly(quality,hosts.flatMap(h=>[h,...genres.map(g=>h+'@'+g)]))
+  && keysOnly(quality,hosts.flatMap(h=>[h,...[...genres,...signalNames].map(g=>h+'@'+g)]))
   && Object.values(quality).every(n=>Number.isInteger(n)&&n>=0&&n<=100);
 }
 export function seed(base){
@@ -36,7 +41,7 @@ async function unpack(row){
 }
 const conflict=()=>{throw Error('conflict')};
 export async function publish(db,base,p,reason) {
- if(!validPack(p)) throw Error('input');
+ if(!validPack(p)||new TextEncoder().encode(JSON.stringify(p)).length>115000) throw Error('input');
  const payload=JSON.stringify(p);
  const result=await db.prepare(`INSERT INTO editions(version,created,reason,payload,checksum)
  SELECT ?,unixepoch(),?,?,? WHERE COALESCE((SELECT max(version) FROM editions),1)=?`)
@@ -58,18 +63,20 @@ export async function current(db,data){
  return publish(db,top.version,seed(data),'recovery');
 }
 export function publicPack({version,pack}){
- const {automatic,reports,...rest}=pack;
+ const {automatic,reports,aliases,...rest}=pack;
+ rest.quality=Object.fromEntries(Object.entries(pack.quality).filter(([k])=>!signalNames.includes(k.split('@')[1])));
  return {version,...rest,genres,acceptReports:reports};
 }
 export function expanded({version,pack}){
  const hosts=pack.hosts.filter(h=>!pack.disabled.includes(h));
- return {version,quality:pack.quality,disabled:[],hosts:hosts.flatMap(h=>[h,...genres.map(g=>h+'@'+g)])};
+ return {version,quality:pack.quality,disabled:[],hosts:hosts.flatMap(h=>[h,...[...genres,...signalNames].map(g=>h+'@'+g)])};
 }
-export async function reportV3(x,request,env,state){
+export async function reportV3(x,request,env,state,v4=false){
  if(!state.pack.reports)return 'paused';
- if(!Array.isArray(x.items)||!x.items.every(i=>keysOnly(i,['host','genre','hits','trials'])
+ if(!Array.isArray(x.items)||!x.items.every(i=>keysOnly(i,v4?['host','genre','metric','hits','trials']:['host','genre','hits','trials'])
+  && (!('metric' in i)||(signalNames.includes(i.metric)&&!('genre' in i)))
   && state.pack.hosts.includes(i.host)&&(!('genre' in i)||genres.includes(i.genre))))return 'invalid';
- const clean={...x,items:x.items.map(({host,genre,hits,trials})=>({host:genre?host+'@'+genre:host,hits,trials}))};
+ const clean={...x,items:x.items.map(({host,genre,metric,hits,trials})=>({host:genre||metric?host+'@'+(genre||metric):host,hits,trials}))};
  const d=expanded(state);
  if(!validFeedback(clean,d))return 'invalid';
  try{return await collect(clean,request,env,d);}catch{return 'retry'}
@@ -95,6 +102,7 @@ export async function daily(db,data,day=dayNow()){
  let changed=0;
  for(const [key,c] of Object.entries(items)){
   const old=state.pack.quality[key]??50;
+  if(signalNames.includes(key.split('@')[1]))continue;
   if(c.count<40||c.days<5||c.excluded>c.count*0.05||changed>=5)continue;
   state.pack.quality[key]=old+Math.sign(c.score-old)*3;
   changed++;
