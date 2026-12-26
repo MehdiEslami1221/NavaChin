@@ -105,7 +105,8 @@ with sync_playwright() as pw:
   for lang in ['fa','en']:
    ev("en='"+lang+"'==='en';document.documentElement.dir=en?'ltr':'rtl';phoneNavigate('folders');phoneCfg.columns=2;filterPhone()")
    assert ev(same_brand), (w,h,lang)
-   assert ev("dialog.scrollWidth<=innerWidth+2")
+   assert ev("dialog.scrollWidth<=innerWidth+2"), (w,lang,ev("""[innerWidth,dialog.scrollWidth,
+    ...[...dialog.children].map(c=>[c.id||c.className,c.scrollWidth,c.clientWidth])]"""))
  ev("en=false;document.documentElement.dir='rtl';dialog.close();settings()")
  click('themes')
  ev("document.querySelector('[data-value=ramadan]').click()")

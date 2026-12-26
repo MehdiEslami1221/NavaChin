@@ -1278,9 +1278,9 @@ function tabOrigin(button){
 }
 function slideTab(from,to){
  if(!from||!to||!canSlide()||!window.KeyframeEffect||!('pseudoElement' in KeyframeEffect.prototype))return;
+ to.tabMotion?.cancel();
  const r=to.getBoundingClientRect(),dx=from.x-r.left-r.width/2,dy=from.y-r.top-r.height/2;
  if(!r.width||Math.abs(dx)+Math.abs(dy)<1)return;
- to.tabMotion?.cancel();
  to.tabMotion=to.animate([
   {transform:'translate('+dx+'px,'+dy+'px) scaleX('+from.w/r.width+')'},
   {transform:'translate(0,0) scaleX(1)'}

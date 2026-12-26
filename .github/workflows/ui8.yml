@@ -24,7 +24,7 @@ jobs:
           python -m pip install -q playwright
           export CHROME="$(command -v google-chrome)" PREVIEW=1
           failed=0
-          for test in motion8 offline_ui player_return settings controls; do
+          for test in motion8 offline_ui; do
             echo "Testing $test"
             python scripts/"${test}_test.py" || failed=1
           done

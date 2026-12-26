@@ -17,7 +17,8 @@ html[data-palette] dialog.screen{
  background:radial-gradient(ellipse at 50% 24%,var(--wash),transparent 65%),var(--bg)
 }
 html[data-palette] dialog.screen[data-cover]:not([data-cover=""])::before{opacity:.13}
-html[data-palette] .primary,html[data-palette] .screen .switcher .chosenMode,
+html[data-palette] .primary,html[data-theme=light]:not(.nccontrast) .primary,
+html[data-palette] .screen .switcher .chosenMode,
 html[data-palette] .deck13 .action13,html[data-palette] #dock .mini.primary,
 html[data-palette] #carPlayer .transport .primary{
  background:var(--purple)!important;color:var(--bg)!important;box-shadow:none
@@ -636,6 +637,8 @@ html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--st
 /* Animation is applied just to the active indicator. Labels stay still. */
 :is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
 :is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button:active{transform:none}
+/* A sliding pill must not extend the page during a resize or direction switch. */
+:is(.phoneSwitch,.studioTabs,.switcher){overflow:hidden;overflow:clip}
 :is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices){isolation:isolate}
 :is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices)>button:is([aria-pressed=true],.active)::before{
  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit

@@ -48,7 +48,7 @@ with sync_playwright() as pw:
           return tick.offsetWidth>0 && (tick.getBoundingClientRect().left<text.getBoundingClientRect().left)===en
         }""")
         shot("selection")
-        ev("changeSelection();phoneSettings()")
+        ev("phoneSettings()")
         assert not page.is_checked("#voiceLocal") and not page.is_checked("#recLocal")
         page.check("#voiceLocal")
         page.check("#recLocal")
@@ -72,6 +72,7 @@ with sync_playwright() as pw:
             }"""), (lang, width)
         ev("$('[data-a=themes]').click()")
         transition("#wallTab","#wallTab")
+        page.wait_for_timeout(110)
         transition("#appTab","#appTab")
         ev("hidePane();dialog.close()")
         assert ev("""()=>{
@@ -88,7 +89,7 @@ with sync_playwright() as pw:
         ev("""Object.assign(opt,{styleMode:'seasonal',season:'winter',intensity:1});
           car=false;mount({key:'file:0',title:'Clock',duration:223850,ready:true,playing:true,
             ms:92840,sampledAt:Date.now(),clockRate:1});showPlayer()""")
-        page.wait_for_function("""()=>$('#seek').valueAsNumber>=93000""")
+        page.wait_for_function("()=>$('#seek').valueAsNumber>=93000")
         assert ev("""$('.playerBody .passed').textContent===digits('1:33') &&
                     $('.playerBody .remaining').textContent===digits('−2:10') && !!$('#seasonCanvas')"""), errors
         ev("mount({...now,playing:false,ms:93100})")
