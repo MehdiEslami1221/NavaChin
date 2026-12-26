@@ -1064,7 +1064,13 @@ public class MainActivity extends Activity {
                 try{
                     android.appwidget.AppWidgetManager wm=android.appwidget.AppWidgetManager.getInstance(MainActivity.this);
                     Class<?> provider="voice".equals(type)?Widgets.Voice.class:"deck".equals(type)?Widgets.Deck.class:Widgets.Lists.class;
-                    if(wm.isRequestPinAppWidgetSupported()&&wm.requestPinAppWidget(new ComponentName(MainActivity.this,provider),null,null))return;
+                    if(wm.isRequestPinAppWidgetSupported()){
+                        Bundle extras=new Bundle();
+                        try{
+                            extras.putParcelable(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,Widgets.preview(MainActivity.this,provider));
+                        }catch(Exception ignored){} // The provider also has a static launcher preview.
+                        if(wm.requestPinAppWidget(new ComponentName(MainActivity.this,provider),extras,null))return;
+                    }
                 }catch(Exception ignored){}
                 callback("pinHelp","");
             });
