@@ -69,3 +69,18 @@ export function rankFresh(candidates,mode,today){
   return b.score-a.score||cmp(a,b)||tie();
  });
 }
+
+// The caller resolves the artist and edition, and supplies explicit mode for a user-selected sort.
+export function classifyTime(query,context={}){
+ const q=String(query||'').normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F]/gu,'').replace(/‌/g,' ').toLowerCase();
+ const remix=/ریمیکس|ریمکس|\bremix\b/.test(q);
+ const recent=/جدید|تازه|تازۀ|آخرین|اخرین|\b(new|latest|newest)\b/.test(q);
+ const old=/قدیمی|نوستالژی|دهه|\bold\b/.test(q);
+ if(context.sort)return context.sort;
+ if(context.namedTrack&&!context.explicitEdition)return 'exact';
+ if(remix&&recent)return 'newest';
+ if(old)return 'old';
+ if(/محبوب|پرطرفدار|پربازدید|\bpopular\b/.test(q))return 'popular';
+ if(recent)return 'newest';
+ return context.category||/پاپ|رپ|نوحه|مداحی|سنتی|\b(pop|rap)\b/.test(q)?'genre':'exact';
+}

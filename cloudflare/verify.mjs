@@ -53,7 +53,7 @@ try{
 }
 assert.equal((await request('api',{action:'read'},cookie)).status,401);
 console.log('Verified exact IRANSansX, authenticated admin read, revoked session and v3 sync');
-const publicBytes=Buffer.from(process.env.VERIFY_SPKI||'','base64');
+const publicBytes=Buffer.from((await import('./public-key.json',{with:{type:'json'}})).default.spki,'base64');
 assert(publicBytes.length,'Missing public pin');
 const pinned=await crypto.subtle.importKey('spki',publicBytes,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
 const latest=await post('v4',{version:0});
@@ -69,3 +69,7 @@ assert.equal((await post('v4',{version:content.version})).status,204);
 assert.equal((await post('v4',{version:content.version+1})).status,409);
 assert.equal((await post('v4',{version:content.version,query:'not-accepted'})).status,400);
 console.log('Verified live v4 signature, versions, privacy and source count',content.hosts.length);
+
+const {execFileSync}=await import('node:child_process');
+const lines=[envelope.kid,envelope.algorithm,envelope.payload,envelope.signature].join('\n')+'\n';
+console.log(execFileSync('java',['handoff/VerifyPack.java'],{input:lines,encoding:'utf8'}));

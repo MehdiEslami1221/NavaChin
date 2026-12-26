@@ -1,1 +1,1 @@
-Deploy signed v4 freshness policy and admin lab
+Confirm signing key continuity and Java verification for Android (v4)

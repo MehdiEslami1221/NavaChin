@@ -72,14 +72,14 @@ function sourceList(){
 const metricLabels={dateTrust:'اعتبار تاریخ انتشار',timely:'پوشش آثار تازه',playable:'پخش موفق',fast:'پاسخ سریع',unique:'نتیجه غیرتکراری',structured:'سلامت استخراج',relevant:'ارتباط نتیجه'};
 function labelOf(g){return metricLabels[g]||labels[state.genres.indexOf(g)]||'کلی'}
 function lab(){
- const mode=$('#labMode').value;
+ const mode=$('#labMode').value||classifyTime($('#labQuery').value);
  const today=calendarDay($('#labToday').value),old=calendarDay($('#labOld').value);
  if(today===null||old===null)return toast('تاریخ‌ها را کامل وارد کن');
  const demo=(edition,match,date,kind)=>({edition,match,fit:100,playable:true,matches:true,evidence:[{edition,date,kind,origin:'demo'}]});
  const songs=[demo('اثر قدیمی با عنوان «جدید»',100,$('#labOld').value,'official'),demo('اثر تازه',88,$('#labToday').value,'catalog'),demo('فقط تاریخ صفحه',97,$('#labToday').value,'page')];
  songs[0].evidence.push({edition:songs[0].edition,date:$('#labToday').value,kind:'modified',origin:'demo'});
  const rows=rankFresh(songs,mode,today);
- $('#labRows').innerHTML=rows.map((r,i)=>actionRow(fa(i+1)+' · '+r.edition,
+ $('#labRows').innerHTML='<p class="hint">حالت انتخابی · '+({exact:'تطابق دقیق',newest:'جدیدترین',genre:'سبک',old:'قدیمی',popular:'محبوبیت'})[mode]+'</p>'+rows.map((r,i)=>actionRow(fa(i+1)+' · '+r.edition,
   r.time.day===null?'تاریخ اثر نامشخص':date(r.time.day)+' · اطمینان '+fa(r.time.confidence)+'٪','')).join('');
 }
 
@@ -119,7 +119,7 @@ function render(){
     return actionRow('<bdi>'+h+'</bdi>',s,n===undefined?'—':fa(n)+' از ۱۰۰');
   }).join('')+'</section>';
  }
- if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><select id="labMode"><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';
+ if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><input class="grow" id="labQuery" value="آهنگ جدید پاپ" aria-label="عبارت نمونه"><select id="labMode"><option value="">تشخیص از عبارت</option><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';
  $('#view').innerHTML=v;
  if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
