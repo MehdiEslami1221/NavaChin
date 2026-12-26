@@ -78,7 +78,7 @@ Object.assign(icons,{
  date:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4',
  repair:'M14 6a5 5 0 0 0-1 5l-9 8a2 2 0 0 0 3 3l8-9a6 6 0 0 0 7-7l-4 4-4-4 4-4a6 6 0 0 0-4 4Z',
  find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6m-3-3v6',
- down:'M6 9l6 6 6-6',check:'M5 12l5 5L20 7'
+ down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',check:'M5 12l5 5L20 7'
 });
 const sections=[
  ['menu','خلاصه و کار بعدی'],['sources','ترتیب و امتیاز سایت‌ها'],
@@ -88,8 +88,14 @@ const sections=[
  ['repair','بررسی و اصلاح قالب سایت'],['find','منابع تازه و تغییر دامنه']
 ];
 const trigger=$('#sectionPick'),drawer=$('#sectionList');
+function setExpanded(open){
+ drawer.hidden=!open;
+ trigger.setAttribute('aria-expanded',String(open));
+ const arrow=trigger.querySelector('svg:last-child path');
+ if(arrow)arrow.setAttribute('d',open?icons.up:icons.down);
+}
 function closeList(focus=false){
- drawer.hidden=true;trigger.setAttribute('aria-expanded','false');
+ if(!drawer.hidden)setExpanded(false);
  if(focus)trigger.focus({preventScroll:true});
 }
 function drawList(count){
@@ -101,7 +107,7 @@ function drawList(count){
 }
 trigger.onclick=event=>{
  if(!drawer.hidden)return closeList();
- drawer.hidden=false;trigger.setAttribute('aria-expanded','true');
+ setExpanded(true);
  const active=drawer.querySelector('[aria-current]');
  drawer.scrollTop=active.offsetTop-drawer.clientHeight/2+active.offsetHeight/2;
  if(!event.detail)active.focus({preventScroll:true});

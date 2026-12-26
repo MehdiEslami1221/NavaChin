@@ -31,6 +31,38 @@ with sync_playwright() as pw:
  p.reload()
  p.wait_for_selector('#dash')
  assert p.locator('html').get_attribute('data-scheme')=='light'
+ # Exercise actual touch start/end, including Chrome's synthetic click.
+ touch=b.new_page(viewport={'width':393,'height':852},has_touch=True,is_mobile=True,storage_state=p.context.storage_state())
+ touch.on('pageerror',lambda e:errors.append(str(e)))
+ touch.set_default_timeout(8000)
+ touch.goto('http://127.0.0.1:8392/admin')
+ touch.wait_for_selector('#dash')
+ touch.wait_for_function("!document.querySelector('main').inert")
+ dev=touch.context.new_cdp_session(touch)
+ def samples():
+  return touch.evaluate("""()=> {
+   const b=document.querySelector('#sectionPick'),r=b.getBoundingClientRect();
+   const v=document.querySelector('#view').getBoundingClientRect();
+   return [r.x,r.y,r.width,r.height,v.y,scrollY,getComputedStyle(b).backgroundColor]
+  }""")
+ for scheme in ('moon','sun'):
+  touch.tap('header .choiceTrigger')
+  touch.tap(f'#choiceRows [data-value="{scheme}"]')
+  touch.evaluate("document.fonts.ready.then(()=>window.scrollTo(0,0))")
+  assert touch.evaluate("""()=>[...document.querySelectorAll('#mobileMenu, #mobileMenu *')].every(e=>getComputedStyle(e).webkitTapHighlightColor==='rgba(0, 0, 0, 0)')""")
+  before=samples()
+  for opened in (True,False,True,False):
+   point={'x':before[0]+before[2]*0.77,'y':before[1]+before[3]/2}
+   dev.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
+   touch.wait_for_timeout(90)
+   assert samples()==before,('press',samples(),before)
+   dev.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+   touch.wait_for_selector('#sectionList',state='visible' if opened else 'hidden')
+   assert samples()==before,('release',samples(),before)
+   assert touch.get_attribute('#sectionPick','aria-expanded')==str(opened).lower()
+   assert touch.evaluate("document.querySelector('#sectionPick').getAnimations({subtree:true}).length===0")
+ touch.context.close()
+ print('Verified mobile touch press/release, transparent native highlight and stable layout in both themes')
  def choose(index):
   p.click('#sectionPick')
   p.click(f'#sectionList [data-i="{index}"]')

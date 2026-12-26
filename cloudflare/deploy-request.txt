@@ -1,1 +1,1 @@
-Refine touch and focus treatment, mobile spacing and session controls
+Prevent Android tap flash on section menu and test touch sequence
