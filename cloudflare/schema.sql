@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS reports (
+  batch TEXT PRIMARY KEY,
+  day INTEGER NOT NULL,
+  payload TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS reports_day ON reports(day);

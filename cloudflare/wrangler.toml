@@ -1,0 +1,17 @@
+name = "navachin-sync"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "navachin.mehdieslami.ir", custom_domain = true }]
+
+[vars]
+ACCEPT_REPORTS = "0"
+
+# Enable only after configuring D1 and upload rate limits.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "navachin-feedback"
+# database_id = "REPLACE_WITH_D1_ID"
+# [triggers]
+# crons = ["17 2 * * *"]
