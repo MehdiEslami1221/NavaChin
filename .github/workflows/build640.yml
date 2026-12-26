@@ -1,0 +1,80 @@
+name: Assemble NavaChin 640
+on:
+  push:
+    branches: [candidate/build640]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Identify the Android SDK build tools for offline signing
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p "$RUNNER_TEMP/sdk640"
+          cp "$sdk/lib/apksigner.jar" "$sdk/NOTICE.txt" "$RUNNER_TEMP/sdk640/"
+          cd "$RUNNER_TEMP/sdk640"
+          sha256sum apksigner.jar
+      - name: Assemble the official application ID from the approved sources
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          echo 'e6671095a85cdf12b2b694dc3f4569879c9e7a5056c5436f062a146442b60745  NavaChin.apk' | sha256sum -c -
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          gradle --no-daemon :app:assembleRelease
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          "$sdk/zipalign" -c 4 "$apk"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/info640"
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='640' versionName='6.0.7'" "$RUNNER_TEMP/info640"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/info640"; then exit 1; fi
+          for name in app/src/main/assets/*; do
+            unzip -p "$apk" "assets/$(basename "$name")" | cmp - "$name"
+          done
+          sha256sum "$apk"
+          # The typeface remains in the licensed APK. Exclude its entire payload
+          # from the temporary build transfer. Reuse those bytes from verified 639.
+          python3 - "$apk" <<'PY'
+          from pathlib import Path
+          import json, sys, struct, zipfile, hashlib
+          def font_span(path):
+              with zipfile.ZipFile(path) as apk:
+                  info=apk.getinfo('assets/IRANSansX-Regular.ttf')
+                  data=Path(path).read_bytes()
+                  offset=info.header_offset
+                  a=offset+30+sum(struct.unpack_from('<HH',data,offset+26))
+                  return data,a,a+info.compress_size
+          prev,i,j=font_span('NavaChin.apk')
+          raw,a,b=font_span(sys.argv[1])
+          assert raw[a:b] == prev[i:j] and b > a
+          partial=raw[:a]+raw[b:]
+          assert raw[a:b] not in partial and Path('app/src/main/assets/IRANSansX-Regular.ttf').read_bytes() not in partial
+          Path('android.bin').write_bytes(partial)
+          Path('release.json').write_text(json.dumps(dict(offset=a,sha256=hashlib.sha256(raw).hexdigest())))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Release640
+          path: |
+            android.bin
+            release.json
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AndroidSigningTool
+          path: ${{ runner.temp }}/sdk640/
+          retention-days: 1
+          if-no-files-found: error

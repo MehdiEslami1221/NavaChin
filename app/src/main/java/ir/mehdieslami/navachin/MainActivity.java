@@ -91,6 +91,19 @@ public class MainActivity extends Activity {
         setContentView(root);
         if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
     }
+    // Also observe cooling while the activity is paused, so a temporary choice
+    // cannot leak into a later heat event. The normal periodic check is a fallback.
+    private final PowerManager.OnThermalStatusChangedListener thermalChange=status->{
+        if(web!=null&&!isDestroyed())web.evaluateJavascript("window.refreshPower6 && refreshPower6()",null);
+    };
+    private void watchTemperature(boolean enable){
+        try{
+            PowerManager power=getSystemService(PowerManager.class);
+            if(enable)power.addThermalStatusListener(thermalChange);
+            else power.removeThermalStatusListener(thermalChange);
+        }catch(RuntimeException ignored){}
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
 
@@ -126,6 +139,17 @@ public class MainActivity extends Activity {
                 String u=r.getUrl().toString();
                 if(u.startsWith(ORIGIN)){
                     String name=u.substring(ORIGIN.length());
+                    // Restrict the in-app previews to the same three packaged launcher PNGs.
+                    if(name.startsWith("widget-preview/")){
+                        int image;
+                        switch(name){
+                            case "widget-preview/deck.png":image=R.drawable.preview_deck;break;
+                            case "widget-preview/voice.png":image=R.drawable.preview_voice;break;
+                            case "widget-preview/lists.png":image=R.drawable.preview_lists;break;
+                            default:return new WebResourceResponse("text/plain","UTF-8",null);
+                        }
+                        return new WebResourceResponse("image/png",null,getResources().openRawResource(image));
+                    }
                     if(name.matches("wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp"))try{
                         return new WebResourceResponse("image/webp",null,getAssets().open(name));
                     }catch(IOException ignored){}
@@ -165,6 +189,7 @@ public class MainActivity extends Activity {
         ((android.view.ViewGroup)launch.getParent()).addView(web,0,new android.widget.FrameLayout.LayoutParams(-1,-1));
         web.postDelayed(launchTimeout,12000);
         web.loadUrl(ORIGIN+"index.html");
+        watchTemperature(true);
     }
     private static URL checked(String input)throws Exception{
         URL url=new URI(input).toURL();
@@ -486,9 +511,18 @@ public class MainActivity extends Activity {
     }
     private final Meter meter=new Meter();
     private volatile boolean visible;
+    // Playback controls may also come from the headset or the launcher.
+    static void playerChanged(){
+        MainActivity a=current.get();
+        if(a==null || !a.visible || a.web==null)return;
+        a.web.post(()->{
+            if(a.visible && current.get()==a && !a.isDestroyed())
+                a.web.evaluateJavascript("window.pollPlayer && pollPlayer()",null);
+        });
+    }
     @Override protected void onResume(){super.onResume();visible=true;syncSnowSensor();
         applyScreenPreference();
-        if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
+        if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess();window.pollPlayer && pollPlayer();window.refreshPower6 && refreshPower6()",null);
     }
     @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
@@ -735,11 +769,15 @@ public class MainActivity extends Activity {
             try{return new JSONObject().put("key",saved.getString("key","")).put("ms",saved.getInt("ms",0)).toString();}
             catch(JSONException e){return "";}
         }
-        @JavascriptInterface public boolean conserve(){
+        // A single snapshot for the UI. Keep conserve() for existing callers and network limits.
+        @JavascriptInterface public int powerLimits(){
             PowerManager pm=getSystemService(PowerManager.class);
-            return pm.isPowerSaveMode()||pm.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_MODERATE||
-                getSystemService(ActivityManager.class).isLowRamDevice();
+            int flags=pm.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_MODERATE?1:0;
+            if(pm.isPowerSaveMode())flags|=2;
+            if(getSystemService(ActivityManager.class).isLowRamDevice())flags|=4;
+            return flags;
         }
+        @JavascriptInterface public boolean conserve(){return powerLimits()!=0;}
 
         @JavascriptInterface public void siteClipboard(int ticket,boolean manual){
             runOnUiThread(()->readSiteClip(ticket,manual));
@@ -1064,7 +1102,10 @@ public class MainActivity extends Activity {
                 try{
                     android.appwidget.AppWidgetManager wm=android.appwidget.AppWidgetManager.getInstance(MainActivity.this);
                     Class<?> provider="voice".equals(type)?Widgets.Voice.class:"deck".equals(type)?Widgets.Deck.class:Widgets.Lists.class;
-                    if(wm.isRequestPinAppWidgetSupported()&&wm.requestPinAppWidget(new ComponentName(MainActivity.this,provider),null,null))return;
+                    // Let the launcher load previewLayout / previewImage. One UI can reject
+                    // a full, interactive RemoteViews in the pin confirmation dialog.
+                    if(wm.isRequestPinAppWidgetSupported()&&
+                        wm.requestPinAppWidget(new ComponentName(MainActivity.this,provider),null,null))return;
                 }catch(Exception ignored){}
                 callback("pinHelp","");
             });
@@ -1207,5 +1248,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){watchTemperature(false);web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

@@ -155,7 +155,16 @@ public final class Player extends Service {
         return true;
     }
 
+    private boolean buffering;
     private void attachPlayback(){
+            buffering=false;
+            mp.setOnInfoListener((p,what,extra)->{
+                if(p==mp&&(what==MediaPlayer.MEDIA_INFO_BUFFERING_START||what==MediaPlayer.MEDIA_INFO_BUFFERING_END)){
+                    buffering=what==MediaPlayer.MEDIA_INFO_BUFFERING_START;
+                    if(ready){update(false);MainActivity.playerChanged();}
+                }
+                return false;
+            });
             mp.setOnErrorListener((p,a,b)->{if(p==mp)failure();return true;});
             mp.setOnSeekCompleteListener(p->{if(p==mp){loopingBack=false;update(true);}});
             mp.setOnCompletionListener(p->{
@@ -312,8 +321,17 @@ public final class Player extends Service {
                     loopingBack=true;seek(pointA);
                 }
             }catch(RuntimeException ignored){loopingBack=false;}
-            update(false);ui.postDelayed(this,(staged!=null||pointB>=0)&&ready&&wasPlaying?100:450);}}
+            update(false);
+            schedulePulse();
+        }}
     };
+    private void schedulePulse(){
+        if(closed)return;
+        long delay=(staged!=null||pointB>=0)&&ready&&wasPlaying?100:450;
+        if(nextWidgetTick>0)delay=Math.min(delay,Math.max(32,nextWidgetTick-SystemClock.elapsedRealtime()));
+        ui.removeCallbacks(pulse);
+        ui.postDelayed(pulse,delay);
+    }
     private Notification.Action button(int icon,String text,String op){
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
             PendingIntent.getService(this,6,new Intent(this,Player.class).setAction(op),PendingIntent.FLAG_IMMUTABLE)).build();
@@ -349,7 +367,8 @@ public final class Player extends Service {
             .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,android.R.drawable.ic_menu_close_clear_cancel),tr("خروج","Exit"),Exit.button(this)).build())
             .setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2)).build();
     }
-    private long widgetTime;
+    private int widgetSecond=-1;
+    private long nextWidgetTick;
     private long checkpointAt;
     private String pointKey="";
     private void savePoint(int at,int duration){
@@ -383,26 +402,34 @@ public final class Player extends Service {
         store.edit().putString("key",key).putInt("ms",ms).apply();
     }
     private void update(boolean announce){
+        nextWidgetTick=0;
         if(closed||building||song()==null)return;
         try{
             boolean playing=ready&&mp.isPlaying();
             inspectOutput(playing);
             playing=ready&&mp.isPlaying();
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
+            long sampledAt=System.currentTimeMillis(),tick=SystemClock.elapsedRealtime();
             if(ready)rememberPlayback(playing,ms,duration,announce);
             listenTime(playing,ms,duration);
             if(playing&&duration>0)transition(duration-ms);
             snapshot=new JSONObject().put("pointA",pointA).put("pointB",pointB).put("hz",hz).put("bassOk",bassOk).put("eqOk",eqOk).put("speedOk",speedOk).put("sound",sound).put("tags",tags).put("artist",tags.optString("artist",song().optString("artist"))).put("album",tags.optString("album",song().optString("album"))).put("route",route).put("device",deviceName).put("cover",cover==null?"":cover.token).put("single",order.mode==PlayOrder.STOP).put("repeatMode",order.mode).put("index",index).put("count",songs.length())
                 .put("stopAtEnd",stopAtEnd).put("sleep",Math.max(0,due-SystemClock.elapsedRealtime())).put("title",title()).put("key",song().optString("key"))
                 .put("playing",playing).put("ready",ready).put("ms",ms).put("duration",duration)
+                .put("sampledAt",playing?sampledAt:0).put("clockRate",playing&&!buffering?rate:0)
                 .put("shuffle",order.shuffle).put("repeat",order.mode==PlayOrder.ONE).put("local",!song().optString("id").isEmpty()).toString();
-            if(!announce){
-                if(playing&&SystemClock.elapsedRealtime()-widgetTime>=2500){
-                    widgetTime=SystemClock.elapsedRealtime();
+            // Keep the existing service pulse. Align its next wakeup to media time only
+            // while a visible deck needs updates, without redrawing the entire widget.
+            if(playing&&!buffering&&duration>0&&Widgets.wantsTime(this)){
+                nextWidgetTick=tick+(long)Math.ceil((1000-ms%1000)/rate);
+                if(!announce&&widgetSecond!=ms/1000){
+                    widgetSecond=ms/1000;
                     Widgets.progress(this,ms,duration);
                 }
-                return;
             }
+            if(!announce)return;
+            widgetSecond=ms/1000;
+            MainActivity.playerChanged();
             MediaMetadata.Builder metadata=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
                 .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration);
             metadata.putLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER,index+1)
@@ -419,6 +446,8 @@ public final class Player extends Service {
                     PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS|PlaybackState.ACTION_STOP).build());
             startForeground(217,notification(playing));
             Widgets.refresh(this,Widgets.Deck.class);
+            // Re-anchor the same pulse after a seek or a speed change.
+            if(nextWidgetTick>0&&nextWidgetTick-SystemClock.elapsedRealtime()<450)schedulePulse();
         }catch(Exception e){failure();}
     }
     public int onStartCommand(Intent intent,int flags,int id){
@@ -699,6 +728,7 @@ public final class Player extends Service {
         stopForeground(STOP_FOREGROUND_REMOVE);
         snapshot=failed?"{\"error\":true}":"{}";request="";queueView="[]";
         Widgets.refresh(this,Widgets.Deck.class);
+        MainActivity.playerChanged();
         super.onDestroy();
     }
 }
