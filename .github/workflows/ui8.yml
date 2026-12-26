@@ -2,7 +2,7 @@ name: NavaChin UI Preview 9
 on:
   push:
     branches: [preview/heat-folders-9]
-    paths: ['app/**', '.github/workflows/ui8.yml', 'scripts/*_test.py', 'scripts/Preview9Device.java']
+    paths: ['app/**', '.github/workflows/ui8.yml', 'scripts/*_test.py', 'scripts/Preview9Device.java', 'scripts/preview_device9.sh', 'scripts/preview_components.py']
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,15 @@ jobs:
           set -euo pipefail
           sha256sum -c SHA256SUMS
           unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+      - name: Detect interface changes
+        id: scope
+        run: |
+          git diff --name-only HEAD^ HEAD -- app/src/main/assets scripts > "$RUNNER_TEMP/changes"
+          if grep -Eq '^app/src/main/assets/|^scripts/(heat_folders|offline_ui|settings)_test\.py$' "$RUNNER_TEMP/changes"; then
+            echo 'ui=yes' >> "$GITHUB_OUTPUT"
+          fi
       - name: Check the heat switch, both languages, offline folders and widget images
+        if: steps.scope.outputs.ui == 'yes'
         run: |
           set -euo pipefail
           python -m pip install -q playwright
@@ -28,12 +36,82 @@ jobs:
           python scripts/settings_test.py
           python scripts/offline_ui_test.py
       - name: Review layout samples
-        if: always()
+        if: always() && steps.scope.outputs.ui == 'yes'
         uses: actions/upload-artifact@v4
         with:
           name: Layout9
           path: |
             check9-*.png
             ui-folders.png
+          retention-days: 2
+          if-no-files-found: warn
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble a separately installable debug APK and verify its contents
+        run: |
+          set -euo pipefail
+          python scripts/widget_layout_test.py
+          mkdir -p app/src/androidTest/java
+          cp scripts/Preview9Device.java app/src/androidTest/java/
+          echo 'android.useAndroidX=true' >> gradle.properties
+          # Preserve the exact bytes of private inputs regardless of the host deflater.
+          cat >> app/build.gradle <<'GRADLE'
+          android {
+              defaultConfig { testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner" }
+              buildTypes { debug { applicationIdSuffix ".uipreview9"; versionNameSuffix "-ui9" } }
+              androidResources { noCompress.addAll(['js', 'css', 'html', 'ttf', 'jpg', 'png', 'webp']) }
+          }
+          dependencies {
+              androidTestImplementation 'androidx.test:runner:1.6.2'
+              androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+          }
+          GRADLE
+          sed -i 's/android:label="NavaChin/android:label="NavaChin UI 9/g' app/src/main/AndroidManifest.xml
+          gradle :app:assembleDebug :app:assembleDebugAndroidTest
+          apk=NavaChin-UI-Preview9.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ir.mehdieslami.navachin.uipreview9' versionCode='639' versionName='6.0.6-ui9'" "$RUNNER_TEMP/package.txt"
+          for file in index.html nova.js app.js themes.js style.css themes.css IRANSansX-Regular.ttf; do
+            unzip -p "$apk" "assets/$file" | cmp - "app/src/main/assets/$file"
+          done
+          sha256sum "$apk"
+      - name: Exclude every asset from CI downloads and verify reconstruction
+        run: python scripts/preview_components.py export build/components NavaChin-UI-Preview9.apk app/src/main/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AndroidComponents9
+          path: |
+            build/components/android.bin
+            build/components/metadata.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Enable the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install alongside 6.0.6 and check heat settings and launcher previews on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/preview_device9.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Device9
+          path: device-*.png
           retention-days: 2
           if-no-files-found: warn
