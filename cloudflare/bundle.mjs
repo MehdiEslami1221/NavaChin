@@ -5,7 +5,7 @@ const read=f=>readFileSync(f,'utf8');
 const font=readFileSync(process.env.PANEL_FONT||'../upload/IRANSansX-Regular.ttf');
 if(createHash('sha256').update(font).digest('hex')!=='b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144')throw Error('Font differs from supplied IRANSansX');
 const lab=read('freshness.mjs').replaceAll('export ','');
-const html=read('admin.html').replace('CONSOLE_MODULE',()=>read('console5.js')).replace('FRESHNESS_MODULE',()=>lab).replace('FONT_BYTES',font.toString('base64')).replace('DERIVE_FUNCTION',()=>derive.toString());
+const html=read('admin.html').replace('MOBILE_STYLES',()=>read('mobile.css')).replace('GUIDE_MODULE',()=>read('guide.js')).replace('CONSOLE_MODULE',()=>read('console5.js')).replace('FRESHNESS_MODULE',()=>lab).replace('FONT_BYTES',font.toString('base64')).replace('DERIVE_FUNCTION',()=>derive.toString());
 const page='export const panel='+JSON.stringify(html)+';\n';
 writeFileSync('page.mjs',page);
 const modules=['freshness.mjs','learning.mjs','management.mjs','signed.mjs','v5.mjs','worker.mjs'].map(f=>read(f).split('\n').filter(l=>!l.startsWith('import ')).join('\n'));

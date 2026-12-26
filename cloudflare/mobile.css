@@ -1,0 +1,87 @@
+body{overflow-wrap:anywhere}
+button,summary,select,.file{touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8076ed;outline-offset:2px}
+nav{flex-wrap:wrap}
+.guide,.task{background:#eeedff;border:1px solid #dbd8fc;border-radius:16px;margin:12px 0}
+summary{cursor:pointer;min-height:44px;padding:10px 0;color:#4034ab;font-weight:600}
+.guide summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px}
+.guide summary span{color:#343b62;font-weight:400}
+.guide b{white-space:nowrap;font-size:13px}
+.guide b:after{content:" ＋"}
+.guide[open] b:after{content:" −"}
+.guide ol{margin:0;padding:0 36px 13px 15px}
+.guide li+li{margin-top:7px}
+.task{background:linear-gradient(120deg,#f3f5ff,#fff)}
+.task>small{color:var(--a)}
+.task .row{padding:3px 0}
+.task .grow{font-size:16px;font-weight:600}
+.task .grow small{font-weight:400}
+#mobileMenu{display:none}
+#save{z-index:3;box-shadow:0 4px 20px #20265120}
+#list .source{min-width:0}
+#view select,#view label,.row>*{min-width:0;max-width:100%}
+#view label:has(input[type=checkbox]){min-height:44px}
+#sampleStatus{color:#4034ab}
+#view details:not(.guide){border-top:1px solid var(--b);margin-top:10px}
+#view .rule{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-bottom:1px solid var(--b);padding:10px 0}
+.rule span{grid-column:1/-1}
+.rule bdi{font-size:13px;}
+.rule small{display:block}
+#save .grow{font-size:13px}
+@media(max-width:800px){
+ main{padding:12px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ #dash nav{display:none}
+ #mobileMenu{display:flex;align-items:center;gap:10px;background:#f4f6fb;position:sticky;top:0;z-index:2;padding:6px 0 9px}
+ #mobileMenu select{flex:1;min-width:0;font-size:16px;color:#4034ab;border-color:#c9c4ff}
+ #mobileMenu span{font-size:13px;color:#4b5274}
+ header{gap:4px;margin:0}
+ header .bar{margin:0;gap:5px}
+ header .mark{padding:6px;border-radius:11px}
+ header .mark svg{width:24px;height:24px}
+ header button{font-size:12px;padding:6px 9px}
+ h1{font-size:18px}
+ h2{font-size:16px}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .grid .card{padding:10px 4px;text-align:center;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;margin:0}
+ .grid .card small{line-height:1.55}
+ section{margin:10px 0;border-radius:16px;padding:14px}
+ .row{gap:8px;align-items:center}
+ .row>.grow{flex:1 1 152px}
+ .row:has(button+button)>.grow{flex:1 1 100%}
+ .row:has(button+button)>button{flex:1}
+ .row button,.file{padding:7px 10px}
+ #view .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #view .bar>*:not([hidden]),#view .bar label select,#pick5,#measure{width:100%}
+ #view .bar label{justify-content:space-between;flex-wrap:wrap}
+ #view .bar .file{justify-content:center}
+ #view .bar:has(#host),#view .bar:has(#route5){grid-template-columns:minmax(0,1fr) auto}
+ #view .bar:has(#search){grid-template-columns:1fr 1fr}
+ #view #search{grid-column:1/-1}
+ #view input:not([type=checkbox]),#view select,#key{font-size:16px;padding:8px;min-height:46px}
+ #view select{font-size:14px}
+ #list .row{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px;gap:7px;padding:14px 0}
+ #list .source{grid-column:1/-1}
+ #list label{justify-content:space-between}
+ #list .icon{width:100%;font-size:18px}
+ #list .num{width:65px}
+ #list [data-a=delete]{grid-column:2/-1}
+ #save{bottom:calc(6px + env(safe-area-inset-bottom));gap:6px;padding:8px}
+ #save button{padding:6px 10px}
+ #toast{bottom:calc(88px + env(safe-area-inset-bottom));pointer-events:none}
+ #login{padding:18px;margin-top:5vh}
+ .task .row>.grow{flex-basis:150px}
+ .guide summary{padding:10px 12px;font-size:13px}
+ .guide ol{font-size:13px}
+ #view .bar:has(#search){grid-template-columns: minmax(0,2fr) minmax(0,3fr)}
+}
+@media(max-width:374px){
+ header .mark{display:none}
+ #list .row{grid-template-columns:minmax(0,1fr) 44px 44px}
+ #save .grow{flex-basis:100%}
+ #save button{flex:1}
+ .task .row>button{width:100%}
+}
+body.loading:after{content:"در حال انجام…";position:fixed;inset:auto 50% 20px auto;transform:translateX(50%);background:#192342;color:white;padding:9px 18px;border-radius:20px;z-index:6}
+#view section>details:first-child{border-top:none;margin:0}
+#view section:has(>details:only-child){padding-block:5px}
+@media(max-width:800px){#view .row>.grow:has(+button[data-a=inspect]){flex-basis:100%}#view [data-a=inspect]{margin-inline-start:auto}#view #list .icon{min-height:46px}}

@@ -4,12 +4,13 @@
 @font-face{font-family:PanelSans;src:url(data:font/ttf;base64,FONT_BYTES) format('truetype');font-style:normal;font-weight:400;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192342;font:14px/1.9 NC,PanelSans,IRANSansX,Tahoma,Arial,sans-serif;--a:#5545cb;--b:#e0e4ef;--g:#087960}main{max-width:1070px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px;margin-bottom:10px}small,.hint{color:#5d6983;font-size:13px}button,input,select,.file{font:inherit;border:1px solid var(--b);border-radius:11px;background:white;color:inherit;padding:8px 13px;min-height:44px;max-width:100%}button,.file{cursor:pointer;transition:background .15s}button:hover,.file:hover{background:#eeecff}button:disabled{opacity:.55}button.primary,button.active{background:var(--a);color:white;border-color:transparent}.danger{color:#a73547}input{min-width:0}input[type=checkbox]{accent-color:var(--a);min-height:18px;width:18px}form{display:flex;flex-direction:column;gap:15px}#login{max-width:390px;margin:12vh auto 0;padding:28px}section,.card{background:white;border:1px solid var(--b);padding:20px;border-radius:20px;margin:14px 0;box-shadow:0 6px 24px #17284f04}nav{overflow:auto;flex-wrap:nowrap;gap:4px;padding-bottom:5px}nav button{white-space:nowrap;flex-shrink:0;background:transparent;border:0}strong{font-size:24px;display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid .card{margin:10px 0 0}.row{padding:12px 0;border-bottom:1px solid #eef0f6}.row:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.bar{margin:8px 0}.mark{background:linear-gradient(130deg,#6e46db,#347eb8);border-radius:15px;padding:8px;display:grid;place-items:center}.mark svg{width:32px;height:32px}.tag{padding:3px 10px;background:#e6f7f1;color:var(--g);border-radius:20px;font-size:12px}.off{color:#745d23;background:#fff2d6}.chart{display:flex;direction:ltr;align-items:end;gap:6px;height:130px;margin:12px 0}.chart div{flex:1;background:linear-gradient(#7660eb,#b3b0f9);border-radius:6px 6px 2px 2px;min-height:3px}.scale{display:flex;justify-content:space-between;direction:ltr}progress{width:100%;accent-color:var(--a)}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#192342;color:white;padding:10px 16px;border-radius:12px;width:max-content;max-width:90%;z-index:5}#save{position:sticky;bottom:10px;background:#eeedff;border:1px solid #c9c4ff;padding:10px;border-radius:15px}.hint{margin:8px 0}.num{width:76px}bdi{font-family:Arial,sans-serif;font-weight:600;overflow-wrap:anywhere}label{display:flex;align-items:center;gap:7px}.source{flex:1 1 200px;overflow-wrap:anywhere}.source small{display:block}.icon{padding:6px;width:42px}footer{margin-top:22px;color:#66718a;text-align:center;font-size:12px}[hidden]{display:none!important}
 @media(max-width:630px){main{padding:14px}section,.card{padding:14px}.grid{gap:6px}.grid .card{padding:10px 8px}strong{font-size:21px}small,.hint{font-size:12px}.row{gap:6px}.source{flex-basis:100%}.row button{padding:6px 10px}header{gap:5px}.bar{gap:6px}#login{margin-top:8vh}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:6px 3px;font-size:13px}}
+MOBILE_STYLES
 </style>
 <main>
 <template id="logo"><span class="mark"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><path d="M3 16v4m6-10v16m6 5V5l8 26V5m6 5v16m5-10v4"/></svg></span></template>
 <section id="login"><form id="enter"><div class="bar"><span class="brand"></span><h1>مدیریت نواچین</h1></div><p class="hint">برای مدیریت منابع و یادگیری جست‌وجو وارد شو.</p><input hidden autocomplete="username" value="admin"><label for="key">رمز مدیر</label><div class="bar"><input class="grow" id="key" name="password" dir="ltr" type="password" autocomplete="current-password" maxlength="160" required><button type="button" id="show">نمایش</button></div><label><input id="remember" type="checkbox">مرا به خاطر بسپار (۳۰ روز)</label><button class="primary">ورود به پنل</button><small>فقط روی دستگاه شخصی فعال کن. بدون این گزینه، نشست پس از ۱۵ دقیقه بی‌فعالیتی پایان می‌یابد.</small></form></section>
-<div id="dash" hidden><header><div class="bar"><span class="brand"></span><div><h1>نواچین</h1><small id="ver"></small></div></div><div class="bar"><button data-a="reload">تازه‌سازی</button><button data-a="out">خروج</button></div></header>
-<nav></nav><div id="view"></div><div id="save" class="bar" hidden><span class="grow">تغییرات منتشر نشده</span><button data-a="cancel">لغو</button><button class="primary" data-a="save">انتشار</button></div></div>
+<div id="dash" hidden><header><div class="bar"><span class="brand"></span><div><h1>نواچین</h1><small id="ver"></small></div></div><div class="bar"><button data-a="reload">به‌روز کن</button><button data-a="out">خروج</button></div></header>
+<nav aria-label="بخش‌های پنل"></nav><label id="mobileMenu"><span>انتخاب بخش</span><select id="sectionPick"></select></label><div id="view"></div><div id="save" class="bar" hidden><span class="grow">آمادهٔ انتشار</span><button data-a="cancel">لغو</button><button class="primary" data-a="save">انتشار</button></div></div>
 <footer>نواچین · مدیریت جست‌وجو</footer></main><div role="status" id="toast" hidden></div>
 <script nonce="NONCE_VALUE">
 'use strict';
@@ -19,13 +20,14 @@ const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','
 DERIVE_FUNCTION
 FRESHNESS_MODULE
 CONSOLE_MODULE
+GUIDE_MODULE
 const salt='PUBLIC_SALT';
 let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function btn(a,t,i='',cls=''){return '<button class="'+cls+'" data-a="'+a+'" data-i="'+i+'">'+t+'</button>'}
 function actionRow(t,info,b){return '<div class="row"><div class="grow">'+t+'<div><small>'+info+'</small></div></div>'+b+'</div>'}
-function out(){persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
+function out(){focus5='';queue5=[];search=genre=filter='';persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
 function reset(){if(key&&!persistent){clearTimeout(lock);lock=setTimeout(()=>{out();toast('نشست به پایان رسید')},900000)}}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,reset);
 async function api(action,extra={}){
@@ -42,9 +44,9 @@ async function load(){
  $('#login').hidden=true;$('#dash').hidden=false;render();
 }
 async function run(fn){
- if(busy)return;busy=true;document.querySelector('main').inert=true;
+ if(busy)return;busy=true;document.querySelector('main').inert=true;document.body.classList.add('loading');
  try{await fn()}catch(e){toast(e.name==='Error'?e.message:'درخواست کامل نشد. اتصال را بررسی کن.')}
- finally{busy=false;document.querySelector('main').inert=false}
+ finally{busy=false;document.querySelector('main').inert=false;document.body.classList.remove('loading')}
 }
 async function session(route,body={}){
  const r=await fetch('/admin/'+route,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
@@ -69,6 +71,7 @@ function sourceList(){
  '<label>امتیاز<input class="num" aria-label="امتیاز '+h+'" type="number" placeholder="—" min="0" max="100" data-score="'+i+'" value="'+(p.quality[id(h)]??'')+'"></label>'+
  btn('up','↑',i,'icon')+btn('down','↓',i,'icon')+btn('toggle',off?'فعال کن':'توقف',i)+btn('delete','حذف',i,'danger')+'</div>';
  }).join('')||'<p class="hint">منبعی پیدا نشد.</p>';
+ document.querySelectorAll('#list .icon').forEach(t=>t.setAttribute('aria-label',t.dataset.a==='up'?'افزایش اولویت':'کاهش اولویت'));
 }
 const metricLabels={dateTrust:'اعتبار تاریخ انتشار',timely:'پوشش آثار تازه',playable:'پخش موفق',fast:'پاسخ سریع',unique:'نتیجه غیرتکراری',structured:'سلامت استخراج',relevant:'ارتباط نتیجه'};
 function labelOf(g){return metricLabels[g]||labels[state.genres.indexOf(g)]||'کلی'}
@@ -109,7 +112,7 @@ function render(){
  v='<section><h2>پشتیبان دانش عمومی</h2><p class="hint">این فایل شامل تنظیمات، واژه‌ها و امتیازهاست. کلید و گزارش‌های خام در آن نیستند.</p><div class="bar">'+btn('download','دریافت فایل','','primary')+'<label class="file">بازیابی از فایل<input hidden id="upload" type="file" accept=".json"></label></div></section><section><h2>تاریخچه انتشار</h2>'+
  state.history.map(r=>actionRow('نسخه '+fa(r.version)+' · '+reasons[r.reason],new Date(r.created*1000).toLocaleString('fa-IR'),r.version===state.version?'<span class="tag">فعلی</span>':btn('restore','بازگردانی',r.version))).join('')+actionRow('نسخه پایه','۳۴ منبع اولیه',state.version===1?'فعلی':btn('restore','بازگردانی',1))+'</section><section><h2>نسخه‌های روزانه</h2>'+ (state.backups.map(r=>actionRow(date(r.day),'نسخه '+fa(r.version),btn('day','بازگردانی',r.day))).join('')||'اولین نسخه در اجرای روزانه ساخته می‌شود.')+'</section>';
  }
- if(tab===5)v='<section><h2>یادگیری و انتشار</h2>'+[['reports','پذیرش گزارش آماری','فقط با رضایت کاربر و بدون متن جست‌وجو'],['automatic','انتشار محدود خودکار','حداقل ۴۰ گزارش در ۵ روز، حداکثر ۳ امتیاز برای ۵ مورد در هر ۱۴ روز. گزارش‌ها هویت مستقل کاربران را اثبات نمی‌کنند.']].map(([k,t,d])=>actionRow(t,d,'<label><input type="checkbox" data-flag="'+k+'" '+(p[k]?'checked':'')+'>فعال</label>')).join('')+'</section><section><h2>فونت پنل</h2><p class="hint">فونت پیش‌فرض پنل ایران‌سنس ایکس است. تغییر فونت فقط روی این مرورگر اعمال می‌شود.</p><div class="bar"><label class="file">انتخاب فونت<input id="font" type="file" hidden accept=".ttf"></label>'+btn('resetFont','فونت پیش‌فرض')+'</div></section>';
+ if(tab===5)v='<section><h2>تنظیم سریع</h2><p class="hint">انتشار تغییرات کوچک امتیاز، ترمیم نیمه‌خودکار و کاهش امتیاز تازگی به نصف پس از ۳۰ روز. دریافت گزارش‌ها و اجازهٔ تغییر دامنه دست‌نخورده می‌مانند.</p>'+btn('recommended','آماده‌سازی تنظیمات پیشنهادی','','primary')+'</section><section><h2>یادگیری و انتشار</h2>'+[['reports','پذیرش گزارش آماری','فقط با رضایت کاربر و بدون متن جست‌وجو'],['automatic','انتشار محدود خودکار','حداقل ۴۰ گزارش در ۵ روز، حداکثر ۳ امتیاز برای ۵ مورد در هر ۱۴ روز. گزارش‌ها هویت مستقل کاربران را اثبات نمی‌کنند.']].map(([k,t,d])=>actionRow(t,d,'<label><input type="checkbox" data-flag="'+k+'" '+(p[k]?'checked':'')+'>فعال</label>')).join('')+'</section><section><h2>فونت پنل</h2><p class="hint">فونت پیش‌فرض پنل ایران‌سنس ایکس است. تغییر فونت فقط روی این مرورگر اعمال می‌شود.</p><div class="bar"><label class="file">انتخاب فونت<input id="font" type="file" hidden accept=".ttf"></label>'+btn('resetFont','فونت پیش‌فرض')+'</div></section>';
  if(tab===3)v+='<section><h2>نام‌های دیگر خواننده</h2><p class="hint">املای فارسی، لاتین یا نام هنری را به نام مرجع مرتبط کن.</p><div class="bar"><input id="alias" class="grow" placeholder="نام دیگر"><input id="artist" class="grow" placeholder="نام مرجع">'+btn('alias','افزودن')+'</div>'+(p.aliases||[]).map(([a,b],i)=>actionRow(escapeText(a)+' ← '+escapeText(b),'',btn('unalias','حذف',i,'danger'))).join('')+'</section>';
  if(tab===5)v+='<section><h2>نشست‌های فعال</h2>'+(state.sessions||[]).map(s=>actionRow(s.own?'این دستگاه':'نشست دیگر','انقضا '+new Date(s.expires*1000).toLocaleString('fa-IR'),s.persistent?'ماندگار':'موقت')).join('')+btn('revoke','خروج سایر دستگاه‌ها','','danger')+'</section>';
  if(tab===6){
@@ -121,12 +124,15 @@ function render(){
     const check=state.v5.probes.find(row=>row.host===h);
     const note=recent?' · گزارش '+terms5[recent.kind]+' در '+date(recent.recent):'';
     const diagnosis=check?' · '+(check.result.failure?(terms5[check.result.failure]||escapeText(check.result.failure)):check.result.missing.length?'تغییر احتمالی الگو':'بررسی شده'):'';
-    return actionRow('<bdi>'+h+'</bdi>',s+note+diagnosis,n===undefined?'—':fa(n)+' از ۱۰۰');
+    return actionRow('<bdi>'+h+'</bdi>',s+note+diagnosis,(n===undefined?'—':fa(n)+' از ۱۰۰')+btn('inspect','بررسی',p.hosts.indexOf(h)));
   }).join('')+'</section>';
  }
  if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><input class="grow" id="labQuery" value="آهنگ جدید پاپ" aria-label="عبارت نمونه"><select id="labMode"><option value="">تشخیص از عبارت</option><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';
  if(tab===8||tab===9)v=console5();
- $('#view').innerHTML=v;
+ $('#sectionPick').innerHTML=pages.map((t,i)=>'<option value="'+i+'" '+(i===tab?'selected':'')+'>'+t+(i===2&&n?' ('+fa(n)+')':'')+'</option>').join('');
+ $('#view').innerHTML=guidePanel()+(tab===0?nextTask(n):'')+v;
+ if(tab===8&&$('#path0'))sampleStatus();
+ document.querySelectorAll('#view input[placeholder]').forEach(t=>{if(!t.hasAttribute('aria-label'))t.setAttribute('aria-label',t.placeholder)});
  if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
 }
@@ -139,6 +145,10 @@ async function publish(action,extra,msg){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.i),h=p.hosts[i];
+ if(a==='recommended'){
+  p.mode='semi';p.halfLife=30;p.automatic=true;
+  changed();toast(dirty?'تنظیمات پیشنهادی آمادهٔ انتشار است':'تنظیمات پیشنهادی از قبل فعال است');return;
+ }
  if(a.endsWith('5'))return handle5(a,i);
  if(a==='lab'){lab();return}
  if(a==='revoke'){if(!dirty&&confirm('نشست‌های دیگر بسته شوند؟'))run(async()=>{await api('revoke');await load();toast('نشست‌های دیگر بسته شدند')});else if(dirty)toast('ابتدا تغییرات را ذخیره کن');return}
@@ -149,12 +159,13 @@ document.addEventListener('click',e=>{
  }
  if(a==='unalias')p.aliases.splice(i,1);
  if(a==='out'){if(!dirty||confirm('بدون ذخیره خارج می‌شوی؟'))run(async()=>{await session('logout');out();toast('از پنل خارج شدی')});return}
- if(a==='tab'){tab=i;render();return}
+ if(a==='tab'){go(i);return}
+ if(a==='inspect'){focus5=h;go(8);return}
  if(a==='reload'||a==='cancel'){
   if(!dirty||confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))run(load);return;
  }
  if(a==='save'&&Object.values(p.quality).some(n=>!Number.isInteger(n)||n<0||n>100))return toast('امتیاز باید عدد صحیح از ۰ تا ۱۰۰ باشد');
- if(a==='save')return run(()=>publish('save',{pack:p},'تغییرات برای همگام‌سازی کاربران منتشر شود؟'));
+ if(a==='save')return run(()=>publish('save',{pack:p},'این تغییرات در همگام‌سازی بعدی به کاربران می‌رسند. منتشر شوند؟'));
  if(['restore','day'].includes(a))return run(()=>publish('restore',{kind:a,id:i},'نسخه انتخابی به عنوان نسخه جدید منتشر می‌شود و انتشار خودکار خاموش می‌شود. ادامه می‌دهی؟'));
  if(['accept','reject','all'].includes(a)){
   const list=Object.keys(state.review.items);
@@ -168,7 +179,10 @@ document.addEventListener('click',e=>{
  });
  if(a==='resetFont'){localStorage.removeItem('ncFont');if(face)document.fonts.delete(face);return toast('فونت پیش‌فرض فعال شد')}
  if(a==='add'){
-  const host=$('#host').value.trim().toLowerCase();
+  let host=$('#host').value.trim().toLowerCase();
+  if(/^https?:\/\//.test(host)){
+   try{const u=new URL(host);if(u.username||u.password||u.port)throw Error();host=u.hostname}catch{return toast('نشانی سایت معتبر نیست')}
+  }
   if(p.hosts.length>=80)return toast('سقف فهرست ۸۰ منبع است');
   if(!/^[a-z0-9.-]+\.[a-z]{2,24}$/.test(host)||p.hosts.includes(host))return toast('دامنه معتبر و غیرتکراری وارد کن');
   p.hosts.unshift(host);search=filter='';
