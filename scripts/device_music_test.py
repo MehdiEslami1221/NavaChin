@@ -24,7 +24,10 @@ with sync_playwright() as pw:
    p.wait_for_timeout(300)
    p.screenshot(path=name+'440.png')
  ev("go(4)")
- click('lists');click('phoneMusic')
+ click('lists')
+ assert not p.locator('dialog [data-a=phoneMusic],dialog [data-a=smartEntry]').count()
+ ev('dialog.close();go(0)')
+ click('phoneMusic')
  assert p.is_visible('#accessDialog') and not ev('allow')
  click('allowAccess')
  assert ev('deviceFiltered.length')==10000
@@ -37,7 +40,7 @@ with sync_playwright() as pw:
  assert ev('chosenPhone.size')==2
  click('phoneSave');p.fill('#listName','سفر');click('createList')
  assert ev('lists[0].keys.length')==2
- click('phoneMusic');click('startSelect');click('phoneAll');click('phoneSave')
+ p.click('dialog [data-a=phoneMusic]');click('startSelect');click('phoneAll');click('phoneSave')
  assert ev('lists[0].keys.length===10000&&files.length===10000')
  ev("mount({key:'file:3',playing:true,local:true,ready:true,title:'یاور همیشه مؤمن',artist:'داریوش',album:'منتخب',duration:287000,ms:100000,count:7,index:0,tags:{composer:'نام آهنگساز',year:'2001',sampleRate:'44100',bitrate:320000,size:11500000,mime:'audio/mpeg'}});car=false;showPlayer()")
  shot('player')

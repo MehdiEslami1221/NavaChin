@@ -293,8 +293,6 @@ dialog.screen:not(.driving) #player{
 }
 dialog.screen #player .artBox{display:grid;grid-area:art;width:100%;height:100%}
 html #player .artBox[data-fx=orbit] .sleeve{width:min(63cqw,68cqh,300px);box-shadow:0 0 0 2px #19172973}
-dialog.screen.noCover603 #player .artBox{display:none!important}
-dialog.screen.noCover603 #player{grid-template-rows:0 auto auto auto auto 48px}
 #player .trackInfo{grid-area:name;display:flex;flex-direction:column;align-items:center;width:100%;padding:0;gap:0}
 #player .songHeading{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;direction:rtl}
 #player .songHeading h2,#player #songtitle{width:100%;font:400 18px/1.35 IRANSansX,Arial,sans-serif;color:var(--pText);text-align:center;min-height:48px}
@@ -344,7 +342,6 @@ html.nccalm :is(#player,#carPlayer) .seekTip{transition:none}
 }
 @media(orientation:landscape) and (min-width:570px){
  dialog.screen:not(.driving) #player{width:min(100%,950px);grid-template:'art name' auto 'art time' auto 'art keys' minmax(76px,1fr) 'art tools' auto 'home home' 48px / 1fr minmax(300px,1.3fr)}
- dialog.screen.noCover603:not(.driving) #player{grid-template-columns:0 1fr}
 }
 html body dialog.screen:not(.driving) .playerHead>button:is(.guardKey,.mini){
  width:48px!important;height:48px!important;min-height:48px!important;min-width:48px!important;
@@ -409,7 +406,11 @@ html #player .artBox[data-fx=radial] .sleeve{width:min(64cqw,68cqh,300px);box-sh
 
 /* Use a common edge colour at the WebView / Android boundary. */
 html body dialog.screen[open]{box-shadow:inset 0 22px 22px -13px var(--pTop),inset 0 -22px 22px -13px var(--pBottom)}
-html body dialog.screen[open]::backdrop{background:transparent}
+/* A transparent backdrop must not blur the list during an interactive exit. */
+html body dialog:is(.screen,.devicePage)[open]::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body dialog[open][data-resumed]{animation:none!important}
+html body dialog.screen[data-thumb]:not(.noCover603) .artBox .sleeve{background:var(--pending-cover) center/cover no-repeat!important}
+dialog.screen[data-thumb] .artBox .disc{display:none}
 dialog.screen[data-pulling]{will-change:transform;transition:none!important}
 dialog.screen[data-pulling] *{animation-play-state:paused!important}
 html body dialog.screen #player .artBox[data-fx] .sleeve{
@@ -426,8 +427,6 @@ html dialog.screen.driving #carPlayer{
  gap:0;padding:0;width:min(100%,520px);align-items:center;align-content:stretch;min-width:0
 }
 #carPlayer .roadArt{display:grid;grid-area:art;place-items:center;position:relative;container-type:size;height:100%;min-height:0}
-html dialog.screen.noCover603 #carPlayer .roadArt{display:none}
-html dialog.screen.noCover603 #carPlayer{grid-template-rows:0 auto auto auto auto 48px;align-content:space-between}
 #carPlayer .trackInfo{grid-area:name;min-width:0;color:var(--pText)}
 #carPlayer .trackInfo h2{font-size:clamp(19px,5.6vw,27px);font-weight:400}
 #carPlayer .timeline{grid-area:time;--progress:var(--pB);--rail:3px;--knob:14px;padding:0 5px}
@@ -578,8 +577,8 @@ html body dialog.studioPanel #studio>.row:first-child .primary{
 
 /* Keep blurred cover artwork and weather inside the player viewport. */
 html body dialog.screen[open]{overflow:hidden!important;overflow:clip!important;overscroll-behavior:none}
-html body header #brandTap{width:48px;height:48px;padding:0;border:0;background:none;box-shadow:none}
-html body header #brandTap .mark603{width:42px;height:28px;flex:none}
+html body header .brandTap{width:48px;height:48px;padding:0;border:0;background:none;box-shadow:none}
+html body header .brandTap .mark603{width:42px;height:28px;flex:none}
 #studio [data-a=resetSound],#studio [data-a=fullPlayer]{gap:7px;min-height:48px}
 #studio [data-a=resetSound] svg,#studio [data-a=fullPlayer] svg{width:18px;height:18px;flex:none}
 html body #dock #miniSeek{
@@ -631,11 +630,6 @@ html[data-palette=muharram][data-theme=light]:not(.nccontrast){--bg:#f1e9e7;--ca
 html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--bg:#e6ede5;--card:#f2f4ec;--stroke:#c9d7cc;--ink:#203b32;--muted:#44594e;--purple:#285844;--cyan:#73551d;--wash:#d5e0d4;--teal:var(--wash)}
 html:is([data-palette=muharram],[data-palette=ramadan]) dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
 html:is([data-palette=muharram],[data-palette=ramadan]) body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
-html:is([data-palette=muharram],[data-palette=ramadan]) #brandTap use{stroke:url(#logo603)}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13{--art:linear-gradient(148deg,var(--deep),var(--shade));color:#fff}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13:nth-child(odd){--art:linear-gradient(155deg,var(--shine),var(--deep) 56%,var(--shade))}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13 i{filter:grayscale(1);mix-blend-mode:luminosity}
-html:is([data-palette=muharram],[data-palette=ramadan]) .g2{--art:radial-gradient(circle at 35% 33%,var(--shine) 17%,transparent 18%),linear-gradient(var(--deep),var(--shade))}
 html.hasWall:not(.nccontrast) body dialog.screen:not(.driving){background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 82%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 94%,transparent) 60%),var(--wall4) center/cover no-repeat,var(--bg)!important}
 html:not([data-ornament=""])[data-ornament] .deck13:after,html[data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--motif) center 42%/cover;opacity:.16;border-radius:inherit;z-index:-1}
 html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) .deck13:after{background:var(--motif) center 18%/60% auto no-repeat,repeating-conic-gradient(from 23deg,#daa84d30 0deg 1deg,transparent 1deg 45deg) 0 0/24px 24px}
@@ -654,17 +648,28 @@ html[data-theme=light]{--veil:.15}
 html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
 #paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
 }
-.fx-muharramKarbala,[data-fx=muharramKarbala]{--sampleCover:url(muharramKarbala.webp)}
-.fx-ramadanCrescent,[data-fx=ramadanCrescent]{--sampleCover:url(ramadanCrescent.webp)}
-.swatch:is(.fx-muharramKarbala,.fx-ramadanCrescent),#fxPreview .artBox.festive .sleeve,dialog.screen:not(.noCover603)[data-cover=""] .artBox.festive .sleeve{background:var(--sampleCover) center/cover!important}
-.artBox.festive .disc{display:none!important}
-:is(#player,#carPlayer,#fxPreview) .artBox.festive .sleeve{border-radius:20%!important;box-shadow:0 0 18px var(--wash)!important;outline:1px solid var(--stroke);animation:none!important}
-.artBox[data-fx=muharramKarbala] .sleeve{--wash:#a337482e;--stroke:#a3374866}
-.artBox[data-fx=ramadanCrescent] .sleeve{--wash:#ddbb572b;--stroke:#d9b67066}
 html body dialog.screen:is(.driving,:not(.driving)) .switcher button{font-weight:600!important}
-html body .glassPhone h2 svg.mark603{width:42px;height:28px;background:none;border:0;padding:0}
 html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
 #longOptions2 select{min-width:0}
+
+#themeBody #fxPreview{margin:18px auto 24px;max-height:144px}
+#themeBody #syncCover{display:flex;align-items:center;gap:10px;padding:10px 12px;line-height:1.6;white-space:normal;min-height:46px}
+#themeBody #syncCover svg{flex:none;width:19px;height:19px}
+#themeBody #fxPreview~.coverChoices{gap:9px;margin:16px 0}
+#themeBody #fxPreview~.coverChoices button{padding:9px 3px;gap:7px;min-height:66px}
+#themeBody .fxPanel{margin:16px 0 8px}
+#studio .eqBank{margin:0 0 14px;padding:12px;background:var(--card);border-radius:18px}
+#studio .eqBank>.row{margin:0 0 10px;gap:8px}
+#studio .eqBank h3{margin:0;font-size:14px}
+#studio .eqBank>.row>svg{width:19px;height:19px;color:var(--purple)}
+html #studio .eqBank [data-a=eqOn]{min-height:40px;padding:6px 12px;font-size:12px;gap:7px}
+#studio .eqBank [data-a=eqOn]:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+html #studio .eqBank .genres{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
+html #studio .eqBank .genres button{grid-column:span 3;display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 1px;border:1px solid transparent;border-radius:12px;background:var(--bg);color:var(--ink);font-size:12px;min-height:57px;white-space:normal}
+html #studio .eqBank .genres button:nth-child(n+5){grid-column:span 4}
+html #studio .eqBank .genres button.active{background:var(--wash);color:var(--purple);border-color:var(--purple)}
+#studio .eqBank .presetCurve{width:37px;height:16px;fill:none;stroke:var(--purple);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#themeBody #fxPreview~.coverChoices button:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:10px;min-height:48px}

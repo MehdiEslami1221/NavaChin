@@ -15,12 +15,33 @@ with sync_playwright() as pw:
  click=lambda a:p.locator('[data-a='+a+']').first.click()
  def shot(name):
   p.wait_for_timeout(500);p.screenshot(path='ui-'+name+'.png')
+ art="Array.from(document.querySelectorAll('.genre13'),x=>[getComputedStyle(x).backgroundImage,getComputedStyle(x.querySelector('i')).filter])"
+ ev('go(0)')
+ original=ev(art)
+ assert len(original)==6
+ for palette in ['muharram','ramadan','classic']:
+  ev("opt.styleMode='"+palette+"';Themes.apply()")
+  assert ev(art)==original
+  if palette=='muharram':shot('home')
+ ev('listMenu()')
+ shot('lists')
+ ev('dialog.close()')
  click('phoneMusic')
+ assert ev("document.querySelector('.glassPhone header .brandTap svg use').getAttribute('stroke')==='url(#headerBrand)'")
+ same_brand="""['',' svg'].every(s=>{
+ const rect=q=>document.querySelector(q+s).getBoundingClientRect();
+ const a=rect('#brandTap'),b=rect('.glassPhone header .brandTap');
+ return ['left','top','width','height'].every(k=>Math.abs(a[k]-b[k])<.5)
+ })"""
+ assert ev(same_brand)
+ p.locator('.glassPhone header .brandTap').click()
+ assert ev("document.querySelector('.glassPhone header .mark603').getAnimations().some(a=>a.effect.getTiming().duration===520)")
  shot('songs')
  assert not p.locator('.localCheck').first.is_visible()
  p.locator('.localPlay').first.click(delay=1280)
  assert ev("selectPhone&&chosenPhone.size===1&&!calls.length")
  shot('selected')
+ assert ev("getComputedStyle(document.querySelector('.localCheck.picked .deviceTick svg')).opacity==='1'")
  click('phoneNow')
  assert ev('!chosenPhone.size')
  click('phoneAll')
@@ -43,12 +64,12 @@ with sync_playwright() as pw:
  assert ev("phoneCfg.tree&&phoneGroups.length===1")
  click('deviceOpen')
  assert ev('phoneGroups.length===6')
- ev("phoneNavigate('songs');smartEditor(-1)")
- shot('smart')
- click('later')
+ ev("phoneNavigate('songs')")
  ev("mount({...deviceFiltered[39],playing:true,local:true,ready:true,ms:1000,index:0});updateJump()")
  click('currentJump')
  p.wait_for_selector('.localLine.current16')
+ assert ev("getComputedStyle(document.querySelector('.localLine.current16')).borderLeftWidth==='0px'")
+ assert ev("getComputedStyle(document.querySelector('.endRow .localLine')).borderBottomWidth==='0px'")
  assert ev("document.querySelector('#phoneRows').scrollTop>0")
  ev("mount({...now,playing:false})")
  assert p.locator('.localLine.paused16').count()==1
@@ -76,6 +97,7 @@ with sync_playwright() as pw:
   p.set_viewport_size({'width':w,'height':h})
   for lang in ['fa','en']:
    ev("en='"+lang+"'==='en';document.documentElement.dir=en?'ltr':'rtl';phoneNavigate('folders');phoneCfg.columns=2;filterPhone()")
+   assert ev(same_brand), (w,h,lang)
    assert ev("dialog.scrollWidth<=innerWidth+2")
  ev("en=false;document.documentElement.dir='rtl';dialog.close();settings()")
  click('themes')
@@ -101,12 +123,16 @@ with sync_playwright() as pw:
  }""")
  assert not errors,errors
  ev("settings();document.querySelector('[data-a=themes]').click()")
+ ev("save('skin','muharramKarbala')")
  for tab in ['wallTab','artTab']:
   ev("$('#"+tab+"').click()")
+  if tab=='artTab':
+   assert ev("coverModes().length===16&&document.querySelector('#fxPreview .artBox').dataset.fx==='plain'")
+   shot('cover')
   ev("$('#themeBody').scrollTop=9999")
   shot(tab)
  ev("hidePane();dialog.close();now={title:'بی علی بی خدایی',artist:'محمد حسین حدادیان',duration:268000,position:66000,ready:true,playing:false,key:'file:0'}")
- for mode,skin,wall in [('ramadan','ramadanCrescent',7),('muharram','muharramKarbala',6)]:
+ for mode,skin,wall in [('ramadan','plain',7),('muharram','plain',6)]:
   ev("save('skin','"+skin+"');save('wall4','"+str(wall)+"');opt.styleMode='"+mode+"'")
   for light in ['dark','light']:
    ev("opt.theme='"+light+"';Themes.apply();showPlayer()")
