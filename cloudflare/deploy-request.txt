@@ -1,1 +1,1 @@
-Verify only: domain and live sync after initial deployment (2)
+Deploy v2 source learning and preserve v1 (3)

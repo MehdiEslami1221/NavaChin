@@ -45,12 +45,23 @@ export async function deploy(call=api) {
   const form=new FormData();
   const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
+    {type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
+    {type:'plain_text',name:'LEARN',text:'1'},
     {type:'plain_text',name:'ACCEPT_REPORTS',text:'0'}]};
   form.set('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}),'metadata.json');
   form.set('worker.js',new Blob([read('worker.js')],{type:'application/javascript+module'}),'worker.js');
   await call(script,'PUT',form);
   await call(script+'/subdomain','POST',{enabled:false,previews_enabled:false});
+  await call(script+'/schedules','PUT',[{cron:'17 2 * * *'}]);
+  const schedule=await call(script+'/schedules');
+  if(!schedule.schedules?.some?.(s=>s.cron==='17 2 * * *') &&
+     !schedule.some?.(s=>s.cron==='17 2 * * *')) throw Error('Schedule not confirmed');
+  const check=await call(base+'/'+db.uuid+'/query','POST',{
+    sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('observations','suggestions')"
+  });
+  if(check[0]?.results?.length!==2) throw Error('Learning tables unavailable');
+  console.log('Verified D1 learning tables and cron');
   if (!attached) await call(domains,'PUT',{hostname,zone_id:zone.id,service:name,environment:'production'});
-  console.log('Worker uploaded and D1 bound. Uploads disabled. Checking HTTPS next.');
+  console.log('Worker uploaded and D1 bound. V2 learning enabled. Checking HTTPS next.');
 }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await deploy();

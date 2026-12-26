@@ -9,11 +9,12 @@ async function mock(path,method='GET',body){
   if(path.endsWith('/scripts'))return ready?[{id:'navachin-sync',tags:['navachin-sync-v1']}]:[];
   if(path.includes('/database?'))return ready?[{name:'navachin-feedback',uuid:'db'}]:[];
   if(path.endsWith('/database')){creates++;return {uuid:'db'}}
-  if(path.endsWith('/db/query'))return [{success:true}];
+  if(path.endsWith('/db/query'))return [{success:true,results:[{},{}]}];
   if(path.endsWith('/navachin-sync')){
     assert.equal(JSON.parse(await body.get('metadata').text()).bindings[0].id,'db');
     assert.match(await body.get('worker.js').text(),/export default/);return;
   }
+  if(path.endsWith('/schedules')){if(method==='GET')return {schedules:[{cron:'17 2 * * *'}]};assert.equal(body[0].cron,'17 2 * * *');return}
   if(path.endsWith('/subdomain'))return;
   if(path.endsWith('/domains')){ready=true;return}
   assert.fail(path);

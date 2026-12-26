@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node test.mjs && node bundle.mjs && node deploy-test.mjs
+      - run: node test.mjs && node bundle.mjs && node learning-test.mjs && node deploy-test.mjs
       - run: node deploy.mjs
         if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
         env:
@@ -35,8 +35,7 @@ jobs:
       - name: Verify live sync
         run: |
           for attempt in {1..4}; do
-            if curl -fsS --max-time 8 -H 'Content-Type: application/json' --data '{"version":0}' https://navachin.mehdieslami.ir/v1/sync -o /tmp/live.json &&
-               node -e "require('node:assert/strict').deepEqual(require('/tmp/live.json'),require('./knowledge.json'))"; then exit 0; fi
+            if node verify.mjs; then exit 0; fi
             sleep 10
           done
           exit 1
