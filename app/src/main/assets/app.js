@@ -131,7 +131,63 @@ document.addEventListener('click',e=>{
 window.addEventListener('blur',cancelTool);
 document.addEventListener('visibilitychange',cancelTool);
 // Child tools reuse the same dialog. Keep the origin through nested tools.
-let playerOrigin=null;
+// Player tools have their own return target. Preserve the underlying route once
+// for the entire player session, including track, layout and tool switches.
+let playerOrigin=null,playerRoute=null;
+function keepPlayerRoute(){
+ if(playerRoute||playerOrigin||dialog.open&&dialog.classList.contains('screen'))return;
+ const view=dialog.open?dialog.cloneNode(false):null;
+ const scroll=[];
+ for(const node of (view?dialog:main).querySelectorAll('*')){
+  if(node.scrollTop||node.scrollLeft)scroll.push([node,node.scrollTop,node.scrollLeft])
+ }
+ playerRoute={view,scroll,focus:document.activeElement,top:dialog.scrollTop,
+  pageY:scrollY,bodyY:document.body.scrollTop,mainY:main.scrollTop,modal:dialog.matches(':modal')};
+ if(!view)return;
+ view.removeAttribute('id');view.inert=true;view.style.animation='none';
+ while(dialog.firstChild)view.append(dialog.firstChild);
+ if(!playerRoute.modal)dialog.close()
+}
+function revealRoute(){
+ const route=playerRoute,view=route?.view;
+ if(!view||view.isConnected)return;
+ dialog.after(view);
+ view.style.pointerEvents='none';view.style.zIndex='20';
+ view.style.position='fixed';view.style.inset='0';view.style.margin='auto';
+ view.scrollTop=route.top;
+ for(const [el,y,x] of route.scroll){el.scrollTop=y;el.scrollLeft=x}
+}
+function forgetRoute(){
+ playerRoute?.view?.remove();playerRoute=null
+}
+function restoreRoute(){
+ const route=playerRoute;
+ if(!route)return false;
+ const {view,focus,modal}=route;
+ forgetRoute();playerOrigin=null;
+ if(!view){
+  dialog.close()
+ }else{
+  if(dialog.open&&dialog.matches(':modal')!==modal)dialog.close();
+  dialog.className=view.className;
+  for(const name of ['aria-label','data-key','data-cover']){
+   if(view.hasAttribute(name))dialog.setAttribute(name,view.getAttribute(name));
+   else dialog.removeAttribute(name)
+  }
+  dialog.style.removeProperty('--art');
+  dialog.replaceChildren(...view.childNodes);
+  if(!dialog.open){if(modal)dialog.showModal();else dialog.show()}
+  if($('#phoneRows'))phoneCount();
+  if($('#qRows'))paintManager();
+  refreshRows16(dialog);updateJump();dialog.scrollTop=route.top
+ }
+ lockPage();
+ if(focus?.isConnected&&!focus.matches('input,textarea'))focus.focus({preventScroll:true});
+ window.scrollTo(0,route.pageY);document.body.scrollTop=route.bodyY;main.scrollTop=route.mainY;
+ for(const [el,y,x] of route.scroll){el.scrollTop=y;el.scrollLeft=x}
+ applyArt();syncClocks();
+ return true
+}
 function rememberPlayer(){
  if(dialog.open&&dialog.classList.contains('screen')){
   playerOrigin={car,action:document.activeElement?.dataset.a};
@@ -166,6 +222,7 @@ function network(){
 }
 function reset(){resultFilters={source:"",quality:"",saved:""};artistFilter='';mode='';filter='';album='';selected.clear();limit=40}
 function go(i,offerLink=true){if(guardMode)return;
+ forgetRoute();
  playerOrigin=null;
  if(run&&i!==1)run.autoSong=false;
  const prev=tab;
@@ -177,7 +234,7 @@ function go(i,offerLink=true){if(guardMode)return;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
 
 }
-function back(){if(dialog.open&&!accessDialog.open&&$('#phoneRows')){if(selectPhone){exitSelect();return true}if(phoneFolder){phoneUp();return true}}if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))homeFromPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
+function back(){if(dialog.open&&!accessDialog.open&&dialog.querySelector('#phoneRows')){if(selectPhone){exitSelect();return true}if(phoneFolder){phoneUp();return true}}if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))dismissPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
  progressOnly=false;
@@ -1073,7 +1130,7 @@ function clearPhone(){
  phoneAction=null;
  selectPhone=false;awaitAudio=false;deviceRows=[];deviceFiltered=[];phoneGroups=[];phoneStage=[];phoneFolder="";chosenPhone.clear();Nava.endScan?.()
 }
-dialog.addEventListener('close',()=>{if(!dialog.open||!$('#phoneRows'))clearPhone()});
+dialog.addEventListener('close',()=>{if(!playerRoute?.view&&(!dialog.open||!$('#phoneRows')))clearPhone()});
 function editable(e){return !!e.target.closest?.('input,textarea,[contenteditable=true]')}
 for(const type of ['selectstart','copy','contextmenu','dragstart'])document.addEventListener(type,e=>{
  if(!editable(e))e.preventDefault()
@@ -2378,9 +2435,9 @@ document.addEventListener('click',e=>{
  case 'listen':startMusic(v,false);break;
  case 'like':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);el.classList.toggle('liked',fav.has(v));results();break;
  case 'support':Nava.open(support);break;
- case 'dismiss':case 'quit':playerOrigin=null;dialog.close();lockPage();persist();Nava.exit(a==='quit');break;
+ case 'dismiss':case 'quit':forgetRoute();playerOrigin=null;dialog.close();lockPage();persist();Nava.exit(a==='quit');break;
  case 'fullPlayer':showPlayer();break;
- case 'music':if(v==='repeat'){cycle18();break}Nava.music(v,'');if(v==='stop'){dialog.close();mount({})}break;
+ case 'music':if(v==='repeat'){cycle18();break}Nava.music(v,'');if(v==='stop'){mount({});if(!restoreRoute())dialog.close()}break;
  case 'pauseAll':case 'resumeAll':
   Nava.action(a==='pauseAll'?'pause':'resume','');
   toast(a==='pauseAll'?L('در حال توقف دانلودها…','Pausing downloads…'):L('در حال ادامه دانلودها…','Resuming downloads…'));
@@ -2829,26 +2886,26 @@ function updateSeekTip(box,position,length,formatted){
 }
 
 function resetGrip(){
+ playerRoute?.view?.remove();
  dialog.style.removeProperty('transform');
  dialog.removeAttribute('data-pulling');
  window.syncWindowColors?.();
  if(dialog.open)refreshCover630()
 }
-function homeFromPlayer(offset=0){
+function dismissPlayer(offset=0,speed=0){
  const grip=$('.playerBody .homeGrip');
  if(!grip||guardMode||pane.open||accessDialog.open||!dialog.open||grip.busy)return;
  function finish(){
   grip.busy=false;
   if(guardMode||!grip.isConnected||!dialog.open||pane.open||accessDialog.open){resetGrip();return}
-  dialog.close();resetGrip();lockPage();go(0);
-  $('nav .active')?.focus({preventScroll:true})
+  resetGrip();if(!restoreRoute()){dialog.close();lockPage()}
  }
  if(nova.calm||reduced.matches)return finish();
- grip.busy=true;
+ revealRoute();grip.busy=true;
  dialog.dataset.pulling='exit';
  window.syncWindowColors?.();
  const animation=dialog.animate([{transform:'translate3d(0,'+offset+'px,0)'},{transform:'translate3d(0,-100%,0)'}],
-  {duration:Math.min(320,Math.max(150,(innerHeight+offset)/2)),easing:'cubic-bezier(.22,.62,.32,1)',fill:'forwards'});
+  {duration:Math.min(305,Math.max(145,(dialog.clientHeight+offset)/(2+speed*.65))),easing:'cubic-bezier(.2,.72,.26,1)',fill:'forwards'});
  animation.onfinish=()=>{finish();animation.cancel()};
  animation.oncancel=()=>{if(grip.isConnected&&grip.busy){grip.busy=false;resetGrip()}}
 }
@@ -2870,16 +2927,25 @@ function bindGrip(grip){
   if(!allowed()||!e.isPrimary||e.button!==0||drag)return;
   offset=rebound?Math.min(0,dialog.getBoundingClientRect().top):0;
   rebound?.cancel();shine?.cancel();rebound=null;moved=false;
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId,start:offset,height:dialog.clientHeight,peak:0};
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,start:offset,height:dialog.clientHeight,peak:0,samples:[[e.timeStamp,e.clientY]]};
   dialog.dataset.pulling='drag';grip.setPointerCapture(e.pointerId)
  };
+ // Use only recent motion. A pause at the end cancels flick momentum.
+ function sample(e){
+  const points=drag.samples;
+  points.push([e.timeStamp,e.clientY]);
+  while(points.length>1&&e.timeStamp-points[0][0]>110)points.shift();
+  const [time,y]=points[0];
+  return Math.max(0,(y-e.clientY)/Math.max(16,e.timeStamp-time))
+ }
  function move(e){
   if(!drag||e.pointerId!==drag.id)return;
+  sample(e);
   const up=drag.y-e.clientY,dx=Math.abs(drag.x-e.clientX);
   moved ||= Math.max(dx,Math.abs(up))>6;
   drag.peak=Math.max(drag.peak,up);
   if(!allowed()||nova.calm||reduced.matches)return;
-  if(!drag.vertical&&up>dx&&up>3)drag.vertical=true;
+  if(!drag.vertical&&up>dx&&up>3){drag.vertical=true;revealRoute()}
   if(!drag.vertical)return;
   offset=Math.min(0,Math.max(-drag.height,drag.start-up));
   if(!frame)frame=requestAnimationFrame(()=>{
@@ -2892,25 +2958,28 @@ function bindGrip(grip){
   const up=drag.y-e.clientY,dx=Math.abs(drag.x-e.clientX);
   moved ||= e.type!=='pointerup'||Math.max(dx,Math.abs(up))>6;
   const reversed=drag.peak-up>Math.max(16,drag.height*.035);
-  const commit=e.type==='pointerup'&&allowed()&&!reversed&&up>=drag.height*.6&&up>dx;
+  const speed=sample(e);
+  const flick=up>=Math.max(36,Math.min(64,drag.height*.06))&&speed>=.85&&up>dx*1.35;
+  const commit=e.type==='pointerup'&&allowed()&&!reversed&&up>dx&&(up>=drag.height*.4||flick);
+  if(commit)offset=Math.max(-drag.height,Math.min(0,drag.start-up));
   drag=null;
-  if(commit)homeFromPlayer(offset);
+  if(commit)dismissPlayer(offset,speed);
   else if(moved&&allowed()&&!nova.calm&&!reduced.matches){
-   const duration=Math.min(365,135+Math.abs(offset)*.38);
+   const duration=Math.min(350,185+Math.abs(offset)*.35);
    rebound=dialog.animate([{transform:'translate3d(0,'+offset+'px,0)'},{transform:'translate3d(0,0,0)'}],
-    {duration,easing:'cubic-bezier(.18,.76,.26,1)'});
+    {duration,easing:'cubic-bezier(.2,.85,.28,1)'});
    dialog.style.removeProperty('transform');
    rebound.onfinish=()=>{rebound=null;settle()}
   }else resetGrip()
  }
  grip.onpointermove=move;
  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=end;
- grip.onclick=e=>{if(!moved||(!e.detail&&!e.pointerType))homeFromPlayer()}
+ grip.onclick=e=>{if(!moved||(!e.detail&&!e.pointerType))dismissPlayer()}
 }
 dialog.addEventListener('close',resetGrip);
 dialog.addEventListener('cancel',e=>{
  if(playerOrigin){e.preventDefault();closeTool();return}
- if($('.homeGrip')&&!guardMode){e.preventDefault();homeFromPlayer()}
+ if($('.homeGrip')&&!guardMode){e.preventDefault();dismissPlayer()}
 });
 
 function timeline(id){
@@ -2963,10 +3032,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.matches('.scrubber'))seekTo(+e.target.value)});
 document.addEventListener('pointercancel',e=>{if(e.target.matches('.scrubber')){previewSeek=null;syncClocks()}});
-function showPlayer(){if(guardMode)return;
- playerOrigin=null;
- if(!now.title)return;
- if($('#phoneRows'))clearPhone();
+function showPlayer(){if(guardMode||!now.title)return;
+ keepPlayerRoute();playerOrigin=null;
  previewSeek=null;
  const switching=dialog.open&&dialog.classList.contains('screen');
  dialog.setAttribute("aria-label",L("پخش‌کننده","Player"));dialog.className='screen'+(car?' driving':'')+(opt.hideCover?' noCover603':'');
@@ -2997,7 +3064,7 @@ function showPlayer(){if(guardMode)return;
  ${car?'<div class="roadArt artBox" aria-hidden="true"><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
  <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><span class="sourceGroup"><small id="source"></small> <span class="playOrder" dir="ltr"></span></span></div>
  ${timeline('seek')}${controls}${tools}
- <small class="voiceHint"></small><button type="button" class="homeGrip" aria-label="${L('بازگشت به خانه','Return home')}"></button></section>`;
+ <small class="voiceHint"></small><button type="button" class="homeGrip" aria-label="${L('بازگشت به صفحهٔ قبل','Back to previous screen')}"></button></section>`;
  bindGrip($('.playerBody .homeGrip'));
  dialog.querySelectorAll('.switcher button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosenMode'))));
  if(!dialog.open)dialog.showModal();
@@ -3110,6 +3177,7 @@ function lockPage(){
 }
 dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModal();guardHint();return}
  if(!dialog.open){
+  if(!playerOrigin&&playerRoute&&restoreRoute())return;
   dialog.removeAttribute('aria-label');
   if($('#scanLine'))cancelScan();
   if($('#qRows')&&tab===3){syncJobs();main.innerHTML=downloads()}

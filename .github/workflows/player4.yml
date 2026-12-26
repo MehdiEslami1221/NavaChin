@@ -1,0 +1,60 @@
+name: Player preview 4
+on:
+  push:
+    branches: [preview/player-return-4]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          sed -i '/namespace /a\    buildTypes { debug { applicationIdSuffix ".uipreview4"; versionNameSuffix "-ui4" } }' app/build.gradle
+          sed -i 's/android:label="NavaChin"/android:label="NavaChin UI 4"/' app/src/main/AndroidManifest.xml
+          gradle :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk NavaChin-UI-Preview4.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify NavaChin-UI-Preview4.apk
+          "$tools/aapt" dump badging NavaChin-UI-Preview4.apk > package.txt
+          grep "name='ir.mehdieslami.navachin.uipreview4'" package.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Preview
+          path: NavaChin-UI-Preview4.apk
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          python3 -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          pip -q install playwright
+          export CHROME="$(which google-chrome)" PREVIEW=1
+          node scripts/offline_transfer_test.js
+          failed=0
+          for script in player_return offline_ui sound; do python scripts/${script}_test.py || failed=1; done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screens
+          path: |
+            ui-*.png
+            *480.png
+            *440.png
