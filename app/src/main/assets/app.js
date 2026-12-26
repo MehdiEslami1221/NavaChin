@@ -411,9 +411,9 @@ function artColor(key=dialog.dataset.cover||''){
  image.src='cover/'+key
 }
 function coverMenu(){
- if(!dialog.open||!$('#player .artBox')||accessDialog.open)return;
+ if(guardMode||opt.hideCover||!dialog.open||!$('.playerBody .artBox')||accessDialog.open)return;
  save('coverLearn15',true);
- if(!pane.open)Themes.open($('#player .artBox .sleeve'),true)
+ if(!pane.open)Themes.open($('.playerBody .artBox .sleeve'),true)
 }
 function coverControls(){
  const slider=(key,label)=>'<label class="fxRange"><span>'+label+'</span><input type="range" dir="ltr" min="0" max="100" step="1" aria-label="'+label+'" data-fxp="'+key+'" value="'+fxPrefs[key]+'" style="--level:'+fxPrefs[key]+'%"><output>'+num(fxPrefs[key])+'</output></label>';
@@ -463,24 +463,24 @@ function cancelCover(){
  clearTimeout(coverHold.timer);coverHold.box.classList.remove('holding');coverHold=null
 }
 dialog.addEventListener('pointerdown',e=>{
- const box=e.target.closest('#player .artBox .sleeve');
+ const box=e.target.closest('.playerBody .artBox .sleeve');
  cancelCover();
- if(!box||!e.isPrimary||e.button!==0)return;
+ if(!box||guardMode||opt.hideCover||pane.open||!e.isPrimary||e.button!==0)return;
  box.setPointerCapture?.(e.pointerId);
  box.classList.add('holding');
  coverHold={box,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
   cancelCover();
   if(box.isConnected&&!document.hidden)coverMenu()
- },1800)}
+ },3000)}
 });
 dialog.addEventListener('pointermove',e=>{
  const h=coverHold;
  if(h&&e.pointerId===h.id&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>12)cancelCover()
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture','close'])dialog.addEventListener(event,cancelCover,true);
-dialog.addEventListener('contextmenu',e=>{if(e.target.closest('#player .artBox'))e.preventDefault()});
+dialog.addEventListener('contextmenu',e=>{if(e.target.closest('.playerBody .artBox'))e.preventDefault()});
 dialog.addEventListener('keydown',e=>{
- if(e.target.closest('#player .artBox .sleeve')&&['Enter',' '].includes(e.key)){e.preventDefault();coverMenu()}
+ if(e.target.closest('.playerBody .artBox .sleeve')&&['Enter',' '].includes(e.key)){e.preventDefault();coverMenu()}
 });
 // The cover radius is 100 design units. Keep motion independent of microphone access.
 function coverResolution(canvas){
@@ -739,9 +739,9 @@ function skin(){
   target.classList.toggle('fineStyle630',fine);
   if(['pulse','spectrum'].includes(fx))sleeve.insertAdjacentHTML('beforeend','<canvas class="fftRing" aria-hidden="true"></canvas>');
   else if(fine)sleeve.insertAdjacentHTML('beforeend','<canvas class="fine630" aria-hidden="true"></canvas>');
-  if(target===box&&!car){
+  if(target===box&&!opt.hideCover){
    sleeve.tabIndex=0;sleeve.setAttribute('role','button');
-   sleeve.setAttribute('aria-label',L('برای تغییر جلوه، کاور رو نگه دار','Hold cover to change effects'))
+   sleeve.setAttribute('aria-label',L('برای تغییر جلوه، کاور رو سه ثانیه نگه دار','Hold cover for 3 seconds to change effects'))
   }
  }
  refreshCover630();if(!now.playing)clearPulse();syncState()
@@ -3080,7 +3080,7 @@ function showPlayer(){if(guardMode||!now.title)return;
  ${guardButton()}
  </div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
- ${car?'<div class="roadArt artBox" aria-hidden="true"><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
+ ${car?'<div class="roadArt artBox"><div class="sleeve"><div class="disc"></div></div></div>':'<div class="artBox"><div class="sleeve"><div class="disc"></div></div></div>'}
  <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><span class="sourceGroup"><small id="source"></small> <span class="playOrder" dir="ltr"></span></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small><button type="button" class="homeGrip" aria-label="${L('بازگشت به صفحهٔ قبل','Back to previous screen')}"></button></section>`;
@@ -3809,7 +3809,7 @@ function download15(j){
  const pct=j.size>0?Math.min(100,Math.floor(100*(j.bytes||0)/j.size)):null;
  return L('در حال دانلود','Downloading')+' · '+(pct==null?bytes(j.bytes||0):num(pct)+(en?'%':'٪'))+'<progress max="100" '+(pct==null?'':'value="'+pct+'"')+'></progress>'
 }
-function coverTip15(){return L('برای باز کردن تنظیمات کاور، تصویر آهنگ رو دو ثانیه نگه دار.','Hold the artwork for about 2 seconds to change effects.')}
+function coverTip15(){return L('برای باز کردن تنظیمات کاور، تصویر آهنگ رو سه ثانیه نگه دار.','Hold the artwork for 3 seconds to change effects.')}
 function tips15(){
  const notes={
  calm:['اگه حرکت‌ها اذیتت می‌کنن، این گزینه رو روشن کن.','Reduce moving effects and transitions.'],

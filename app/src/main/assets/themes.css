@@ -293,8 +293,6 @@ dialog.screen:not(.driving) #player{
 }
 dialog.screen #player .artBox{display:grid;grid-area:art;width:100%;height:100%}
 html #player .artBox[data-fx=orbit] .sleeve{width:min(63cqw,68cqh,300px);box-shadow:0 0 0 2px #19172973}
-dialog.screen.noCover603 #player .artBox{display:none!important}
-dialog.screen.noCover603 #player{grid-template-rows:0 auto auto auto auto 48px}
 #player .trackInfo{grid-area:name;display:flex;flex-direction:column;align-items:center;width:100%;padding:0;gap:0}
 #player .songHeading{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;direction:rtl}
 #player .songHeading h2,#player #songtitle{width:100%;font:400 18px/1.35 IRANSansX,Arial,sans-serif;color:var(--pText);text-align:center;min-height:48px}
@@ -344,7 +342,6 @@ html.nccalm :is(#player,#carPlayer) .seekTip{transition:none}
 }
 @media(orientation:landscape) and (min-width:570px){
  dialog.screen:not(.driving) #player{width:min(100%,950px);grid-template:'art name' auto 'art time' auto 'art keys' minmax(76px,1fr) 'art tools' auto 'home home' 48px / 1fr minmax(300px,1.3fr)}
- dialog.screen.noCover603:not(.driving) #player{grid-template-columns:0 1fr}
 }
 html body dialog.screen:not(.driving) .playerHead>button:is(.guardKey,.mini){
  width:48px!important;height:48px!important;min-height:48px!important;min-width:48px!important;
@@ -430,8 +427,6 @@ html dialog.screen.driving #carPlayer{
  gap:0;padding:0;width:min(100%,520px);align-items:center;align-content:stretch;min-width:0
 }
 #carPlayer .roadArt{display:grid;grid-area:art;place-items:center;position:relative;container-type:size;height:100%;min-height:0}
-html dialog.screen.noCover603 #carPlayer .roadArt{display:none}
-html dialog.screen.noCover603 #carPlayer{grid-template-rows:0 auto auto auto auto 48px;align-content:space-between}
 #carPlayer .trackInfo{grid-area:name;min-width:0;color:var(--pText)}
 #carPlayer .trackInfo h2{font-size:clamp(19px,5.6vw,27px);font-weight:400}
 #carPlayer .timeline{grid-area:time;--progress:var(--pB);--rail:3px;--knob:14px;padding:0 5px}

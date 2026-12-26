@@ -667,8 +667,8 @@ html[lang=fa] .sourceName [data-url]{text-align:right}
 .swatch.fx-plain{background:var(--stroke);border-radius:8px}
 :is(#player,#carPlayer,#fxPreview) .artBox .sleeve{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 :is(#player,#carPlayer,#fxPreview) .artBox .sleeve:focus-visible{outline:2px solid var(--cyan)}
-:is(#player,#carPlayer,#fxPreview) .artBox .sleeve.holding:after{content:'';position:absolute;inset:-4%;border:3px solid var(--purple);border-radius:inherit;pointer-events:none;animation:holdRing 1.2s ease-out both}
-@keyframes holdRing{from{transform:scale(1.15);opacity:.1}to{transform:scale(1);opacity:.95}}
+:is(#player,#carPlayer,#fxPreview) .artBox .sleeve.holding:after{content:'';position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--purple),inset 0 0 18px var(--purple);opacity:.35;animation:holdRing 3s ease-in-out both}
+@keyframes holdRing{0%{opacity:0}15%{opacity:.23}to{opacity:.72}}
 :is(#player,#carPlayer,#fxPreview) .artBox:is([data-fx=notes],[data-fx=orbit],[data-fx=aurora]) .sleeve{width:min(59cqw,63cqh,268px);box-shadow:0 0 32px #734df755}
 .lightField{position:absolute;inset:0;border-radius:50%;pointer-events:none;--power:0}
 .lightField:before,.lightField:after{content:'';position:absolute;inset:-3%;border-radius:50%;border:2px solid #94ace8;opacity:calc(.48 + var(--power)*.5);box-shadow:0 0 16px #5d80db73,inset 0 0 9px #96afff99;transition:opacity 90ms,transform 90ms}
