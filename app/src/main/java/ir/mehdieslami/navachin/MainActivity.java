@@ -486,9 +486,18 @@ public class MainActivity extends Activity {
     }
     private final Meter meter=new Meter();
     private volatile boolean visible;
+    // Playback controls may also come from the headset or the launcher.
+    static void playerChanged(){
+        MainActivity a=current.get();
+        if(a==null || !a.visible || a.web==null)return;
+        a.web.post(()->{
+            if(a.visible && current.get()==a && !a.isDestroyed())
+                a.web.evaluateJavascript("window.pollPlayer && pollPlayer()",null);
+        });
+    }
     @Override protected void onResume(){super.onResume();visible=true;syncSnowSensor();
         applyScreenPreference();
-        if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess()",null);
+        if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess();window.pollPlayer && pollPlayer()",null);
     }
     @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){

@@ -93,6 +93,9 @@ with sync_playwright() as pw:
         assert ev("""$('.playerBody .passed').textContent===digits('1:33') &&
                     $('.playerBody .remaining').textContent===digits('−2:10') && !!$('#seasonCanvas')"""), errors
         ev("mount({...now,playing:false,ms:93100})")
+        # Include the first foreground flurry in the sample when a preview is requested.
+        if os.getenv("PREVIEW"):
+            page.wait_for_timeout(3800)
         shot("light")
         assert ev("$('#seek').valueAsNumber===93100 && !clockTask")
         transition("[data-a=drive]",".chosenMode")
@@ -101,6 +104,11 @@ with sync_playwright() as pw:
         page.wait_for_function("()=>$('#seek').valueAsNumber>=17000")
         ev("mount({...now,ms:17890,sampledAt:Date.now(),clockRate:0})")
         shot("car")
+        assert ev("""[...document.querySelectorAll('#carPlayer .transport button:not(.primary)')].every(b=>{
+           const css=getComputedStyle(b);
+           return css.backgroundColor==='rgba(0, 0, 0, 0)' &&
+             css.color===getComputedStyle(dialog).color
+        })""")
         assert ev("!clockTask && $('#seek').valueAsNumber===17890")
         ev("seekTo(70000)")
         assert ev("$('#seek').valueAsNumber===70000")

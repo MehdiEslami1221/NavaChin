@@ -53,8 +53,18 @@ public class Widgets extends AppWidgetProvider {
         refresh(c,Lists.class);
         if(language){refresh(c,Voice.class);refresh(c,Deck.class);}
     }
+    private static volatile boolean deckPresent;
+    static boolean wantsTime(Context c){
+        if(!deckPresent)return false;
+        android.os.PowerManager power=c.getSystemService(android.os.PowerManager.class);
+        return power!=null && power.isInteractive();
+    }
     static void refresh(Context c,Class<?> type){
-        try{for(int id:ids(c,type))render(c,type,id);}catch(Exception ignored){}
+        try{
+            int[] targets=ids(c,type);
+            if(type==Deck.class)deckPresent=targets.length!=0;
+            for(int id:targets)render(c,type,id);
+        }catch(Exception ignored){}
     }
     private static final int[] SEGMENTS={R.id.w_seek0,R.id.w_seek1,R.id.w_seek2,R.id.w_seek3,
         R.id.w_seek4,R.id.w_seek5,R.id.w_seek6,R.id.w_seek7,R.id.w_seek8,R.id.w_seek9,R.id.w_seek10};
@@ -100,7 +110,7 @@ public class Widgets extends AppWidgetProvider {
     static void progress(Context c,int position,int duration){
         try{
             int[] targets=ids(c,Deck.class);
-            if(targets.length==0)return;
+            if(targets.length==0){deckPresent=false;return;}
             AppWidgetManager manager=AppWidgetManager.getInstance(c);
             boolean wide=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
             for(int id:targets){
@@ -126,8 +136,10 @@ public class Widgets extends AppWidgetProvider {
         onUpdate(c,m,new int[]{id});
     }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] targets){
+        if(getClass()==Deck.class && targets.length>0)deckPresent=true;
         for(int id:targets)try{render(c,getClass(),id);}catch(Exception ignored){}
     }
+    @Override public void onDisabled(Context c){if(getClass()==Deck.class)deckPresent=false;}
     @Override public void onDeleted(Context c,int[] targets){
         for(int id:targets)prefs(c).edit().remove("list"+id).apply();
     }

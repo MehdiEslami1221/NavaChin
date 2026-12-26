@@ -23,7 +23,7 @@ html[data-palette] .deck13 .action13,html[data-palette] #dock .mini.primary,
 html[data-palette] #carPlayer .transport .primary{
  background:var(--purple)!important;color:var(--bg)!important;box-shadow:none
 }
-html[data-palette] #carPlayer .transport button:not(.primary){background:var(--deep)}
+html[data-palette][data-theme=dark] #carPlayer .transport button:not(.primary){background:var(--deep)}
 html[data-palette] #dock .bubble:before{background:conic-gradient(var(--shine) var(--played),#ffffff36)}
 html[data-palette] .artBox{--ring15:conic-gradient(var(--purple),var(--cyan),var(--purple))!important}
 html[data-palette]:not(.nccalm) :is(body,nav,.prefBox,button){transition:background-color .28s,color .28s,border-color .28s}
