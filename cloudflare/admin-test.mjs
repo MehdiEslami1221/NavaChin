@@ -139,3 +139,11 @@ assert.deepEqual((await read()).pack.profiles[host].rules,{});
 assert.equal((await call({action:'save',version:14,pack:{...repaired.pack,profiles:{[host]:{...repaired.pack.profiles[host],rules:{title:'javascript:alert()'}}}}})).status,400);
 assert(!('profiles' in JSON.parse(Buffer.from((await (await v4({version:0})).json()).payload,'base64'))));
 console.log('Verified V5 signatures, incident limits, parser recovery, domain identity, deltas and rollback');
+
+assert.equal((await read()).v5.health[0].kind,'structure');
+sql.prepare('UPDATE v5_probes SET checked=?').run(dayNow()-8);
+for(let i=0;i<170;i++)sql.prepare('INSERT INTO v5_events VALUES(?,?,?,?,?)').run(dayNow(),'cap'+i,host,'timeout','');
+let attempted=false;
+await maintain5(DB,data,()=>{attempted=true;return fixture(1)});
+assert(!attempted);
+console.log('Verified V5 scheduled inspection budget and health panel');

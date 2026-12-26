@@ -1,1 +1,1 @@
-V5 signed profiles, bounded repairs and discovery
+V5 inspection budget, health diagnostics and Java V5 verification

@@ -91,7 +91,7 @@ async function inspect5(host,path){
  let n=0;
  try{while(n<192000){
   const {done,value}=await reader.read();if(done)break;
-  n+=value.length;chunks.push(value);
+  const part=value.subarray(0,192000-n);n+=part.length;chunks.push(part);
  }}finally{await reader.cancel()}
  const markers={},links=new Set();
  const add=(k,v)=>{if(v&&typeof v==='string'&&v.trim()&&v.length<=500)(markers[k]??=new Set()).add(v.trim())};
@@ -171,9 +171,13 @@ export async function maintain5(db,seed,inspect){
  const day=dayNow();
  await db.prepare('DELETE FROM v5_events WHERE day<?').bind(day-13).run();
  const s=await current(db,seed),p=s.pack;
+ const active=p.hosts.filter(h=>!p.disabled.includes(h));
+ const usage=await db.prepare('SELECT count(*) AS n FROM v5_events WHERE day=?').bind(day).first();
+ const reports=await db.prepare('SELECT max(slot) AS n FROM observations WHERE day=?').bind(day).first();
+ if(usage.n>=170||reports.n>=850)return;
  const rows=(await db.prepare(`SELECT p.*, count(e.tag) AS alerts FROM v5_probes p LEFT JOIN v5_events e
  ON e.host=p.host AND e.day>=? AND e.kind IN ('structure','regression','empty')
- WHERE p.checked<? GROUP BY p.host HAVING alerts>0 OR p.checked<=? ORDER BY p.checked LIMIT 3`).bind(day-2,day,day-7).all()).results;
+ WHERE p.checked<? AND p.host IN (SELECT value FROM json_each(?)) GROUP BY p.host HAVING alerts>0 OR p.checked<=? ORDER BY p.checked LIMIT 3`).bind(day-2,day,JSON.stringify(active),day-7).all()).results;
  for(const row of rows){
   const h=row.host;
   if(!p.hosts.includes(h)||p.disabled.includes(h)||(!row.alerts&&row.checked>day-7))continue;
@@ -181,6 +185,7 @@ export async function maintain5(db,seed,inspect){
   const a=profile5(p,h);
   if((p.mode??'semi')==='manual'||r.failure)continue;
   const previous=JSON.parse(row.result);
+  if(row.base!==s.version)continue;
   // A report only schedules revalidation. Both independent probes must
   // lose a required field and recover every selector of the last parser.
   if(a.last?.title&&previous.missing?.length&&r.missing.length&&
@@ -204,7 +209,9 @@ export async function dashboard5(db){
  const probes=(await db.prepare('SELECT * FROM v5_probes ORDER BY checked DESC LIMIT 100').all()).results.map(r=>({...r,paths:JSON.parse(r.paths),result:JSON.parse(r.result)}));
  const rejected=(await db.prepare("SELECT host FROM v5_review WHERE status='reject'").all()).results.map(r=>r.host);
  const used=(await db.prepare('SELECT count(*) AS n FROM v5_events WHERE day=?').bind(day).first()).n;
- return {events,probes,rejected,used};
+ const health=(await db.prepare(`SELECT host,kind,max(day) AS recent,count(*) AS n
+ FROM v5_events WHERE day>=? AND kind NOT IN ('discover','redirect') GROUP BY host,kind ORDER BY recent DESC,n DESC`).bind(day-13).all()).results;
+ return {events,probes,rejected,used,health};
 }
 export async function action5(db,s,x){
  const {pack:p,version}=s,h=x.host,c=x.candidate;

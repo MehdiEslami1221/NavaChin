@@ -43,6 +43,7 @@ function handle5(a,i){
  }
  if(dirty)return toast('ابتدا تغییرات را منتشر یا لغو کن');
  if(a==='add5'){
+  if(p.hosts.length>=80)return toast('سقف فهرست ۸۰ منبع است');
   if(confirm('اعتبار و مجوز منبع را تأیید می‌کنی؟')){p.hosts.push(entry.candidate);changed()}
   return;
  }

@@ -117,7 +117,11 @@ function render(){
   v='<section><h2>اعتبار زمانی و سلامت منابع</h2><select id="measure">'+signalNames.map(s=>'<option value="'+s+'" '+(g===s?'selected':'')+'>'+labelOf(s)+'</option>').join('')+'</select><p class="hint">فقط امتیازهای منتشرشده یا در حال ویرایش نمایش داده می‌شوند. نبود شواهد به معنی خرابی منبع نیست.</p>'+
   [...p.hosts].sort((a,b)=>(p.quality[b+'@'+g]??-1)-(p.quality[a+'@'+g]??-1)).map(h=>{
     const n=p.quality[h+'@'+g],s=p.disabled.includes(h)?'خاموش':n===undefined?'بدون امتیاز':n>=75?'خوب':n>=50?'نیازمند بررسی':'ضعیف';
-    return actionRow('<bdi>'+h+'</bdi>',s,n===undefined?'—':fa(n)+' از ۱۰۰');
+    const recent=state.v5.health.find(row=>row.host===h);
+    const check=state.v5.probes.find(row=>row.host===h);
+    const note=recent?' · گزارش '+terms5[recent.kind]+' در '+date(recent.recent):'';
+    const diagnosis=check?' · '+(check.result.failure?(terms5[check.result.failure]||escapeText(check.result.failure)):check.result.missing.length?'تغییر احتمالی الگو':'بررسی شده'):'';
+    return actionRow('<bdi>'+h+'</bdi>',s+note+diagnosis,n===undefined?'—':fa(n)+' از ۱۰۰');
   }).join('')+'</section>';
  }
  if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><input class="grow" id="labQuery" value="آهنگ جدید پاپ" aria-label="عبارت نمونه"><select id="labMode"><option value="">تشخیص از عبارت</option><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';

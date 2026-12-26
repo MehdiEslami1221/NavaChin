@@ -89,4 +89,6 @@ assert.equal((await post('v5',{version:full5.version})).status,204);
 assert.equal((await post('v5',{version:full5.version+1})).status,409);
 assert.equal((await post('v5',{version:full5.version,query:'invalid'})).status,400);
 assert(html.includes('خودترمیمی'));
+execFileSync('java',['handoff/VerifyPack.java'],{input:[signed5.kid,signed5.algorithm,signed5.payload,signed5.signature].join('\n')+'\n',encoding:'utf8'});
+console.log('Java verified live V5 and rejected mutated payload');
 console.log('Verified V5 signature, profiles, version guards and panel',full5.version,full5.hosts.length);
