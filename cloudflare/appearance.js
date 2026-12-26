@@ -88,7 +88,15 @@ const sections=[
  ['repair','بررسی و اصلاح قالب سایت'],['find','منابع تازه و تغییر دامنه']
 ];
 const trigger=$('#sectionPick'),drawer=$('#sectionList');
+const menuShade=document.createElement('div');
+menuShade.id='menuShade';
+menuShade.setAttribute('aria-hidden','true');
+menuShade.hidden=true;
+trigger.before(menuShade);
+menuShade.onclick=()=>closeList(true);
+matchMedia('(max-width:800px)').addEventListener('change',()=>closeList());
 function setExpanded(open){
+ menuShade.hidden=!open;
  drawer.hidden=!open;
  trigger.setAttribute('aria-expanded',String(open));
  const arrow=trigger.querySelector('svg:last-child path');

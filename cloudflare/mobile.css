@@ -162,12 +162,12 @@ progress::-moz-progress-bar{background:var(--accent)}
  header button{width:44px}
  header .bar:first-child{gap:8px}
  #ver{font-size:11px}
- #mobileMenu{display:block;background:var(--paper);position:relative;z-index:4;padding:5px 0}
+ #mobileMenu{display:block;background:transparent;position:relative;z-index:4;padding:5px 0}
  #sectionPick{display:flex;align-items:center;width:100%;padding:11px 14px;gap:10px;border-radius:14px;box-shadow:var(--shadow);color:var(--accent)}
  #sectionPick b{color:var(--ink);font-size:15px}
  #sectionPick svg:last-child{margin-inline-start:auto}
 
- #sectionList{position:absolute;inset-inline:0;top:100%;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px #07183035;max-height:62vh;max-height:min(62dvh,580px);overflow:auto;overscroll-behavior:contain}
+ #sectionList{position:absolute;inset-inline:0;top:100%;padding:7px;border-radius:18px;max-height:62vh;max-height:min(62dvh,580px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
  #sectionList button{width:100%;display:flex;align-items:center;text-align:start;gap:12px;border:none;padding:9px 10px;line-height:1.6}
  #sectionList button span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--soft);color:var(--accent)}
  #sectionList button:nth-child(3n+2) span:first-child{color:var(--green)}
@@ -326,6 +326,36 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
 
 @media(pointer:coarse){
  #sectionList button:not([aria-current]):hover,
- #choiceRows button:not([aria-pressed=true]):hover{background:var(--surface)}
+ #choiceRows button:not([aria-pressed=true]):hover{background:transparent}
 }
 
+
+/* Elevated surfaces stay distinct from the cards underneath. */
+:root{
+ --menu-surface:#f6f8ff;--menu-edge:#c9d4eb;--menu-icon:#e7ecfa;
+ --menu-shade:rgb(17 28 54 / 38%);--menu-active:#e4e3ff;
+ --menu-depth:0 14px 36px #0e20443b,0 3px 8px #0e20441a
+}
+:root[data-scheme=dark]{
+ --menu-surface:#243149;--menu-edge:#455777;--menu-icon:#1b263b;
+ --menu-shade:rgb(3 7 17 / 62%);--menu-active:#3b3970;
+ --menu-depth:0 16px 38px #02071380,0 3px 10px #02071347
+}
+#sectionList,#choiceRows{scrollbar-width:none;scroll-padding-block:7px}
+#sectionList::-webkit-scrollbar,#choiceRows::-webkit-scrollbar{display:none;width:0;height:0}
+#sectionList,#choiceSheet{
+ background:var(--menu-surface);border:1px solid var(--menu-edge);box-shadow:var(--menu-depth)
+}
+#choiceSheet::backdrop{background:var(--menu-shade)}
+#sectionList button,#choiceRows button{background:transparent}
+#sectionList button span:first-child,#choiceRows button span:first-child{background:var(--menu-icon)}
+#sectionList button[aria-current],#choiceRows button[aria-pressed=true]{background:var(--menu-active)}
+#sectionList button:focus-visible{outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){
+ #sectionList button:not([aria-current]):hover,#choiceRows button:not([aria-pressed=true]):hover{background:var(--menu-icon)}
+}
+@media(max-width:800px){
+ #menuShade{position:fixed;inset:0;z-index:-1;background:var(--menu-shade);touch-action:none}
+ #sectionPick[aria-expanded=true]{border-color:var(--menu-edge)}
+ html:has(#sectionList:not([hidden])),body:has(#sectionList:not([hidden])){overflow:hidden}
+}

@@ -1,1 +1,1 @@
-Prevent Android tap flash on section menu and test touch sequence
+Lift open navigation above the panel and hide mobile scrollbars

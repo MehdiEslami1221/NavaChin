@@ -61,6 +61,23 @@ with sync_playwright() as pw:
    assert samples()==before,('release',samples(),before)
    assert touch.get_attribute('#sectionPick','aria-expanded')==str(opened).lower()
    assert touch.evaluate("document.querySelector('#sectionPick').getAnimations({subtree:true}).length===0")
+  touch.tap('#sectionPick')
+  assert touch.is_visible('#menuShade')
+  assert touch.evaluate("""()=>{
+   const menu=document.querySelector('#sectionList'),s=getComputedStyle(menu);
+   return s.scrollbarWidth==='none' && s.backgroundColor!==getComputedStyle(document.querySelector('#view section')).backgroundColor
+    && s.boxShadow!=='none' && menu.scrollHeight>menu.clientHeight
+    && document.elementFromPoint(10,12).id==='menuShade';
+  }""")
+  touch.eval_on_selector('#sectionList','e=>e.scrollTop=e.scrollHeight')
+  assert touch.evaluate("""()=>{
+   const menu=document.querySelector('#sectionList');
+   return menu.scrollTop>0 && menu.lastElementChild.getBoundingClientRect().bottom<=menu.getBoundingClientRect().bottom+1
+  }""")
+  touch.touchscreen.tap(10,12)
+  touch.wait_for_selector('#sectionList',state='hidden')
+  assert touch.is_hidden('#menuShade') and samples()==before
+ print('Menu surface, hidden scrollbar, last option and backdrop dismissal verified in both themes')
  touch.context.close()
  print('Verified mobile touch press/release, transparent native highlight and stable layout in both themes')
  def choose(index):

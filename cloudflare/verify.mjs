@@ -89,6 +89,7 @@ assert.equal((await post('v5',{version:full5.version})).status,204);
 assert.equal((await post('v5',{version:full5.version+1})).status,409);
 assert.equal((await post('v5',{version:full5.version,query:'invalid'})).status,400);
 assert(html.includes('خودترمیمی'));
+assert(html.includes('menuShade')&&html.includes('scrollbar-width:none')&&html.includes('--menu-surface'));
 assert(html.includes('-webkit-tap-highlight-color:transparent')&&html.includes('function setExpanded(open)'));
 assert(html.includes('role="switch"')&&html.includes('--focus:#8da3c8'));
 assert(html.includes('function installChoices(')&&html.includes('choiceSheet'));
