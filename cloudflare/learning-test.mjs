@@ -40,7 +40,7 @@ const get=()=>JSON.parse(sql.prepare('SELECT payload FROM suggestions ORDER BY d
 await worker.scheduled(null,env);
 assert.deepEqual(get(),{});
 await train(DB,primary,day+1);
-assert.deepEqual(get()[host],{score:60,count:5,excluded:1});
+assert.deepEqual(get()[host],{score:60,count:5,excluded:1,days:1});
 const bin=(bin,n,weight=n)=>({host,bin,n,weight});
 assert.deepEqual(estimate([bin(0,5),bin(10,5)],primary),{});
 assert.deepEqual(estimate([bin(10,4)],primary),{});

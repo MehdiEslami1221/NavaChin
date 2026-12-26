@@ -16,3 +16,26 @@ for(const v of ['v1','v2']) {
   }
   console.log(v,'live sync OK',data.hosts.length);
 }
+const root='https://navachin.mehdieslami.ir/admin';
+const page=await fetch(root,{redirect:'error'});
+assert.equal(page.status,200);
+assert((await page.text()).includes('مدیریت نواچین'));
+const readAdmin=key=>fetch(root+'/api',{method:'POST',redirect:'error',headers:{
+ 'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})
+},body:JSON.stringify({action:'read'})});
+const key=process.env.NAVACHIN_ADMIN_KEY;
+assert.equal((await readAdmin()).status,key?401:503);
+const v3=await post('v3',{version:0});
+assert.equal(v3.status,200);
+const pack=await v3.json();
+assert(pack.hosts.length && pack.words.length>=0);
+assert.equal((await post('v3',{version:pack.version})).status,204);
+assert.equal((await post('v3',{version:pack.version,consent:false})).status,400);
+if(key){
+ const r=await readAdmin(key);
+ assert.equal(r.status,200);
+ const s=await r.json();
+ assert.deepEqual(s.pack.hosts,pack.hosts);
+ assert.equal(s.version,pack.version);
+ console.log('Verified private admin read, anonymous denial and v3 sync');
+}

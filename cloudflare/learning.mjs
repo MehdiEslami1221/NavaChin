@@ -1,6 +1,6 @@
 // One random, rotating contribution key per installation per 14-day UTC window.
 // These are untrusted observations, never proof of distinct users.
-const dayNow = () => Math.floor(Date.now()/86400000);
+export const dayNow = () => Math.floor(Date.now()/86400000);
 export function validFeedback(x, data) {
   return x && Object.keys(x).every(k=>['version','consent','window','key','items'].includes(k))
     && x.consent === true && typeof x.key==='string' && /^[a-f0-9]{32}$/.test(x.key)
@@ -25,7 +25,7 @@ export async function collect(x, request, env, data, day=dayNow()) {
   // One indexed seek per submission. D1 serializes each INSERT ... SELECT.
   const saved=await env.DB.prepare(`INSERT INTO observations(tag,day,slot,payload)
     SELECT ?,?,next,? FROM (SELECT coalesce(max(slot),0)+1 AS next FROM observations WHERE day=?)
-    WHERE next<=1000 ON CONFLICT(tag) DO NOTHING`).bind(tag,day,JSON.stringify(items),day).run();
+    WHERE next<=950 AND (next<=700 OR ? >=24) AND (next<=850 OR ? >=48) ON CONFLICT(tag) DO NOTHING`).bind(tag,day,JSON.stringify(items),day,...Array(2).fill(Math.max(...x.items.map(i=>i.trials)))).run();
   if(saved.meta.changes===1) return 'received';
   return await env.DB.prepare('SELECT 1 FROM observations WHERE tag=?').bind(tag).first()
     ? 'duplicate' : 'limited';
@@ -33,7 +33,7 @@ export async function collect(x, request, env, data, day=dayNow()) {
 
 // Grouped histogram bounds transfer to 11 bins per source, regardless of report volume.
 export const histogram = `SELECT json_extract(i.value,'$[0]') host,
-  json_extract(i.value,'$[1]') bin, count(*) n,
+  json_extract(i.value,'$[1]') bin, count(*) n,group_concat(DISTINCT o.day) days,
   sum(CASE WHEN o.day>=? THEN 1 ELSE 0.5 END) AS weight
   FROM observations o,json_each(o.payload) i WHERE o.day BETWEEN ? AND ?
   GROUP BY host,bin ORDER BY host,bin`;
@@ -52,8 +52,10 @@ export function estimate(rows,data) {
     let seen=0;
     const median=bins.find(b=>(seen+=b.n)>=total/2).bin;
     // Reject distant reports and withhold polarized or thin evidence.
+    const days=new Set();
     let count=0, evidence=0, hits=0;
     for(const b of bins) if(Math.abs(b.bin-median)<=2) {
+      for(const d of (b.days||'').split(','))if(d)days.add(d);
       count+=b.n;
       evidence+=b.weight;
       hits+=b.weight*b.bin/10;
@@ -63,7 +65,7 @@ export function estimate(rows,data) {
     const prior=data.quality[host]??50;
     const mean=(6*prior+100*hits)/(6+evidence);
     const score=Math.round(Math.max(prior-10,Math.min(prior+10,mean)));
-    if(Math.abs(score-prior)>=3) scores[host]={score,count,excluded:total-count};
+    if(Math.abs(score-prior)>=3) scores[host]={score,count,excluded:total-count,days:days.size};
   }
   return scores;
 }

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const zoneName='mehdieslami.ir', hostname='navachin.'+zoneName;
@@ -43,9 +44,15 @@ export async function deploy(call=api) {
     if (!rows[0]?.success) throw Error('Schema setup failed');
   }
   const form=new FormData();
+  const key=process.env.NAVACHIN_ADMIN_KEY;
+  if(key && !/^[!-~]{32,160}$/.test(key)) throw Error('Admin key needs 32-160 printable ASCII characters without spaces');
+  console.log(key?'Admin credential configured':'Admin access locked');
   const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
     {type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
+    {type:'ratelimit',name:'AUTH',namespace_id:'6392462',simple:{limit:8,period:60}},
+    {type:'plain_text',name:'ADMIN_MODE',text:'1'},
+    ...(key?[{type:'secret_text',name:'ADMIN_HASH',text:createHash('sha256').update(key).digest('hex')}]:[]),
     {type:'plain_text',name:'LEARN',text:'1'},
     {type:'plain_text',name:'ACCEPT_REPORTS',text:'0'}]};
   form.set('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}),'metadata.json');
@@ -57,9 +64,9 @@ export async function deploy(call=api) {
   if(!schedule.schedules?.some?.(s=>s.cron==='17 2 * * *') &&
      !schedule.some?.(s=>s.cron==='17 2 * * *')) throw Error('Schedule not confirmed');
   const check=await call(base+'/'+db.uuid+'/query','POST',{
-    sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('observations','suggestions')"
+    sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('observations','suggestions','editions','daily_backup','decisions')"
   });
-  if(check[0]?.results?.length!==2) throw Error('Learning tables unavailable');
+  if(check[0]?.results?.length!==5) throw Error('Learning tables unavailable');
   console.log('Verified D1 learning tables and cron');
   if (!attached) await call(domains,'PUT',{hostname,zone_id:zone.id,service:name,environment:'production'});
   console.log('Worker uploaded and D1 bound. V2 learning enabled. Checking HTTPS next.');

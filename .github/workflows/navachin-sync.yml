@@ -9,7 +9,27 @@ concurrency:
   group: navachin-sync-production
   cancel-in-progress: false
 jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - working-directory: cloudflare
+        run: |
+          python -m pip install playwright --quiet
+          node bundle.mjs
+          node local-preview.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep 1
+          python mobile-test.py
   deploy:
+    needs: browser
     if: github.repository == 'MehdiEslami1221/NavaChin'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -23,18 +43,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node test.mjs && node bundle.mjs && node learning-test.mjs && node deploy-test.mjs
+      - run: node bundle.mjs && node admin-test.mjs && node test.mjs && node learning-test.mjs && node deploy-test.mjs
       - run: node deploy.mjs
         if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
         env:
+          NAVACHIN_ADMIN_KEY: ${{ secrets.NAVACHIN_ADMIN_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - run: node check-domain.mjs
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify live sync
+        env:
+          NAVACHIN_ADMIN_KEY: ${{ secrets.NAVACHIN_ADMIN_KEY }}
         run: |
-          for attempt in {1..4}; do
+          for attempt in {1..12}; do
             if node verify.mjs; then exit 0; fi
             sleep 10
           done

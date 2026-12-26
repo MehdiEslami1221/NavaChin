@@ -1,5 +1,7 @@
 import data from './knowledge.json' with {type:'json'};
 import {validFeedback,collect,train} from './learning.mjs';
+import {current,manage,daily,digest,publicPack,reportV3} from './management.mjs';
+import {panel} from './page.mjs';
 const body = JSON.stringify(data);
 const hosts = new Set(data.hosts);
 const fields = (x, allowed) => x && typeof x === 'object' && !Array.isArray(x)
@@ -13,10 +15,10 @@ function reportOK(items) {
       && Math.abs(i.score - (data.quality[i.host] ?? 50)) >= 15)
     && new Set(items.map(i => i.host)).size === items.length;
 }
-async function parse(request) {
+async function parse(request,size=4096) {
   const reader = request.body?.getReader();
   if (!reader) throw Error();
-  const buf = new Uint8Array(4096);
+  const buf = new Uint8Array(size);
   let length = 0;
   while (true) {
     const {value,done} = await reader.read();
@@ -31,10 +33,33 @@ async function parse(request) {
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,length)));
 }
 const reply = (status, error) => Response.json({error},{status});
+async function admin(request,env,url){
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
+ if(request.method==='GET' && url.pathname==='/admin'){
+  const nonce=crypto.randomUUID();
+  return new Response(panel.replace('NONCE_VALUE',nonce),{headers:{...headers,
+   'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; font-src blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+ }
+ if(url.pathname!=='/admin/api'||request.method!=='POST')return reply(404,'path');
+ if(request.headers.get('Origin') && request.headers.get('Origin')!==url.origin)return reply(403,'origin');
+ if(!env.ADMIN_HASH)return reply(503,'locked');
+ const key=request.headers.get('authorization')||'';
+ if(!key.startsWith('Bearer ')||key.length>170||await digest(key.slice(7))!==env.ADMIN_HASH){
+  const limit=await env.AUTH.limit({key:request.headers.get('CF-Connecting-IP')||'none'});
+  return reply(limit.success?401:429,'denied');
+ }
+ let x;
+ try{x=await parse(request,131072)}catch{return reply(400,'input')}
+ try{return Response.json(await manage(env.DB,data,x),{headers})}
+ catch(e){return reply(e.message==='conflict'?409:e.message==='input'?400:503,'failed')}
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const v2=url.pathname==='/v2/sync';
+    if(!url.search && (url.pathname==='/admin'||url.pathname==='/admin/api'))return admin(request,env,url);
+    const v3=url.pathname==='/v3/sync';
+    const v2=v3||url.pathname==='/v2/sync';
     if ((!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
     if (request.method !== 'POST') return reply(405,'POST');
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/json')
@@ -44,9 +69,23 @@ export default {
     if (!fields(input,v2?['version','consent','window','key','items']:['version','batch','reports']) || !Number.isSafeInteger(input.version)
         || input.version < 0) return reply(400,'version');
     let receipt = 'none';
+    if(v3){
+      let state;
+      try{state=await current(env.DB,data)}catch{return reply(503,'keep-local')}
+      if(Object.keys(input).length>1)receipt=await reportV3(input,request,env,state);
+      if(receipt==='invalid')return reply(400,'feedback');
+      const headers={'Cache-Control':'no-store','X-Report-Status':receipt,
+       'X-Knowledge-Version':String(state.version),'X-Source-Model':'source-mean-v3',
+       'X-Feedback-Window':String(Math.floor(Date.now()/1209600000))};
+      return input.version>=state.version?new Response(null,{status:204,headers}):
+        Response.json(publicPack(state),{headers});
+    }
     if (v2 && Object.keys(input).length>1) {
       if (!validFeedback(input,data)) return reply(400,'feedback');
-      try { receipt=await collect(input,request,env,data); }
+      try {
+        if(env.ADMIN_MODE==='1' && !(await current(env.DB,data)).pack.reports)receipt='paused';
+        else receipt=await collect(input,request,env,data);
+      }
       catch { receipt='retry'; }
     } else if ('reports' in input || 'batch' in input) {
       if (typeof input.batch !== 'string' || !/^[a-f0-9]{32}$/.test(input.batch)
@@ -71,7 +110,8 @@ export default {
       : new Response(body,{headers});
   },
   async scheduled(_event, env) {
-    if(env.LEARN==="1") await train(env.DB,data);
+    if(env.ADMIN_MODE==="1" && env.LEARN==="1") await daily(env.DB,data);
+    else if(env.LEARN==="1") await train(env.DB,data);
     if (env.DB) await env.DB.prepare('DELETE FROM reports WHERE day < ?')
       .bind(Math.floor(Date.now()/86400000)-30).run();
   }
