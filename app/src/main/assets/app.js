@@ -1852,7 +1852,7 @@ const section=(label,content,tone='')=>`<section class="prefGroup ${tone}"><h3>$
 function prefLink(action,i,label,key='',sub=''){
  const widget=action==='pinWidget';
  const status=key&&!widget?'<span class="accessState" id="state-'+key+'"></span>':'';
- const preview=widget?'<img loading="lazy" decoding="async" alt="" class="widgetSample" src="widget-preview/'+key+'.png">':'';
+ const preview=widget?'<img decoding="async" alt="" class="widgetSample" src="widget-preview/'+key+'.png">':'';
  return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${status}${icon('arrow')}${preview}`,'pref',key)
 }
 function updateHeatNotice(){

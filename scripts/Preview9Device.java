@@ -75,14 +75,21 @@ public class Preview9Device {
         shot("device-heat");
         evaluate("document.getElementById('heatLimit').click()");
         await("!document.getElementById('heatLimit').checked && economy6");
-        evaluate("document.querySelector('[data-a=pinWidget]').closest('section').scrollIntoView({block:'start',behavior:'instant'})");
-        await("[...document.querySelectorAll('.widgetSample')].filter(e=>e.naturalWidth>0).length===3");
+        String deck="document.querySelector('[data-a=pinWidget][data-v=deck]')";
+        await(deck);
+        evaluate(deck+".scrollIntoView({block:'center'})");
+        String samples="Array.from(document.querySelectorAll('.widgetSample'))";
+        String ready=samples+".filter(i=>i.complete && i.naturalWidth>0 && i.naturalHeight>0).length===3";
+        for(int i=0;i<30 && !"true".equals(evaluate(ready));i++)SystemClock.sleep(160);
         shot("device-widgets");
-        evaluate("document.querySelector('[data-a=pinWidget][data-v=deck]').click()");
-        SystemClock.sleep(1350);
+        String images=evaluate(samples+".map(i=>[i.getAttribute('src'),i.complete,i.naturalWidth,i.naturalHeight])");
+        String decoded=evaluate(ready);
+        evaluate(deck+".click()");
+        SystemClock.sleep(1500);
         shot("device-pin");
         // Leave the system confirmation unaccepted.
         test.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
         test.runOnMainSync(activity::finish);
+        assertEquals(images,"true",decoded);
     }
 }
