@@ -25,6 +25,7 @@ function paint(){
  document.querySelector('meta[name=theme-color]').content=dark?'#101521':'#f3f5fa';
  for(const picker of document.querySelectorAll('.appearance')){
   picker.querySelector('select').value=palette;
+  picker.querySelector('.choiceTrigger')?.setAttribute('aria-label','تم پنل، '+paletteNames[palette]);
   picker.querySelector('span').innerHTML=glyph(dark?'moon':'sun');
   picker.title='تم پنل · '+paletteNames[palette];
  }

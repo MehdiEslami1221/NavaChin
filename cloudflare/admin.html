@@ -8,8 +8,8 @@ MOBILE_STYLES
 </style>
 <main>
 <template id="logo"><span class="mark"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><path d="M3 16v4m6-10v16m6 5V5l8 26V5m6 5v16m5-10v4"/></svg></span></template>
-<section id="login"><form id="enter"><div class="bar"><span class="brand"></span><h1>مدیریت نواچین</h1><label class="appearance"></label></div><p class="hint">برای مدیریت منابع و یادگیری جست‌وجو وارد شو.</p><input hidden autocomplete="username" value="admin"><label for="key">رمز مدیر</label><div class="bar"><input class="grow" id="key" name="password" dir="ltr" type="password" autocomplete="current-password" maxlength="160" required><button type="button" id="show">نمایش</button></div><label><input id="remember" type="checkbox">مرا به خاطر بسپار (۳۰ روز)</label><button class="primary">ورود به پنل</button><small>فقط روی دستگاه شخصی فعال کن. بدون این گزینه، نشست پس از ۱۵ دقیقه بی‌فعالیتی پایان می‌یابد.</small></form></section>
-<div id="dash" hidden><header><div class="bar"><span class="brand"></span><div><h1>نواچین</h1><small id="ver"></small></div></div><div class="bar"><label class="appearance"></label><button data-a="reload">به‌روز کن</button><button data-a="out">خروج</button></div></header>
+<section id="login"><form id="enter"><div class="bar"><span class="brand"></span><h1>مدیریت نواچین</h1><div class="appearance"></div></div><p class="hint">برای مدیریت منابع و یادگیری جست‌وجو وارد شو.</p><input hidden autocomplete="username" value="admin"><label for="key">رمز مدیر</label><div class="bar"><input class="grow" id="key" name="password" dir="ltr" type="password" autocomplete="current-password" maxlength="160" required><button type="button" id="show">نمایش</button></div><label><input id="remember" type="checkbox">مرا به خاطر بسپار (۳۰ روز)</label><button class="primary">ورود به پنل</button><small>فقط روی دستگاه شخصی فعال کن. بدون این گزینه، نشست پس از ۱۵ دقیقه بی‌فعالیتی پایان می‌یابد.</small></form></section>
+<div id="dash" hidden><header><div class="bar"><span class="brand"></span><div><h1>نواچین</h1><small id="ver"></small></div></div><div class="bar"><div class="appearance"></div><button data-a="reload">به‌روز کن</button><button data-a="out">خروج</button></div></header>
 <nav aria-label="بخش‌های پنل"></nav><div id="mobileMenu"><button id="sectionPick" aria-expanded="false" aria-controls="sectionList"></button><div id="sectionList" hidden></div></div><div id="view"></div><div id="save" class="bar" hidden><span class="grow">آمادهٔ انتشار</span><button data-a="cancel">لغو</button><button class="primary" data-a="save">انتشار</button></div></div>
 <footer>نواچین · مدیریت جست‌وجو</footer></main><div role="status" id="toast" hidden></div>
 <script nonce="NONCE_VALUE">
@@ -22,13 +22,14 @@ FRESHNESS_MODULE
 CONSOLE_MODULE
 GUIDE_MODULE
 APPEARANCE_MODULE
+CHOICES_MODULE
 const salt='PUBLIC_SALT';
 let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function btn(a,t,i='',cls=''){return '<button class="'+cls+'" data-a="'+a+'" data-i="'+i+'">'+t+'</button>'}
 function actionRow(t,info,b){return '<div class="row"><div class="grow">'+t+'<div><small>'+info+'</small></div></div>'+b+'</div>'}
-function out(){closeList();drawer.replaceChildren();focus5='';queue5=[];search=genre=filter='';persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
+function out(){hideChoices();closeList();drawer.replaceChildren();focus5='';queue5=[];search=genre=filter='';persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
 function reset(){if(key&&!persistent){clearTimeout(lock);lock=setTimeout(()=>{out();toast('نشست به پایان رسید')},900000)}}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,reset);
 async function api(action,extra={}){
@@ -129,6 +130,7 @@ function render(){
  document.querySelectorAll('#view input[placeholder]').forEach(t=>{if(!t.hasAttribute('aria-label'))t.setAttribute('aria-label',t.placeholder)});
  if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
+ installChoices($('#view'));
 }
 async function publish(action,extra,msg){
  if(dirty&&action!=='save')return toast('اول تغییرات را منتشر یا لغو کن');

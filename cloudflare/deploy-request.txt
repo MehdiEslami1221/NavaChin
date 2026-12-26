@@ -1,1 +1,1 @@
-Panel themes and icon navigation
+Apply themed, searchable choice sheets throughout the admin console

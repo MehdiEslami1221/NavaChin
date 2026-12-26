@@ -11,7 +11,14 @@ with sync_playwright() as pw:
  assert p.evaluate("async()=> (await document.fonts.load('14px PanelSans','نواچین')).length===1")
  p.emulate_media(color_scheme='dark')
  p.wait_for_selector('html[data-scheme=dark]')
- p.select_option('#login .appearance select','sun')
+ def pick(where,value):
+  p.click(where)
+  p.wait_for_selector('#choiceSheet[open]')
+  assert p.locator('#choiceRows [aria-pressed=true]').count()==1
+  assert p.locator('#choiceRows button span svg').count()==p.locator('#choiceRows button').count()
+  p.click(f'#choiceRows [data-value="{value}"]')
+  assert p.is_hidden('#choiceSheet')
+ pick('#login .choiceTrigger','sun')
  assert p.locator('html').get_attribute('data-scheme')=='light'
  p.fill('#key','local-simulation')
  p.check('#remember')
@@ -37,7 +44,7 @@ with sync_playwright() as pw:
  for width in (320,360,390,430,768):
   p.set_viewport_size({'width':width,'height':800})
   for n in range(10):
-   p.select_option('header .appearance select','moon' if n%2 else 'sun')
+   pick('header .choiceTrigger','moon' if n%2 else 'sun')
    choose(n)
    p.click('.guide summary')
    assert p.locator('.guide li').count()==3
@@ -51,7 +58,15 @@ with sync_playwright() as pw:
  print('All ten guides and mobile controls passed at 320, 360, 390, 430 and 768')
  p.set_viewport_size({'width':360,'height':800})
  choose(6)
+ pick('[data-choice=measure]','playable')
+ assert p.input_value('#measure')=='playable'
  p.locator('#view [data-a=inspect]').first.click()
+ p.click('[data-choice=pick5]')
+ p.fill('#choiceSearch','gisomusic')
+ assert p.locator('#choiceRows button').count()==1
+ p.click('#choiceRows button')
+ assert p.input_value('#pick5')=='gisomusic.com'
+ assert p.locator('select:visible').count()==0
  assert 'خودترمیمی' in p.inner_text('#sectionPick')
  host=p.input_value('#pick5')
  p.evaluate("""h=>{const clipboardData=new DataTransfer();
@@ -73,13 +88,20 @@ with sync_playwright() as pw:
  p.wait_for_selector('#save',state='hidden')
  choose(8)
  p.locator('details:has(#mode5) summary').click()
- p.select_option('#mode5','manual')
+ pick('[data-choice=mode5]','manual')
+ pick('[data-choice=age5]','14')
  p.click('#more5 summary')
  p.fill('#route5','/find?q={q}')
  p.click('[data-a=route5]')
  p.click('[data-a=save]')
  p.wait_for_selector('#save',state='hidden')
  assert p.input_value('#route5')=='/find?q={q}'
+ choose(1)
+ pick('[data-choice=filter]','on')
+ pick('[data-choice=genre]','pop')
+ choose(7)
+ pick('[data-choice=labMode]','old')
+ p.click('[data-a=lab]')
  choose(1)
  p.fill('#host','https://newmusic.ir/song/1')
  p.click('[data-a=add]')
