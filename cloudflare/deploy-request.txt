@@ -1,1 +1,1 @@
-Deploy navachin-sync from 4f91dec on navachin.mehdieslami.ir (1)
+Verify only: domain and live sync after initial deployment (2)

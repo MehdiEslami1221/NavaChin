@@ -25,11 +25,16 @@ jobs:
           node-version: '24'
       - run: node test.mjs && node bundle.mjs && node deploy-test.mjs
       - run: node deploy.mjs
+        if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - run: node check-domain.mjs
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify live sync
         run: |
-          for attempt in {1..15}; do
+          for attempt in {1..4}; do
             if curl -fsS --max-time 8 -H 'Content-Type: application/json' --data '{"version":0}' https://navachin.mehdieslami.ir/v1/sync -o /tmp/live.json &&
                node -e "require('node:assert/strict').deepEqual(require('/tmp/live.json'),require('./knowledge.json'))"; then exit 0; fi
             sleep 10
