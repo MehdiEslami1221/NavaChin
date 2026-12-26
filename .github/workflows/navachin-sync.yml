@@ -47,6 +47,7 @@ jobs:
       - run: node deploy.mjs
         if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
         env:
+          FIRST_LOCKED_SETUP: "1"
           NAVACHIN_ADMIN_KEY: ${{ secrets.NAVACHIN_ADMIN_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - run: node check-domain.mjs

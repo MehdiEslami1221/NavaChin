@@ -25,7 +25,7 @@ function reset(){if(key){clearTimeout(lock);lock=setTimeout(out,900000)}}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,reset);
 async function api(action,extra={}){
  const active=key;
- const r=await fetch('/admin/api',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({action,version:state?.version,...extra}),signal:AbortSignal.timeout(15000)});
+ const r=await fetch('/admin/api',{redirect:'error',method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({action,version:state?.version,...extra}),signal:AbortSignal.timeout(15000)});
  if(!active||active!==key)throw Error('نشست به پایان رسید');
  if(!r.ok)throw Error(({401:'کلید مدیر درست نیست',409:'نسخه عوض شده، ابتدا تازه‌سازی کن',429:'کمی صبر کن و دوباره وارد شو',400:'مقادیر را بررسی کن. دست‌کم یک منبع باید فعال باشد.'})[r.status]||'سرویس در دسترس نیست یا پنل قفل است');
  return r.json();
@@ -39,7 +39,7 @@ async function run(fn){
  try{await fn()}catch(e){toast(e.name==='Error'?e.message:'درخواست کامل نشد. اتصال را بررسی کن.')}
  finally{busy=false;document.querySelector('main').inert=false}
 }
-$('#enter').onsubmit=e=>{e.preventDefault();key=$('#key').value;$('#key').value='';run(async()=>{try{await load()}catch(e){out();throw e}})};
+$('#enter').onsubmit=e=>{e.preventDefault();key=$('#key').value.trim();$('#key').value='';run(async()=>{try{await load()}catch(e){out();throw e}})};
 function changed(refresh=true){dirty=JSON.stringify(p)!==JSON.stringify(state.pack);$('#save').hidden=!dirty;if(refresh)render()}
 function id(h){return h+(genre?'@'+genre:'')}
 function sourceList(){
@@ -94,6 +94,7 @@ document.addEventListener('click',e=>{
  if(a==='reload'||a==='cancel'){
   if(!dirty||confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))run(load);return;
  }
+ if(a==='save'&&Object.values(p.quality).some(n=>!Number.isInteger(n)||n<0||n>100))return toast('امتیاز باید عدد صحیح از ۰ تا ۱۰۰ باشد');
  if(a==='save')return run(()=>publish('save',{pack:p},'تغییرات برای همگام‌سازی کاربران منتشر شود؟'));
  if(['restore','day'].includes(a))return run(()=>publish('restore',{kind:a,id:i},'نسخه انتخابی به عنوان نسخه جدید منتشر می‌شود و انتشار خودکار خاموش می‌شود. ادامه می‌دهی؟'));
  if(['accept','reject','all'].includes(a)){
@@ -109,11 +110,13 @@ document.addEventListener('click',e=>{
  if(a==='resetFont'){localStorage.removeItem('ncFont');if(face)document.fonts.delete(face);return toast('فونت پیش‌فرض فعال شد')}
  if(a==='add'){
   const host=$('#host').value.trim().toLowerCase();
+  if(p.hosts.length>=80)return toast('سقف فهرست ۸۰ منبع است');
   if(!/^[a-z0-9.-]+\.[a-z]{2,24}$/.test(host)||p.hosts.includes(host))return toast('دامنه معتبر و غیرتکراری وارد کن');
   p.hosts.unshift(host);search=filter='';
  }
  if(a==='up'&&i>0)[p.hosts[i-1],p.hosts[i]]=[h,p.hosts[i-1]];
  if(a==='down'&&i<p.hosts.length-1)[p.hosts[i+1],p.hosts[i]]=[h,p.hosts[i+1]];
+ if((a==='toggle'||a==='delete')&&!p.disabled.includes(h)&&p.hosts.length-p.disabled.length===1)return toast('حداقل یک منبع باید فعال بماند');
  if(a==='toggle')p.disabled=p.disabled.includes(h)?p.disabled.filter(s=>s!==h):[...p.disabled,h];
  if(a==='delete'){
   if(!confirm('منبع '+h+' و امتیازهای آن از فهرست حذف شوند؟'))return;
@@ -122,6 +125,7 @@ document.addEventListener('click',e=>{
  }
  if(a==='word'){
   const x=$('#from').value.trim(),y=$('#to').value.trim();
+  if(p.words.length>=200)return toast('سقف واژه‌نامه ۲۰۰ عبارت است');
   if(!x||!y||x===y||p.words.some(w=>w[0]===x))return toast('دو عبارت متفاوت و غیرتکراری وارد کن');
   p.words.unshift([x,y]);
  }

@@ -1,1 +1,1 @@
-Deploy NavaChin private console and v3 knowledge (4)
+Deploy v3 with checked credentials or locked first setup (5)

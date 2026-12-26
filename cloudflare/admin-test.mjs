@@ -50,3 +50,17 @@ assert.equal((await call({action:'import',version:6,pack:s.pack,checksum:'oops'}
 assert.equal((await call({action:'import',version:6,pack:s.pack,checksum:await digest(JSON.stringify(s.pack))})).status,200);
 assert.equal((await read()).version,7);
 console.log('Admin authentication, v3, genre scores, automatic limits, moderation, backup and recovery passed');
+const edited=await read();
+const disabled={...edited.pack,reports:false};
+assert.equal((await call({action:'save',version:7,pack:disabled})).status,200);
+assert.equal((await sync(input)).headers.get('X-Report-Status'),'paused');
+assert.equal((await sync({version:0})).status,200);
+assert.equal((await call({action:'save',version:8,pack:s.pack})).status,200);
+for(const [i,minimum] of [[700,24],[850,48],[950,1001]]){
+ sql.exec('DELETE FROM observations');
+ sql.prepare('INSERT INTO observations VALUES(?,?,?,?)').run('quota',day,i,'[]');
+ const submit=async trials=>(await sync({...input,version:9,items:[{host,trials,hits:1}]})).headers.get('X-Report-Status');
+ assert.equal(await submit(minimum-1),'limited');
+ if(i<950)assert.equal(await submit(minimum),'received');
+}
+console.log('Budget tiers and pause verified');

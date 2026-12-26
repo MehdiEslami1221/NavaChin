@@ -23,7 +23,8 @@ assert((await page.text()).includes('مدیریت نواچین'));
 const readAdmin=key=>fetch(root+'/api',{method:'POST',redirect:'error',headers:{
  'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})
 },body:JSON.stringify({action:'read'})});
-const key=process.env.NAVACHIN_ADMIN_KEY;
+const candidate=process.env.NAVACHIN_ADMIN_KEY?.trim();
+  const key=candidate && /^[!-~]{32,160}$/.test(candidate)?candidate:null;
 assert.equal((await readAdmin()).status,key?401:503);
 const v3=await post('v3',{version:0});
 assert.equal(v3.status,200);

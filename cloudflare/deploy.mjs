@@ -44,8 +44,9 @@ export async function deploy(call=api) {
     if (!rows[0]?.success) throw Error('Schema setup failed');
   }
   const form=new FormData();
-  const key=process.env.NAVACHIN_ADMIN_KEY;
-  if(key && !/^[!-~]{32,160}$/.test(key)) throw Error('Admin key needs 32-160 printable ASCII characters without spaces');
+  const candidate=process.env.NAVACHIN_ADMIN_KEY?.trim();
+  const key=candidate && /^[!-~]{32,160}$/.test(candidate)?candidate:null;
+  if(call===api && !key && process.env.FIRST_LOCKED_SETUP!=='1')throw Error('Missing valid admin credential');
   console.log(key?'Admin credential configured':'Admin access locked');
   const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
