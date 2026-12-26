@@ -675,3 +675,4 @@ html #studio .eqBank .genres button{grid-column:span 3;display:flex;flex-directi
 html #studio .eqBank .genres button:nth-child(n+5){grid-column:span 4}
 html #studio .eqBank .genres button.active{background:var(--wash);color:var(--purple);border-color:var(--purple)}
 #studio .eqBank .presetCurve{width:37px;height:16px;fill:none;stroke:var(--purple);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#themeBody #fxPreview~.coverChoices button:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:10px;min-height:48px}

@@ -1394,6 +1394,10 @@ function saveDevice(keys){
 function phoneCount(){
  const count=chosenPhone.size,all=$('[data-a=phoneAll]'),add=$('[data-a=phoneSave]');
  const grid=phoneCfg.view==='folders'&&!phoneFolder;
+ if(selectPhone&&!dialog.classList.contains('selecting')&&!nova.calm){
+  dialog.classList.add('enterChecks');
+  setTimeout(()=>dialog.classList.remove('enterChecks'),200)
+ }
  dialog.classList.toggle('selecting',selectPhone);
  $('#selectionBar').hidden=!selectPhone;$('.phoneBar').hidden=selectPhone;
  $('#selectionBar b').textContent=num(count)+L(' انتخاب',' selected');

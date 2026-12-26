@@ -1502,3 +1502,7 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
  .glassPhone .localCheck .deviceTick,.glassPhone .localCheck .deviceTick svg{transition:none}
 }
 html:is(.nccalm,.eco6) .localCheck .deviceTick,html:is(.nccalm,.eco6) .localCheck .deviceTick svg{transition:none}
+@keyframes revealPhoneChecks{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.nccalm):not(.eco6) .glassPhone.enterChecks .localCheck .deviceTick{animation:revealPhoneChecks .18s ease-out}
+}
