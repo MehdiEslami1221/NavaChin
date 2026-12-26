@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - name: Prepare signed 6.0.4 build 637 for the upgrade check
-        if: github.event.before == 'badac93618876ea25d6a8ad1817076e489880602'
+      - name: Prepare signed 6.0.5 build 638 for the upgrade check
+        if: github.event.before == '92835b078ee99d6672d92699cf172d20c6d79b43'
         run: |
           git show HEAD^:NavaChin.apk > previous.apk
-          echo 'c57bbcceabd3c4daee92c17a0cd9155e2bab101ee8861a2686a5973eb8ff3d54  previous.apk' | sha256sum -c -
+          echo 'c5bf0b66acd6cf0bd895c6e4fee891a32a11328122bf7677fca23c6caf36c779  previous.apk' | sha256sum -c -
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,7 +56,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   publish:
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'badac93618876ea25d6a8ad1817076e489880602'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '92835b078ee99d6672d92699cf172d20c6d79b43'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -67,21 +67,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          echo 'c5bf0b66acd6cf0bd895c6e4fee891a32a11328122bf7677fca23c6caf36c779  NavaChin.apk' | sha256sum -c -
-          echo 'b27a9e7b9603d0918f0d2b325bffd7d3bfa54553fbc75bc839b7adb428ad10b5  NavaChin.zip' | sha256sum -c -
+          echo 'e6671095a85cdf12b2b694dc3f4569879c9e7a5056c5436f062a146442b60745  NavaChin.apk' | sha256sum -c -
+          echo '0462681a773742704ec60d89927b550aecfce09eaf005d7e0d8d0ef107dcb1d4  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/zipalign" -c 4 NavaChin.apk
           "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
           grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='ir.mehdieslami.navachin' versionCode='638' versionName='6.0.5'" "$RUNNER_TEMP/badging.txt"
-          unzip -p NavaChin.zip NavaChin-6.0.5-build638.apk | cmp - NavaChin.apk
-          if ! gh release view v6.0.5-build638 >/dev/null 2>&1; then
-            gh release create v6.0.5-build638 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.5 (build 638)" --latest --notes-file docs/releases/v6.0.5-build638.md
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='639' versionName='6.0.6'" "$RUNNER_TEMP/badging.txt"
+          unzip -p NavaChin.zip NavaChin-6.0.6-build639.apk | cmp - NavaChin.apk
+          if ! gh release view v6.0.6-build639 >/dev/null 2>&1; then
+            gh release create v6.0.6-build639 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.6 (build 639)" --latest --notes-file docs/releases/v6.0.6-build639.md
           fi
-          gh release view v6.0.5-build638 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
-          gh release download v6.0.5-build638 --dir "$RUNNER_TEMP/release638"
-          cd "$RUNNER_TEMP/release638"
+          gh release view v6.0.6-build639 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.0.6-build639 --dir "$RUNNER_TEMP/release639"
+          cd "$RUNNER_TEMP/release639"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
           sha256sum -c SHA256SUMS

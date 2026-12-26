@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  p.set_default_timeout(2500)
  p.add_init_script("""window.calls=[];window.Nava={network:()=>'online',api:()=>34,shared:()=>'',jobs:()=>'[]',stats:()=>'{}',local:()=>'[]',music:(op,v)=>calls.push([op,v])}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  def shot(name):
   p.wait_for_timeout(380)
@@ -30,10 +31,10 @@ with sync_playwright() as pw:
  assert ev("JSON.parse(calls.at(-1)[1]).pitch===0")
  p.click('[data-a=useSound]')
  assert ev("JSON.parse(calls.at(-1)[1]).pitch===3")
- p.click('[data-a=skin][data-v=spectrum]')
+ assert not p.locator('#studio [data-a=skin]').count()
  p.click('#studio [data-a=fullPlayer]')
- assert ev("document.querySelector('.artBox').dataset.fx==='spectrum'")
- shot('spectrum')
+ assert p.is_visible('.playerBody')
+ shot('returnPlayer')
  for w,h in [(320,640),(412,890),(740,360)]:
   p.set_viewport_size({'width':w,'height':h})
   for lang in ['true','false']:

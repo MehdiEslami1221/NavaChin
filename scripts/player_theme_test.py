@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     ev("showPlayer()")
     page.wait_for_timeout(480)
     box=page.locator('#player .sleeve').bounding_box()
-    page.mouse.move(box['x']+60,box['y']+60);page.mouse.down();page.wait_for_timeout(1950);page.mouse.up()
+    page.mouse.move(box['x']+60,box['y']+60);page.mouse.down();page.wait_for_timeout(3150);page.mouse.up()
     assert ev("pane.open && !accessDialog.open && $('#artTab').ariaPressed==='true'"),errors
     for fx in ['comets','stars','tides','notes','petals','aurora','orbit','halo','prism','solar','eclipse']:
         tap('[data-a=coverStyle][data-v='+fx+']')
