@@ -26,7 +26,7 @@ const SettingsArchive=(()=>{
   return {
    plan:{...readPlan(),quality4:quality4(),styles5:genreQuality5(),totals5:stats5()},sites:backupSites(sources),theme:{theme:opt.theme,...Themes.clean(opt)},
    wall:wall.startsWith('personal/')?'personal':wall,
-   cover:{skin:get('skin','plain'),fx:fxPrefs,hideCover:!!opt.hideCover,reactAudio},
+   cover:{skin:coverSkin(get('skin','plain')),fx:fxPrefs,hideCover:!!opt.hideCover,reactAudio},
    player:{car,keepLong2:opt.keepLong2!==false,minLong2:opt.minLong2||10,autoLong2:opt.autoLong2||'ask',mini:get('mini15',false),positions,design:get('design15','auto'),keepScreen:!!opt.keepScreen,keep:nova.keep},
    sound:{mix:JSON.parse(Nava.savedSound?.()||'{}'),profiles:Object.fromEntries(Object.keys(localStorage)
     .filter(k=>k.startsWith('studioPreset:')).map(k=>[k,get(k,{})]))},
@@ -144,7 +144,7 @@ const SettingsArchive=(()=>{
     case 'cover':
      options.hideCover=bool(v.hideCover);
      if(v.skin!==undefined){
-      out.skin=one(v.skin,coverModes().map(x=>x[0]));
+      out.skin=one(coverSkin(v.skin),coverModes().map(x=>x[0]));
       out.reactAudio=bool(v.reactAudio)&&permission('mic')==='on';
       const f=v.fx;
       out.fxPrefs={auto:bool(f.auto),eco:bool(f.eco)};

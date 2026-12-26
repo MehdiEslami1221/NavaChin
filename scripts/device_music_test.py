@@ -24,7 +24,10 @@ with sync_playwright() as pw:
    p.wait_for_timeout(300)
    p.screenshot(path=name+'440.png')
  ev("go(4)")
- click('lists');click('phoneMusic')
+ click('lists')
+ assert not p.locator('dialog [data-a=phoneMusic],dialog [data-a=smartEntry]').count()
+ ev('dialog.close();go(0)')
+ click('phoneMusic')
  assert p.is_visible('#accessDialog') and not ev('allow')
  click('allowAccess')
  assert ev('deviceFiltered.length')==10000

@@ -1469,10 +1469,7 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 .brief2{overflow-wrap:anywhere;line-height:1.8}
 #rename2{min-width:0}
 #accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
-#smart2 .row{gap:4px;margin-block:7px}#smart2 :is(input,select){min-width:0;flex:1}
-#smart2 small{display:block;overflow-wrap:anywhere}
 .glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:1px solid var(--stroke);gap:1px}
-.glassPhone .localLine.current16{border:1px solid var(--stroke);background:linear-gradient(105deg,var(--wash),var(--card));border-radius:17px}
 .glassPhone .localPlay,.glassPhone .localCheck{background:none!important;color:var(--ink);border:0;display:flex;align-items:center;text-align:start;gap:9px;min-width:0;padding:4px;box-shadow:none}
 .glassPhone .localPlay{flex:1;height:100%}
 .glassPhone .localCheck{flex:0 0 32px;width:32px;min-height:44px}
@@ -1490,3 +1487,18 @@ dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr
 .phoneTile bdi{width:calc(100% - 24px)}
 .phoneTile small[dir]{max-width:90%;font-size:10px}
 #phoneRows .localPlay bdi{unicode-bidi:isolate}
+
+/* Only draw dividers between adjacent rows. Virtual windows are recycled. */
+body :is(.song,.musicRow17,.artistRow,.deviceLine,.deviceSong,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label,#scanReport p):last-child:not(.windowRow>*),
+body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.deviceSong){border-bottom:0!important}
+@supports selector(:has(+ *)){
+ body :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label):not(.windowRow>*):not(:has(+ :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label))){border-bottom:0!important}
+}
+.glassPhone .localLine .localPlay .fill small{font-size:12px}
+.glassPhone .localCheck .deviceTick{width:18px;height:18px;min-height:18px;border-radius:4px;transition:background-color .17s,border-color .17s,color .17s}
+.glassPhone .localCheck .deviceTick svg{width:14px;height:14px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .18s ease-out}
+.glassPhone .localCheck.picked .deviceTick svg{opacity:1;transform:scale(1)}
+@media(prefers-reduced-motion:reduce){
+ .glassPhone .localCheck .deviceTick,.glassPhone .localCheck .deviceTick svg{transition:none}
+}
+html:is(.nccalm,.eco6) .localCheck .deviceTick,html:is(.nccalm,.eco6) .localCheck .deviceTick svg{transition:none}

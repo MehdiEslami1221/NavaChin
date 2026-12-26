@@ -3,7 +3,7 @@ const read=name=>fs.readFileSync(__dirname+'/../app/src/main/assets/'+name+'.js'
 const app=read('app'),archive=read('backup').split('function archivePrefs')[0].replace('return {export(){choose','return {entries,export(){choose')
 const extract=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)))
 const ctx={assert,console,setTimeout}
-vm.runInNewContext(archive+'\n'+extract('function reconcilePhone','function phonePlay')+'\n'+extract('function smartMatches','function smartHome')+'\n('+test.toString()+')()',ctx)
+vm.runInNewContext(archive+'\n'+extract('function reconcilePhone','function phonePlay')+'\n'+'\n('+test.toString()+')()',ctx)
 function test(){
  const pending={},calls=[],key='file:old',id='track.mp3|7711|901000'
  Object.assign(globalThis,{fav:new Set(),lists:[],get:(k,d)=>pending[k]||d,save:(k,v)=>pending[k]=v,readNova:()=>({}),phoneScores:{},phoneRecent:{},deviceRows:[],Nava:{remapDevice:s=>calls.push(...JSON.parse(s)),network:()=>'offline'},opt:{},historyStats:()=>({}),phoneAllowed:()=>true,songList:()=>[],norm:s=>s})
@@ -17,7 +17,8 @@ function test(){
  deviceRows.pop();reconcilePhone()
  assert(fav.has(file.key)&&!fav.has(key));assert.equal(calls[0][3][0],10000)
  assert.equal(lists[0].keys[0],file.key)
- const snapshot=smartMatches(rule);fav.clear();assert.equal(smartMatches(rule).length,0);assert.equal(snapshot.length,1)
+ assert.deepEqual(JSON.parse(bundle.smart2[0]),rule)
+ fav.clear()
  assert.equal(SettingsArchive.entries({favorites:['legacy']}).fav[0],'legacy')
- console.log('Offline remap, ambiguous match, favorites, playlists, resume and dynamic rules passed')
+ console.log('Offline remap, ambiguous match, favorites, playlists, resume and legacy rule preservation passed')
 }

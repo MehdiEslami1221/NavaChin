@@ -631,11 +631,6 @@ html[data-palette=muharram][data-theme=light]:not(.nccontrast){--bg:#f1e9e7;--ca
 html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--bg:#e6ede5;--card:#f2f4ec;--stroke:#c9d7cc;--ink:#203b32;--muted:#44594e;--purple:#285844;--cyan:#73551d;--wash:#d5e0d4;--teal:var(--wash)}
 html:is([data-palette=muharram],[data-palette=ramadan]) dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
 html:is([data-palette=muharram],[data-palette=ramadan]) body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
-html:is([data-palette=muharram],[data-palette=ramadan]) #brandTap use{stroke:url(#logo603)}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13{--art:linear-gradient(148deg,var(--deep),var(--shade));color:#fff}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13:nth-child(odd){--art:linear-gradient(155deg,var(--shine),var(--deep) 56%,var(--shade))}
-html:is([data-palette=muharram],[data-palette=ramadan]) .genre13 i{filter:grayscale(1);mix-blend-mode:luminosity}
-html:is([data-palette=muharram],[data-palette=ramadan]) .g2{--art:radial-gradient(circle at 35% 33%,var(--shine) 17%,transparent 18%),linear-gradient(var(--deep),var(--shade))}
 html.hasWall:not(.nccontrast) body dialog.screen:not(.driving){background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 82%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 94%,transparent) 60%),var(--wall4) center/cover no-repeat,var(--bg)!important}
 html:not([data-ornament=""])[data-ornament] .deck13:after,html[data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--motif) center 42%/cover;opacity:.16;border-radius:inherit;z-index:-1}
 html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) .deck13:after{background:var(--motif) center 18%/60% auto no-repeat,repeating-conic-gradient(from 23deg,#daa84d30 0deg 1deg,transparent 1deg 45deg) 0 0/24px 24px}
@@ -654,13 +649,6 @@ html[data-theme=light]{--veil:.15}
 html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
 #paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
 }
-.fx-muharramKarbala,[data-fx=muharramKarbala]{--sampleCover:url(muharramKarbala.webp)}
-.fx-ramadanCrescent,[data-fx=ramadanCrescent]{--sampleCover:url(ramadanCrescent.webp)}
-.swatch:is(.fx-muharramKarbala,.fx-ramadanCrescent),#fxPreview .artBox.festive .sleeve,dialog.screen:not(.noCover603)[data-cover=""] .artBox.festive .sleeve{background:var(--sampleCover) center/cover!important}
-.artBox.festive .disc{display:none!important}
-:is(#player,#carPlayer,#fxPreview) .artBox.festive .sleeve{border-radius:20%!important;box-shadow:0 0 18px var(--wash)!important;outline:1px solid var(--stroke);animation:none!important}
-.artBox[data-fx=muharramKarbala] .sleeve{--wash:#a337482e;--stroke:#a3374866}
-.artBox[data-fx=ramadanCrescent] .sleeve{--wash:#ddbb572b;--stroke:#d9b67066}
 html body dialog.screen:is(.driving,:not(.driving)) .switcher button{font-weight:600!important}
 html body .glassPhone h2 svg.mark603{width:42px;height:28px;background:none;border:0;padding:0}
 html body .glassPhone .phoneChips{gap:4px}
@@ -668,3 +656,22 @@ html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
 #longOptions2 select{min-width:0}
+
+html body .glassPhone h2 svg.mark603{filter:drop-shadow(0 2px 2px #0002);box-shadow:none;border-radius:0}
+#themeBody #fxPreview{margin:18px auto 24px;max-height:144px}
+#themeBody #syncCover{display:flex;align-items:center;gap:10px;padding:10px 12px;line-height:1.6;white-space:normal;min-height:46px}
+#themeBody #syncCover svg{flex:none;width:19px;height:19px}
+#themeBody #fxPreview~.coverChoices{gap:9px;margin:16px 0}
+#themeBody #fxPreview~.coverChoices button{padding:9px 3px;gap:7px;min-height:66px}
+#themeBody .fxPanel{margin:16px 0 8px}
+#studio .eqBank{margin:0 0 14px;padding:12px;background:var(--card);border-radius:18px}
+#studio .eqBank>.row{margin:0 0 10px;gap:8px}
+#studio .eqBank h3{margin:0;font-size:14px}
+#studio .eqBank>.row>svg{width:19px;height:19px;color:var(--purple)}
+html #studio .eqBank [data-a=eqOn]{min-height:40px;padding:6px 12px;font-size:12px;gap:7px}
+#studio .eqBank [data-a=eqOn]:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+html #studio .eqBank .genres{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
+html #studio .eqBank .genres button{grid-column:span 3;display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 1px;border:1px solid transparent;border-radius:12px;background:var(--bg);color:var(--ink);font-size:12px;min-height:57px;white-space:normal}
+html #studio .eqBank .genres button:nth-child(n+5){grid-column:span 4}
+html #studio .eqBank .genres button.active{background:var(--wash);color:var(--purple);border-color:var(--purple)}
+#studio .eqBank .presetCurve{width:37px;height:16px;fill:none;stroke:var(--purple);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
