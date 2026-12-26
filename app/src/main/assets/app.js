@@ -264,9 +264,10 @@ function syncJobs(){
  return full||changed.length>0
 }
 function currentJobs(){syncJobs();return jobs}
-$('#brandTap').onclick=()=>{
+$('#brandTap').onclick=animateBrand;
+function animateBrand(event){
  if(nova.calm||economy6||reduced.matches)return;
- const mark=$('#brandTap .mark603');
+ const mark=event.currentTarget.querySelector('.mark603');
  mark.getAnimations().forEach(a=>a.cancel());
  mark.animate([{transform:'scale(1)'},{transform:'scale(.91)',offset:.22},
   {transform:'scale(1.05)',filter:'brightness(1.28)',offset:.57},{transform:'scale(1)'}],
@@ -1232,9 +1233,15 @@ function startPhone(force=false){
  <div id="phoneRows" class="shelfList"></div>
  <div id="phoneFoot">${btn('phonePlay',icon('play')+L('پخش همه','Play all'),'primary')}${mini('phoneMix','shuffle',L('تصادفی','Shuffle'))}${btn('phoneSave','','accent')}</div>`);
  dialog.className='devicePage glassPhone';
- const brand=$('#brandTap svg').cloneNode(true);
- brand.querySelector('defs').remove();
- dialog.querySelector('h2').replaceChildren(brand);
+ const top=document.createElement('header'), brand=$('#brandTap').parentElement.cloneNode(true);
+ brand.querySelector('defs').remove(); // Reuse the original gradient and path by ID.
+ const tap=brand.querySelector('button');
+ tap.removeAttribute('id');
+ tap.onclick=animateBrand;
+ const row=dialog.firstElementChild;
+ top.append(row.querySelector('[data-a=close]'),brand);
+ row.replaceWith(top);
+ dialog.setAttribute('aria-label',L('موسیقی گوشی','Phone music'));
  $('#phoneSearch').oninput=()=>filterPhone();
  $('#phoneCount').textContent=L('در حال پیدا کردن آهنگ‌ها…','Finding music…');
  $('[data-a=phoneAll]').hidden=$('#phoneFoot').hidden=true;

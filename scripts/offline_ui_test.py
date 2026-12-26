@@ -27,7 +27,15 @@ with sync_playwright() as pw:
  shot('lists')
  ev('dialog.close()')
  click('phoneMusic')
- assert ev("document.querySelector('.glassPhone h2 svg use').getAttribute('stroke')==='url(#headerBrand)'")
+ assert ev("document.querySelector('.glassPhone header .brandTap svg use').getAttribute('stroke')==='url(#headerBrand)'")
+ same_brand="""['',' svg'].every(s=>{
+ const rect=q=>document.querySelector(q+s).getBoundingClientRect();
+ const a=rect('#brandTap'),b=rect('.glassPhone header .brandTap');
+ return ['left','top','width','height'].every(k=>Math.abs(a[k]-b[k])<.5)
+ })"""
+ assert ev(same_brand)
+ p.locator('.glassPhone header .brandTap').click()
+ assert ev("document.querySelector('.glassPhone header .mark603').getAnimations().some(a=>a.effect.getTiming().duration===520)")
  shot('songs')
  assert not p.locator('.localCheck').first.is_visible()
  p.locator('.localPlay').first.click(delay=1280)
@@ -89,6 +97,7 @@ with sync_playwright() as pw:
   p.set_viewport_size({'width':w,'height':h})
   for lang in ['fa','en']:
    ev("en='"+lang+"'==='en';document.documentElement.dir=en?'ltr':'rtl';phoneNavigate('folders');phoneCfg.columns=2;filterPhone()")
+   assert ev(same_brand), (w,h,lang)
    assert ev("dialog.scrollWidth<=innerWidth+2")
  ev("en=false;document.documentElement.dir='rtl';dialog.close();settings()")
  click('themes')

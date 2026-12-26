@@ -2,7 +2,7 @@
 :root[data-theme=light]{color-scheme:light;--bg:#f4f6fd;--card:white;--ink:#14213e;--muted:#536581;--stroke:#dbe3f4;--purple:#5038b8;--cyan:#007277;--wash:#ece8ff;--teal:#d8e0f6;--warn:#994200}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{max-width:680px;margin:auto;background:var(--bg);color:var(--ink);font:15px/1.7 IRANSansX,Arial,sans-serif;overflow-wrap:anywhere;padding:0 18px 112px}
+body{max-width:680px;margin:auto;background:var(--bg);color:var(--ink);font:15px/1.7 IRANSansX,Arial,sans-serif;overflow-wrap:anywhere;--header-inset:18px;padding:0 var(--header-inset) 112px}
 button,input,select{font:inherit;min-width:0;color:inherit;background:var(--card);border:1px solid var(--stroke);border-radius:15px;min-height:45px;padding:9px 13px}
 button,header,nav,.row,.bar,strong,.mini,.badge{display:flex;align-items:center;gap:10px}
 button{font-size:14px;cursor:pointer;justify-content:center;transition:background .22s,transform .15s;line-height:1.55}
@@ -105,7 +105,7 @@ input:checked{background:#6751dd}input:checked:before{transform:translateX(19px)
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 @keyframes rotate{to{transform:rotate(360deg)}}
 @keyframes move{to{transform:translateX(300%)}}
-@media(max-width:365px){body{padding-inline:11px}.hero{padding-inline:11px}.tile{padding:11px}.song{gap:1px}.tile b{font-size:14px}.tile small,nav button{font-size:11px}.bar input{font-size:12px}.record,.rings{top:-3%}}
+@media(max-width:365px){body{--header-inset:11px}.hero{padding-inline:11px}.tile{padding:11px}.song{gap:1px}.tile b{font-size:14px}.tile small,nav button{font-size:11px}.bar input{font-size:12px}.record,.rings{top:-3%}}
 @media(min-width:500px){.record,.rings{width:250px;top:-15%;inset-inline-end:-2%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #artistFilter{width:100%;margin-top:9px}.bar input{text-align:start}.bar{text-align:start}
@@ -1422,9 +1422,8 @@ body>nav button{min-height:48px;line-height:1.35;gap:3px;transform:none!importan
 body>nav button svg{animation:none!important}
 /* Local media browser */
 dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:var(--bg)}
-.glassPhone>.row:first-child{grid-row:1;display:flex;flex-direction:row-reverse;justify-content:space-between}
-.glassPhone h2{flex:1;font-size:18px;font-weight:650;display:flex;align-items:center;gap:9px}
-.glassPhone h2{justify-content:flex-end}.glassPhone h2 svg{width:44px;height:28px}
+dialog.glassPhone[open]{padding-top:0;animation:none;grid-template-columns:minmax(0,1fr)}
+dialog.glassPhone>header{grid-row:1;justify-self:center;align-self:center;flex-shrink:0;width:calc(min(100vw,680px) - 2 * var(--header-inset))}
 #selectionBar{grid-row:2}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
 .glassPhone .phoneBar{grid-row:2;height:49px;display:flex;align-items:center;padding:3px 11px 3px 4px;border-radius:19px;border:1px solid var(--stroke);background:var(--card)}
 .phoneBar input{background:none;border:none;flex:1;padding:2px;min-height:38px;text-align:start}
