@@ -77,6 +77,25 @@ with sync_playwright() as pw:
   touch.touchscreen.tap(10,12)
   touch.wait_for_selector('#sectionList',state='hidden')
   assert touch.is_hidden('#menuShade') and samples()==before
+  # Short pages used to clip the menu at the body's lower edge.
+  for menuIndex in (2,9):
+   touch.tap('#sectionPick')
+   touch.tap(f'#sectionList [data-i="{menuIndex}"]')
+   touch.tap('#sectionPick')
+   touch.eval_on_selector('#sectionList','e=>e.scrollTop=e.scrollHeight')
+   assert touch.evaluate("""()=>{
+    const menu=document.querySelector('#sectionList'),last=menu.lastElementChild;
+    const rect=last.getBoundingClientRect(),box=menu.getBoundingClientRect();
+    const hit=document.elementFromPoint(rect.left+rect.width/2,rect.bottom-6);
+    return box.bottom<=visualViewport.height && box.bottom>document.body.getBoundingClientRect().bottom
+      && rect.bottom<=box.bottom && last.contains(hit);
+   }"""),menuIndex
+   touch.tap('#sectionList [data-i="9"]')
+   assert touch.is_hidden('#sectionList')
+   assert 'کشف و انتقال' in touch.inner_text('#sectionPick')
+  touch.tap('#sectionPick')
+  touch.tap('#sectionList [data-i="0"]')
+ print('Short-page menu verified: last item visible, hit-tested and tapped in both themes')
  print('Menu surface, hidden scrollbar, last option and backdrop dismissal verified in both themes')
  touch.context.close()
  print('Verified mobile touch press/release, transparent native highlight and stable layout in both themes')

@@ -95,9 +95,19 @@ menuShade.hidden=true;
 trigger.before(menuShade);
 menuShade.onclick=()=>closeList(true);
 matchMedia('(max-width:800px)').addEventListener('change',()=>closeList());
+function fitSectionList(){
+ if(drawer.hidden)return;
+ const viewport=window.visualViewport;
+ const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+ const room=Math.floor(bottom-drawer.getBoundingClientRect().top-12);
+ drawer.style.setProperty('--menu-room',Math.max(0,room)+'px');
+}
+window.addEventListener('resize',fitSectionList);
+window.visualViewport?.addEventListener('resize',fitSectionList);
 function setExpanded(open){
  menuShade.hidden=!open;
  drawer.hidden=!open;
+ if(open)fitSectionList();
  trigger.setAttribute('aria-expanded',String(open));
  const arrow=trigger.querySelector('svg:last-child path');
  if(arrow)arrow.setAttribute('d',open?icons.up:icons.down);

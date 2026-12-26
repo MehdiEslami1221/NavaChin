@@ -357,5 +357,7 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
 @media(max-width:800px){
  #menuShade{position:fixed;inset:0;z-index:-1;background:var(--menu-shade);touch-action:none}
  #sectionPick[aria-expanded=true]{border-color:var(--menu-edge)}
- html:has(#sectionList:not([hidden])),body:has(#sectionList:not([hidden])){overflow:hidden}
+ /* Lock only the viewport. Clipping body cuts the menu off on short pages. */
+ html:has(#sectionList:not([hidden])){overflow:hidden}
+ #sectionList{max-height:min(580px,calc(var(--menu-room,62vh) - env(safe-area-inset-bottom,0px)))}
 }

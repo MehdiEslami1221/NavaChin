@@ -1,1 +1,1 @@
-Lift open navigation above the panel and hide mobile scrollbars
+Prevent short pages from clipping the section menu and test real tap targets
