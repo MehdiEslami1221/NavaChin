@@ -21,6 +21,12 @@
 - **دنبال یه حال‌وهوای تازه‌ای؟** از صفحهٔ خانه پاپ ایرانی، سنتی، محلی، بی‌کلام، ریمیکس یا مداحی رو انتخاب کن. از بخش پرپخش‌ها هم می‌تونی به آهنگ‌هایی برگردی که بیشتر گوش دادی.
 - **لینک یه آلبوم رو داری؟** لینک رو از مرورگر با نواچین به اشتراک بذار یا در «منابع» وارد کن. قطعه‌های قابل پخش رو ببین، گوش بده و فقط اون‌هایی رو که می‌خوای انتخاب کن. در «سایت‌های من» هم می‌تونی منابع جست‌وجو رو مدیریت کنی.
 
+## پوشه‌های موردعلاقه‌ات رو دم دست بذار
+
+در **موسیقی گوشی** بین «همه آهنگ‌ها» و «پوشه‌ها» جابه‌جا شو. زیر اسم هر پوشه تعداد آهنگ‌ها رو می‌بینی. روی سه‌نقطهٔ کنارش بزن تا پوشه رو سنجاق کنی، همهٔ آهنگ‌هاش رو پخش کنی یا به پلی‌لیست اضافه کنی.
+
+توی **تنظیمات ← مدیریت آهنگ‌های گوشی** می‌تونی نمایش دو یا سه ستون رو انتخاب کنی. نمایش پیام‌های صوتی و صداهای ضبط‌شده در نصب تازه خاموشه. هر وقت خواستی، همین‌جا هر کدوم رو جداگانه روشن کن.
+
 ## قبل از سفر، موسیقی‌ات رو آماده کن
 
 از پوشه‌های گوشی آهنگ انتخاب کن و کنار قطعه‌های آنلاین بذار. برای هر مسیر یه پلی‌لیست بساز، آهنگ‌های محبوبت رو علامت بزن و آهنگ‌های بعدی رو به صف پخش اضافه کن.
@@ -46,13 +52,14 @@
 - با اکولایزر پنج‌باند، تنظیم‌های آماده و تقویت بیس، صدای دلخواهت رو بساز و ذخیره کن. دسترسی به افکت‌های صوتی به دستگاه بستگی داره.
 - کاور رو نگه دار و از بین ۱۵ طرح، از صفحهٔ گرامافون تا بارش نت، جلوهٔ دلخواهت رو انتخاب کن. حساسیت به ضرب، شدت نور و حرکت کاور رو تنظیم کن یا رنگ جلوه رو از تصویر آهنگ بگیر.
 - بین ظاهر روشن، تیره و هماهنگ با گوشی انتخاب کن. کنتراست بالا، کاهش حرکت، قفل کنترل‌های پلیر و روشن موندن صفحه هنگام پخش هم قابل تنظیمه.
+- اگه گوشی گرم بشه و اندروید به نواچین خبر بده، بالای تنظیمات کارت «دمای گوشی بالا رفته» رو می‌بینی. نواچین بعضی حرکت‌ها رو کم می‌کنه. می‌تونی این گزینه رو برای همون بار خاموش کنی. وقتی گوشی خنک بشه، کارت از تنظیمات می‌ره.
 - ویجت جست‌وجوی صوتی اول کتابخانه‌ات رو می‌گرده. برای جست‌وجوی وب از طریق ویجت هم می‌تونی جداگانه اجازه بدی.
 
 ### هر آهنگ با حال‌وهوای خودش
 
 توی **تنظیمات ← ظاهر برنامه** می‌تونی برای کل برنامه یک رنگ ثابت انتخاب کنی یا بذاری رنگ‌ها با کاور هر آهنگ عوض بشن. اگه تم فصلی رو انتخاب کنی، می‌تونی فصل رو خودت مشخص کنی یا انتخابش رو به تقویم شمسی بسپری.
 
-- **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
+- **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. گاهی چند دونه برف روی صفحه می‌شینن و آروم سُر می‌خورن. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
 - **کاور پلیر** — برای دیدن پیش‌نمایش طرح‌ها، کاور آهنگ رو در حالت عادی یا ماشین سه ثانیه نگه دار. می‌تونی جلوهٔ دور کاور رو جدا از رنگ برنامه تنظیم کنی.
 - **پس‌زمینه** — بین شش تصویر آماده از جمله بهار شکوفه‌ها، ساحل آفتابی و کلبهٔ پاییزی انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
 
@@ -64,7 +71,7 @@
 
 ۲. کارت پخش صفحهٔ خانه رو نگه دار تا طرحش رو تغییر بدی.
 
-۳. توی تنظیمات، از بخش «ویجت‌های صفحه اصلی» کنترل‌های دلخواهت رو به صفحهٔ گوشی اضافه کن.
+۳. توی تنظیمات، بخش «ویجت‌های صفحه اصلی» رو باز کن. تصویر ویجت پخش، پلی‌لیست و جست‌وجوی صوتی رو ببین و روی گزینهٔ دلخواهت بزن تا به صفحهٔ گوشی اضافه بشه.
 
 **[نواچین رو از کافه‌بازار نصب کن و اولین پلی‌لیستت رو بساز](https://cafebazaar.ir/app/ir.mehdieslami.navachin)**
 
@@ -99,10 +106,11 @@
 
 Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it or hold it for more options.
 
+- **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
-- **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets.
-- **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion.
+- **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. Preview the player, playlists and voice search widgets in Settings before adding them.
+- **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion. If Android reports that the phone is getting warm, a temporary card in Settings lets you turn off automatic effects reduction until the phone cools.
 - **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of six illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 

@@ -53,14 +53,25 @@ public class Widgets extends AppWidgetProvider {
         refresh(c,Lists.class);
         if(language){refresh(c,Voice.class);refresh(c,Deck.class);}
     }
+    private static volatile boolean deckPresent;
+    static boolean wantsTime(Context c){
+        if(!deckPresent)return false;
+        android.os.PowerManager power=c.getSystemService(android.os.PowerManager.class);
+        return power!=null && power.isInteractive();
+    }
     static void refresh(Context c,Class<?> type){
-        try{for(int id:ids(c,type))render(c,type,id);}catch(Exception ignored){}
+        try{
+            int[] targets=ids(c,type);
+            if(type==Deck.class)deckPresent=targets.length!=0;
+            for(int id:targets)render(c,type,id);
+        }catch(Exception ignored){}
     }
     private static final int[] SEGMENTS={R.id.w_seek0,R.id.w_seek1,R.id.w_seek2,R.id.w_seek3,
         R.id.w_seek4,R.id.w_seek5,R.id.w_seek6,R.id.w_seek7,R.id.w_seek8,R.id.w_seek9,R.id.w_seek10};
     private static String clock(int ms){
         int sec=Math.max(0,ms)/1000;
-        return (sec/60)+":"+(sec%60<10?"0":"")+(sec%60);
+        int min=sec/60;
+        return (min>=60 ? (min/60)+":"+(min%60<10?"0":"") : "")+(min%60)+":"+(sec%60<10?"0":"")+(sec%60);
     }
     private static SharedPreferences colors(Context c){
         return c.getSharedPreferences("playerPalette",Context.MODE_PRIVATE);
@@ -91,13 +102,15 @@ public class Widgets extends AppWidgetProvider {
         SharedPreferences palette=colors(c);
         int ink=palette.getInt("ink",0xfffafaff),accent=palette.getInt("accent",0xffb4a1ff);
         v.setImageViewBitmap(R.id.w_progress,seekRail(ms,duration,ink,accent,widthDp));
-        label(c,v,R.id.w_elapsed,clock(ms),155,accent,en);
-        label(c,v,R.id.w_left,duration>0?"‎−"+clock(Math.max(0,duration-ms)):"–:––",172,ink,en);
+        // Both labels transition at the same second, even for fractional durations.
+        int remaining=Math.max(0,duration/1000-ms/1000)*1000;
+        label(c,v,R.id.w_elapsed,clock(ms),ms>=3600000?210:155,accent,en);
+        label(c,v,R.id.w_left,duration>0?"‎−"+clock(remaining):"–:––",remaining>=3600000?227:172,ink,en);
     }
     static void progress(Context c,int position,int duration){
         try{
             int[] targets=ids(c,Deck.class);
-            if(targets.length==0)return;
+            if(targets.length==0){deckPresent=false;return;}
             AppWidgetManager manager=AppWidgetManager.getInstance(c);
             boolean wide=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
             for(int id:targets){
@@ -123,8 +136,10 @@ public class Widgets extends AppWidgetProvider {
         onUpdate(c,m,new int[]{id});
     }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] targets){
+        if(getClass()==Deck.class && targets.length>0)deckPresent=true;
         for(int id:targets)try{render(c,getClass(),id);}catch(Exception ignored){}
     }
+    @Override public void onDisabled(Context c){if(getClass()==Deck.class)deckPresent=false;}
     @Override public void onDeleted(Context c,int[] targets){
         for(int id:targets)prefs(c).edit().remove("list"+id).apply();
     }
@@ -157,13 +172,20 @@ public class Widgets extends AppWidgetProvider {
         super.onReceive(c,i);
     }
     private static void render(Context c,Class<?> type,int id)throws Exception{
+        AppWidgetManager manager=AppWidgetManager.getInstance(c);
+        manager.updateAppWidget(id,views(c,type,id,manager.getAppWidgetOptions(id)));
+    }
+    // Use the actual widget, including language, rail and palette, for the pin dialog.
+    static RemoteViews preview(Context c,Class<?> type)throws Exception{
+        return views(c,type,AppWidgetManager.INVALID_APPWIDGET_ID,new android.os.Bundle());
+    }
+    private static RemoteViews views(Context c,Class<?> type,int id,android.os.Bundle bounds)throws Exception{
         SharedPreferences p=prefs(c);
         boolean en=p.getBoolean("en",false),deck=type==Deck.class,lists=type==Lists.class;
         RemoteViews v=new RemoteViews(c.getPackageName(),deck?R.layout.widget_deck:lists?R.layout.widget_lists:R.layout.widget_voice);
-        android.os.Bundle bounds=AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
         boolean wide=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         int widthDp=bounds.getInt(wide?AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH:AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,deck||lists?310:238);
-        int heightDp=bounds.getInt(wide?AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT:AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,deck?132:58);
+        int heightDp=bounds.getInt(wide?AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT:AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,deck?144:68);
         boolean expanded=deck&&heightDp>=177;
         int padding=Math.max(0,Math.min(deck?18:14,(heightDp-(deck?(expanded?165:120):46))/2));
         float density=c.getResources().getDisplayMetrics().density;
@@ -258,6 +280,6 @@ public class Widgets extends AppWidgetProvider {
         label(c,v,R.id.w_title,title,width,ink,en);
         label(c,v,R.id.w_sub,sub,space*64/19,accent,en);
         v.setOnClickPendingIntent(R.id.w_root,launch(c,id,open));
-        AppWidgetManager.getInstance(c).updateAppWidget(id,v);
+        return v;
     }
 }
