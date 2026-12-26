@@ -25,8 +25,18 @@ def export_android(apk, folder):
             header = info.header_offset
             pos = header + 30 + sum(struct.unpack_from("<HH", data, header+26))
             android.extend(data[start:pos])
-            pieces.append([len(android), info.filename[7:], info.compress_type])
             start = pos + info.compress_size
+            level = 0
+            if info.compress_type == zipfile.ZIP_DEFLATED:
+                # A debug build can use a different compression level from a release.
+                raw = package.read(info)
+                level = next((n for n in (1, 6, 9, 2, 3, 4, 5, 7, 8)
+                              if zlib.compress(raw, n)[2:-4] == data[pos:start]), None)
+                if level is None:
+                    raise ValueError(f"Unmatched deflate stream for {info.filename}")
+            elif info.compress_type != zipfile.ZIP_STORED:
+                raise ValueError("Unsupported compression method")
+            pieces.append([len(android), info.filename[7:], level])
         android.extend(data[start:])
         font = package.read("assets/IRANSansX-Regular.ttf")
         if not font or font in android or zlib.compress(font)[2:-4] in android:
@@ -40,12 +50,12 @@ def assemble(folder, assets):
     meta = json.loads((folder/"metadata.json").read_text())
     android = (folder/"android.bin").read_bytes()
     result, start = bytearray(), 0
-    for end, name, method in meta["assets"]:
-        if Path(name).name != name or method not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED):
+    for end, name, level in meta["assets"]:
+        if Path(name).name != name or level not in range(10):
             raise ValueError("Unsupported asset")
         payload = (assets/name).read_bytes()
         result.extend(android[start:end])
-        result.extend(zlib.compress(payload, 6)[2:-4] if method == zipfile.ZIP_DEFLATED else payload)
+        result.extend(zlib.compress(payload, level)[2:-4] if level else payload)
         start = end
     result.extend(android[start:])
     if sha256(result).hexdigest() != meta["sha256"]:

@@ -63,7 +63,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/widget_layout_test.py
-          echo 'android { buildTypes { debug { applicationIdSuffix ".uipreview8"; versionNameSuffix "-ui8" } } }' >> app/build.gradle
+          # Preserve the exact bytes of private inputs regardless of the host deflater.
+          cat >> app/build.gradle <<'GRADLE'
+          android {
+              buildTypes { debug { applicationIdSuffix ".uipreview8"; versionNameSuffix "-ui8" } }
+              androidResources { noCompress.addAll(['js', 'css', 'html', 'ttf', 'jpg', 'png', 'webp']) }
+          }
+          GRADLE
           sed -i 's/android:label="NavaChin/android:label="NavaChin UI 8/g' app/src/main/AndroidManifest.xml
           gradle :app:assembleDebug
           apk=NavaChin-UI-Preview8.apk
