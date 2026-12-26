@@ -2,6 +2,7 @@
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog');
 
 const paths={
+ heat:'M14 13.6V5a3 3 0 0 0-6 0v8.6a5 5 0 1 0 6 0 M11 9v8m0 0a1 1 0 1 0 .01 0M18 5h2m-2 4h1',
  refresh:'M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3M4 13a8 8 0 0 0 15 3',
  bluetooth:'M6 6l12 12-6 4V2l6 4L6 18',
  home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
@@ -266,7 +267,7 @@ function syncJobs(){
 function currentJobs(){syncJobs();return jobs}
 $('#brandTap').onclick=animateBrand;
 function animateBrand(event){
- if(nova.calm||economy6||reduced.matches)return;
+ if(nova.calm||motionEco||reduced.matches)return;
  const mark=event.currentTarget.querySelector('.mark603');
  mark.getAnimations().forEach(a=>a.cancel());
  mark.animate([{transform:'scale(1)'},{transform:'scale(.91)',offset:.22},
@@ -484,7 +485,7 @@ dialog.addEventListener('keydown',e=>{
 });
 // The cover radius is 100 design units. Keep motion independent of microphone access.
 function coverResolution(canvas){
- const eco=economy6||fxPrefs.eco;
+ const eco=motionEco||fxPrefs.eco;
  return Math.min(eco?660:1440,Math.ceil(canvas.clientWidth*(devicePixelRatio||1)*(eco?1:1.28)))
 }
 function drawCover630(canvas,fx,t,level,bands){
@@ -704,7 +705,7 @@ function refreshCover630(){
   if(!canvas||document.hidden||dialog.hasAttribute('data-pulling')||!canvas.clientWidth)return;
   const active=(preview||now.playing)&&!nova.calm&&!reduced.matches;
   if(active)pendingCover630=requestAnimationFrame(paint);
-  if(last&&active&&ms-last<(economy6||fxPrefs.eco?65:16))return;
+  if(last&&active&&ms-last<(motionEco||fxPrefs.eco?65:16))return;
   if(last&&active)phase+=Math.min(.1,(ms-last)*.001)*(1+(canvas.parentElement.energy630||0)*fxPrefs.motion*.017);
   last=ms;
   const sleeve=canvas.parentElement;
@@ -1268,7 +1269,7 @@ function phonePage(raw){
 // The indicator moves independently of the labels. Use its visible position
 // when another tap interrupts a transition, even if the group is re-rendered.
 const tabEase='cubic-bezier(.22,.78,.26,1)';
-function canSlide(){return !nova.calm&&!reduced.matches&&!economy6}
+function canSlide(){return !nova.calm&&!reduced.matches&&!motionEco}
 function tabOrigin(button){
  if(!button||!canSlide())return null;
  const r=button.getBoundingClientRect();
@@ -1333,16 +1334,20 @@ function phoneAllowed(t){
  if(!c.records&&/(?:^|\/)(?:(?:voice|sound|call|audio|phone)[ _-]?)?(?:recordings?|recorders?|records|recorder calls)(?=\/|$)|ضبط صدا|ضبط مکالم/i.test(t.folder))return false;
  return t.music!==false||!/\/(?:notifications|ringtones|alarms)\//i.test(t.path)
 }
-function phoneHue(s){let n=0;for(const c of s)n=(31*n+c.charCodeAt(0))|0;return Math.abs(n)%360}
 function sleeve(t,i){
  const hue=0;
  return '<span class="phoneSleeve art'+i+'" style="--h:'+hue+'">'+icon('note')+(Nava.deviceFile?'<img loading="lazy" decoding="async" alt="" src="phone-art/'+encodeURIComponent(t.key)+'?m='+(+t.modified||0)+'">':'')+'</span>'
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('.phoneSleeve img'))e.target.hidden=true},true);
 function folderTile(g,i){
- const h=phoneHue(g.path)%4,sheets='<svg class="waterN" viewBox="-83 -47 166 94"><use href="#brandPath"/></svg>';
+ const n=g.rows.length,count=num(n)+L(' آهنگ',n===1?' track':' tracks');
  const pin=g.pin?'<span class="phonePin">'+icon('star')+'</span>':'';
- return '<article class="phoneTile" data-tone="'+h+'">'+btn('deviceOpen','<span class="glassFolder"><span class="glassFront">'+sheets+'</span>'+pin+'</span><bdi>'+esc(g.name)+'</bdi><small>'+num(g.rows.length)+L(' آهنگ',' tracks')+'</small>'+(g.ambiguous?'<small dir="auto">'+esc(phoneLabel(g.path))+'</small>':''),'tileMain',i)+mini('deviceFolderMenu','morePhone',L('گزینه‌های پوشه','Folder options')+' '+g.name,i,'text tileMore')+'</article>'
+ const path=g.ambiguous?'<small dir="auto">'+esc(phoneLabel(g.path))+'</small>':'';
+ const art='<span class="folderArt"><svg viewBox="55 155 914 734" aria-hidden="true"><use href="#folderShape"/></svg>'+pin+'</span>';
+ const meta='<span class="folderMeta"><small>'+count+'</small>'+icon('morePhone')+'</span>';
+ return '<article class="phoneTile">'+
+  btn('deviceOpen',art+'<bdi>'+esc(g.name)+'</bdi>'+path,'tileMain',i)+
+  btn('deviceFolderMenu',meta,'tileMore',i,L('گزینه‌های پوشه','Folder options')+' '+g.name+' · '+count)+'</article>'
 }
 function phoneLine(s,i){
  const similar=phoneMode==='duplicate';
@@ -1384,8 +1389,12 @@ function filterPhone(){
   }
   phoneGroups=[...groups.values()].sort((a,b)=>Number(b.pin)-Number(a.pin)||sign*((['title','artist','album'].includes(k)?0:b[k]-a[k])||collate(a.name,b.name)));
   const cols=c.columns;
-  phoneGroups.forEach((g,i)=>{g.ambiguous=names.get(g.name)>1;g.color=i;if(i%cols===0)lines.push([]);lines.at(-1).push([g,i])});
-  height=Math.round(Math.min(96,(box.clientWidth||350)/cols*.60))+78;
+  phoneGroups.forEach((g,i)=>{g.ambiguous=names.get(g.name)>1;if(i%cols===0)lines.push([]);lines.at(-1).push([g,i])});
+  // Share one band height with the virtual scroller, including mixed tree rows.
+  const pathSpace=phoneGroups.some(g=>g.ambiguous)?15:0;
+  const artHeight=Math.max(42,Math.min(62,Math.floor((box.clientHeight||378)/3)-64-pathSpace));
+  box.style.setProperty('--folder-height',artHeight+'px');
+  height=artHeight+64+pathSpace;
   if(tree)deviceFiltered=c.sub&&phoneFolder?allRows:allRows.filter(s=>s.path===phoneFolder);
  }
  const rows=lines.concat(deviceFiltered.length&&(!grid||tree)?deviceFiltered:[]);
@@ -1841,7 +1850,42 @@ const setting=(id,i,label,options,value)=>pref(i,label,select(id,options,value))
 const check=(id,i,label,value,hint='')=>pref(i,label,`<input type="checkbox" id="${id}" role="switch" aria-label="${esc(label)}" ${value?'checked':''}>`,hint);
 const section=(label,content,tone='')=>`<section class="prefGroup ${tone}"><h3>${label}</h3><div class="prefBox">${content}</div></section>`;
 function prefLink(action,i,label,key='',sub=''){
- return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${key?'<span class="accessState" id="state-'+key+'"></span>':''}${icon('arrow')}`,'pref',key)
+ const widget=action==='pinWidget';
+ const status=key&&!widget?'<span class="accessState" id="state-'+key+'"></span>':'';
+ const preview=widget?'<img loading="lazy" decoding="async" alt="" class="widgetSample" src="widget-preview/'+key+'.png">':'';
+ return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${status}${icon('arrow')}${preview}`,'pref',key)
+}
+function updateHeatNotice(){
+ const panel=$('#heatNotice');
+ if(!panel)return;
+ if(!heatActive){
+  if(!panel.hidden){panel.hidden=true;panel.replaceChildren()}
+  return
+ }
+ if(panel.hidden){
+  panel.innerHTML=section(L('دمای گوشی بالا رفته','Phone is getting warm'),
+   check('heatLimit','heat',L('کاهش جلوه‌ها هنگام گرما','Reduce effects while warm'),!skipHeatEffectsLimit)+
+   '<p id="heatHint"></p>','gold');
+  const toggle=$('#heatLimit');
+  toggle.setAttribute('aria-describedby','heatHint');
+  toggle.onchange=()=>{
+   skipHeatEffectsLimit=!toggle.checked;
+   refreshPower6();
+   Themes.weather()
+  };
+  panel.hidden=false
+ }
+ $('#heatLimit').checked=!skipHeatEffectsLimit;
+ const hint=skipHeatEffectsLimit?
+  L('محدودیت گرمای نواچین رو برای این بار برداشتی. دفعهٔ بعد که گوشی داغ بشه، دوباره فعال می‌شه.',
+    'You turned this off for now. It will turn on again the next time the phone heats up.'):
+  L('اندروید افزایش دما رو گزارش کرده. نواچین برای کاهش فشار روی گوشی، بعضی حرکت‌ها رو کم می‌کنه. می‌تونی برای این بار خاموشش کنی.',
+    'Android reported heat. NavaChin reduces animations to ease the load. You can turn this off for now.');
+ const extra=otherLimits&2?L('حالت ذخیرهٔ باتری گوشی همچنان فعاله.','Battery saver is still on.'):
+  otherLimits&4?L('محدودیت دستگاه‌های کم‌حافظه همچنان فعاله.','Low-memory limits still apply.'):
+  nova.calm||reduced.matches?L('تنظیم کاهش حرکت همچنان فعاله.','Reduced motion is still on.'):'';
+ const note=$('#heatHint'),text=extra?hint+' '+extra:hint;
+ if(note.textContent!==text)note.textContent=text
 }
 function settings(){
  rememberPlayer();
@@ -1849,6 +1893,7 @@ function settings(){
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
  dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.6</span></div>
  <div id="prefScroll"><div class="prefInner">
+ <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
  check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
  setting('exitMode','arrow',L('هنگام خروج','When leaving'),[['ask',L('هر بار بپرس','Always ask')],['background',L('پس‌زمینه','Background')],['quit',L('خروج کامل','Exit app')]],opt.exitMode||'ask')+
@@ -1889,7 +1934,7 @@ function settings(){
  </div></div>
  <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;lockPage();refreshAccess();tips15()
+ dialog.scrollTop=0;lockPage();refreshAccess();tips15();refreshPower6()
 }
 document.addEventListener('change',event=>{
  const field=event.target;
@@ -3123,7 +3168,7 @@ function paintClock(full=false){
  if(!document.hidden&&(screen||dock)&&now.ready&&now.playing&&now.sampledAt&&now.clockRate>0&&
     previewSeek===null&&!seekPending&&position<length&&performance.now()-clockEpoch<1250){
   const toSecond=(1000-position%1000)/now.clockRate;
-  const step=nova.calm||reduced.matches?1000:economy6||fxPrefs.eco?160:60;
+  const step=nova.calm||reduced.matches?1000:motionEco||fxPrefs.eco?160:60;
   clockTask=setTimeout(paintClock,Math.max(12,Math.min(step,Math.ceil(toSecond))))
  }
 }
@@ -3524,7 +3569,7 @@ function animateWave(){
 }
 const quietBands=new Float32Array(24);
 function waveLoop(){
- setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||nova.calm||reduced.matches||(!dialog.open&&!$('#fxPreview'))?220:(economy6||fxPrefs.eco)?80:30);
+ setTimeout(waveLoop,document.hidden||!now.playing||!reactAudio||nova.calm||reduced.matches||(!dialog.open&&!$('#fxPreview'))?220:(motionEco||fxPrefs.eco)?80:30);
  animateWave()
 }
 waveLoop();

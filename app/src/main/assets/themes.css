@@ -632,7 +632,6 @@ html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#pale
 html body dialog.screen:is(.driving,:not(.driving)) .switcher button{font-weight:600!important}
 html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
-html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
 /* Animation is applied just to the active indicator. Labels stay still. */
 :is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
@@ -686,3 +685,18 @@ html #studio .eqBank .genres button:nth-child(n+5){grid-column:span 4}
 html #studio .eqBank .genres button.active{background:var(--wash);color:var(--purple);border-color:var(--purple)}
 #studio .eqBank .presetCurve{width:37px;height:16px;fill:none;stroke:var(--purple);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #themeBody #fxPreview~.coverChoices button:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:10px;min-height:48px}
+
+/* Only visible while Android reports a thermal limit. */
+#heatNotice .prefBox{background:var(--tint);border-color:var(--accent)}
+@supports (color:color-mix(in srgb,red,blue)){
+ #heatNotice .prefBox{background:color-mix(in srgb,var(--tint) 62%,var(--card));border-color:color-mix(in srgb,var(--accent) 38%,var(--stroke))}
+}
+#heatNotice .pref{min-height:58px;padding-bottom:5px}
+#heatNotice .prefIcon{background:var(--card)}
+#heatNotice input[role=switch]{--purple:var(--accent)}
+#heatHint{font-size:12px;line-height:1.82;color:var(--ink);margin:2px 0 13px}
+html.nccontrast #heatNotice .prefGroup{--accent:var(--purple);--tint:var(--card)}
+.preferences .pref[data-a=pinWidget]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:10px;padding-block:15px}
+.pref .widgetSample{display:block;grid-column:1/-1;justify-self:center;max-width:100%;width:268px;aspect-ratio:310/68;object-fit:contain}
+.pref[data-v=deck] .widgetSample{aspect-ratio:310/144}
+.pref[data-v=voice] .widgetSample{width:212px;aspect-ratio:238/68}

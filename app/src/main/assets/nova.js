@@ -3,8 +3,18 @@
 const readNova=(k,f)=>{try{if(k==='cues'&&typeof Store5!=='undefined'&&Store5.has('nova6.cues'))return Store5.read('nova6.cues');return JSON.parse(localStorage.getItem('nova6.'+k))??f}catch{return f}};
 const oldOptions=readNova('options',{})||{};
 const nova={depth:'adaptive',privateMode:!!oldOptions.privateMode,calm:!!oldOptions.calm,contrast:!!oldOptions.contrast,keep:!!oldOptions.keep};
-let economy6=false;
-function refreshPower6(){economy6=!!window.Nava?.conserve?.();document.documentElement.classList.toggle('eco6',economy6)}
+// The heat switch affects visual effects only, for the current heat event.
+let economy6=false,motionEco=false,heatActive=false,skipHeatEffectsLimit=false,otherLimits=0;
+function refreshPower6(){
+ const flags=window.Nava?.powerLimits?.()??(window.Nava?.conserve?.()?2:0);
+ heatActive=!!(flags&1);
+ otherLimits=flags&6; // Android battery saver (2) or low-RAM device (4).
+ if(!heatActive)skipHeatEffectsLimit=false;
+ economy6=!!flags;
+ motionEco=!!otherLimits||(heatActive&&!skipHeatEffectsLimit);
+ document.documentElement.classList.toggle('eco6',motionEco);
+ window.updateHeatNotice?.()
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPower6()});
 try{
  for(const key of ['weights','hosts','audio','studio','intents'])localStorage.removeItem('nova6.'+key);

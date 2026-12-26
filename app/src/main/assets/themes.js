@@ -107,7 +107,7 @@ const Themes=(()=>{
   disc.classList.toggle('hasArt',!!useArt);
   box.dataset.occasion=ritual(draft.styleMode)?draft.styleMode:'';
   disc.innerHTML=icon(ritual(draft.styleMode)?draft.styleMode:'note');
-  box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!economy6&&!car&&!document.hidden);
+  box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!motionEco&&!car&&!document.hidden);
   box.dataset.season=draft.styleMode==='seasonal'?season(draft):'';
   stopDemo?.();stopDemo=null;
   if(box.dataset.season&&draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches)
@@ -209,7 +209,7 @@ const Themes=(()=>{
      if(!body.querySelector('#fxPreview'))return;
      if(!nova.calm&&!reduced.matches)frame=requestAnimationFrame(demo);
      if(now.playing&&reactAudio&&liveAudio)return;
-     if(last&&t-last<(fxPrefs.eco||economy6?85:48))return;
+     if(last&&t-last<(fxPrefs.eco||motionEco?85:48))return;
      last=t;
      const hit=!beat||t-beat>1450;
      if(hit)beat=t;
@@ -270,10 +270,10 @@ const Themes=(()=>{
  function weather(){
   const on=ritual(opt.styleMode)&&opt.intensity&&!nova.contrast&&!car;
   root.dataset.ornament=on?String(opt.intensity):'';
-  root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!economy6&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
+  root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!motionEco&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
   const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&!reduced.matches&&
    !document.hidden&&dialog.open&&dialog.classList.contains('screen')&&!car&&!accessDialog.open&&!pane.open;
-  const key=enabled?[root.dataset.palette,root.dataset.theme,opt.intensity,economy6].join('/'):'';
+  const key=enabled?[root.dataset.palette,root.dataset.theme,opt.intensity,motionEco].join('/'):'';
 
   if(key===active&&(!key||$('#seasonCanvas')))return;
   stop?.();stop=null;active=key;
@@ -299,7 +299,7 @@ function animateSeason(kind,strong,host,light){
  canvas.setAttribute('aria-hidden','true');host.append(canvas);
  if(snow&&!demo)host.classList.add('snow603');
  const ctx=canvas.getContext('2d'),rand=Math.random,tau=Math.PI*2;
- const eco=economy6,amount=(demo?.28:1)*(strong?1.42:1)*(eco?.64:1);
+ const eco=motionEco,amount=(demo?.28:1)*(strong?1.42:1)*(eco?.64:1);
  const count=Math.ceil((snow?65:rain?49:sun?20:19)*amount);
  const parts=[],drops=[];
  let w,h,info,targets=[],frame,last=0;
