@@ -1,4 +1,5 @@
-import {createHash} from 'node:crypto';
+import {derive} from './credential.mjs';
+import {createHash,randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const zoneName='mehdieslami.ir', hostname='navachin.'+zoneName;
@@ -44,20 +45,19 @@ export async function deploy(call=api) {
     if (!rows[0]?.success) throw Error('Schema setup failed');
   }
   const form=new FormData();
-  const candidate=process.env.NAVACHIN_ADMIN_KEY?.trim();
-  const key=candidate && /^[!-~]{32,160}$/.test(candidate)?candidate:null;
-  if(call===api && !key && process.env.FIRST_LOCKED_SETUP!=='1')throw Error('Missing valid admin credential');
-  console.log(key?'Admin credential configured':'Admin access locked');
+  const salt=randomBytes(16).toString('hex');
+  const key=call===api ? await derive(process.env.NAVACHIN_ADMIN_KEY||'',salt) : 'fixture';
   const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
     {type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
     {type:'ratelimit',name:'AUTH',namespace_id:'6392462',simple:{limit:8,period:60}},
+    {type:'plain_text',name:'ADMIN_SALT',text:salt},
     {type:'plain_text',name:'ADMIN_MODE',text:'1'},
     ...(key?[{type:'secret_text',name:'ADMIN_HASH',text:createHash('sha256').update(key).digest('hex')}]:[]),
     {type:'plain_text',name:'LEARN',text:'1'},
     {type:'plain_text',name:'ACCEPT_REPORTS',text:'0'}]};
   form.set('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}),'metadata.json');
-  form.set('worker.js',new Blob([read('worker.js')],{type:'application/javascript+module'}),'worker.js');
+  form.set('worker.js',new Blob([read('runtime.js')],{type:'application/javascript+module'}),'worker.js');
   await call(script,'PUT',form);
   await call(script+'/subdomain','POST',{enabled:false,previews_enabled:false});
   await call(script+'/schedules','PUT',[{cron:'17 2 * * *'}]);
@@ -65,9 +65,9 @@ export async function deploy(call=api) {
   if(!schedule.schedules?.some?.(s=>s.cron==='17 2 * * *') &&
      !schedule.some?.(s=>s.cron==='17 2 * * *')) throw Error('Schedule not confirmed');
   const check=await call(base+'/'+db.uuid+'/query','POST',{
-    sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('observations','suggestions','editions','daily_backup','decisions')"
+    sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('observations','suggestions','editions','daily_backup','decisions','admin_sessions')"
   });
-  if(check[0]?.results?.length!==5) throw Error('Learning tables unavailable');
+  if(check[0]?.results?.length!==6) throw Error('Learning tables unavailable');
   console.log('Verified D1 learning tables and cron');
   if (!attached) await call(domains,'PUT',{hostname,zone_id:zone.id,service:name,environment:'production'});
   console.log('Worker uploaded and D1 bound. V2 learning enabled. Checking HTTPS next.');

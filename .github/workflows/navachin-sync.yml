@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: sh cloudflare/prepare-font.sh
       - working-directory: cloudflare
         run: |
           python -m pip install playwright --quiet
@@ -43,11 +44,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: sh prepare-font.sh
       - run: node bundle.mjs && node admin-test.mjs && node test.mjs && node learning-test.mjs && node deploy-test.mjs
       - run: node deploy.mjs
         if: hashFiles('cloudflare/deploy-request.txt') != '' && !startsWith(github.event.head_commit.message, 'Verify only')
         env:
-          FIRST_LOCKED_SETUP: "1"
           NAVACHIN_ADMIN_KEY: ${{ secrets.NAVACHIN_ADMIN_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - run: node check-domain.mjs

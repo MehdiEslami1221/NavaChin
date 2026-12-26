@@ -1,1 +1,1 @@
-Deploy v3 with checked credentials or locked first setup (5)
+Deploy embedded IRANSansX and remembered admin sessions (6)

@@ -1,12 +1,13 @@
 <!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت نواچین</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192342;font:14px/1.9 NC,IRANSansX,Tahoma,Arial,sans-serif;--a:#5545cb;--b:#e0e4ef;--g:#087960}main{max-width:1070px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px;margin-bottom:10px}small,.hint{color:#5d6983;font-size:13px}button,input,select,.file{font:inherit;border:1px solid var(--b);border-radius:11px;background:white;color:inherit;padding:8px 13px;min-height:44px;max-width:100%}button,.file{cursor:pointer;transition:background .15s}button:hover,.file:hover{background:#eeecff}button:disabled{opacity:.55}button.primary,button.active{background:var(--a);color:white;border-color:transparent}.danger{color:#a73547}input{min-width:0}input[type=checkbox]{accent-color:var(--a);min-height:18px;width:18px}form{display:flex;flex-direction:column;gap:15px}#login{max-width:390px;margin:12vh auto 0;padding:28px}section,.card{background:white;border:1px solid var(--b);padding:20px;border-radius:20px;margin:14px 0;box-shadow:0 6px 24px #17284f04}nav{overflow:auto;flex-wrap:nowrap;gap:4px;padding-bottom:5px}nav button{white-space:nowrap;flex-shrink:0;background:transparent;border:0}strong{font-size:24px;display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid .card{margin:10px 0 0}.row{padding:12px 0;border-bottom:1px solid #eef0f6}.row:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.bar{margin:8px 0}.mark{background:linear-gradient(130deg,#6e46db,#347eb8);border-radius:15px;padding:8px;display:grid;place-items:center}.mark svg{width:32px;height:32px}.tag{padding:3px 10px;background:#e6f7f1;color:var(--g);border-radius:20px;font-size:12px}.off{color:#745d23;background:#fff2d6}.chart{display:flex;direction:ltr;align-items:end;gap:6px;height:130px;margin:12px 0}.chart div{flex:1;background:linear-gradient(#7660eb,#b3b0f9);border-radius:6px 6px 2px 2px;min-height:3px}.scale{display:flex;justify-content:space-between;direction:ltr}progress{width:100%;accent-color:var(--a)}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#192342;color:white;padding:10px 16px;border-radius:12px;width:max-content;max-width:90%;z-index:5}#save{position:sticky;bottom:10px;background:#eeedff;border:1px solid #c9c4ff;padding:10px;border-radius:15px}.hint{margin:8px 0}.num{width:76px}bdi{font-family:Arial,sans-serif;font-weight:600;overflow-wrap:anywhere}label{display:flex;align-items:center;gap:7px}.source{flex:1 1 200px;overflow-wrap:anywhere}.source small{display:block}.icon{padding:6px;width:42px}footer{margin-top:22px;color:#66718a;text-align:center;font-size:12px}[hidden]{display:none!important}
+@font-face{font-family:PanelSans;src:url(data:font/ttf;base64,FONT_BYTES) format('truetype');font-style:normal;font-weight:400;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192342;font:14px/1.9 NC,PanelSans,IRANSansX,Tahoma,Arial,sans-serif;--a:#5545cb;--b:#e0e4ef;--g:#087960}main{max-width:1070px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px;margin-bottom:10px}small,.hint{color:#5d6983;font-size:13px}button,input,select,.file{font:inherit;border:1px solid var(--b);border-radius:11px;background:white;color:inherit;padding:8px 13px;min-height:44px;max-width:100%}button,.file{cursor:pointer;transition:background .15s}button:hover,.file:hover{background:#eeecff}button:disabled{opacity:.55}button.primary,button.active{background:var(--a);color:white;border-color:transparent}.danger{color:#a73547}input{min-width:0}input[type=checkbox]{accent-color:var(--a);min-height:18px;width:18px}form{display:flex;flex-direction:column;gap:15px}#login{max-width:390px;margin:12vh auto 0;padding:28px}section,.card{background:white;border:1px solid var(--b);padding:20px;border-radius:20px;margin:14px 0;box-shadow:0 6px 24px #17284f04}nav{overflow:auto;flex-wrap:nowrap;gap:4px;padding-bottom:5px}nav button{white-space:nowrap;flex-shrink:0;background:transparent;border:0}strong{font-size:24px;display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid .card{margin:10px 0 0}.row{padding:12px 0;border-bottom:1px solid #eef0f6}.row:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.bar{margin:8px 0}.mark{background:linear-gradient(130deg,#6e46db,#347eb8);border-radius:15px;padding:8px;display:grid;place-items:center}.mark svg{width:32px;height:32px}.tag{padding:3px 10px;background:#e6f7f1;color:var(--g);border-radius:20px;font-size:12px}.off{color:#745d23;background:#fff2d6}.chart{display:flex;direction:ltr;align-items:end;gap:6px;height:130px;margin:12px 0}.chart div{flex:1;background:linear-gradient(#7660eb,#b3b0f9);border-radius:6px 6px 2px 2px;min-height:3px}.scale{display:flex;justify-content:space-between;direction:ltr}progress{width:100%;accent-color:var(--a)}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#192342;color:white;padding:10px 16px;border-radius:12px;width:max-content;max-width:90%;z-index:5}#save{position:sticky;bottom:10px;background:#eeedff;border:1px solid #c9c4ff;padding:10px;border-radius:15px}.hint{margin:8px 0}.num{width:76px}bdi{font-family:Arial,sans-serif;font-weight:600;overflow-wrap:anywhere}label{display:flex;align-items:center;gap:7px}.source{flex:1 1 200px;overflow-wrap:anywhere}.source small{display:block}.icon{padding:6px;width:42px}footer{margin-top:22px;color:#66718a;text-align:center;font-size:12px}[hidden]{display:none!important}
 @media(max-width:630px){main{padding:14px}section,.card{padding:14px}.grid{gap:6px}.grid .card{padding:10px 8px}strong{font-size:21px}small,.hint{font-size:12px}.row{gap:6px}.source{flex-basis:100%}.row button{padding:6px 10px}header{gap:5px}.bar{gap:6px}#login{margin-top:8vh}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:6px 3px;font-size:13px}}
 </style>
 <main>
 <template id="logo"><span class="mark"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><path d="M3 16v4m6-10v16m6 5V5l8 26V5m6 5v16m5-10v4"/></svg></span></template>
-<section id="login"><form id="enter"><div class="bar"><span class="brand"></span><h1>مدیریت نواچین</h1></div><p class="hint">برای مدیریت منابع و یادگیری جست‌وجو وارد شو.</p><input hidden autocomplete="username" value="admin"><label for="key">کلید مدیر</label><input id="key" dir="ltr" type="password" autocomplete="current-password" maxlength="160" required><button class="primary">ورود به پنل</button><small>پس از ۱۵ دقیقه بی‌فعالیتی از پنل خارج می‌شوی.</small></form></section>
+<section id="login"><form id="enter"><div class="bar"><span class="brand"></span><h1>مدیریت نواچین</h1></div><p class="hint">برای مدیریت منابع و یادگیری جست‌وجو وارد شو.</p><input hidden autocomplete="username" value="admin"><label for="key">رمز مدیر</label><div class="bar"><input class="grow" id="key" name="password" dir="ltr" type="password" autocomplete="current-password" maxlength="160" required><button type="button" id="show">نمایش</button></div><label><input id="remember" type="checkbox">مرا به خاطر بسپار (۳۰ روز)</label><button class="primary">ورود به پنل</button><small>فقط روی دستگاه شخصی فعال کن. بدون این گزینه، نشست پس از ۱۵ دقیقه بی‌فعالیتی پایان می‌یابد.</small></form></section>
 <div id="dash" hidden><header><div class="bar"><span class="brand"></span><div><h1>نواچین</h1><small id="ver"></small></div></div><div class="bar"><button data-a="reload">تازه‌سازی</button><button data-a="out">خروج</button></div></header>
 <nav></nav><div id="view"></div><div id="save" class="bar" hidden><span class="grow">تغییرات منتشر نشده</span><button data-a="cancel">لغو</button><button class="primary" data-a="save">انتشار</button></div></div>
 <footer>نواچین · مدیریت جست‌وجو</footer></main><div role="status" id="toast" hidden></div>
@@ -15,19 +16,23 @@
 const $=q=>document.querySelector(q),fa=n=>n.toLocaleString('fa-IR'), date=d=>new Date(d*86400000).toLocaleDateString('fa-IR',{timeZone:'UTC'});
 document.querySelectorAll('.brand').forEach(e=>e.append($('#logo').content.cloneNode(true)));
 const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
-let key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
+DERIVE_FUNCTION
+const salt='PUBLIC_SALT';
+let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function btn(a,t,i='',cls=''){return '<button class="'+cls+'" data-a="'+a+'" data-i="'+i+'">'+t+'</button>'}
 function actionRow(t,info,b){return '<div class="row"><div class="grow">'+t+'<div><small>'+info+'</small></div></div>'+b+'</div>'}
-function out(){key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
-function reset(){if(key){clearTimeout(lock);lock=setTimeout(out,900000)}}
+function out(){persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
+function reset(){if(key&&!persistent){clearTimeout(lock);lock=setTimeout(()=>{out();toast('نشست به پایان رسید')},900000)}}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,reset);
 async function api(action,extra={}){
  const active=key;
- const r=await fetch('/admin/api',{redirect:'error',method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({action,version:state?.version,...extra}),signal:AbortSignal.timeout(15000)});
+ const r=await fetch('/admin/api',{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,version:state?.version,...extra}),signal:AbortSignal.timeout(15000)});
  if(!active||active!==key)throw Error('نشست به پایان رسید');
- if(!r.ok)throw Error(({401:'کلید مدیر درست نیست',409:'نسخه عوض شده، ابتدا تازه‌سازی کن',429:'کمی صبر کن و دوباره وارد شو',400:'مقادیر را بررسی کن. دست‌کم یک منبع باید فعال باشد.'})[r.status]||'سرویس در دسترس نیست یا پنل قفل است');
+ if(r.status===401){out();throw Error('برای ادامه دوباره وارد شو')}
+ persistent=r.headers.get('X-Persistent')==='1';
+ if(!r.ok)throw Error(({401:'رمز مدیر درست نیست',409:'نسخه عوض شده، ابتدا تازه‌سازی کن',429:'کمی صبر کن و دوباره وارد شو',400:'مقادیر را بررسی کن. دست‌کم یک منبع باید فعال باشد.'})[r.status]||'سرویس در دسترس نیست یا پنل قفل است');
  return r.json();
 }
 async function load(){
@@ -39,7 +44,19 @@ async function run(fn){
  try{await fn()}catch(e){toast(e.name==='Error'?e.message:'درخواست کامل نشد. اتصال را بررسی کن.')}
  finally{busy=false;document.querySelector('main').inert=false}
 }
-$('#enter').onsubmit=e=>{e.preventDefault();key=$('#key').value.trim();$('#key').value='';run(async()=>{try{await load()}catch(e){out();throw e}})};
+async function session(route,body={}){
+ const r=await fetch('/admin/'+route,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error(({401:'رمز درست نیست',429:'تلاش‌های پیاپی زیاد بود. یک دقیقه صبر کن.',503:'ورود مدیر هنوز فعال نشده است'})[r.status]||'ارتباط با سرور برقرار نشد');
+}
+$('#show').onclick=()=>{const f=$('#key');f.type=f.type==='password'?'text':'password';$('#show').textContent=f.type==='password'?'نمایش':'پنهان'};
+$('#enter').onsubmit=e=>{e.preventDefault();run(async()=>{
+ if(!salt)throw Error('ورود مدیر هنوز فعال نشده است');
+ const proof=await derive($('#key').value,salt);
+ $('#key').value='';$('#key').type='password';$('#show').textContent='نمایش';
+ await session('login',{proof,remember:$('#remember').checked});
+ key=crypto.randomUUID();await load();
+})};
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 function changed(refresh=true){dirty=JSON.stringify(p)!==JSON.stringify(state.pack);$('#save').hidden=!dirty;if(refresh)render()}
 function id(h){return h+(genre?'@'+genre:'')}
 function sourceList(){
@@ -76,7 +93,7 @@ function render(){
  v='<section><h2>پشتیبان دانش عمومی</h2><p class="hint">این فایل شامل تنظیمات، واژه‌ها و امتیازهاست. کلید و گزارش‌های خام در آن نیستند.</p><div class="bar">'+btn('download','دریافت فایل','','primary')+'<label class="file">بازیابی از فایل<input hidden id="upload" type="file" accept=".json"></label></div></section><section><h2>تاریخچه انتشار</h2>'+
  state.history.map(r=>actionRow('نسخه '+fa(r.version)+' · '+reasons[r.reason],new Date(r.created*1000).toLocaleString('fa-IR'),r.version===state.version?'<span class="tag">فعلی</span>':btn('restore','بازگردانی',r.version))).join('')+actionRow('نسخه پایه','۳۴ منبع اولیه',state.version===1?'فعلی':btn('restore','بازگردانی',1))+'</section><section><h2>نسخه‌های روزانه</h2>'+ (state.backups.map(r=>actionRow(date(r.day),'نسخه '+fa(r.version),btn('day','بازگردانی',r.day))).join('')||'اولین نسخه در اجرای روزانه ساخته می‌شود.')+'</section>';
  }
- if(tab===5)v='<section><h2>یادگیری و انتشار</h2>'+[['reports','پذیرش گزارش آماری','فقط با رضایت کاربر و بدون متن جست‌وجو'],['automatic','انتشار محدود خودکار','حداقل ۴۰ گزارش در ۵ روز، حداکثر ۳ امتیاز برای ۵ مورد در هر ۱۴ روز. گزارش‌ها هویت مستقل کاربران را اثبات نمی‌کنند.']].map(([k,t,d])=>actionRow(t,d,'<label><input type="checkbox" data-flag="'+k+'" '+(p[k]?'checked':'')+'>فعال</label>')).join('')+'</section><section><h2>فونت پنل</h2><p class="hint">فایل IRANSansX-Regular.ttf را از دستگاه انتخاب کن. فونت فقط در همین مرورگر ذخیره می‌شود.</p><div class="bar"><label class="file">انتخاب فونت<input id="font" type="file" hidden accept=".ttf"></label>'+btn('resetFont','فونت پیش‌فرض')+'</div></section>';
+ if(tab===5)v='<section><h2>یادگیری و انتشار</h2>'+[['reports','پذیرش گزارش آماری','فقط با رضایت کاربر و بدون متن جست‌وجو'],['automatic','انتشار محدود خودکار','حداقل ۴۰ گزارش در ۵ روز، حداکثر ۳ امتیاز برای ۵ مورد در هر ۱۴ روز. گزارش‌ها هویت مستقل کاربران را اثبات نمی‌کنند.']].map(([k,t,d])=>actionRow(t,d,'<label><input type="checkbox" data-flag="'+k+'" '+(p[k]?'checked':'')+'>فعال</label>')).join('')+'</section><section><h2>فونت پنل</h2><p class="hint">فونت پیش‌فرض پنل ایران‌سنس ایکس است. تغییر فونت فقط روی این مرورگر اعمال می‌شود.</p><div class="bar"><label class="file">انتخاب فونت<input id="font" type="file" hidden accept=".ttf"></label>'+btn('resetFont','فونت پیش‌فرض')+'</div></section>';
  $('#view').innerHTML=v;
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
 }
@@ -89,7 +106,7 @@ async function publish(action,extra,msg){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.i),h=p.hosts[i];
- if(a==='out'){if(!dirty||confirm('بدون ذخیره خارج می‌شوی؟'))out();return}
+ if(a==='out'){if(!dirty||confirm('بدون ذخیره خارج می‌شوی؟'))run(async()=>{await session('logout');out();toast('از پنل خارج شدی')});return}
  if(a==='tab'){tab=i;render();return}
  if(a==='reload'||a==='cancel'){
   if(!dirty||confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))run(load);return;
@@ -167,4 +184,5 @@ document.addEventListener('change',e=>{
  });
 });
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+run(async()=>{key=crypto.randomUUID();try{await load()}catch(e){out();if(!e.message.includes('دوباره وارد شو'))throw e}});
 </script></html>

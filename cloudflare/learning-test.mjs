@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import worker,{estimate,collect,train} from './worker.js';
+import worker,{estimate,collect,train} from './runtime.js';
 import data from './knowledge.json' with {type:'json'};
 const sql=new DatabaseSync(':memory:');
 sql.exec(readFileSync('schema.sql','utf8'));

@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import worker,{digest,dayNow,daily,current,validPack} from './worker.js';
+import worker,{digest,dayNow,daily,current,validPack} from './runtime.js';
 import data from './knowledge.json' with {type:'json'};
 const sql=new DatabaseSync(':memory:');
 sql.exec(readFileSync('schema.sql','utf8'));
@@ -11,9 +11,24 @@ const DB={prepare:q=>({bind:(...args)=>({
   all:()=>({results:sql.prepare(q).all(...args)})
 }),first:()=>sql.prepare(q).get(),all:()=>({results:sql.prepare(q).all()})})};
 const gate={limit:()=>({success:true})};
-const env={DB,LEARN:'1',ADMIN_MODE:'1',AUTH:gate,GATE:gate,ADMIN_HASH:await digest('local-simulation')};
-const call=(body,path='/admin/api',key='local-simulation')=>worker.fetch(new Request('https://localhost'+path,{
- method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
+const proof='a'.repeat(64);
+const env={ADMIN_SALT:'unit-test',DB,LEARN:'1',ADMIN_MODE:'1',AUTH:gate,GATE:gate,ADMIN_HASH:await digest(proof)};
+let cookie='';
+const call=(body,path='/admin/api',value=cookie)=>worker.fetch(new Request('https://localhost'+path,{
+ method:'POST',headers:{Origin:'https://localhost',Cookie:value,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
+const login=remember=>call({proof,remember},'/admin/login');
+const saved=await login(true);
+assert.match(saved.headers.get('Set-Cookie'),/HttpOnly; SameSite=Strict; Max-Age=2592000/);
+cookie=saved.headers.get('Set-Cookie').split(';')[0];
+assert.equal((await call({action:'read'})).status,200);
+await call({},'/admin/logout');
+assert.equal((await call({action:'read'})).status,401);
+const tmp=await login(false);
+assert(!tmp.headers.get('Set-Cookie').includes('Max-Age'));
+cookie=tmp.headers.get('Set-Cookie').split(';')[0];
+sql.exec("UPDATE admin_sessions SET expires=0");
+assert.equal((await call({action:'read'})).status,401);
+cookie=(await login(false)).headers.get('Set-Cookie').split(';')[0];
 const read=async()=>await (await call({action:'read'})).json();
 assert.equal((await call({action:'read'},'/admin/api','wrong')).status,401);
 const s=await read();

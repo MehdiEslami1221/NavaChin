@@ -38,17 +38,39 @@ async function admin(request,env,url){
   'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
  if(request.method==='GET' && url.pathname==='/admin'){
   const nonce=crypto.randomUUID();
-  return new Response(panel.replace('NONCE_VALUE',nonce),{headers:{...headers,
-   'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; font-src blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+  return new Response(panel.replace('NONCE_VALUE',nonce).replace('PUBLIC_SALT',env.ADMIN_SALT||''),{headers:{...headers,
+   'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; font-src data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
  }
- if(url.pathname!=='/admin/api'||request.method!=='POST')return reply(404,'path');
- if(request.headers.get('Origin') && request.headers.get('Origin')!==url.origin)return reply(403,'origin');
- if(!env.ADMIN_HASH)return reply(503,'locked');
- const key=request.headers.get('authorization')||'';
- if(!key.startsWith('Bearer ')||key.length>170||await digest(key.slice(7))!==env.ADMIN_HASH){
+ if(request.method!=='POST'||!['/admin/api','/admin/login','/admin/logout'].includes(url.pathname))return reply(404,'path');
+ if(request.headers.get('Origin')!==url.origin || request.headers.get('Content-Type')!=='application/json')return reply(403,'origin');
+ if(!env.ADMIN_HASH||!env.ADMIN_SALT)return reply(503,'locked');
+ const name='__Host-nc_session';
+ const cookie=(val,ttl)=>name+'='+val+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(ttl===null?'':'; Max-Age='+ttl);
+ const token=(request.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
+ const id=token && /^[a-f0-9]{64}$/.test(token)?await digest(token):null;
+ const now=Math.floor(Date.now()/1000);
+ const db=env.DB;
+ if(url.pathname==='/admin/logout'){
+  if(id)await db.prepare('DELETE FROM admin_sessions WHERE token=?').bind(id).run();
+  return Response.json({ok:true},{headers:{...headers,'Set-Cookie':cookie('',0)}});
+ }
+ if(url.pathname==='/admin/login'){
   const limit=await env.AUTH.limit({key:request.headers.get('CF-Connecting-IP')||'none'});
-  return reply(limit.success?401:429,'denied');
+  if(!limit.success)return reply(429,'denied');
+  let login;
+  try{login=await parse(request,512)}catch{return reply(400,'input')}
+  if(typeof login?.proof!=='string'||!/^[a-f0-9]{64}$/.test(login.proof)||await digest(login.proof)!==env.ADMIN_HASH)return reply(401,'denied');
+  const stay=login.remember===true,ttl=stay?2592000:900;
+  const raw=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  await db.prepare('DELETE FROM admin_sessions WHERE expires<=? OR generation<>? OR token=?').bind(now,env.ADMIN_SALT,id||'').run();
+  await db.prepare('INSERT INTO admin_sessions VALUES(?,?,?,?)').bind(await digest(raw),env.ADMIN_SALT,now+ttl,Number(stay)).run();
+  return Response.json({ok:true},{headers:{...headers,'Set-Cookie':cookie(raw,stay?ttl:null)}});
  }
+ if(!id)return reply(401,'denied');
+ const session=await db.prepare('SELECT * FROM admin_sessions WHERE token=? AND generation=? AND expires>?').bind(id,env.ADMIN_SALT,now).first();
+ if(!session)return reply(401,'expired');
+ if(!session.persistent)await db.prepare('UPDATE admin_sessions SET expires=? WHERE token=?').bind(now+900,id).run();
+ headers['X-Persistent']=String(session.persistent);
  let x;
  try{x=await parse(request,131072)}catch{return reply(400,'input')}
  try{return Response.json(await manage(env.DB,data,x),{headers})}
@@ -57,7 +79,7 @@ async function admin(request,env,url){
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if(!url.search && (url.pathname==='/admin'||url.pathname==='/admin/api'))return admin(request,env,url);
+    if(!url.search && (url.pathname==='/admin'||url.pathname.startsWith('/admin/')))return admin(request,env,url);
     const v3=url.pathname==='/v3/sync';
     const v2=v3||url.pathname==='/v2/sync';
     if ((!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
@@ -110,6 +132,7 @@ export default {
       : new Response(body,{headers});
   },
   async scheduled(_event, env) {
+    if(env.ADMIN_SALT)await env.DB.prepare('DELETE FROM admin_sessions WHERE expires<=? OR generation<>?').bind(Math.floor(Date.now()/1000),env.ADMIN_SALT).run();
     if(env.ADMIN_MODE==="1" && env.LEARN==="1") await daily(env.DB,data);
     else if(env.LEARN==="1") await train(env.DB,data);
     if (env.DB) await env.DB.prepare('DELETE FROM reports WHERE day < ?')

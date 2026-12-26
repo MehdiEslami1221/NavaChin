@@ -1,3 +1,5 @@
+import {derive} from './credential.mjs';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import data from './knowledge.json' with {type:'json'};
 const post=(v,body)=>fetch('https://navachin.mehdieslami.ir/'+v+'/sync',{
@@ -19,24 +21,35 @@ for(const v of ['v1','v2']) {
 const root='https://navachin.mehdieslami.ir/admin';
 const page=await fetch(root,{redirect:'error'});
 assert.equal(page.status,200);
-assert((await page.text()).includes('مدیریت نواچین'));
-const readAdmin=key=>fetch(root+'/api',{method:'POST',redirect:'error',headers:{
- 'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})
-},body:JSON.stringify({action:'read'})});
-const candidate=process.env.NAVACHIN_ADMIN_KEY?.trim();
-  const key=candidate && /^[!-~]{32,160}$/.test(candidate)?candidate:null;
-assert.equal((await readAdmin()).status,key?401:503);
+const html=await page.text();
+const font=html.match(/data:font\/ttf;base64,([A-Za-z0-9+/=]+)/)?.[1];
+assert(font,'Font missing');
+assert.equal(createHash('sha256').update(Buffer.from(font,'base64')).digest('hex'),'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144');
+const salt=html.match(/const salt='([0-9a-f]{32})'/)?.[1];
+assert(salt,'Deployment not ready');
+const request=(route,body,cookie='')=>fetch(root+'/'+route,{method:'POST',redirect:'error',headers:{
+ Origin:new URL(root).origin,'Content-Type':'application/json',Cookie:cookie
+},body:JSON.stringify(body)});
+assert.equal((await request('api',{action:'read'})).status,401);
 const v3=await post('v3',{version:0});
 assert.equal(v3.status,200);
 const pack=await v3.json();
 assert(pack.hosts.length && pack.words.length>=0);
 assert.equal((await post('v3',{version:pack.version})).status,204);
 assert.equal((await post('v3',{version:pack.version,consent:false})).status,400);
-if(key){
- const r=await readAdmin(key);
+const proof=await derive(process.env.NAVACHIN_ADMIN_KEY||'',salt);
+const login=await request('login',{proof,remember:true});
+assert.equal(login.status,200);
+const cookie=login.headers.get('set-cookie')?.split(';')[0];
+assert(cookie,'Cookie missing');
+try{
+ const r=await request('api',{action:'read'},cookie);
  assert.equal(r.status,200);
  const s=await r.json();
  assert.deepEqual(s.pack.hosts,pack.hosts);
  assert.equal(s.version,pack.version);
- console.log('Verified private admin read, anonymous denial and v3 sync');
+}finally{
+ assert.equal((await request('logout',{},cookie)).status,200);
 }
+assert.equal((await request('api',{action:'read'},cookie)).status,401);
+console.log('Verified exact IRANSansX, authenticated admin read, revoked session and v3 sync');
