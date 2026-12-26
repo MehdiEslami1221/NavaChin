@@ -61,7 +61,13 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         flags(0)
         assert page.input_value("#quality")=="320"
         ev("document.querySelector('[data-a=pinWidget]').closest('section').scrollIntoView({block:'start',behavior:'instant'})")
-        page.wait_for_function("[...document.querySelectorAll('.widgetSample')].filter(e=>e.naturalWidth>0).length===3")
+        # Use the test driver for polling. WebView's page policy forbids eval().
+        decoded = "[...document.querySelectorAll('.widgetSample')].filter(e=>e.naturalWidth>0).length===3"
+        for _ in range(35):
+            if ev(decoded):
+                break
+            page.wait_for_timeout(80)
+        assert ev(decoded), ev("[...document.querySelectorAll('.widgetSample')].map(e=>[e.src,e.naturalWidth])")
         shot("widgets")
         ev("document.querySelectorAll('[data-a=pinWidget]').forEach(b=>b.click())")
         assert ev("pinned.join(',')==='voice,deck,lists'")
@@ -69,11 +75,11 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         page.locator("[data-a=phoneMusic]").first.click()
         page.click("[data-a=deviceView][data-v=folders]")
         page.wait_for_selector(".phoneTile")
+        shot("grid")
         assert page.locator(".folderBand").count()==3
         assert ev("""[...document.querySelectorAll('.folderBand')].every(b=>b.children.length===3&&
             [...b.children].every(c=>c.querySelector('.tileMore').getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1))""")
         assert ev("$('#phoneRows').scrollWidth<=$('#phoneRows').clientWidth && $('.folderArt svg').getBBox().width>800")
-        shot("grid")
         page.locator(".tileMore").first.click()
         page.locator('[data-a=folderOp][data-v^=pin]').first.click()
         assert ev("phoneGroups[0].pin")
