@@ -99,12 +99,12 @@ function drawList(count){
  drawer.innerHTML=pages.map((t,i)=>'<button data-a="tab" data-i="'+i+'" '+(i===tab?'aria-current="page"':'')+'><span>'+glyph(sections[i][0])+'</span><span>'+t+'<small>'+sections[i][1]+'</small></span>'+(i===2&&count?'<b>'+fa(count)+'</b>':'')+(i===tab?glyph('check'):'')+'</button>').join('');
  $('nav').querySelectorAll('button').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',glyph(sections[i][0])));
 }
-trigger.onclick=()=>{
+trigger.onclick=event=>{
  if(!drawer.hidden)return closeList();
  drawer.hidden=false;trigger.setAttribute('aria-expanded','true');
  const active=drawer.querySelector('[aria-current]');
  drawer.scrollTop=active.offsetTop-drawer.clientHeight/2+active.offsetHeight/2;
- active.focus({preventScroll:true});
+ if(!event.detail)active.focus({preventScroll:true});
 };
 document.addEventListener('click',e=>{if(!e.target.closest('#mobileMenu'))closeList()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('#mobileMenu'))closeList()});
@@ -113,7 +113,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeList(true);
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
   e.preventDefault();
-  const buttons=[...drawer.children],at=buttons.indexOf(document.activeElement);
+  const buttons=[...drawer.children],at=buttons.indexOf(document.activeElement===trigger?drawer.querySelector('[aria-current]'):document.activeElement);
   buttons[(at+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();
  }
 });

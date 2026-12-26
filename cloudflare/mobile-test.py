@@ -52,9 +52,26 @@ with sync_playwright() as pw:
    assert p.evaluate("""[...document.querySelectorAll('#view button,#view input,#view select,.guide summary')].every(e=>{
     const r=e.getBoundingClientRect();return !r.width||e.type==='checkbox'||(r.left>=-1&&r.right<=innerWidth+1&&r.width>=40)
    })"""),(width,n)
+   if n==1:
+    p.focus('#host')
+    assert p.eval_on_selector('#host', '''e=>{const s=getComputedStyle(e);return s.borderWidth==='1px'&&s.outlineStyle==='none'&&s.boxShadow==='none'}''')
+    assert p.evaluate("getComputedStyle(document.querySelector('#mobileMenu')).position==='relative'")
+    assert p.evaluate("document.querySelector('#list .row label').getBoundingClientRect().right<=innerWidth")
+   if n==5:
+    p.eval_on_selector('[data-a=recommended]',"e=>e.scrollIntoView({block:'start'})")
+    assert p.evaluate("document.querySelector('#sectionPick').getBoundingClientRect().bottom<=document.querySelector('[data-a=recommended]').getBoundingClientRect().top")
+    assert p.locator('[data-a=revoke]').count()==0
+    option=p.locator('[data-flag=automatic]')
+    assert not option.is_checked()
+    assert p.inner_text('[data-flag=automatic]+span')=='خاموش'
+    option.click()
+    assert option.is_checked() and p.inner_text('[data-flag=automatic]+span')=='روشن'
+    option.click()
+    assert p.is_hidden('#save')
    if n==7:
     assert p.locator('#labRows .row').count()==3
     assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
+ print('Verified input focus, menu position, switch state and single-session controls')
  print('All ten guides and mobile controls passed at 320, 360, 390, 430 and 768')
  p.set_viewport_size({'width':360,'height':800})
  choose(6)
