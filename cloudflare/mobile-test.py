@@ -9,6 +9,10 @@ with sync_playwright() as pw:
  p.goto('http://127.0.0.1:8392/admin')
  p.wait_for_function("!document.querySelector('main').inert")
  assert p.evaluate("async()=> (await document.fonts.load('14px PanelSans','نواچین')).length===1")
+ p.emulate_media(color_scheme='dark')
+ p.wait_for_selector('html[data-scheme=dark]')
+ p.select_option('#login .appearance select','sun')
+ assert p.locator('html').get_attribute('data-scheme')=='light'
  p.fill('#key','local-simulation')
  p.check('#remember')
  p.click('#show')
@@ -19,10 +23,22 @@ with sync_playwright() as pw:
  assert any(c['httpOnly'] and c['secure'] and c['expires']>0 for c in p.context.cookies())
  p.reload()
  p.wait_for_selector('#dash')
+ assert p.locator('html').get_attribute('data-scheme')=='light'
+ def choose(index):
+  p.click('#sectionPick')
+  p.click(f'#sectionList [data-i="{index}"]')
+  assert p.is_hidden('#sectionList')
+ assert p.is_visible('.empty') and p.locator('.chart').count()==0
+ p.click('#sectionPick')
+ assert p.locator('#sectionList button span svg').count()==10
+ assert p.locator('#sectionList [aria-current=page]').count()==1
+ p.keyboard.press('Escape')
+ assert p.is_hidden('#sectionList')
  for width in (320,360,390,430,768):
   p.set_viewport_size({'width':width,'height':800})
   for n in range(10):
-   p.select_option('#sectionPick',str(n))
+   p.select_option('header .appearance select','moon' if n%2 else 'sun')
+   choose(n)
    p.click('.guide summary')
    assert p.locator('.guide li').count()==3
    assert p.evaluate("window.scrollX===0 && document.documentElement.scrollWidth<=innerWidth"),(width,n)
@@ -34,9 +50,9 @@ with sync_playwright() as pw:
     assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
  print('All ten guides and mobile controls passed at 320, 360, 390, 430 and 768')
  p.set_viewport_size({'width':360,'height':800})
- p.select_option('#sectionPick','6')
+ choose(6)
  p.locator('#view [data-a=inspect]').first.click()
- assert p.input_value('#sectionPick')=='8'
+ assert 'خودترمیمی' in p.inner_text('#sectionPick')
  host=p.input_value('#pick5')
  p.evaluate("""h=>{const clipboardData=new DataTransfer();
  clipboardData.setData('text',[1,2,3].map(n=>'https://'+h+'/track/'+n).join(' '));
@@ -45,12 +61,17 @@ with sync_playwright() as pw:
  assert p.evaluate('sampleStatus()')==['/track/1','/track/2','/track/3']
  p.fill('#path2','https://outside.invalid/test')
  assert p.is_disabled('[data-a=probe5]')
- p.select_option('#sectionPick','5')
+ choose(5)
+ p.click('[data-palette=moon]')
+ p.reload()
+ p.wait_for_selector('#dash')
+ assert p.locator('html').get_attribute('data-scheme')=='dark'
+ choose(5)
  p.click('[data-a=recommended]')
  assert p.is_visible('#save')
  p.click('[data-a=cancel]')
  p.wait_for_selector('#save',state='hidden')
- p.select_option('#sectionPick','8')
+ choose(8)
  p.locator('details:has(#mode5) summary').click()
  p.select_option('#mode5','manual')
  p.click('#more5 summary')
@@ -59,7 +80,7 @@ with sync_playwright() as pw:
  p.click('[data-a=save]')
  p.wait_for_selector('#save',state='hidden')
  assert p.input_value('#route5')=='/find?q={q}'
- p.select_option('#sectionPick','1')
+ choose(1)
  p.fill('#host','https://newmusic.ir/song/1')
  p.click('[data-a=add]')
  p.click('[data-a=save]')
