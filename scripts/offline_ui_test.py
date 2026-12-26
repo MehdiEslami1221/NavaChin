@@ -27,6 +27,13 @@ with sync_playwright() as pw:
  shot('lists')
  ev('dialog.close()')
  click('phoneMusic')
+ # This fixture includes seven recordings. Exercise the default, then opt in
+ # for the existing selection, tree and jump checks on all 45 tracks.
+ assert ev("deviceFiltered.length===38&&!phoneCfg.records&&!phoneCfg.voice")
+ click('devicePrefs')
+ p.check('#recLocal')
+ click('localApply')
+ assert ev("phonePrefs().records&&deviceFiltered.length===45")
  assert ev("document.querySelector('.glassPhone header .brandTap svg use').getAttribute('stroke')==='url(#headerBrand)'")
  same_brand="""['',' svg'].every(s=>{
  const rect=q=>document.querySelector(q+s).getBoundingClientRect();

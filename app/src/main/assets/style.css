@@ -50,7 +50,7 @@ input:not([type=checkbox]){width:100%}
 .wide{width:100%;margin:11px 0;min-height:49px}
 .chips{display:flex;overflow:auto;gap:7px;padding:12px 0 3px;scrollbar-width:none}
 .chips button{border-radius:25px;white-space:nowrap;min-height:39px;padding:7px 14px;flex-shrink:0}
-.chips .active{border-color:var(--purple)}
+
 .song{gap:4px;padding:12px 0;border-bottom:1px solid var(--stroke)}
 .art{border:0;margin-inline-end:6px}
 .song:nth-child(3n+2) .art{background:var(--teal);color:var(--cyan)}
@@ -79,9 +79,57 @@ dialog[open]{animation:appear .22s ease-out}dialog::backdrop{background:#0009}
 dialog>.row:first-child{justify-content:space-between;margin-bottom:12px}
 .option{min-height:55px;gap:8px;margin:4px 0}
 select{max-width:100%;font-size:14px}#album{width:100%;margin-top:9px}
-input[type=checkbox]{appearance:none;width:45px;min-height:26px;height:26px;padding:3px;border-radius:20px;direction:ltr}
-input[type=checkbox]:before{display:block;content:'';width:18px;height:18px;background:var(--muted);border-radius:100%;transition:transform .2s}
-input:checked{background:#6751dd}input:checked:before{transform:translateX(19px);background:white}
+/* One switch for preferences, device filters and artwork controls. */
+input[type=checkbox]{
+ appearance:none;box-sizing:border-box;cursor:pointer;flex:none;margin:0;padding:0;
+ accent-color:var(--purple);transition:background-color .19s,border-color .19s,box-shadow .19s
+}
+input[type=checkbox][role=switch]{
+ --travel:20px;position:relative;display:block;width:46px;min-width:46px;height:26px;min-height:26px;
+ background:var(--bg);border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--stroke);
+ direction:inherit
+}
+html[dir=rtl] input[type=checkbox][role=switch]{--travel:-20px}
+input[type=checkbox][role=switch]::before{
+ content:'';position:absolute;inset-block-start:4px;inset-inline-start:4px;
+ width:18px;height:18px;border-radius:50%;background:var(--muted);
+ transition:transform .23s cubic-bezier(.22,.78,.26,1),background-color .19s
+}
+input[type=checkbox][role=switch]:checked{background:var(--purple);box-shadow:none}
+input[type=checkbox][role=switch]:checked::before{transform:translateX(var(--travel));background:var(--bg)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+
+/* Selection marks sit at the reading start. Keep the tick itself unmirrored. */
+input[type=checkbox]:not([role=switch]),.deviceTick,.optionRows .choiceMark{
+ display:grid;place-items:center;flex:none;width:19px;height:19px;min-height:19px;
+ padding:0;margin:0;border-radius:5px;border:1.5px solid var(--muted);background:transparent;
+ color:var(--bg);transition:background-color .17s,border-color .17s,color .17s
+}
+.optionRows .choiceMark,.glassPhone .localLine .localCheck{order:-1}
+.musicRow17 .deviceSong{flex-direction:row}
+.bulkTop label,.phoneOption,.fxFlag,#backupChoices label,.hostRow label,.optionRows .bulkRow{cursor:pointer;text-align:start}
+.bulkTop label,.phoneOption{min-height:44px}
+input[type=checkbox]:not([role=switch]):is(:checked,:indeterminate),
+:is([aria-checked=true],.picked,.qItem.marked) .deviceTick,.optionRows [aria-selected=true] .choiceMark{
+ background:var(--purple);color:var(--bg);border-color:var(--purple)
+}
+.deviceTick svg,.optionRows .choiceMark svg,input[type=checkbox]:not([role=switch])::after{
+ opacity:0;transform:scale(.55);transition:opacity .15s,transform .2s cubic-bezier(.22,.78,.26,1)
+}
+.deviceTick svg,.optionRows .choiceMark svg{width:14px;height:14px;stroke-width:3}
+:is([aria-checked=true],.picked,.qItem.marked) .deviceTick svg,.optionRows [aria-selected=true] .choiceMark svg{opacity:1;transform:scale(1)}
+input[type=checkbox]:not([role=switch])::after{
+ content:'';box-sizing:border-box;width:10px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;
+ transform:translateY(-1px) rotate(-45deg) scale(.5)
+}
+input[type=checkbox]:not([role=switch]):checked::after{opacity:1;transform:translateY(-1px) rotate(-45deg) scale(1)}
+input[type=checkbox]:not([role=switch]):indeterminate::after{opacity:1;transform:none;height:2px;border-width:0 0 2px}
+html.eco6 :is(input[type=checkbox],.deviceTick,.choiceMark,.deviceTick svg,.choiceMark svg),
+html.eco6 input[type=checkbox]::before,html.eco6 input[type=checkbox]::after{transition:none}
+@media(prefers-reduced-motion:reduce){
+ :is(input[type=checkbox],.deviceTick,.choiceMark,.deviceTick svg,.choiceMark svg),
+ input[type=checkbox]::before,input[type=checkbox]::after{transition:none!important}
+}
 .recentItem{position:relative;overflow:hidden;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .recentGroup button.recentItem:active{transform:none}
 .recentItem bdi{transition:color .18s ease,transform .18s ease;transform-origin:left center}
@@ -418,10 +466,6 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 .deviceSong{width:100%;height:66px;background:transparent;border:0;border-bottom:1px solid var(--stroke);border-radius:0;text-align:start;padding:5px 3px;gap:10px}
 .deviceSong .fill>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .deviceSong>bdi,.deviceSong small{color:var(--muted);font-size:12px}
-.deviceTick{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:9px;border:1px solid var(--muted)}
-.deviceTick svg{opacity:0;width:17px}
-.picked .deviceTick{background:var(--cyan);color:var(--bg);border-color:transparent}
-.picked .deviceTick svg{opacity:1}
 #trackBy{display:inline-flex;vertical-align:middle;min-height:34px;max-width:50%;padding:3px 6px;border:0;border-radius:14px;gap:5px;background:transparent;color:var(--cyan);font-weight:bold}
 #trackBy svg{width:16px;flex:none}
 #trackBy bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -466,8 +510,6 @@ dialog.queueView[open]{margin:0;inset:0;position:fixed;max-height:none;max-width
 .qItem{position:relative;display:flex;align-items:center;width:100%;height:88px;margin:4px 0 8px;padding:0 10px;gap:7px;border-radius:20px;overflow:hidden;border:1px solid var(--stroke);background:var(--card)}
 #qRows>.qItem{margin:0 0 8px}
 .qItem.marked{border-color:var(--cyan);background:var(--teal)}
-.qItem.marked .deviceTick{background:var(--cyan);color:var(--bg);border-color:transparent}
-.qItem.marked .deviceTick svg{opacity:1}
 .qPick{background:none;border:0;text-align:start;padding:0;flex:1;height:100%;min-width:0}
 .qPick bdi,.qPick small,.qMeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qPick bdi{font-size:14px;font-weight:bold}
@@ -859,23 +901,13 @@ button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shri
  color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55}
 .optionRows > :is([role=option],.bulkRow):last-child{margin-bottom:0}
 .optionRows .choiceLabel{flex:1;min-width:0;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.optionRows .choiceMark{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:50%}
-.optionRows .choiceMark svg{visibility:hidden;width:15px;height:15px;stroke-width:2.6}
 .optionRows [aria-selected=true],.bulkRow:has(:checked){background:var(--wash);border-color:var(--purple);color:var(--purple)}
-.optionRows [aria-selected=true] .choiceMark{background:var(--purple);border-color:var(--purple);color:var(--bg)}
-.optionRows [aria-selected=true] svg{visibility:visible}
 .optionRows [role=option]:disabled{opacity:.55}
 #choicePane .choiceSearch{text-align:start;width:100%}
 #choicePane .hintCopy{margin:2px 0;color:var(--muted);line-height:2;font-size:15px}
 #choicePane .wide,#choicePane .choiceSearch{flex:none;margin:0}
 .bulkTop,.bulkTop label{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bulkTop{padding:0 14px;color:var(--purple);font-size:14px;min-height:36px}
-input[type=checkbox].markBox,.deviceTick{appearance:none;display:grid;flex:none;place-items:center;width:19px;height:19px;min-height:19px;padding:0;margin:0;border-radius:6px;border:1.5px solid var(--muted);background:transparent}
-input.markBox[type=checkbox]::before,input.markBox[type=checkbox]::after{content:none}
-input.markBox[type=checkbox]:checked,input.markBox[type=checkbox]:indeterminate,.markTrack[aria-checked=true] .deviceTick{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
-input.markBox[type=checkbox]:checked::after,input.markBox[type=checkbox]:indeterminate::after{content:'';position:static;width:9px;height:5px;background:none;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);border-radius:0}
-input.markBox[type=checkbox]:indeterminate::after{transform:none;height:0;border-width:0 0 2px}
-.markTrack[aria-checked=true] .deviceTick svg{opacity:1}
 button.markTrack{width:37px;padding:0;background:transparent;border:0}
 select,.pref select,#shelfOrder,.phoneMenus select,.qLine select{
  appearance:none;-webkit-appearance:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
@@ -995,11 +1027,6 @@ html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--mut
 #rjList svg{color:var(--cyan)}
 .artistPanel #artist6form input{width:100%;height:46px}
 .artistPanel button{padding:9px 14px;white-space:normal;overflow-wrap:anywhere}
-.pref input[type=checkbox][role=switch],.fxFlag input[type=checkbox]{
- display:block;position:relative;box-sizing:border-box;flex:0 0 46px;width:46px;min-width:46px;max-width:46px;height:26px;min-height:26px;padding:0;margin:0;border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--stroke);direction:ltr;overflow:hidden
-}
-.pref input[type=checkbox][role=switch]::before,.fxFlag input[type=checkbox]::before{position:absolute;left:4px;top:4px;transform:none;width:18px;height:18px}
-.pref input[type=checkbox][role=switch]:checked::before,.fxFlag input[type=checkbox]:checked::before{transform:translateX(20px)}
 dialog.screen .playerHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:clamp(4px,1.5vw,10px);align-items:center;width:min(100%,520px)}
 dialog.screen .playerHead>.mini,dialog.screen .playerHead>.guardKey{box-sizing:border-box;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--stroke);border-radius:16px;background:var(--card)}
 dialog.screen .playerHead>.guardKey svg,dialog.screen .playerHead>.mini svg{width:22px;height:22px}
@@ -1256,9 +1283,6 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
 }
 .song .track,.jumpKey,.pick9,.transfer .fill,.qPick .fill{touch-action:pan-y;-webkit-touch-callout:none}
 .song button.mini.markTrack[aria-checked]{background:none!important;box-shadow:none!important;border:none;width:36px;min-width:32px}
-.song .markTrack .deviceTick,.deviceLine .deviceTick,.qItem .deviceTick,input.markBox[type=checkbox]{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--muted);transition:background .16s}
-.song .markTrack[aria-checked=true] .deviceTick,.deviceLine .picked .deviceTick,.qItem.marked .deviceTick,input.markBox[type=checkbox]:checked{background:var(--purple);color:var(--bg);border-color:var(--purple);box-shadow:none}
-.song .markTrack .deviceTick svg{width:15px;height:15px;stroke-width:3}
 .song button.mini:not(.markTrack),.transfer .mini,.qItem .mini,.deviceLine .mini{
  width:40px;height:42px;min-height:42px;min-width:0;padding:0;border:0;border-radius:14px;box-shadow:none;position:relative
 }
@@ -1323,9 +1347,6 @@ body .musicRow17.current16:not(.bulkRow),body .bulkRow.current16{
 #listPlus button.saved17,.musicRow17 button.mini.saved17,.choice17.saved17>svg{color:var(--cyan)!important}
 button.mini.saved17 svg{width:23px;height:23px}
 #results .musicRow17 button.markTrack{margin:0;padding:0;width:32px}
-.musicRow17 .deviceTick,input.markBox[type=checkbox]{box-sizing:border-box;border-radius:4px!important;min-height:18px}
-.musicRow17 .deviceTick svg{width:14px;height:14px}
-.musicRow17 .deviceSong{flex-direction:row-reverse}
 .musicRow17.deviceLine [data-a=phoneNow]{order:1}
 .musicRow17.deviceLine [data-a=phoneInfo]{order:2}
 .musicRow17.transfer{margin:0;padding-block:12px}
@@ -1430,7 +1451,7 @@ dialog.glassPhone>header{grid-row:1;justify-self:center;align-self:center;flex-s
 .phoneBar .mini{min-height:38px;height:38px;width:40px;border:none;color:var(--cyan);background:var(--wash);border-radius:14px}
 .phoneSwitch{grid-row:3;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--stroke);background:var(--card);border-radius:19px;padding:3px}
 .phoneSwitch button{background:none;border:0;border-radius:16px;min-height:40px;color:var(--muted);gap:8px;padding:5px;font-weight:600}
-.phoneSwitch button[aria-pressed=true]{color:var(--bg);background:linear-gradient(110deg,var(--purple),var(--cyan));transition:background-color .2s ease}
+.phoneSwitch button[aria-pressed=true]{color:var(--bg)}
 .phoneSwitch svg{width:19px;height:19px}
 #phoneTools{grid-row:4}
 #phoneTools .chips{margin:0;padding:0;scrollbar-width:none}
@@ -1475,7 +1496,6 @@ dialog.glassPhone>header{grid-row:1;justify-self:center;align-self:center;flex-s
 .glassPhone .localPlay .phoneSleeve{flex:0 0 52px;height:52px}
 .glassPhone .localPlay .fill{min-width:0;overflow:hidden}
 .glassPhone .localPlay small{font-size:11px;color:var(--muted)}
-.localCheck.picked .deviceTick{background:var(--purple);color:var(--bg);border-color:var(--purple)}
 .localOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .phoneOption{display:flex;justify-content:space-between;align-items:center;margin-block:8px;gap:12px}
 .phoneOption select{max-width:55%;font-size:14px}
@@ -1494,13 +1514,6 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
  body :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label):not(.windowRow>*):not(:has(+ :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label))){border-bottom:0!important}
 }
 .glassPhone .localLine .localPlay .fill small{font-size:12px}
-.glassPhone .localCheck .deviceTick{width:18px;height:18px;min-height:18px;border-radius:4px;transition:background-color .17s,border-color .17s,color .17s}
-.glassPhone .localCheck .deviceTick svg{width:14px;height:14px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .18s ease-out}
-.glassPhone .localCheck.picked .deviceTick svg{opacity:1;transform:scale(1)}
-@media(prefers-reduced-motion:reduce){
- .glassPhone .localCheck .deviceTick,.glassPhone .localCheck .deviceTick svg{transition:none}
-}
-html:is(.nccalm,.eco6) .localCheck .deviceTick,html:is(.nccalm,.eco6) .localCheck .deviceTick svg{transition:none}
 @keyframes revealPhoneChecks{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.nccalm):not(.eco6) .glassPhone.enterChecks .localCheck .deviceTick{animation:revealPhoneChecks .18s ease-out}

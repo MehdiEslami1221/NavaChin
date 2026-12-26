@@ -8,12 +8,6 @@ html[data-palette]:not(.nccontrast){
  --deep:hsl(var(--tone),56%,24%);--shine:hsl(var(--tone),92%,80%);
  --shade:hsl(var(--tone),38%,9%)
 }
-html[data-palette][data-theme=light]:not(.nccontrast){
- --bg:hsl(var(--tone),20%,95%);--card:hsl(var(--tone),22%,99%);--ink:hsl(var(--tone),40%,12%);
- --muted:hsl(var(--tone),23%,36%);--stroke:hsl(var(--tone),31%,84%);
- --wash:hsl(var(--tone),42%,90%);--teal:hsl(calc(var(--tone) + 18),38%,92%);
- --purple:hsl(var(--tone),55%,26%);--cyan:hsl(calc(var(--tone) + 18),53%,25%)
-}
 html[data-palette][data-theme=dark] .deck13,html[data-palette][data-theme=dark] body #dock{
  background:linear-gradient(125deg,var(--deep),var(--shade))!important;
  --bg:var(--shade);--card:var(--deep);--purple:var(--shine);--cyan:var(--shine);
@@ -52,7 +46,7 @@ html[data-palette]:not(.nccalm) :is(body,nav,.prefBox,button){transition:backgro
  display:flex;gap:12px;align-items:center;margin:18px 0;padding:18px;border-radius:22px;
  min-height:122px;background:linear-gradient(120deg,hsl(var(--demo),58%,25%),hsl(var(--demo),37%,9%));color:white
 }
-#paletteDemo.day{background:hsl(var(--demo),66%,91%);color:hsl(var(--demo),70%,18%)}
+#paletteDemo.day{background:var(--dayBg);color:hsl(var(--demo),48%,24%)}
 #paletteDemo span{display:grid;place-items:center;border-radius:50%;width:56px;height:56px;flex:none;background:hsl(var(--demo),90%,78%);color:#101324}
 #paletteDemo>svg{margin-inline-start:auto;flex:none}
 #toneSlider{display:block;width:100%;height:30px;margin:14px 0;background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red);appearance:none;border-radius:20px;accent-color:white}
@@ -81,21 +75,13 @@ html[data-palette] #player .artBox:not([data-fx=plain]) .disc{border-radius:50%}
 html[data-palette=spring]:not(.nccontrast){
  --purple:#a0e5b6;--cyan:#bcebb2;--shine:#b7efbd;--deep:#255039;--wash:#214335
 }
-html[data-palette=spring][data-theme=light]:not(.nccontrast){
- --bg:#eff4f1;--wash:#d8ebdf;--purple:#286241;--cyan:#36653a
-}
 html[data-palette=summer]:not(.nccontrast){
  --purple:#ffdf72;--cyan:#b7e7a5;--shine:#ffe897;--deep:#364a22;--wash:#45401f;--teal:#283f28
-}
-html[data-palette=summer][data-theme=light]:not(.nccontrast){
- --bg:#f7f5ec;--wash:#f6ebbd;--purple:#735600;--cyan:#37662e;--teal:#e2edd6
 }
 html[data-palette=summer] dialog.screen:not(.driving),#paletteDemo[data-season=summer]{
  background:radial-gradient(ellipse at 24% 10%,#ffe25f21,transparent 65%),linear-gradient(155deg,var(--wash),var(--teal) 72%,var(--bg))
 }
 #paletteDemo[data-season=summer]{background:linear-gradient(120deg,#665211,#244121)}
-#paletteDemo.day[data-season=summer]{background:linear-gradient(120deg,#f6ebbd,#e2edd6)}
-#paletteDemo.day[data-season=spring]{background:#d8ebdf}
 html[data-palette=summer][data-theme=dark] :is(#player,.prefBottom) .primary{
  background:linear-gradient(120deg,#ffe071,#c0efaa)!important;color:#263812!important
 }
@@ -118,7 +104,7 @@ html[data-theme=light][data-palette] #dock .bubble:before{background:conic-gradi
 html[data-theme=light][data-palette] dialog.screen[data-cover]:not(.driving)::before{opacity:.07}
 .studioTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--wash);border-radius:18px}
 .studioTabs button{border:0;background:transparent;color:var(--ink);font-size:14px;min-height:44px}
-.studioTabs button[aria-pressed=true]{background:var(--card);color:var(--purple);box-shadow:0 1px 5px #14213517}
+.studioTabs button[aria-pressed=true]{color:var(--purple)}
 #themeBody .fxPanel label{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0;min-height:48px}
 #themeBody .fxPanel .fxRange{
  display:grid;grid-template-columns:36% minmax(0,1fr) 32px;gap:8px;line-height:1.55;text-align:start
@@ -146,8 +132,6 @@ html[data-theme=light][data-palette] dialog.screen[data-cover]:not(.driving)::be
 #themeBody .coverChoices button{white-space:normal;line-height:1.5}
 html[data-palette] :is(#player,#carPlayer,#fxPreview) .artBox[data-fx=halo] .sleeve:before{background:var(--ring15)}
 html[data-theme=light] :is(#player,#carPlayer,#fxPreview) .artBox .fftRing{filter:none;opacity:.86}
-html[data-palette][data-theme=light]:not(.nccontrast){--muted:hsl(var(--tone),17%,32%)}
-html[data-palette=summer][data-theme=light]:not(.nccontrast){--purple:#595218;--cyan:#345926}
 /* The mini player shares the page's foreground and progress colours. */
 html #dock .miniCopy bdi,html #dock .dockRow [data-v=stop],html #dock .dockRow [data-v=next]{color:var(--ink)}
 html #dock .miniCopy small,html #dock .readout{color:var(--muted)}
@@ -156,7 +140,6 @@ html #dock .timeline,html #carPlayer .timeline{--progress:var(--purple)}
 html #dock .readout{font-size:12px}
 html #dock .mini.primary{background:var(--purple);color:var(--bg)}
 html[data-theme=light] #dock .scrubber::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--progress) 0 var(--pos,0%),#52618966 var(--pos,0%) 100%)}
-html[data-theme=light]:not([data-palette]):not(.nccontrast){--cyan:#385287;--teal:#e3eaf9}
 html[data-theme=dark]:not([data-palette]):not(.nccontrast){--cyan:#adc8ff;--teal:#1c2a48}
 html[data-palette=spring][data-theme=dark] #dock .timeline{--progress:#d2ddff}
 .studioTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -185,9 +168,6 @@ html.hasWall dialog.screen:not(.driving) #player :is(.trackInfo,.timeline,.trans
 html body .mark603{width:43px;height:43px;flex:none;background:var(--wash);border-radius:31%;padding:2px;stroke:none;fill:none}
 html .marketIntro .mark603{width:66px;height:66px}
 html #toast .mark603{width:32px;height:32px}
-html body input[type=checkbox]:is([role=switch],.fxFlag input):checked,
-html body .fxFlag input:checked{background:var(--purple)!important;border-color:var(--purple)}
-html body input[type=checkbox][role=switch]:checked::before,html body .fxFlag input:checked::before{background:var(--bg)!important}
 html #dock .miniStatus{background:var(--purple);color:var(--bg);border-color:var(--card)}
 html body #accessDialog .explainIcon[data-symbol=bins]{
  background:var(--wash)!important;color:var(--purple)!important;border-color:var(--stroke)
@@ -264,17 +244,18 @@ dialog.screen{
  color:var(--pText);padding:6px clamp(8px,4vw,25px) max(4px,env(safe-area-inset-bottom));
  overflow:hidden;overflow:clip;grid-template-rows:auto minmax(0,1fr)
 }
-html:not([data-palette]):not(.nccontrast) dialog.screen{
+html[data-theme=dark]:not([data-palette]):not(.nccontrast) dialog.screen{
  --pTop:#17152a;--pBottom:#101420;--pA:#d5b9fc;--pB:#8ee4da;--pSoft:#c7bfda;--pOn:#181c30;--pText:#faf7ff
 }
-html:not([data-palette]):not(.nccontrast):not(.hasWall) dialog.screen{
+html[data-theme=dark]:not([data-palette]):not(.nccontrast):not(.hasWall) dialog.screen{
  background:radial-gradient(ellipse at 9% 25%,#41285f,transparent 46%),radial-gradient(ellipse at 85% 40%,#1d4147,transparent 43%),linear-gradient(160deg,#121221,#0e111e 70%,var(--pBottom))!important
 }
-html[data-theme=light]:not([data-palette]):not(.nccontrast) dialog.screen{
- --pTop:#e9e1d6;--pBottom:#dce2d8;--pA:#614580;--pB:#206258;--pOn:#faf4eb;--pText:#302b34;--pSoft:#554f5e
+html[data-theme=light]:not(.nccontrast) dialog.screen{
+ --pTop:var(--bg);--pBottom:var(--bg);--pEdge:var(--stroke);--pGlass:#525f770d
 }
-html[data-theme=light]:not([data-palette]):not(.nccontrast):not(.hasWall) dialog.screen{
- background:linear-gradient(155deg,var(--pTop),#e3ddd2 54%,var(--pBottom))!important
+html[data-theme=light]:not(.nccontrast):not(.hasWall) dialog.screen,
+html[data-theme=light]:not(.nccontrast) dialog.screen.driving{
+ background:linear-gradient(165deg,var(--bg),var(--card) 44%,var(--bg))!important
 }
 html:not([data-palette]) dialog.screen:not(.driving)::before{display:none!important}
 html.nccontrast dialog.screen{background:#000!important;--pEdge:#ccc}
@@ -283,7 +264,7 @@ html body dialog.screen:not(.driving) .playerHead{direction:ltr;grid-template-co
 html body dialog.screen:not(.driving) .playerHead>button.mini{
  width:48px;height:48px;min-width:48px;background:none;border:0;color:var(--pA);box-shadow:none
 }
-html body dialog.screen:not(.driving) .playerHead .switcher{direction:rtl;border-radius:22px;border:1px solid var(--pEdge);background:var(--pGlass);padding:2px;height:54px}
+html body dialog.screen:not(.driving) .playerHead .switcher{border-radius:22px;border:1px solid var(--pEdge);background:var(--pGlass);padding:2px;height:54px}
 html body dialog.screen:not(.driving) .switcher button{height:48px;color:var(--pSoft);font-weight:400;border-radius:19px}
 html body dialog.screen:not(.driving) .playerHead .chosenMode{background:var(--pA)!important;color:var(--pOn)!important;box-shadow:none}
 dialog.screen:not(.driving) #player{
@@ -379,7 +360,7 @@ html #player .artBox .sleeve{min-width:48px}
 
 /* Compact visual tabs with full touch areas on both players. */
 html body dialog.screen:is(.driving,:not(.driving)) .playerHead .switcher{
- direction:rtl;justify-self:center;align-items:center;width:min(100%,190px);height:48px;
+ justify-self:center;align-items:center;width:min(100%,190px);height:48px;
  padding:0 3px;border-radius:16px;border:0;background:transparent;position:relative;isolation:isolate
 }
 html body dialog.screen .playerHead .switcher:before{
@@ -611,23 +592,22 @@ html.nccontrast body #dock #miniSeek{--rest:#aaa}
 #backupChoices>div{max-height:clamp(145px,41dvh,420px);overflow-y:auto;overscroll-behavior:contain}
 #backupChoices label{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 12px;font-size:14px}
 #backupChoices label+label{border-top:1px solid var(--stroke)}
-#backupChoices input[type=checkbox]{appearance:none;display:grid;place-items:center;width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0;border:1.5px solid var(--muted);border-radius:6px;background:transparent}
-#backupChoices input[type=checkbox]::before{content:none}
-#backupChoices input[type=checkbox]:is(:checked,:indeterminate){background:var(--purple)!important;border-color:var(--purple)}
-#backupChoices input:checked::after{content:'';width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-#backupChoices input:indeterminate::after{content:'';width:10px;height:2px;background:var(--bg)}
-#backupChoices input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 #backupChoices small{display:block;overflow-wrap:anywhere;color:var(--muted)}
 
 #themeBody .toneRow.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:335px){#themeBody .toneRow.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep light surfaces, text and borders stable. Only accents follow the theme. */
+:root{--dayBg:#edf0f5}
 html[data-theme=light]:not(.nccontrast),html[data-theme=light][data-palette]:not(.nccontrast){
- --bg:hsl(var(--tone,250),16%,92%);--card:hsl(var(--tone,250),17%,96%);--wash:hsl(var(--tone,250),24%,87%);--stroke:hsl(var(--tone,250),16%,77%);--teal:var(--wash);--ink:hsl(var(--tone,250),18%,16%);--muted:hsl(var(--tone,250),12%,34%);--purple:hsl(var(--tone,250),43%,26%);--cyan:hsl(calc(var(--tone,250) + 18),38%,25%)
+ --bg:var(--dayBg);--card:#f7f8fb;--wash:#e1e6ef;--teal:#e2e8ef;--stroke:#c8cfdd;
+ --ink:#202939;--muted:#505d70;--purple:hsl(var(--tone,250),43%,30%);--cyan:hsl(calc(var(--tone,197) + 18),38%,29%)
 }
+html[data-palette=spring][data-theme=light]:not(.nccontrast){--purple:#286241;--cyan:#36653a}
+html[data-palette=summer][data-theme=light]:not(.nccontrast){--purple:#725500;--cyan:#345926}
 html[data-palette=muharram]:not(.nccontrast){--bg:#0b090b;--card:#191315;--wash:#381820;--teal:#45111c;--stroke:#51303a;--ink:#f4ebee;--muted:#d0b6bb;--purple:#f2818b;--cyan:#e57788;--deep:#41121c;--shine:#fa939b;--shade:#0f090c;--motif:url(muharramKarbala.webp);--gem:#af263d;--onGem:#fff3f4}
 html[data-palette=ramadan]:not(.nccontrast){--bg:#071716;--card:#102e28;--wash:#1b4238;--teal:#12372e;--stroke:#38594f;--ink:#f7f1de;--muted:#b3cbc1;--purple:#e2bf7b;--cyan:#92cdb5;--deep:#10382e;--shine:#e6c782;--shade:#051714;--motif:url(ramadanCrescent.webp);--gem:var(--purple);--onGem:var(--bg)}
-html[data-palette=muharram][data-theme=light]:not(.nccontrast){--bg:#f1e9e7;--card:#f7f1ef;--stroke:#d9c6c5;--ink:#34272a;--muted:#665257;--purple:#913647;--cyan:#853242;--wash:#e8d7d6;--teal:var(--wash);--gem:var(--purple)}
-html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--bg:#e6ede5;--card:#f2f4ec;--stroke:#c9d7cc;--ink:#203b32;--muted:#44594e;--purple:#285844;--cyan:#73551d;--wash:#d5e0d4;--teal:var(--wash)}
+html[data-palette=muharram][data-theme=light]:not(.nccontrast){--purple:#913647;--cyan:#853242;--gem:var(--purple)}
+html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--purple:#285844;--cyan:#73551d}
 html:is([data-palette=muharram],[data-palette=ramadan]) dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
 html:is([data-palette=muharram],[data-palette=ramadan]) body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
 html.hasWall:not(.nccontrast) body dialog.screen:not(.driving){background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 82%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 94%,transparent) 60%),var(--wall4) center/cover no-repeat,var(--bg)!important}
@@ -638,8 +618,8 @@ html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) dialog.screen:
 .artBox{isolation:isolate}
 #paletteDemo[data-occasion=muharram]{background:#2e141a;color:#f4ebee;--sample:#ee8494}
 #paletteDemo[data-occasion=ramadan]{background:#103429;color:#f7f1de;--sample:#e2bf7b}
-#paletteDemo.day[data-occasion=muharram]{background:#f1e9e7;color:#853242}
-#paletteDemo.day[data-occasion=ramadan]{background:#e6ede5;color:#285844}
+#paletteDemo.day[data-occasion=muharram]{background:var(--dayBg);color:#853242}
+#paletteDemo.day[data-occasion=ramadan]{background:var(--dayBg);color:#285844}
 #paletteDemo[data-occasion]:not([data-occasion=""]) span{background-color:var(--sample);color:#171717;box-shadow:none}
 @keyframes ritualGlow{from{opacity:.12}to{opacity:var(--veil,.23)}}
 html[data-ornament="2"]{--veil:.32}
@@ -653,7 +633,37 @@ html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 html body .glassPhone .phoneTile .glassFront{box-shadow:inset 0 1px 2px var(--stroke)}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
-#longOptions2 select{min-width:0}
+/* Animation is applied just to the active indicator. Labels stay still. */
+:is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
+:is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button:active{transform:none}
+:is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices){isolation:isolate}
+:is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices)>button:is([aria-pressed=true],.active)::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit
+}
+.phoneSwitch button[aria-pressed=true]::before{background:linear-gradient(110deg,var(--purple),var(--cyan))}
+.studioTabs button[aria-pressed=true]::before{background:var(--card);box-shadow:0 1px 5px #14213517}
+.chips button.active::before{inset:-1px;border:1px solid var(--purple);background:var(--wash)}
+#themeBody :is(.toneRow,.seasonChoices) button[aria-pressed=true]::before{
+ inset:-1px;background:var(--wash);border:2px solid var(--purple)
+}
+#themeBody :is(.toneRow,.seasonChoices) button[aria-pressed=true],.chips button.active{
+ background:transparent;border:1px solid transparent
+}
+html[dir=ltr] body dialog.screen .playerHead .switcher{direction:ltr}
+html[dir=rtl] body dialog.screen .playerHead .switcher{direction:rtl}
+html body :is(.studioTabs,.phoneSwitch,.switcher)>button{
+ transition:color .18s ease;min-width:0
+}
+#longOptions2,.prefBox #longOptions2 + .pref{border-top:1px solid var(--stroke)}
+#longOptions2 select{flex:none;min-width:0;max-width:42%}
+.preferences .prefName small{line-height:1.75;overflow-wrap:break-word}
+@media(max-width:365px){
+ .preferences .pref:has(select){display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px}
+ .preferences .pref:has(select) .prefIcon{align-self:start}
+ .preferences .pref:has(select) .prefName{display:contents}
+ .preferences .pref:has(select) .prefName small{grid-column:2/-1;grid-row:2;margin:0}
+ .preferences .prefBox .pref select,#longOptions2 .pref select{grid-row:1;grid-column:3;max-width:43vw;font-size:12px;padding-inline-start:8px;padding-inline-end:26px}
+}
 
 #themeBody #fxPreview{margin:18px auto 24px;max-height:144px}
 #themeBody #syncCover{display:flex;align-items:center;gap:10px;padding:10px 12px;line-height:1.6;white-space:normal;min-height:46px}

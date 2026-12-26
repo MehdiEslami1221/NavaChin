@@ -110,7 +110,7 @@ const Themes=(()=>{
   box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!economy6&&!car&&!document.hidden);
   box.dataset.season=draft.styleMode==='seasonal'?season(draft):'';
   stopDemo?.();stopDemo=null;
-  if(box.dataset.season&&draft.intensity&&!nova.calm&&!nova.contrast)
+  if(box.dataset.season&&draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches)
    stopDemo=animateSeason(box.dataset.season,draft.intensity===2,box,bright(draft));
   box.querySelector('b').textContent=label(draft);
   box.querySelector('small').textContent=draft.styleMode==='cover'&&coverHue===null?
@@ -194,6 +194,10 @@ const Themes=(()=>{
   const body=$('#themeBody');
   const applyButton=$('#themeApply'),applyText=applyButton.innerHTML;
   function switchTab(art,wall=false){
+   const old=$('.studioTabs [aria-pressed=true]');
+   const target=$(wall?'#wallTab':art?'#artTab':'#appTab');
+   if(target===old)return;
+   const origin=tabOrigin(old);
    $('#wallTab').setAttribute('aria-pressed',String(wall));
    $('#appTab').setAttribute('aria-pressed',String(!art&&!wall));
    $('#artTab').setAttribute('aria-pressed',String(art));
@@ -217,7 +221,8 @@ const Themes=(()=>{
     stopDemo=()=>cancelAnimationFrame(frame);
    }else render();
    applyButton.innerHTML=wall||art&&fromPlayer?L('انجام شد','Done'):art?L('بازگشت به تم برنامه','Back to app theme'):applyText;
-   body.scrollTop=0
+   body.scrollTop=0;
+   slideTab(origin,target);revealPanel(body)
   }
   $('#artTab').onclick=()=>switchTab(true);
   $('#wallTab').onclick=()=>switchTab(false,true);
@@ -266,7 +271,7 @@ const Themes=(()=>{
   const on=ritual(opt.styleMode)&&opt.intensity&&!nova.contrast&&!car;
   root.dataset.ornament=on?String(opt.intensity):'';
   root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!economy6&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
-  const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&
+  const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&!reduced.matches&&
    !document.hidden&&dialog.open&&dialog.classList.contains('screen')&&!car&&!accessDialog.open&&!pane.open;
   const key=enabled?[root.dataset.palette,root.dataset.theme,opt.intensity,economy6].join('/'):'';
 
@@ -278,8 +283,6 @@ const Themes=(()=>{
  function accent(offset=0){
   if(ritual(root.dataset.palette)||root.dataset.theme==='light')return getComputedStyle(root).getPropertyValue(offset?'--cyan':'--purple').trim();
   if(!root.dataset.palette)return '';
-  if(root.dataset.theme==='light'&&['spring','summer'].includes(root.dataset.palette))
-   return root.dataset.palette==='spring'?(offset?'#58844e':'#286241'):(offset?'#44723d':'#96701c');
   if(root.dataset.palette==='spring')return offset?'#b4e8ac':'#69c88d';
   if(root.dataset.palette==='summer')return offset?'#afe49b':'#ffd85d';
   return 'hsl('+(Number(root.style.getPropertyValue('--tone'))+offset)+',88%,'+(root.dataset.theme==='light'?'34':'76')+'%)'
@@ -401,32 +404,42 @@ function animateSeason(kind,strong,host,light){
    ctx.lineTo(w,h);ctx.fillStyle=['#7dc58040','#a4d97036','#ffcd522b'][i];ctx.fill()
   }
  }
- // Near flakes settle against the glass before gravity carries them away.
+ // Use the same canvas and time step as the distant snow. Depth, contact,
+ // a short slide and final release are independent of frame rate and height.
  const nearSnow=[];
  let nextFlurry=2.2;
  function flurry(dt){
-  if(eco||demo||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(eco||demo||reduced.matches)return;
   nextFlurry-=dt;
   if(nextFlurry<=0){
    nextFlurry=7+rand()*7;
-   const side=rand()<.5?1:-1;
-   for(let i=0;i<(strong?6:4);i++){
-    const x=(.08+rand()*.84)*w,y=(.13+rand()*.39)*h;
-    nearSnow.push({x,y,side,age:-i*.18,rest:.45+rand()*.8,r:3+rand()*3,phase:rand()*tau})
+   const source=.24+rand()*.52;
+   for(let i=0;i<(strong?6:4)&&nearSnow.length<6;i++){
+    nearSnow.push({source,x:.09+rand()*.82,y:.17+rand()*.31,age:-i*.18,rest:.45+rand()*.8,
+     approach:.9+rand()*.55,r:3.5+rand()*3.5,phase:rand()*tau})
    }
   }
   for(let i=nearSnow.length-1;i>=0;i--){
    const f=nearSnow[i],age=f.age+=dt;
    if(age<0)continue;
-   const fall=Math.min(1,age/.78),slide=Math.max(0,age-.78-f.rest);
-   const x=f.x-f.side*(1-fall)**2*w*.36+Math.sin(f.phase+slide*3)*slide*4;
-   const y=f.y-(f.y+12)*(1-fall)**2+slide*slide*(29+f.r*3);
-   if(y>h+12||slide>3.1){nearSnow.splice(i,1);continue}
-   const r=f.r*(.5+.5*fall)*(1-slide*.14);
-   ctx.save();ctx.translate(x,y);ctx.rotate(f.phase+fall*1.6+slide*.22);
-   ctx.globalAlpha=Math.min(1,age*4,3.1-slide)*(info&&y>info.top&&y<info.bottom?.22:.78);
+   const z=Math.min(1,age/f.approach),depth=z*z*(3-2*z);
+   const slide=Math.max(0,age-f.approach-f.rest),release=Math.max(0,slide-1.3);
+   const x=(f.source+(f.x-f.source)*depth)*w+Math.sin(f.phase+age*2)*(9-7*depth);
+   const drop=h*(.035*slide*slide+.31*release*release);
+   const y=(.11+(f.y-.11)*depth)*h+drop;
+   if(y>=h-2){scatter(x,h-2,3,false);nearSnow.splice(i,1);continue}
+   const r=f.r*(.2+.8*depth)*(1-.07*slide);
+   ctx.save();ctx.translate(x,y);
+   ctx.globalAlpha=(.16+.84*depth)*(info&&y>info.top&&y<info.bottom?.22:.78);
+   ctx.lineCap='round';
+   if(drop>1){
+    const trail=Math.min(drop,22);
+    ctx.strokeStyle=light?'#5487ae4a':'#d6eeff58';ctx.lineWidth=r*.62;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-trail);ctx.stroke()
+   }
+   ctx.rotate(f.phase+depth*1.6+slide*.22);
    ctx.fillStyle=light?'#5487ae38':'#c5eaff38';ball(0,0,r*1.28);
-   ctx.strokeStyle=light?'#4f81a9':'#f3fcff';ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();
+   ctx.strokeStyle=light?'#4f81a9':'#f3fcff';ctx.lineWidth=1;ctx.beginPath();
    for(let arm=0;arm<6;arm++){
     ctx.moveTo(0,0);ctx.lineTo(r,0);ctx.moveTo(.83*r,-.23*r);
     ctx.lineTo(.57*r,0);ctx.lineTo(.83*r,.23*r);ctx.rotate(tau/6)

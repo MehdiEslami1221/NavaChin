@@ -1,0 +1,46 @@
+name: NavaChin UI Preview 8
+on:
+  push:
+    branches: [preview/motion-8]
+    paths: ['app/**', '.github/workflows/ui8.yml', 'scripts/*_test.py']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the base and load the bundled typeface
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+      - name: Check both languages, offline library, controls and player
+        run: |
+          set -euo pipefail
+          python -m pip install -q playwright
+          export CHROME="$(command -v google-chrome)" PREVIEW=1
+          failed=0
+          for test in motion8 offline_ui player_return settings controls; do
+            echo "Testing $test"
+            python scripts/"${test}_test.py" || failed=1
+          done
+          exit "$failed"
+      - name: Keep layout samples for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Layout8
+          path: |
+            motion-*.png
+            ui-songs.png
+            ui-folders.png
+            ui-selected.png
+            ui-studio.png
+            ui-prefs.png
+            bulk520.jpg
+          retention-days: 2
+          if-no-files-found: warn
