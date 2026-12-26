@@ -137,11 +137,14 @@ let playerOrigin=null,playerRoute=null;
 function keepPlayerRoute(){
  if(playerRoute||playerOrigin||dialog.open&&dialog.classList.contains('screen'))return;
  const view=dialog.open?dialog.cloneNode(false):null;
+ // Keep the already decoded list image available while Android reads the tags.
+ const row=view&&now.key?dialog.querySelector('.localLine[data-song16="'+CSS.escape(now.key)+'"] .phoneSleeve img'):null;
+ const thumb=row?.naturalWidth&&row.complete?{key:now.key,src:row.currentSrc}:null;
  const scroll=[];
  for(const node of (view?dialog:main).querySelectorAll('*')){
   if(node.scrollTop||node.scrollLeft)scroll.push([node,node.scrollTop,node.scrollLeft])
  }
- playerRoute={view,scroll,focus:document.activeElement,top:dialog.scrollTop,
+ playerRoute={view,scroll,thumb,focus:document.activeElement,top:dialog.scrollTop,
   pageY:scrollY,bodyY:document.body.scrollTop,mainY:main.scrollTop,modal:dialog.matches(':modal')};
  if(!view)return;
  view.removeAttribute('id');view.inert=true;view.style.animation='none';
@@ -151,9 +154,9 @@ function keepPlayerRoute(){
 function revealRoute(){
  const route=playerRoute,view=route?.view;
  if(!view||view.isConnected)return;
- dialog.after(view);
  view.style.pointerEvents='none';view.style.zIndex='20';
  view.style.position='fixed';view.style.inset='0';view.style.margin='auto';
+ dialog.after(view);
  view.scrollTop=route.top;
  for(const [el,y,x] of route.scroll){el.scrollTop=y;el.scrollLeft=x}
 }
@@ -169,7 +172,9 @@ function restoreRoute(){
   dialog.close()
  }else{
   if(dialog.open&&dialog.matches(':modal')!==modal)dialog.close();
+  // This page was already visible behind the player. Don't fade it in twice.
   dialog.className=view.className;
+  dialog.setAttribute('data-resumed','');
   for(const name of ['aria-label','data-key','data-cover']){
    if(view.hasAttribute(name))dialog.setAttribute(name,view.getAttribute(name));
    else dialog.removeAttribute(name)
@@ -206,6 +211,7 @@ function closeTool(){
  if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()
 }
 function pop(t,body){
+ dialog.removeAttribute('data-resumed');
  rememberPlayer();
  dialog.removeAttribute("aria-label");
  dialog.dataset.cover='';dialog.style.removeProperty('--art');dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
@@ -2898,15 +2904,20 @@ function dismissPlayer(offset=0,speed=0){
  function finish(){
   grip.busy=false;
   if(guardMode||!grip.isConnected||!dialog.open||pane.open||accessDialog.open){resetGrip();return}
-  resetGrip();if(!restoreRoute()){dialog.close();lockPage()}
+  // Commit the restored page in the same frame, without repainting the player.
+  dialog.style.removeProperty('transform');
+  dialog.removeAttribute('data-pulling');
+  if(!restoreRoute()){dialog.close();lockPage()}
+  window.syncWindowColors?.()
  }
  if(nova.calm||reduced.matches)return finish();
+ const travel=dialog.clientHeight+offset;
  revealRoute();grip.busy=true;
  dialog.dataset.pulling='exit';
  window.syncWindowColors?.();
  const animation=dialog.animate([{transform:'translate3d(0,'+offset+'px,0)'},{transform:'translate3d(0,-100%,0)'}],
-  {duration:Math.min(305,Math.max(145,(dialog.clientHeight+offset)/(2+speed*.65))),easing:'cubic-bezier(.2,.72,.26,1)',fill:'forwards'});
- animation.onfinish=()=>{finish();animation.cancel()};
+  {duration:Math.min(245,Math.max(115,travel/(3+speed*.8))),easing:'cubic-bezier(.28,.55,.42,1)',fill:'forwards'});
+ animation.onfinish=()=>{animation.cancel();finish()};
  animation.oncancel=()=>{if(grip.isConnected&&grip.busy){grip.busy=false;resetGrip()}}
 }
 function bindGrip(grip){
@@ -3034,6 +3045,7 @@ document.addEventListener('change',e=>{if(e.target.matches('.scrubber'))seekTo(+
 document.addEventListener('pointercancel',e=>{if(e.target.matches('.scrubber')){previewSeek=null;syncClocks()}});
 function showPlayer(){if(guardMode||!now.title)return;
  keepPlayerRoute();playerOrigin=null;
+ dialog.removeAttribute('data-resumed');
  previewSeek=null;
  const switching=dialog.open&&dialog.classList.contains('screen');
  dialog.setAttribute("aria-label",L("پخش‌کننده","Player"));dialog.className='screen'+(car?' driving':'')+(opt.hideCover?' noCover603':'');
@@ -3122,6 +3134,14 @@ function applyArt(){
  Themes.weather();
  const token=/^[a-f0-9-]{36}$/.test(now.cover||'')?now.cover:'';
  const key=dialog.open&&dialog.classList.contains('screen')?token:'';
+ const thumb=playerRoute?.thumb;
+ const preview=!key&&dialog.open&&dialog.classList.contains('screen')&&thumb?.key===now.key&&thumb&&!opt.hideCover;
+ if(preview&&!dialog.hasAttribute('data-thumb')){
+  dialog.setAttribute('data-thumb','');
+  dialog.style.setProperty('--pending-cover','url("'+thumb.src+'")')
+ }else if(!preview&&dialog.hasAttribute('data-thumb')){
+  dialog.removeAttribute('data-thumb');dialog.style.removeProperty('--pending-cover')
+ }
  if(dialog.dataset.cover===key)return;
  dialog.dataset.cover=key;artColor();
  if(key)dialog.style.setProperty('--art','url("cover/'+key+'")');
@@ -3178,6 +3198,7 @@ function lockPage(){
 dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModal();guardHint();return}
  if(!dialog.open){
   if(!playerOrigin&&playerRoute&&restoreRoute())return;
+  dialog.removeAttribute('data-resumed');
   dialog.removeAttribute('aria-label');
   if($('#scanLine'))cancelScan();
   if($('#qRows')&&tab===3){syncJobs();main.innerHTML=downloads()}

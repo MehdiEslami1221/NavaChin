@@ -409,7 +409,11 @@ html #player .artBox[data-fx=radial] .sleeve{width:min(64cqw,68cqh,300px);box-sh
 
 /* Use a common edge colour at the WebView / Android boundary. */
 html body dialog.screen[open]{box-shadow:inset 0 22px 22px -13px var(--pTop),inset 0 -22px 22px -13px var(--pBottom)}
-html body dialog.screen[open]::backdrop{background:transparent}
+/* A transparent backdrop must not blur the list during an interactive exit. */
+html body dialog:is(.screen,.devicePage)[open]::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body dialog[open][data-resumed]{animation:none!important}
+html body dialog.screen[data-thumb]:not(.noCover603) .artBox .sleeve{background:var(--pending-cover) center/cover no-repeat!important}
+dialog.screen[data-thumb] .artBox .disc{display:none}
 dialog.screen[data-pulling]{will-change:transform;transition:none!important}
 dialog.screen[data-pulling] *{animation-play-state:paused!important}
 html body dialog.screen #player .artBox[data-fx] .sleeve{
