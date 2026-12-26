@@ -1,4 +1,6 @@
-# راهنمای مدیریت نواچین و قرارداد v3
+> [تحویل اندروید و قرارداد امضاشدهٔ نسخه ۴](handoff/AI-HANDOFF.fa.md) · [پرامپت پیاده‌سازی](handoff/IMPLEMENTATION-PROMPT.fa.md) · [سلامت منابع و آزمایش تاریخ](handoff/ADMIN-GUIDE.fa.md)
+
+# راهنمای مدیریت نواچین و قرارداد قدیمی v3
 
 پنل در [مدیریت نواچین](https://navachin.mehdieslami.ir/admin) و سرویس روی همان دامنه است. شاخه experimental/navachin-cloud-sync و گردش‌کار navachin-sync.yml مبنای انتشارند. فایل wrangler.toml متعلق به نسخه قدیمی است و نباید روی سرویس جاری منتشر شود.
 
