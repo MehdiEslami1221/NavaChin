@@ -1,3 +1,4 @@
+import {valid5,dashboard5,action5} from './v5.mjs';
 import {signalNames} from './freshness.mjs';
 import {dayNow,train,collect,validFeedback} from './learning.mjs';
 export const genres=['pop','traditional','rap','religious','classic','remix','international','other'];
@@ -11,14 +12,14 @@ export function allowedHost(h) {
  return typeof h==='string' && domain.test(h) && !retired.some(d=>h===d||h.endsWith('.'+d));
 }
 export function validPack(p) {
- if(!keysOnly(p,['hosts','disabled','quality','words','automatic','reports','aliases'])) return false;
+ if(!keysOnly(p,['hosts','disabled','quality','words','automatic','reports','aliases','profiles','mode','halfLife'])) return false;
  const {hosts,disabled,quality,words,automatic,reports}=p;
  const aliases=p.aliases??[];
  if(!Array.isArray(aliases)||aliases.length>100||aliases.some(a=>!Array.isArray(a)||a.length!==2||
   a[0]===a[1]||a.some(w=>typeof w!=='string'||!/^[-a-zA-Z0-9 .‌آ-غف-ی]{2,64}$/u.test(w)||w.trim()!==w))
   ||new Set(aliases.map(a=>a[0].toLowerCase())).size!==aliases.length)return false;
  return JSON.stringify(p).length<84000 && Array.isArray(hosts)&&hosts.length>=1&&hosts.length<=80&&hosts.every(allowedHost)
-  && new Set(hosts).size===hosts.length && Array.isArray(disabled)
+  && valid5(p) && new Set(hosts).size===hosts.length && Array.isArray(disabled)
   && new Set(disabled).size===disabled.length && disabled.every(h=>hosts.includes(h))
   && disabled.length<hosts.length && typeof automatic==='boolean' && typeof reports==='boolean'
   && Array.isArray(words)&&words.length<=200&&words.every(a=>Array.isArray(a)&&a.length===2
@@ -58,12 +59,12 @@ export async function current(db,data){
  const copy=await db.prepare('SELECT * FROM daily_backup ORDER BY day DESC LIMIT 1').first();
  for(const row of [...rows.results,copy]){
   const p=await unpack(row);
-  if(p)return publish(db,top.version,{...p,automatic:false},'recovery');
+  if(p)return publish(db,top.version,{...p,automatic:false,...(p.profiles||p.mode?{mode:'manual'}:{})},'recovery');
  }
  return publish(db,top.version,seed(data),'recovery');
 }
 export function publicPack({version,pack}){
- const {automatic,reports,aliases,...rest}=pack;
+ const {automatic,reports,aliases,profiles,mode,halfLife,...rest}=pack;
  rest.quality=Object.fromEntries(Object.entries(pack.quality).filter(([k])=>!signalNames.includes(k.split('@')[1])));
  return {version,...rest,genres,acceptReports:reports};
 }
@@ -116,20 +117,21 @@ export async function manage(db,data,x){
   const history=(await db.prepare('SELECT version,created,reason FROM editions ORDER BY version DESC LIMIT 100').all()).results;
   const backups=(await db.prepare('SELECT day,version FROM daily_backup ORDER BY day DESC LIMIT 30').all()).results;
   const counts=(await db.prepare('SELECT day,max(slot) n FROM observations WHERE day>=? GROUP BY day').bind(dayNow()-13).all()).results;
-  return {...state,history,backups,counts,day:dayNow(),genres,...{review:await pending(db,version)}};
+  return {...state,v5:await dashboard5(db),history,backups,counts,day:dayNow(),genres,...{review:await pending(db,version)}};
  }
  if(x.version!==version)conflict();
+ if(typeof x.action==='string'&&x.action.endsWith('5'))return action5(db,state,x);
  if(x.action==='save')return publish(db,version,x.pack,'edit');
  if(x.action==='import'){
   if(!validPack(x.pack)||await digest(JSON.stringify(x.pack))!==x.checksum)throw Error('input');
-  return publish(db,version,{...x.pack,automatic:false},'import');
+  return publish(db,version,{...x.pack,automatic:false,...(x.pack.profiles||x.pack.mode?{mode:'manual'}:{})},'import');
  }
  if(x.action==='restore'){
   if(!Number.isSafeInteger(x.id))throw Error('input');
   const p=x.kind==='day'?await unpack(await db.prepare('SELECT * FROM daily_backup WHERE day=?').bind(x.id).first())
     :x.id===1?seed(data):await unpack(await db.prepare('SELECT * FROM editions WHERE version=?').bind(x.id).first());
   if(!p)throw Error('input');
-  return publish(db,version,{...p,automatic:false},'restore');
+  return publish(db,version,{...p,automatic:false,...(p.profiles||p.mode?{mode:'manual'}:{})},'restore');
  }
  if(x.action==='review'){
   const review=await pending(db,version);

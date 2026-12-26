@@ -15,9 +15,10 @@
 'use strict';
 const $=q=>document.querySelector(q),fa=n=>n.toLocaleString('fa-IR'), date=d=>new Date(d*86400000).toLocaleDateString('fa-IR',{timeZone:'UTC'});
 document.querySelectorAll('.brand').forEach(e=>e.append($('#logo').content.cloneNode(true)));
-const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات','سلامت منابع','آزمایش تاریخ'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
+const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات','سلامت منابع','آزمایش تاریخ','خودترمیمی','کشف و انتقال'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
 DERIVE_FUNCTION
 FRESHNESS_MODULE
+CONSOLE_MODULE
 const salt='PUBLIC_SALT';
 let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
@@ -78,7 +79,7 @@ function lab(){
  const demo=(edition,match,date,kind)=>({edition,match,fit:100,playable:true,matches:true,evidence:[{edition,date,kind,origin:'demo'}]});
  const songs=[demo('اثر قدیمی با عنوان «جدید»',100,$('#labOld').value,'official'),demo('اثر تازه',88,$('#labToday').value,'catalog'),demo('فقط تاریخ صفحه',97,$('#labToday').value,'page')];
  songs[0].evidence.push({edition:songs[0].edition,date:$('#labToday').value,kind:'modified',origin:'demo'});
- const rows=rankFresh(songs,mode,today);
+ const rows=rankFresh(songs,mode,today,p.halfLife||30);
  $('#labRows').innerHTML='<p class="hint">حالت انتخابی · '+({exact:'تطابق دقیق',newest:'جدیدترین',genre:'سبک',old:'قدیمی',popular:'محبوبیت'})[mode]+'</p>'+rows.map((r,i)=>actionRow(fa(i+1)+' · '+r.edition,
   r.time.day===null?'تاریخ اثر نامشخص':date(r.time.day)+' · اطمینان '+fa(r.time.confidence)+'٪','')).join('');
 }
@@ -104,7 +105,7 @@ function render(){
  }).join('')+btn('all','تأیید همه'):'<p>پیشنهادی برای بررسی وجود ندارد.</p>')+'</section>';
  if(tab===3)v='<section><h2>اصلاحات فارسی</h2><p class="hint">این پیشنهادها برای عبارت جست‌وجو هستند. عنوان اصلی آهنگ تغییر نمی‌کند.</p><div class="bar"><input id="from" class="grow" placeholder="عبارت ورودی"><input class="grow" id="to" placeholder="پیشنهاد درست">'+btn('word','افزودن')+'</div>'+p.words.map(([a,b],i)=>actionRow(escapeText(a)+' ← '+escapeText(b),'',btn('unword','حذف',i,'danger'))).join('')+'</section>';
  if(tab===4){
- const reasons={edit:'ویرایش مدیر',restore:'بازگردانی',import:'ورود فایل',review:'تأیید امتیاز',auto:'انتشار خودکار',recovery:'بازیابی خودکار'};
+ const reasons={protect:"برگشت ایمنی",repair:'ترمیم خودکار',move5:'انتقال دامنه',back5:'بازگردانی الگو',apply5:'ترمیم دستی',edit:'ویرایش مدیر',restore:'بازگردانی',import:'ورود فایل',review:'تأیید امتیاز',auto:'انتشار خودکار',recovery:'بازیابی خودکار'};
  v='<section><h2>پشتیبان دانش عمومی</h2><p class="hint">این فایل شامل تنظیمات، واژه‌ها و امتیازهاست. کلید و گزارش‌های خام در آن نیستند.</p><div class="bar">'+btn('download','دریافت فایل','','primary')+'<label class="file">بازیابی از فایل<input hidden id="upload" type="file" accept=".json"></label></div></section><section><h2>تاریخچه انتشار</h2>'+
  state.history.map(r=>actionRow('نسخه '+fa(r.version)+' · '+reasons[r.reason],new Date(r.created*1000).toLocaleString('fa-IR'),r.version===state.version?'<span class="tag">فعلی</span>':btn('restore','بازگردانی',r.version))).join('')+actionRow('نسخه پایه','۳۴ منبع اولیه',state.version===1?'فعلی':btn('restore','بازگردانی',1))+'</section><section><h2>نسخه‌های روزانه</h2>'+ (state.backups.map(r=>actionRow(date(r.day),'نسخه '+fa(r.version),btn('day','بازگردانی',r.day))).join('')||'اولین نسخه در اجرای روزانه ساخته می‌شود.')+'</section>';
  }
@@ -120,6 +121,7 @@ function render(){
   }).join('')+'</section>';
  }
  if(tab===7)v='<section><h2>آزمایش تازگی اثر</h2><p class="hint">سه نتیجه فرضی را روی همین دستگاه مقایسه کن. تغییر تاریخ ویرایش، اثر قدیمی را تازه نمی‌کند.</p><div class="bar"><label>امروز<input id="labToday" dir="ltr" size="11" value="'+new Date().toISOString().slice(0,10)+'"></label><label>انتشار قدیمی<input id="labOld" dir="ltr" size="11" value="۱۳۹۸/۰۱/۰۱"></label><input class="grow" id="labQuery" value="آهنگ جدید پاپ" aria-label="عبارت نمونه"><select id="labMode"><option value="">تشخیص از عبارت</option><option value="newest">جدیدترین</option><option value="exact">تطابق دقیق</option><option value="old">قدیمی</option></select>'+btn('lab','مقایسه','','primary')+'</div><div id="labRows"></div></section>';
+ if(tab===8||tab===9)v=console5();
  $('#view').innerHTML=v;
  if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
@@ -133,6 +135,7 @@ async function publish(action,extra,msg){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.i),h=p.hosts[i];
+ if(a.endsWith('5'))return handle5(a,i);
  if(a==='lab'){lab();return}
  if(a==='revoke'){if(!dirty&&confirm('نشست‌های دیگر بسته شوند؟'))run(async()=>{await api('revoke');await load();toast('نشست‌های دیگر بسته شدند')});else if(dirty)toast('ابتدا تغییرات را ذخیره کن');return}
  if(a==='alias'){
@@ -172,6 +175,7 @@ document.addEventListener('click',e=>{
  if(a==='toggle')p.disabled=p.disabled.includes(h)?p.disabled.filter(s=>s!==h):[...p.disabled,h];
  if(a==='delete'){
   if(!confirm('منبع '+h+' و امتیازهای آن از فهرست حذف شوند؟'))return;
+  if(p.profiles)delete p.profiles[h];
   p.hosts.splice(i,1);p.disabled=p.disabled.filter(s=>s!==h);
   for(const k in p.quality)if(k.split('@')[0]===h)delete p.quality[k];
  }

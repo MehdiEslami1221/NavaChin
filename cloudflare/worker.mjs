@@ -1,3 +1,4 @@
+import {sync5,maintain5} from './v5.mjs';
 import {signed4} from './signed.mjs';
 import data from './knowledge.json' with {type:'json'};
 import {validFeedback,collect,train} from './learning.mjs';
@@ -91,13 +92,15 @@ export default {
     if(!url.search && (url.pathname==='/admin'||url.pathname.startsWith('/admin/')))return admin(request,env,url);
     const v4=url.pathname==='/v4/sync';
     const v3=v4||url.pathname==='/v3/sync';
-    const v2=v3||url.pathname==='/v2/sync';
+    const v5=url.pathname==='/v5/sync';
+    const v2=v5||v3||url.pathname==='/v2/sync';
     if ((!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
     if (request.method !== 'POST') return reply(405,'POST');
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/json')
       return reply(415,'json');
     let input;
     try { input = await parse(request); } catch { return reply(400,'body'); }
+    if(v5){try{return await sync5(input,request,{...env,seed:data})}catch{return reply(503,'keep-local')}}
     if (!fields(input,v2?['version','consent','window','key','items']:['version','batch','reports']) || !Number.isSafeInteger(input.version)
         || input.version < 0) return reply(400,'version');
     let receipt = 'none';
@@ -149,7 +152,7 @@ export default {
   },
   async scheduled(_event, env) {
     if(env.ADMIN_SALT)await env.DB.prepare('DELETE FROM admin_sessions WHERE expires<=? OR generation<>?').bind(Math.floor(Date.now()/1000),env.ADMIN_SALT).run();
-    if(env.ADMIN_MODE==="1" && env.LEARN==="1") await daily(env.DB,data);
+    if(env.ADMIN_MODE==="1" && env.LEARN==="1") {await daily(env.DB,data);await maintain5(env.DB,data)}
     else if(env.LEARN==="1") await train(env.DB,data);
     if (env.DB) await env.DB.prepare('DELETE FROM reports WHERE day < ?')
       .bind(Math.floor(Date.now()/86400000)-30).run();

@@ -26,6 +26,16 @@ with sync_playwright() as pw:
   if n==1:p.screenshot(path='/tmp/mobile.png')
  assert p.locator('#labRows .row').count()==3
  assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
+ for n in (9,10):
+  p.click(f'nav button:nth-child({n})')
+  assert p.evaluate("document.documentElement.scrollWidth<=360"),n
+ p.click('nav button:nth-child(9)')
+ p.select_option('#mode5','manual')
+ p.fill('#route5','/find?q={q}')
+ p.click('[data-a=route5]')
+ p.click('[data-a=save]')
+ p.wait_for_selector('#save',state='hidden')
+ assert p.input_value('#route5')=='/find?q={q}'
  p.click('nav button:nth-child(2)')
  p.fill('#host','newmusic.ir')
  p.click('[data-a=add]')

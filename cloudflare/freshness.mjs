@@ -38,7 +38,8 @@ export function resolveDate(t,today) {
  if(official||corroborated)return {tier:3,day:first.day,confidence:official?100:95,reason:official?'official':'agreement'};
  return {tier:2,day:first.day,confidence:first.kind==='catalog'?85:70,reason:'single'};
 }
-export function rankFresh(candidates,mode,today){
+export function rankFresh(candidates,mode,today,ageDays=30){
+ if(![7,14,30,60,90].includes(ageDays))throw Error("ageDays");
  if(!Number.isInteger(today)||!['newest','genre','exact','popular','old'].includes(mode))throw Error('rank input');
  const grouped=new Map();
  for(const t of candidates){
@@ -50,7 +51,7 @@ export function rankFresh(candidates,mode,today){
  for(const t of grouped.values()){
   const time=resolveDate(t,today);
   if(time.tier<0)continue;
-  const age=time.day===null?0:100/(1+(today-time.day)/30);
+  const age=time.day===null?0:100/(1+(today-time.day)/ageDays);
   const values=[age,t.match,time.confidence,t.fit,t.trust,t.playable?100:50,t.metadata];
   const score=dateRules.weights.reduce((total,w,i)=>total+w*Math.max(0,Math.min(100,values[i]??50)),0)/100;
   rows.push({...t,time,score});
@@ -82,5 +83,5 @@ export function classifyTime(query,context={}){
  if(old)return 'old';
  if(/محبوب|پرطرفدار|پربازدید|\bpopular\b/.test(q))return 'popular';
  if(recent)return 'newest';
- return context.category||/پاپ|رپ|نوحه|مداحی|سنتی|\b(pop|rap)\b/.test(q)?'genre':'exact';
+ return context.category||/پاپ|رپ|نوحه|مداحی|محرم|عاشورا|رمضان|سنتی|\b(pop|rap)\b/.test(q)?'genre':'exact';
 }

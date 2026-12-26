@@ -73,3 +73,20 @@ console.log('Verified live v4 signature, versions, privacy and source count',con
 const {execFileSync}=await import('node:child_process');
 const lines=[envelope.kid,envelope.algorithm,envelope.payload,envelope.signature].join('\n')+'\n';
 console.log(execFileSync('java',['handoff/VerifyPack.java'],{input:lines,encoding:'utf8'}));
+
+const five=await post('v5',{version:0});
+assert.equal(five.status,200);
+const signed5=await five.json();
+const wire5=Buffer.from(signed5.payload,'base64');
+assert.equal(signed5.kid,envelope.kid);
+assert.equal(signed5.algorithm,'ES256');
+assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pinned,Buffer.from(signed5.signature,'base64'),wire5));
+const full5=JSON.parse(wire5);
+assert.equal(full5.schema,5);
+assert.deepEqual(full5.hosts,pack.hosts);
+assert.equal(Object.keys(full5.profiles).length,pack.hosts.length);
+assert.equal((await post('v5',{version:full5.version})).status,204);
+assert.equal((await post('v5',{version:full5.version+1})).status,409);
+assert.equal((await post('v5',{version:full5.version,query:'invalid'})).status,400);
+assert(html.includes('خودترمیمی'));
+console.log('Verified V5 signature, profiles, version guards and panel',full5.version,full5.hosts.length);

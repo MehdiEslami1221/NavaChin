@@ -17,9 +17,13 @@ export function pack4(state){
 }
 let cachedPair,cachedSignature;
 export async function signed4(state,env){
+ return seal(pack4(state),env);
+}
+export async function seal(message,env){
  if(!env.NC_SIGNING)throw Error('Signing unavailable');
- const pair=cachedPair??=JSON.parse(env.NC_SIGNING);
- const bytes=utf8.encode(JSON.stringify(pack4(state)));
+ if(cachedPair?.raw!==env.NC_SIGNING){cachedPair={raw:env.NC_SIGNING,...JSON.parse(env.NC_SIGNING)};cachedSignature=null}
+ const pair=cachedPair;
+ const bytes=utf8.encode(JSON.stringify(message));
  if(bytes.length>196608)throw Error('Package too large');
  const payload=base64(bytes);
  if(cachedSignature?.payload===payload)return cachedSignature;
