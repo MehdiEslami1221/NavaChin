@@ -7,12 +7,14 @@ tools="$ANDROID_HOME/build-tools/35.0.0"
 lib="$ANDROID_HOME/platforms/android-35/android.jar"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
+target=v5preview
+if [ "${2:-}" = field ]; then target=v5field; fi
 classes=app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes
 mkdir -p "$out/dex"
-cat > "$out/AndroidManifest.xml" <<'MANIFEST'
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ir.mehdieslami.navachin.v5check">
+cat > "$out/AndroidManifest.xml" <<MANIFEST
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ir.mehdieslami.navachin.${target/v5preview/v5}check">
  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
- <instrumentation android:name="ir.mehdieslami.navachin.DeviceCheck" android:targetPackage="ir.mehdieslami.navachin.v5preview"/>
+ <instrumentation android:name="ir.mehdieslami.navachin.DeviceCheck" android:targetPackage="ir.mehdieslami.navachin.$target"/>
  <application android:allowBackup="false" android:debuggable="true"/>
 </manifest>
 MANIFEST
