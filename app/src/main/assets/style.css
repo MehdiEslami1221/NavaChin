@@ -1527,3 +1527,10 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
 @media(prefers-reduced-motion:no-preference){
  html:not(.nccalm):not(.eco6) .glassPhone.enterChecks .localCheck .deviceTick{animation:revealPhoneChecks .18s ease-out}
 }
+
+/* The knowledge controls use the standard preference row in both directions. */
+#knowledgeStatus,#knowledgeLocal{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.85}
+.pref[data-a="syncKnowledge"]{height:auto;min-height:60px;text-align:start}
+.pref[data-a="syncKnowledge"][aria-busy="true"] .prefIcon svg{animation:ncSync5 1.2s linear infinite}
+@keyframes ncSync5{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pref[data-a="syncKnowledge"] .prefIcon svg{animation:none!important}}

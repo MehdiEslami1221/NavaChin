@@ -127,20 +127,17 @@ function readPlan(){
  const o=get('sourcePlan8',{});
  const moved={'music-fa.com':'musics-fa.com','nex1music.ir':'nex1music.com','musicmehr.com':'musics-mehr.com'};
  const migrate=a=>[...new Set((a||[]).map(h=>canonical8(moved[h]||h)))];
- return {custom:migrate(o.custom).filter(h=>!defaultSites.includes(h)&&!retired8.has(host8Key(h))),off:migrate(o.off),removed:migrate(o.removed)}
+ return Knowledge5.pin({custom:migrate(o.custom).filter(h=>Knowledge5.domain(h)&&!Knowledge5.publicHost(h)),off:migrate(o.off),removed:migrate(o.removed)})
 }
 function hostList(plan){
  const hosts=new Map();
- for(const h of [...defaultSites,...plan.custom]){
+ for(const h of [...(plan.public5||Knowledge5.pack()).hosts,...plan.custom]){
   const key=host8Key(h);
-  if(!hosts.has(key)&&!retired8.has(key)&&!plan.removed.some(x=>host8Key(x)===key))hosts.set(key,h)
+  if(!hosts.has(key)&&Knowledge5.domain(h)&&!(plan.public5||Knowledge5.pack()).disabled.includes(h)&&!plan.removed.some(x=>host8Key(x)===key))hosts.set(key,h)
  }
  return [...hosts.values()]
 }
-function sourceOn(plan,h){
- const key=host8Key(h);
- return !retired8.has(key)&&![...plan.off,...plan.removed].some(x=>key===host8Key(x)||key.endsWith('.'+host8Key(x)))
-}
+function sourceOn(plan,h){return Knowledge5.allowed(plan,h)}
 function allowedSearch(r,url){
  if(!r?.query||!r.plan)return true;
  try{
@@ -152,13 +149,20 @@ function sourceMenu(){
  return '<details id="pool8"><summary>'+L('سایت‌های من','My sites')+'</summary><small>'+L('اگه سایت خاصی مدنظرته، دامنه‌اش رو اضافه کن تا جست‌وجو اونجا هم انجام بشه.','Add a trusted site to include it in searches.')+'</small><div class="addHost">'+field('host8',L('دامنهٔ سایت','Site domain'))+btn('addHost8',L('افزودن','Add'))+'</div><small id="hostNotice" role="status"></small><div id="hostList"></div></details>'
 }
 function manageHosts(plan){
+ Object.defineProperty(plan,'offers5',{value:new Set(Knowledge5.offers())});
  const box=$('#pool8'),list=$('#hostList'),field8=$('#host8'),notice=$('#hostNotice');
  const render=()=>{
   const hosts=plan.custom;
-  list.innerHTML=hosts.map((h,i)=>'<div class="hostRow"><label><input type="checkbox" class="markBox" data-host="'+i+'" '+(sourceOn(plan,h)?'checked':'')+'><bdi dir="ltr">'+esc(directories[h]||h)+(plan.custom.includes(h)?" · "+L("سفارشی","Custom"):"")+'</bdi></label>'+mini('delete8','bins',L('حذف ','Remove ')+h,i)+'</div>').join('');
+  const offer=(h,i)=>!Knowledge5.epoch()||nova.privateMode?'':'<div class="hostRow"><label><input type="checkbox" class="markBox" data-offer="'+i+'" '+(plan.offers5.has(h)?'checked':'')+'><small>'+L('اگر منبع عمومی به این سایت لینک داد، اجازه می‌دم فقط دامنه‌اش برای بررسی پیشنهاد بشه.','Allow suggesting just this domain for review if a public source links to it.')+'</small></label></div>';
+  list.innerHTML=hosts.map((h,i)=>'<div class="hostRow"><label><input type="checkbox" class="markBox" data-host="'+i+'" '+(sourceOn(plan,h)?'checked':'')+'><bdi dir="ltr">'+esc(directories[h]||h)+(plan.custom.includes(h)?" · "+L("سفارشی","Custom"):"")+'</bdi></label>'+mini('delete8','bins',L('حذف ','Remove ')+h,i)+'</div>'+offer(h,i)).join('');
   box.querySelector('summary').textContent=L('سایت‌های من','My sites')+' · '+num(hosts.filter(h=>sourceOn(plan,h)).length)
  };
  list.onchange=e=>{
+  if(e.target.dataset.offer!==undefined){
+   const h=plan.custom[+e.target.dataset.offer];
+   if(h)plan.offers5[e.target.checked?'add':'delete'](h);
+   return
+  }
   const h=plan.custom[+e.target.dataset.host];if(!h)return;
   plan.off=plan.off.filter(x=>x!==h);if(!e.target.checked)plan.off.push(h);
   box.querySelector('summary').textContent=L('سایت‌های من','My sites')+' · '+num(plan.custom.filter(x=>sourceOn(plan,x)).length)
@@ -170,8 +174,8 @@ function manageHosts(plan){
   switch(b.dataset.a){
    case 'addHost8':{
     const h=canonical8(safeHost(field8.value));
-    if(!h||retired8.has(host8Key(h))||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/.test(h)||(!(h in directories)&&linkedService(new URL('https://'+h)))){notice.textContent=L('دامنهٔ عمومی HTTPS معتبر وارد کن.','Enter a public HTTPS domain.');return}
-    if(defaultSites.includes(h)){notice.textContent=L('این منبع در جست‌وجو هست.','Already included in search.');return}
+    if(!Knowledge5.domain(h)||retired8.has(host8Key(h))||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/.test(h)||(!(h in directories)&&linkedService(new URL('https://'+h)))){notice.textContent=L('دامنهٔ عمومی HTTPS معتبر وارد کن.','Enter a public HTTPS domain.');return}
+    if(Knowledge5.publicHost(h)){notice.textContent=L('این منبع در جست‌وجو هست.','Already included in search.');return}
     if(!plan.custom.some(x=>host8Key(x)===host8Key(h))){
      if(plan.custom.length>=20){notice.textContent=L('حداکثر ۲۰ منبع سفارشی','Up to 20 custom sources');return}
      plan.custom.unshift(h)
@@ -181,7 +185,7 @@ function manageHosts(plan){
    }
    case 'delete8':{
     const h=plan.custom[+b.dataset.v];if(!h)return;
-    plan.custom=plan.custom.filter(x=>x!==h);if(!(h in directories)&&!webRoots.includes(h))plan.removed.push(h);break
+    plan.offers5.delete(h);plan.custom=plan.custom.filter(x=>x!==h);if(!(h in directories)&&!webRoots.includes(h))plan.removed.push(h);break
    }
    case 'none8':plan.off=[...new Set([...plan.off,...plan.custom])];break;
    case 'all8':plan.off=plan.off.filter(h=>!plan.custom.includes(h));break;

@@ -2,6 +2,7 @@
 // Each section owns a fixed set of fields. File keys never become storage keys.
 const SettingsArchive=(()=>{
  const labels={
+  knowledge:['دانش و یادگیری جست‌وجو','Search knowledge & learning'],
   plan:['سایت‌های من و اولویت‌های یادگرفته‌شده','My sites & learned search priorities'],
   sites:['لینک‌های ذخیره‌شده','Saved links'],
   theme:['تم، رنگ و فصل','Theme, colour & season'],
@@ -24,6 +25,7 @@ const SettingsArchive=(()=>{
  function snapshot(){
   const wall=get('wall4','');
   return {
+   get knowledge(){return Knowledge5.backup()},
    plan:{...readPlan(),quality4:quality4(),styles5:genreQuality5(),totals5:stats5()},sites:backupSites(sources),theme:{theme:opt.theme,...Themes.clean(opt)},
    wall:wall.startsWith('personal/')?'personal':wall,
    cover:{skin:coverSkin(get('skin','plain')),fx:fxPrefs,hideCover:!!opt.hideCover,reactAudio},
@@ -93,6 +95,7 @@ const SettingsArchive=(()=>{
   for(const [key,v] of Object.entries(parts)){
    check(Object.prototype.hasOwnProperty.call(labels,key));
    switch(key){
+    case 'knowledge':out.sourceLearning5=Knowledge5.restore(obj(v));break;
     case 'sites':{
      const urls=[...new Set([...sources,...backupSites(v)])];
      if(!review&&urls.length>30)throw Error('sites');out.sources=urls;break
@@ -239,6 +242,11 @@ const SettingsArchive=(()=>{
    if(token)Nava.finishPhoto?.(token,false);
    return detailsPanel(L('ظرفیت منابع کافی نیست. حداکثر ۲۰ سایت و ۳۰ لینک مجاز است.','Capacity exceeded. A maximum of 20 sites and 30 links is supported.'),'')
   }
+  if(parts.knowledge)try{await Knowledge5.transfer('validate',parts.knowledge.chain)}
+  catch{
+   if(token)Nava.finishPhoto?.(token,false);
+   return detailsPanel(L('دانش این فایل معتبر نیست. بخش‌های دیگر را جداگانه بازیابی کن.','Knowledge verification failed. Restore other sections separately.'),'')
+  }
   const old=Object.keys(out).filter(k=>!Store5.has(k)).map(k=>[k,localStorage.getItem(k)]);
   try{
    const finalize=()=>{
@@ -251,10 +259,17 @@ const SettingsArchive=(()=>{
    for(const [k,value] of old)value===null?localStorage.removeItem(k):localStorage.setItem(k,value);
    return detailsPanel(L('بازیابی انجام نشد. فضای ذخیره‌سازی و فایل را بررسی کن.','Restore failed. Check storage and file.'),'')
   }
+  if(parts.knowledge){
+   Knowledge5.reset();
+   if(run)run.observations=null;
+   try{await Knowledge5.transfer('restore',parts.knowledge.chain)}
+   catch{return detailsPanel(L('تنظیمات بازیابی شد ولی دانش عمومی ذخیره نشد.','Preferences restored. Could not save public knowledge.'),'')}
+  }
   if(token&&!out.myWall4)Nava.finishPhoto?.(token,false);
   Object.assign(opt,out.options);if(typeof syncLong2==='function')syncLong2();Object.assign(nova,out['nova6.options']);Object.assign(fxPrefs,out.fxPrefs);
   if(parts.privacy){Nava.privateHistory?.(nova.privateMode);if(nova.privateMode){cache6.clear();resumePoint=null}}
   if(out.sources)sources=out.sources;
+  if(out.sourcePlan8)Knowledge5.updateOffers(null);
   if(out.sources||out.sourcePlan8)cache6.clear();
   if(run&&(out[qualityKey4]||out.sourceGenres5||nova.privateMode))run.observations=null;
   if(out.tracks){if(typeof changedSongs5!=='undefined')changedSongs5.clear();for(const row of out.tracks)tracks.set(row.key,row);libraryDirty=false}
@@ -289,7 +304,12 @@ const SettingsArchive=(()=>{
      if(chosen.favorites)chosen.favorites={items:chosen.favorites,refs:refs.filter(([k])=>fav.has(k))};
      if(chosen.playlists)chosen.playlists={items:chosen.playlists,refs,smart:get('smart2',[])};
     }
-    if(restoring)apply(chosen,token);else Nava.backup(JSON.stringify({format:'NavaChin/2',parts:chosen}))
+    const write=()=>Nava.backup(JSON.stringify({format:'NavaChin/2',parts:chosen}));
+    if(restoring)apply(chosen,token);
+    else if(chosen.knowledge&&Nava.knowledge)Knowledge5.transfer('export').then(data=>{
+     chosen.knowledge.chain=data.chain;write()
+    }).catch(()=>detailsPanel(L('ذخیرهٔ دانش ممکن نشد. دوباره امتحان کن.','Could not back up knowledge. Try again.'),''));
+    else write()
    });
   if(token)accessDialog.addEventListener('close',()=>{if(!confirmed)Nava.finishPhoto?.(token,false)},{once:true});
   const box=document.createElement('section');box.id='backupChoices';
@@ -328,7 +348,7 @@ function backupResult(raw){
 // SQLite in the local WebView. Keep frequent profile commits independent of
 // the larger music index. Both images share one atomic IndexedDB transaction.
 const Store5=(()=>{
- const userKeys=['smart2','offlineFolders','offlineRestore','sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
+ const userKeys=['sourceLearning5','smart2','offlineFolders','offlineRestore','sourceStats5','sourceQuality4','sourceGenres5','sourcePlan8','fav','playlists','nova6.cues','sources','history'];
  const keys=[...userKeys,'tracks'];
  let db=null,io=null,engine=null;
  const profileSchema=`

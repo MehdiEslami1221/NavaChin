@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "hosts": [
+    "behmusics.com",
+    "www.teh-music.com",
+    "gisomusic.com",
+    "nakaman-music.ir",
+    "musictag.ir",
+    "kashoob.com",
+    "nicmusic.net",
+    "musico.ir",
+    "rozmusic.com",
+    "musicshah.ir",
+    "biamusic.ir",
+    "musiceman.net",
+    "sevilmusics.com",
+    "4zarb.com",
+    "itunes.apple.com",
+    "pop-music.ir",
+    "abanmelody.com",
+    "tiarin.ir",
+    "mytehranmusic.com",
+    "beatmastering.ir",
+    "musicdel.ir",
+    "bir-music.com",
+    "archive.org",
+    "nexoramusic.ir",
+    "vaezin.com",
+    "ava-music.com",
+    "worldofmusic.ir",
+    "rapop.ir",
+    "yme.ir",
+    "api.openverse.org",
+    "upmusics.com",
+    "musics-fa.com",
+    "musics-mehr.com",
+    "mokhtalefmusic.com"
+  ],
+  "disabled": [],
+  "quality": {},
+  "words": [
+    [
+      "اهنگ",
+      "آهنگ"
+    ],
+    [
+      "ریمکس",
+      "ریمیکس"
+    ],
+    [
+      "گندوم",
+      "گندم"
+    ]
+  ],
+  "genres": [
+    "pop",
+    "traditional",
+    "rap",
+    "religious",
+    "classic",
+    "remix",
+    "international",
+    "other"
+  ],
+  "acceptReports": true,
+  "schema": 5,
+  "metrics": {},
+  "aliases": [],
+  "dateRules": {
+    "revision": 1,
+    "weights": [
+      35,
+      25,
+      15,
+      10,
+      5,
+      5,
+      5
+    ],
+    "verified": [
+      "official",
+      "catalog",
+      "recording"
+    ],
+    "weak": [
+      "page",
+      "archive",
+      "url",
+      "firstSeen"
+    ],
+    "ignored": [
+      "modified",
+      "title",
+      "bitrate",
+      "upload"
+    ],
+    "future": "exclude",
+    "agreementDays": 1
+  },
+  "profiles": {
+    "behmusics.com": {
+      "id": "behmusics.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "www.teh-music.com": {
+      "id": "www.teh-music.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "gisomusic.com": {
+      "id": "gisomusic.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "nakaman-music.ir": {
+      "id": "nakaman-music.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "musictag.ir": {
+      "id": "musictag.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "kashoob.com": {
+      "id": "kashoob.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "nicmusic.net": {
+      "id": "nicmusic.net",
+      "rev": 1,
+      "rules": {}
+    },
+    "musico.ir": {
+      "id": "musico.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "rozmusic.com": {
+      "id": "rozmusic.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "musicshah.ir": {
+      "id": "musicshah.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "biamusic.ir": {
+      "id": "biamusic.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "musiceman.net": {
+      "id": "musiceman.net",
+      "rev": 1,
+      "rules": {}
+    },
+    "sevilmusics.com": {
+      "id": "sevilmusics.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "4zarb.com": {
+      "id": "4zarb.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "itunes.apple.com": {
+      "id": "itunes.apple.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "pop-music.ir": {
+      "id": "pop-music.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "abanmelody.com": {
+      "id": "abanmelody.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "tiarin.ir": {
+      "id": "tiarin.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "mytehranmusic.com": {
+      "id": "mytehranmusic.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "beatmastering.ir": {
+      "id": "beatmastering.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "musicdel.ir": {
+      "id": "musicdel.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "bir-music.com": {
+      "id": "bir-music.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "archive.org": {
+      "id": "archive.org",
+      "rev": 1,
+      "rules": {}
+    },
+    "nexoramusic.ir": {
+      "id": "nexoramusic.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "vaezin.com": {
+      "id": "vaezin.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "ava-music.com": {
+      "id": "ava-music.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "worldofmusic.ir": {
+      "id": "worldofmusic.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "rapop.ir": {
+      "id": "rapop.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "yme.ir": {
+      "id": "yme.ir",
+      "rev": 1,
+      "rules": {}
+    },
+    "api.openverse.org": {
+      "id": "api.openverse.org",
+      "rev": 1,
+      "rules": {}
+    },
+    "upmusics.com": {
+      "id": "upmusics.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "musics-fa.com": {
+      "id": "musics-fa.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "musics-mehr.com": {
+      "id": "musics-mehr.com",
+      "rev": 1,
+      "rules": {}
+    },
+    "mokhtalefmusic.com": {
+      "id": "mokhtalefmusic.com",
+      "rev": 1,
+      "rules": {}
+    }
+  },
+  "ageDays": 30
+}

@@ -133,6 +133,7 @@ function filterPanel(expand=false){
    if(!hostList(plan).some(h=>sourceOn(plan,h))){$('#pool8').open=true;$('#hostNotice').textContent=L('حداقل یک منبع انتخاب کن.','Select at least one source.');$('#pool8').scrollIntoView();return}
    const changed=JSON.stringify(plan)!==JSON.stringify(readPlan());
    if(!save('sourcePlan8',plan))return;
+   if(changed||JSON.stringify([...plan.offers5])!==JSON.stringify(Knowledge5.offers()))Knowledge5.updateOffers(plan);
    if(changed){
     cache6.clear();
     const previous=run||result;

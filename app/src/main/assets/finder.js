@@ -49,7 +49,11 @@ function enrich(r,t){
  t.catalog=m.service;
  if(!t.album&&m.album)t.album=m.album;
  if(m.year)t.year=m.year;
- if(m.release4)t.release4=earlier4(t.release4,m.release4);
+ if(m.release4&&edition(t.title)===edition(m.title)){
+  const list=t.evidence5||=[];
+  if(list.length<24&&!list.some(e=>e.kind==='catalog'&&e.date===m.release4))list.push({kind:'catalog',origin:'itunes.apple.com',date:m.release4});
+  t.release4=earlier4(t.release4,m.release4)
+ }
  if(m.duration)t.seconds=m.duration
 }
 function offer(r,item){
@@ -70,13 +74,13 @@ function addHint(r,words){
  if(!phrase||r.expanded>=(economy6?3:8)||r.hints.has(phrase))return;
  r.hints.add(phrase);r.expanded++;
  for(const host of [...r.seeds].slice(0,2)){
-  const url=host+'/?s='+enc(phrase);
+  const url=Knowledge5.searchUrl(r.plan,host+'/?s='+enc(phrase));
   if(!r.queued.has(url)){r.queued.add(url);r.todo.push(url)}
  }
 }
 async function metadata(r){
  const q=(r.term||r.query).slice(0,150),latin=r.variants.find(x=>/[a-z]/i.test(x)&&!faScript.test(x))||q;
-  if(!sourceOn(r.plan,"itunes.apple.com")||Date.now()<nextApple)return;
+  if(!r.priority.includes('itunes.apple.com')||!sourceOn(r.plan,"itunes.apple.com")||Date.now()<nextApple)return;
   nextApple=Date.now()+3200;
   const data=JSON.parse(await rpc('https://itunes.apple.com/search?media=music&entity=song&limit=18&term='+enc(latin),false,r));
   if(run!==r)return;

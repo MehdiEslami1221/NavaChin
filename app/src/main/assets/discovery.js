@@ -108,8 +108,8 @@ function pageScore14(words,label,path){
  return musicRank(words,{title:label+' '+decode(path)})?55:0
 }
 // Treat a known release as stronger evidence than a page or upload date.
-function stamp4(value){
- const now=Date.now();
+function stamp4(value,allowFuture=false){
+ const now=allowFuture?Date.UTC(2201,0):Date.now();
  if(typeof value==='number')return Number.isFinite(value)&&value>=Date.UTC(1900,0)&&value!==0&&value<=now?value:0;
  if(typeof value!=='string')return 0;
  let s=value.trim().replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15));
@@ -127,14 +127,14 @@ function stamp4(value){
    for(const base of [21,20,22]){
     const ts=Date.UTC(y+621,2,base+offset);
     const parts=Object.fromEntries(fmt.formatToParts(ts).map(p=>[p.type,+p.value]));
-    if(parts.year===y&&parts.month===mo&&parts.day===d)return stamp4(ts)
+    if(parts.year===y&&parts.month===mo&&parts.day===d)return stamp4(ts,allowFuture)
    }
   }catch{}
   return 0
  }
  const day=new Date(Date.UTC(y,mo-1,d));
  if(day.getUTCFullYear()!==y||day.getUTCMonth()!==mo-1||day.getUTCDate()!==d)return 0;
- return stamp4(s.includes('T')?Date.parse(s):day.getTime())
+ return stamp4(day.getTime(),allowFuture)
 }
 function published4(scope){
  const time=scope?.querySelector('time[datetime],time,.post-date,[itemprop="datePublished"]');
@@ -150,10 +150,13 @@ function newest4(t){
  return page||0
 }
 function earlier4(a,b){return a&&b?Math.min(a,b):a||b||0}
-function pageTracks(html,url,query='',song=null){
+function pageTracks(html,url,query='',song=null,owner=null){
  const words=query?musicWords(query):[];
  const doc=new DOMParser().parseFromString(html,'text/html');
  const pages=[],next=[],found=[],used=new Set(),pageScores=new Map(),pageDates=new Map();
+ const parsed=Knowledge5.inspect(doc,url,owner);
+ if(parsed.restricted)return {found:[],pages:[],restricted:true};
+ const {sample,values:fields}=parsed;
  const meta=singleTrackMeta(doc,url);
  const block=doc.querySelector('[itemprop="lyrics"],.song-lyrics,.lyrics,#lyrics');
  let lyrics='';
@@ -169,7 +172,16 @@ function pageTracks(html,url,query='',song=null){
  const single=doc.querySelectorAll('article').length<=1&&!new URL(url).searchParams.has('s')&&doc.querySelectorAll('h1').length===1;
  const date=single?(stamp4(doc.querySelector('[property="article:published_time"]')?.content)||published4(doc)):0;
  const releaseNode=single&&doc.querySelector('[property="music:release_date"],[itemprop="dateReleased"]');
- const release4=single?stamp4(releaseNode?.content||releaseNode?.getAttribute('datetime')||releaseNode?.textContent):0;
+ const rawRelease=releaseNode&&(releaseNode.content||releaseNode.getAttribute('datetime')||releaseNode.textContent);
+ const release4=single?stamp4(rawRelease):0;
+ const versions=new Set();
+ for(const el of doc.querySelectorAll('audio[src],a[href*=".mp3"],source[src]')){
+  const link=mediaURL(el.getAttribute('src')||el.getAttribute('href'),url);
+  if(link)versions.add(nameOf(link));
+  if(versions.size>1)break
+ }
+ const detail=parsed.detail&&versions.size<=1;
+ if(sample&&new URL(url).search)sample.resultsPage=true;
  const dates=new Map();
  function dateOf(el){
   const card=el.closest('article,.post,.entry');
@@ -186,11 +198,28 @@ function pageTracks(html,url,query='',song=null){
    if(u&&!used.has(u)){links[q]=u}
   }
   if(!Object.keys(links).length)return;
+  if(sample)sample.candidates=(sample.candidates||0)+1;
+  if(detail){
+   if(fields.title)row.title=fields.title;
+   if(fields.artist)row.artist=fields.artist;
+   if(fields.cover)row.coverHint5=fields.cover;
+   if(fields.recording)row.release4=fields.published||row.release4;
+   else if(fields.published)row.date=fields.published;
+   if(Knowledge5.future(rawRelease)||fields.future)row.future5=true
+  }
   const text=[row.title,row.artist,row.album,...Object.values(links).map(nameOf)].join(' ');
-  if(query&&!musicRank(words,row)&&!lyricHit&&!genreMatch13(query,text+' '+hint))return;
-  if(query&&genreMatch13(query,text+' '+hint))row.genreMatch13=true;
+  const broad=owner?.info5?.category===7&&row.title&&row.artist;
+  if(query&&!broad&&!musicRank(words,row)&&!lyricHit&&!genreMatch13(query,text+' '+hint)){
+   if(sample)sample.irrelevant=(sample.irrelevant||0)+1;
+   return
+  }
+  if(sample){
+   sample.detailHits=true;
+   if(row.title&&row.artist)sample.structured=true
+  }
+  if(query&&(broad||genreMatch13(query,text+' '+hint)))row.genreMatch13=true;
   if(lyrics){row.lyrics=lyrics;row.lyricHit=lyricHit}
-  Object.values(links).forEach(u=>used.add(u));found.push({...row,links,cat:genre(text+' '+hint+' '+(row.extra||'')),date:row.date||date,release4:row.release4||release4,source:origin})
+  Object.values(links).forEach(u=>used.add(u));found.push({...row,links,cat:genre(text+' '+hint+' '+(row.extra||'')),date:row.date||date,release4:row.release4||(versions.size<=1?release4:0),source:origin})
  };
  const albumTracks=numberedAlbum(doc,url);
  if(albumTracks.length){
@@ -267,6 +296,8 @@ function pageTracks(html,url,query='',song=null){
    pages.push(link)
   }
  }
+ if(sample&&detail&&!sample.candidates&&doc.querySelector('audio,[itemprop="lyrics"],[data-bm-playtrack],meta[property="og:audio"]'))sample.suspect=true;
+ if(parsed.tracks.length)pages.unshift(...parsed.tracks);
  if(lyrics&&new Set(found.map(t=>t.title)).size!==1)for(const t of found){delete t.lyrics;delete t.lyricHit}
  if(query&&genreIndex14(query)<0)pages.sort((a,b)=>pageScores.get(b)-pageScores.get(a));
  return {found,pages:[...new Set([...pages,...next])],pageScores,pageDates,alternate:!found.length&&!pages.length?searchForm13(doc,url,query):''}
@@ -276,15 +307,19 @@ function rpc(url,probe=false,owner=null){
  const use=!nova.privateMode&&run?.query&&url.length<1500;
  const k=(probe?'p':'m')+url,c=use&&cache6.get(k);
  if(c&&c.until>Date.now())return Promise.resolve(c.value);
- const sample=owner&&!probe?observation4(owner,new URL(url).hostname):null;
+ const sample=owner&&!probe&&owner.query?observation4(owner,new URL(url).hostname):null;
  const start=Date.now();
  function measure(error){
   if(!sample||owner!==run||nova.privateMode)return;
   sample.pages++;sample.elapsed+=Math.min(20500,Math.max(0,Date.now()-start));
-  if(error)sample.errors++
+  if(error){
+   sample.errors++;
+   if(owner.plan?.routes5?.has(url)&&/^HTTP (404|410)$/.test(error.message))sample.badRoute=true;
+   Knowledge5.failure(owner,new URL(url).hostname,error)
+  }
  }
  return new Promise((ok,no)=>{const id=++seq;
- const timer=setTimeout(()=>{if(pending.delete(id)){measure(true);no(Error('timeout'))}},run?.query?20500:45000);
+ const timer=setTimeout(()=>{if(pending.delete(id)){measure(Error('timeout'));no(Error('timeout'))}},run?.query?20500:45000);
  pending.set(id,{ok:value=>{
   measure(false);
   clearTimeout(timer);
@@ -293,7 +328,7 @@ function rpc(url,probe=false,owner=null){
    cache6.set(k,{value,until:Date.now()+(probe?30000:90000)})
   }
   ok(value)
- },no:e=>{measure(true);clearTimeout(timer);no(e)}});Nava.request(id,url,probe?'probe':'')})
+ },no:e=>{measure(e);clearTimeout(timer);no(e)}});Nava.request(id,url,probe?'probe':'')})
 }
 function answer(id,v,e){
  const t=pending.get(id);pending.delete(id);
@@ -311,7 +346,8 @@ function candidate(r,t){
  let key=norm([artist,title].join(' '));
  if(r.query&&artist&&title&&musicText(title)&&musicWords(artist).length){
   const titleId=musicText(title).split(' ').map(w=>/[a-z]/.test(w)?respell(w):w).join(' ');
-  const id=matchKey(artist)+'|'+titleId;
+  const variant=/بازخوانی|ضبط مجدد|نسخه جدید|re-?record|new version/i.test(title)?'reissue':typeof edition==='function'?edition(title):'standard';
+  const id=matchKey(artist)+'|'+titleId+'|'+variant;
   const known=r.identities||=new Map();
   if(!known.has(id))known.set(id,key);
   key=known.get(id)
@@ -319,14 +355,49 @@ function candidate(r,t){
  if(!key)return;
  const lyricHit=lyricPhrase13(r.term||r.query,t.lyrics);
  const rank=r.query?(t.genreMatch13?85:intentRank(r,{title,artist,album}))||(lyricHit?76:r.collection?.size&&(r.collection.has(matchKey(title))||r.collection.has(matchKey(artist+' '+title)))?90:0):0;
- if(r.query&&!rank)return;
+ if(r.query&&!rank||t.future5&&!t.release4)return;
  for(const [q,raw] of Object.entries(t.links)){
   const url=cleanURL(raw);
-  if(!url||r.exclude?.has(url)||r.urls.has(url))continue;
+  if(!url||r.exclude?.has(url))continue;
+  if(r.urls.has(url)){
+   if(r.query&&tracks.get(key)!==t){
+    const observed={key,url,rank,source:t.source,date:t.date,release4:t.release4};
+    const verified=r.verified5?.get(url);
+    if(verified===key)credit5(r,observed,tracks.get(key));
+    else if(!verified){
+     const votes=r.shared5||=new Map();
+     if(!votes.has(url))votes.set(url,new Map());
+     const sources=votes.get(url);
+     if(sources.size<8)sources.set(provider4(observed),observed)
+    }
+   }
+   continue
+  }
   if(r.genre14!==undefined&&r.urls.size>=(economy6?64:128))continue;
   if(r.query&&r.plan&&!sourceOn(r.plan,new URL(url).hostname))continue;
   r.urls.add(url);
-  r.probes.push({key,rank,saved4:tracks.get(key)===t,lyrics:t.lyrics,lyricHit,title,artist,album,order:t.order,fallback:cleanURL(t.fallbacks?.[q]||''),source:t.origins?.[q]||t.source||new URL(url).origin,date:stamp4(t.date),release4:stamp4(t.release4),cat:t.cat||genre([artist,title,album].join(' ')),q,url})
+  r.probes.push({key,rank,coverHint5:t.coverHint5,saved4:tracks.get(key)===t,lyrics:t.lyrics,lyricHit,title,artist,album,order:t.order,fallback:cleanURL(t.fallbacks?.[q]||''),source:t.origins?.[q]||t.source||new URL(url).origin,date:stamp4(t.date),release4:stamp4(t.release4),cat:t.cat||genre([artist,title,album].join(' ')),q,url})
+ }
+}
+// Reconcile shared links only after the file probe succeeded.
+function credit5(r,t,row){
+ if(!row||row.key!==t.key)return;
+ Knowledge5.evidence(row,t,r.plan.public5);
+ const host=provider4(t),s=observation4(r,host);
+ if(s){
+  const proofs=s.probes||=new Set();
+  if(proofs.has(t.url)){s.duplicates=(s.duplicates||0)+1;return}
+  proofs.add(t.url);s.rank=Math.max(s.rank,t.rank);s.valid=(s.valid||0)+1;
+  if(t.release4){
+   s.trusted=Knowledge5.resolve(row,r.plan.public5).tier>=2;
+   if(s.trusted&&Date.now()-t.release4<=r.plan.public5.ageDays*86400000)s.recent=true
+  }
+ }
+ if(!r.continuing&&r.info5?.mode==='exact'&&r.intent?.kind==='song'&&r.intent.artist&&r.intent.title&&t.rank===115){
+  const confirmed=r.confirmed5||=new Map();
+  if(!confirmed.has(t.key))confirmed.set(t.key,new Set());
+  const hosts=confirmed.get(t.key);hosts.add(host);
+  if(hosts.size>=2||s?.structured&&s?.detailHits&&r.seeds.size===1){r.satisfied=true;r.max=r.pages}
  }
 }
 async function inspect(r,t){
@@ -350,7 +421,14 @@ async function inspect(r,t){
   }
   if(lyricTag==='lyrics')markLyrics9(t.key);
   if(t.lyrics)row.lyrics=t.lyrics;
-  if(r.query)enrich(r,row);
+  if(r.query){
+   (r.verified5||=new Map()).set(t.url,t.key);
+   if(!t.saved4)credit5(r,t,row);
+   for(const vote of r.shared5?.get(t.url)?.values()||[])credit5(r,vote,row);
+   r.shared5?.delete(t.url);
+   if(t.coverHint5)row.coverHint5=t.coverHint5;
+   enrich(r,row)
+  }
   if(t.order!=null){row.order=t.order;row.album=t.album}
   row.date=earlier4(stamp4(row.date),t.date);
   row.release4=earlier4(stamp4(row.release4),t.release4);
@@ -364,8 +442,6 @@ async function inspect(r,t){
    const options=byKey.get(t.q)||new Map();
    byKey.set(t.q,options);
    const host=provider4(t);
-   const sample=observation4(r,host);
-   if(sample&&!t.saved4){sample.rank=Math.max(sample.rank,t.rank);sample.valid=(sample.valid||0)+1}
    const pos=r.priority.indexOf(host);
    options.set(t.url,{host,source:t.source,url:t.url,size:Number(size),ext,order:pos<0?Infinity:pos,rank:t.rank});
    const sorted=[...options.values()].sort((a,b)=>a.order-b.order||a.url.localeCompare(b.url));
@@ -374,11 +450,6 @@ async function inspect(r,t){
    (row.mirrors||={})[t.q]=sorted.slice(1,3).map(o=>o.url);
    row.links[t.q]=winner.url;row.sizes[t.q]=winner.size;row.ext=winner.ext;
    row.source=row.origins[best(row)]||winner.source;
-   if(!r.continuing&&r.intent?.kind==='song'&&r.intent.artist&&r.intent.title&&t.rank===115){
-    const hosts=new Set();
-    for(const variants of byKey.values())for(const item of variants.values())if(item.rank===115)hosts.add(item.host);
-    if(hosts.size>=2){r.satisfied=true;r.max=r.pages}
-   }
   }else{
    if(row.links[t.q]&&row.links[t.q]!==t.url){
     row.mirrors=row.mirrors||{};
@@ -770,7 +841,8 @@ function structuredMusic(doc,url,add){
   if(Array.isArray(o)){for(const item of o)visit(item,parent,depth+1);return}
   if(typeof o!=='object')return;
   const text=x=>typeof x==='string'?x:'';
-  const names={release4:stamp4(o.dateReleased||o.releaseDate)||parent.release4,date:stamp4(o.datePublished||o.uploadDate)||parent.date,artist:text(o.byArtist?.name)||text(o.artist?.name)||text(o.artist)||text(o.meta?.artist)||parent.artist,
+  const release=o.dateReleased||o.releaseDate||(o['@type']==='MusicRecording'&&o.datePublished);
+  const names={release4:stamp4(release)||parent.release4,future5:Knowledge5.future(release)||parent.future5,date:stamp4(o.datePublished)||parent.date,artist:text(o.byArtist?.name)||text(o.artist?.name)||text(o.artist)||text(o.meta?.artist)||parent.artist,
    title:text(o.name)||text(o.title)||parent.title,album:text(o.inAlbum?.name)||text(o.album)||text(o.meta?.album)||parent.album};
   const link=mediaURL([o.contentUrl,o.mp3,o.src,o.file,o.url,o.audio].find(x=>typeof x==='string'&&audio.test(x)),url);
   if(link&&audio.test(link)){
@@ -813,7 +885,7 @@ function enqueuePage(r,url,label){
 }
 async function indexLookup(r){
  const phrase=r.intent?.title||musicPhrase(r.query);
- const hosts=[...r.seeds].filter(h=>!r.blocked13.has(h)).slice(0,economy6?2:5);
+ const hosts=[...r.seeds].filter(h=>!r.blocked13.has(h)&&!r.plan.extractors[new URL(h).hostname]?.search).slice(0,economy6?2:5);
  await parallel(hosts,3,async host=>{
   if(!allowedSearch(r,host)||run!==r||(r.exact&&r.depth!=="deep")||!phrase)return;
   try{
@@ -887,7 +959,7 @@ function sourceOrder13(hosts,style=-1){
  return hosts.slice().sort((a,b)=>scores.get(b)-scores.get(a))
 }
 function observation4(r,host){
- if(!r?.observations||nova.privateMode||r!==run||!defaultSites.includes(host))return null;
+ if(!r?.observations||nova.privateMode||r!==run||!r.priority.includes(host))return null;
  if(!r.observations.has(host))r.observations.set(host,{pages:0,errors:0,elapsed:0,failed:0,rank:0});
  return r.observations.get(host)
 }
@@ -912,7 +984,7 @@ function learn4(r){
  if(style>=0)targets.push(groups[style]||={});
  let changed=false;
  for(const [h,s] of observations){
-  if(!s.pages||(!s.rank&&!s.failed&&!s.errors&&(!r.hits.size||h==='itunes.apple.com')))continue;
+  if(!defaultSites.includes(h)||s.incident||!s.pages||(!s.rank&&!s.failed&&!s.errors&&(!r.hits.size||h==='itunes.apple.com')))continue;
   const values=[s.rank?1:0,s.rank?0:1,s.pages,Math.round(s.elapsed),s.valid||0,s.failed];
   totals[h]=values.map((n,i)=>Math.min(1e12,n+(totals[h]?.[i]||0)));
   const speed=1/(1+s.elapsed/s.pages/1600);
@@ -948,7 +1020,7 @@ function plan13(r){
  const hosts=[...r.seeds],forms=phrases13(r);
  r.forms13=forms;
  const primary=r.todo.slice(),aux=[],early=[];
- if(!r.intent&&genreIndex14(r.query)<0&&r.seeds.has(giso)&&faScript.test(r.query)&&r.words.length>=2&&r.words.length<=7){
+ if(!r.intent&&genreIndex14(r.query)<0&&r.seeds.has(giso)&&!r.plan.extractors['gisomusic.com']?.search&&faScript.test(r.query)&&r.words.length>=2&&r.words.length<=7){
   const slug=norm(r.query).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
   if(slug&&slug.length<140){
    const url=giso+'/'+enc(slug)+'/';
@@ -1009,23 +1081,22 @@ function local13(r){
 // Keep one origin from taking over the entire queue, while prioritizing track pages.
 function next13(r,busy){
  if(!r.query)return r.todo.shift();
- let second=-1;
  for(let i=0;i<r.todo.length;i++){
   const u=new URL(r.todo[i]);
   if(!busy.has(u.origin))return r.todo.splice(i,1)[0];
-  if(second<0)second=i
  }
- return second<0?null:r.todo.splice(second,1)[0]
+ return null
 }
 async function scan13(r){
  const busy=new Set();
  async function worker(){
   while(run===r&&r.pages<r.max&&r.todo.length){
    const url=next13(r,busy);
-   if(!url||!allowedSearch(r,url)||r.visited.has(url))continue;
+   if(!url)return;
+   if(!allowedSearch(r,url)||r.visited.has(url))continue;
    const origin=new URL(url).origin;
    if(r.blocked13.has(origin))continue;
-   if(r.genre14!==undefined&&r.hits.size>=r.genreGoal){r.todo.unshift(url);r.max=r.pages;return}
+   if(r.genre14!==undefined&&r.hits.size>=r.genreGoal&&enough5(r)){r.todo.unshift(url);r.max=r.pages;return}
    r.visited.add(url);busy.add(origin);r.pages++;
    try{
     const host=new URL(url).hostname;
@@ -1038,19 +1109,20 @@ async function scan13(r){
     const html=await rpc(url,false,r);if(run!==r)return;
     const feed=r.feeds14?.has(url),child=r.genreChildren?.has(url);
     const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.collection?.size?'':r.term||r.query;
-    const {found,pages,alternate,pageScores,pageDates}=pageTracks(html,url,term,r.intent);
+    const {found,pages,alternate,pageScores,pageDates,restricted}=pageTracks(html,url,term,r.intent,r);
+    if(restricted){r.blocked13.add(origin);r.restrictedHost=host;continue}
     if(r.genre14!==undefined){
      for(const t of found)if(!t.date)t.date=r.genreDates.get(url)||0;
      found.sort((a,b)=>newest4(b)-newest4(a));
      pages.sort((a,b)=>(pageDates?.get(b)||0)-(pageDates?.get(a)||0))
     }
-    if(alternate&&!r.queued.has(alternate)&&!r.formsTried.has(origin)){
+    if(alternate&&!r.plan.extractors[host]?.search&&!r.queued.has(alternate)&&!r.formsTried.has(origin)){
      r.formsTried.add(origin);r.queued.add(alternate);r.todo.unshift(alternate)
     }
     if(feed||child){
-     for(const t of found.slice(0,40))candidate(r,{...t,genreMatch13:true,cat:[5,10,0,4,3,1][r.genre14]});
+     for(const t of found.slice(0,40))candidate(r,{...t,genreMatch13:true,cat:[5,10,0,4,3,1,8,0,11][r.genre14]});
     }else found.forEach(t=>candidate(r,t));
-    if(child)continue;
+    if(child){await sleep(80);continue}
     if(r.seeds.has(origin)){
      // Promote an already queued deep link when the site confirms it. Don't
      // let related posts from one detail page consume the entire search.
@@ -1078,13 +1150,13 @@ async function scan13(r){
      }
     }
     if(!r.continuing&&r.exact&&r.hits.size>=2&&r.intent?.kind==='song'&&r.pages>=r.seeds.size+3)r.max=r.pages;
-    if(!r.satisfied&&!r.strong&&r.pages>=r.max-1&&r.todo.length&&r.pages>r.errors)r.max=Math.min(r.limit13,r.max+6);
+    if(!r.primary5&&!r.satisfied&&!r.strong&&r.pages>=r.max-1&&r.todo.length&&r.pages>r.errors)r.max=Math.min(r.limit13,r.max+6);
     if(!r.continuing&&r.exact&&r.hits.size>=6&&r.intent?.kind==='song')r.max=r.pages
    }catch(e){
     if(run!==r)return;
     r.errors++;
     if(e.message==='HTTP 451')r.restrictedHost=new URL(url).hostname;
-    if(e.message==='HTTP 429'||e.message==='HTTP 403'||(e.message==='network'&&!r.directPages?.has(url)))r.blocked13.add(origin)
+    if(/^(rate:|redirect:|restricted|dns|timeout|HTTP (429|403|451|5..))/.test(e.message)||(e.message==='network'&&!r.directPages?.has(url)))r.blocked13.add(origin)
    }finally{busy.delete(origin)}
    await sleep(130);
    while(run===r&&r.probes.length>90)await sleep(150)
@@ -1092,13 +1164,29 @@ async function scan13(r){
  }
  await Promise.all(Array.from({length:economy6?2:4},worker))
 }
+function enough5(r){
+ if(r.info5?.mode==='exact')return r.satisfied||r.exact&&r.hits.size>=4;
+ let fresh=0;const artists=new Set();
+ for(const key of r.hits){
+  const t=tracks.get(key);if(!t)continue;
+  const when=Knowledge5.resolve(t,r.plan.public5);
+  if(when.tier>=2&&Date.now()/86400000-when.day<=r.plan.public5.ageDays){fresh++;artists.add(musicText(t.artist))}
+ }
+ return fresh>=(economy6?4:8)&&(artists.size>=3||r.intent?.kind==='artist')
+}
 async function stages13(r){
  r.genreGoal=r.hits.size+(economy6?20:40);r.formsTried=new Set();r.blocked13=new Set();r.limit13=Math.max(r.max+8,economy6?22:42);
+ const budget=r.max;
+ r.max=Math.min(budget,economy6?5:8);r.primary5=true;
  await scan13(r);
- if(run!==r||r.genre14!==undefined&&r.hits.size||r.exact||r.continuing||!r.seeds.size||Nava.network()==='offline')return;
+ r.primary5=false;
+ if(run!==r||r.satisfied||!r.continuing&&enough5(r))return;
+ r.max=budget;
+ await scan13(r);
+ if(run!==r||r.satisfied||enough5(r)||r.continuing||!r.seeds.size||Nava.network()==='offline')return;
  // Reserve an independent page budget even when the primary search exhausted its quota.
  await indexLookup(r);
- if(run!==r||r.exact)return;
+ if(run!==r||r.satisfied||enough5(r))return;
  r.max=Math.max(r.pages+ (economy6?4:10),r.max);
  await scan13(r)
 }
@@ -1108,7 +1196,10 @@ const genres13=[
  [/^(موسیقی بی کلام|instrumental)$/i,/بی کلام|instrumental|piano/i],
  [/^(اهنگ محلی|folk)$/i,/محلی|مازندران|گیلکی|کردی|لری|بلوچی|خراسانی|بختیاری|folk/i],
  [/^(موسیقی سنتی|classical)$/i,/سنتی|کلاسیک|classical|traditional/i],
- [/^(مداحی|maddahi)$/i,/مداح|نوحه|مولودی|روضه|maddah|nohe/i]
+ [/^(مداحی|maddahi)$/i,/مداح|نوحه|مولودی|روضه|محرم|maddah|nohe/i],
+ [/^(رپ|rap)$/i,/رپ|\brap\b|هیپ هاپ|hip hop/i],
+ [/^(اهنگ جدید|جدیدترین اهنگ ایرانی|اهنگ قدیمی|old songs?|new songs?)$/i,/اهنگ|موزیک|موسیقی|song|music|ایرانی/i],
+ [/^(کلاسیک|classical music)$/i,/کلاسیک|classical/i]
 ];
 // Recognise a whole genre request only. An artist or a title keeps song search.
 function genreIndex14(q){
@@ -1119,7 +1210,7 @@ function genreIndex14(q){
   .replace(/ (?:رو |را )?پخش کن$/,'').split(' ')
   .filter(w=>!/^(?:اهنگ|اهنگها|اهنگهای|اهنگای|ها|های|موزیک|موسیقی|ترانه|سبک|جدید|جدیدترین|ایرانی|فارسی|بهترین|گلچین|songs?|music|new|iranian)$/.test(w)).join(' ');
  return [/^(پاپ|pop|persian pop)$/, /^(ریمیکس|رمیکس|remix)$/, /^(بی کلام|بیکلام|instrumental)$/,
-  /^(محلی|folk)$/, /^(سنتی|کلاسیک|traditional|classical)$/, /^(مداحی|نوحه|maddahi)$/].findIndex(re=>re.test(simple))
+  /^(محلی|folk)$/, /^(سنتی|کلاسیک|traditional|classical)$/, /^(مداحی|نوحه|maddahi)( محرم)?$/, /^(رپ|rap)$/].findIndex(re=>re.test(simple))
 }
 function genreMatch13(q,text){
  const g=genres13[genreIndex14(q)];
@@ -1137,12 +1228,12 @@ const feeds14=[
  [['musico.ir','/maddahi/'],['musics-fa.com','/madahi/'],['rozmusic.com','/madahi']]
 ];
 function seed14(r){
- const i=[0,4,1,2,3,5][genreIndex14(r.query)];
+ const i=[0,4,1,2,3,5,6,7,8][r.info5?.category??genreIndex14(r.query)];
  if(i===undefined)return;
  r.genre14=i;r.genreChildren=new Map();r.genreDates=new Map();
  const feeds=new Map();
- for(const [host,path,term] of feeds14[i]){
-  if(!r.seeds.has('https://'+host))continue;
+ for(const [host,path,term] of feeds14[i]||[]){
+  if(!r.seeds.has('https://'+host)||r.plan.extractors[host]?.search)continue;
   const url=new URL('https://'+host+path).href;
   feeds.set(url,term||'');r.queued.add(url)
  }
@@ -1150,12 +1241,12 @@ function seed14(r){
  // one busy site can exhaust the page budget before the feeds are reached.
  const priority=u=>r.priority.indexOf(new URL(u).hostname);
  const first=[...feeds.keys()].sort((a,b)=>priority(a)-priority(b));
- const term=['پاپ','بی کلام','محلی','سنتی','ریمیکس','مداحی'][i];
+ const term=['پاپ','بی کلام','محلی','سنتی','ریمیکس','مداحی','رپ','آهنگ','کلاسیک'][i];
  const broad=[...r.seeds].map(origin=>origin+'/?s='+enc(term));
  for(const u of broad)r.queued.add(u);
  r.feeds14=feeds;
  // Include current genre listings before the artist feeds fill the batch.
- const recent=[...r.seeds].slice(0,3).map(origin=>origin+'/?s='+enc(term+' جدید'));
+ const recent=[...r.seeds].slice(0,3).map(origin=>origin+'/?s='+enc(term+(r.info5?.mode==='old'?' قدیمی':' جدید')));
  for(const u of recent)r.queued.add(u);
  r.todo=[...new Set([...recent,...first,...broad,...r.todo])];
 }

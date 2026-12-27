@@ -176,7 +176,7 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index.html|backup.js|themes.js|themes.css|reader.js|finder.js|nova.js|app.js|pulse.js|discovery.js|style.css|logo.png|IRANSansX-Regular.ttf")) try{
+                    if(name.matches("index[.]html|knowledge[.]js|backup[.]js|themes[.]js|themes[.]css|reader[.]js|finder[.]js|nova[.]js|app[.]js|pulse[.]js|discovery[.]js|style[.]css|logo[.]png|IRANSansX-Regular[.]ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
         web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         ((android.view.ViewGroup)launch.getParent()).addView(web,0,new android.widget.FrameLayout.LayoutParams(-1,-1));
         web.postDelayed(launchTimeout,12000);
+        KnowledgeSync.get(this).preload();
         web.loadUrl(ORIGIN+"index.html");
         watchTemperature(true);
     }
@@ -195,6 +196,10 @@ public class MainActivity extends Activity {
         URL url=new URI(input).toURL();
         if(!"https".equals(url.getProtocol()) || url.getUserInfo()!=null || url.getHost().isEmpty()
             || (url.getPort()!=-1 && url.getPort()!=443)) throw new IOException("HTTPS");
+        String domain=url.getHost().toLowerCase(java.util.Locale.ROOT);
+        if(!domain.matches("(?=.{4,253}$)([a-z0-9][a-z0-9-]{0,62}[.])+[a-z]{2,24}")
+                ||domain.matches("(.*[.])?(localhost|internal|local|home|lan|arpa|invalid|onion|navachin[.]mehdieslami[.]ir)"))
+            throw new IOException("address");
         for(InetAddress a:InetAddress.getAllByName(url.getHost())){
             if((a instanceof Inet4Address && (a.getAddress()[0]==0 || ((a.getAddress()[0]&255)==100 && (a.getAddress()[1]&192)==64)))||a.isAnyLocalAddress()||a.isLoopbackAddress()||a.isSiteLocalAddress()||a.isLinkLocalAddress()
                 ||a.isMulticastAddress()||(a instanceof Inet6Address && (a.getAddress()[0]&254)==252))
@@ -203,6 +208,10 @@ public class MainActivity extends Activity {
         return url;
     }
     static HttpURLConnection connect(String link,long offset)throws Exception{
+        return connect(link,offset,null,0);
+    }
+    private static HttpURLConnection connect(String link,long offset,
+            java.util.concurrent.ConcurrentMap<Integer,HttpURLConnection> active,int id)throws Exception{
         URL url=checked(link);
         for(int i=0;i<6;i++){
             HttpURLConnection c=(HttpURLConnection)url.openConnection();
@@ -218,12 +227,22 @@ public class MainActivity extends Activity {
             }
             if(offset==-2)c.setRequestProperty("Range","bytes=0-4095");
             if(offset>0)c.setRequestProperty("Range","bytes="+offset+"-");
-            int status=c.getResponseCode();
+            if(active!=null)active.put(id,c);
+            int status;
+            try{status=c.getResponseCode();}catch(IOException e){c.disconnect();throw e;}
             if(status>=200 && status<300)return c;
             String location=c.getHeaderField("Location");
+            long retry=status==429?KnowledgeSync.retryAfter(c.getHeaderField("Retry-After"),System.currentTimeMillis()):0;
             c.disconnect();
+            if(retry>0)throw new IOException("rate:"+retry);
             if(status<300||status>=400||location==null)throw new IOException("HTTP "+status);
-            url=checked(new URL(url,location).toString());
+            URL target=new URL(url,location);
+            if(active!=null&&!target.getHost().equalsIgnoreCase(url.getHost())){
+                String h=target.getHost().toLowerCase(java.util.Locale.ROOT);
+                throw new IOException("https".equals(target.getProtocol())&&target.getUserInfo()==null
+                    &&(target.getPort()==-1||target.getPort()==443)&&KnowledgePack.host(h)?"redirect:"+h:"restricted");
+            }
+            url=checked(target.toString());
         }
         throw new IOException("redirect");
     }
@@ -713,7 +732,27 @@ public class MainActivity extends Activity {
         if(sensor!=null)snowListening=manager.registerListener(snowMotion,sensor,android.hardware.SensorManager.SENSOR_DELAY_GAME);
     }
 
+    void knowledgeMessage(String op,int request,String json){
+        web.post(()->{
+            if(isDestroyed()||isFinishing()||current.get()!=this||!(ORIGIN+"index.html").equals(web.getUrl()))return;
+            web.postWebMessage(new WebMessage("nc5:"+op+":"+request+":"+json),Uri.parse(ORIGIN));
+        });
+    }
     public class Bridge{
+        @JavascriptInterface public void knowledge(int request,String op,String input){
+            if(request<=0||op==null||input==null||current.get()!=MainActivity.this)return;
+            KnowledgeSync service=KnowledgeSync.get(MainActivity.this);
+            switch(op){
+                case "boot":service.attach(MainActivity.this,request);break;
+                case "manual":service.manual(MainActivity.this,request);break;
+                case "observe":service.observe(input);break;
+                case "forgetCandidates":service.forgetCandidates();break;
+                case "consent":service.consent("yes".equals(input));break;
+                case "export":case "validate":case "restore":
+                    service.transfer(MainActivity.this,request,op,input);break;
+            }
+        }
+
         @JavascriptInterface public void pickWall(){
             runOnUiThread(()->{
                 try{startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),WALL);}
@@ -760,6 +799,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void privateHistory(boolean pause){
             getSharedPreferences("limits6",0).edit().putBoolean("private",pause).apply();
+            KnowledgeSync.get(MainActivity.this).privacy();
             if(pause)getSharedPreferences("continue600",MODE_PRIVATE).edit().clear().apply();
         }
         @JavascriptInterface public String resumeHint(){
@@ -1130,7 +1170,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String network(){
             ConnectivityManager m=getSystemService(ConnectivityManager.class);
             NetworkCapabilities n=m.getNetworkCapabilities(m.getActiveNetwork());
-            return n==null?"offline":n.hasTransport(NetworkCapabilities.TRANSPORT_VPN)?"VPN":"online";
+            return n==null||!n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)?"offline":n.hasTransport(NetworkCapabilities.TRANSPORT_VPN)?"VPN":"online";
         }
         @JavascriptInterface public void resultTags(int request,String id,String url){
             coverRequest=request;
@@ -1163,7 +1203,7 @@ public class MainActivity extends Activity {
                 try{
                     if(epoch!=generation)return;
                     boolean download=options.equals("probe");
-                    c=connect(url,download?-2:-1);
+                    c=connect(url,download?-2:-1,active,id);
                     active.put(id,c);if(epoch!=generation)return;
                     try(InputStream in=new BufferedInputStream(c.getInputStream())){
                         if(download){
@@ -1195,7 +1235,9 @@ public class MainActivity extends Activity {
                     }
                 }catch(Exception e){
                     String m=e.getMessage();
-                    reply(id,"",m!=null&&m.matches("HTTP [0-9]+|format|size")?m:"network");
+                    if(epoch==generation)reply(id,"",e instanceof UnknownHostException?"dns":
+                        e instanceof SocketTimeoutException?"timeout":
+                        m!=null&&m.matches("HTTP [0-9]+|format|size|rate:[0-9]+|redirect:[a-z0-9.-]{4,120}|restricted")?m:"network");
                 }finally{active.remove(id);if(c!=null)c.disconnect();}
             });
         }
