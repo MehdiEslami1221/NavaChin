@@ -1,3 +1,13 @@
+# سرور و پنل نواچین · V5
+
+**برای به‌روزرسانی بعدی از [تحویل سرور به دستیار بعدی](handoff/v5/SERVER_HANDOFF.fa.md) شروع کن.**
+
+[نگهداری و انتشار](handoff/v5/MAINTENANCE.fa.md) · [قرارداد API](handoff/v5/API_CONTRACT.md) · [خودترمیمی](handoff/v5/SELF_HEALING.md) · [پنل](https://navachin.mehdieslami.ir/admin)
+
+کد سرور در شاخهٔ `experimental/navachin-cloud-sync` نگهداری می‌شود. کلاینت رسمی اندروید را از main یا تگ انتشار مربوط بررسی کن. مطالب زیر سوابق نسخه‌های پیشین‌اند.
+
+## بایگانی راهنماهای قبلی
+
 > [تحویل اندروید و قرارداد امضاشدهٔ نسخه ۴](handoff/AI-HANDOFF.fa.md) · [پرامپت پیاده‌سازی](handoff/IMPLEMENTATION-PROMPT.fa.md) · [سلامت منابع و آزمایش تاریخ](handoff/ADMIN-GUIDE.fa.md)
 
 > برای مدیریت پایه و نگهداری نسخهٔ قبلی [راهنمای پنل و نسخهٔ ۳](ADMIN.fa.md) را مبنا قرار دهید. جزئیات زیر مربوط به نسخه‌های قبلی است.

@@ -2,7 +2,9 @@
 
 [پرامپت تحویل](ANDROID_AI_PROMPT.fa.md) · [اتصال](ANDROID_INTEGRATION.fa.md) · [API](API_CONTRACT.md) · [ساختار](KNOWLEDGE_SCHEMA.md) · [یادگیری](LOCAL_LEARNING.md) · [قطع ارتباط](OFFLINE_STRATEGY.md) · [ترمیم](SELF_HEALING.md) · [امنیت](SECURITY.md) · [آزمون‌ها](TEST_SCENARIOS.md)
 
-[پنل](https://navachin.mehdieslami.ir/admin) در شاخهٔ experimental/navachin-cloud-sync با [کد مستقرشده](https://github.com/MehdiEslami1221/NavaChin/commit/99a07aff00dd9860233436e42911d565bb2a7e13) و [اجرای موفق](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52000601993) بررسی شد. قرارداد ۵، نسخهٔ دانش در زمان آزمون ۱، تعداد منابع ۳۴. کد اندروید، main، شمارهٔ نسخه، رمز پنل و دامنهٔ اصلی تغییر نکردند. پس از ورود برای هر منبع HTML مجاز سه مسیر مطابق [راهنما](SELF_HEALING.md) ثبت کن. منبع API اختصاصی را با روش صفحهٔ HTML بررسی نکن. اگر هیچ نمونه‌ای ثبت نشود واکشی دوره‌ای انجام نمی‌شود.
+[تحویل سرور، مرجع آخرین استقرار و سازگاری اندروید](SERVER_HANDOFF.fa.md) · [پنل](https://navachin.mehdieslami.ir/admin)
+
+پس از ورود برای هر منبع HTML مجاز سه مسیر مطابق [راهنما](SELF_HEALING.md) ثبت کن. منبع API اختصاصی را با روش صفحهٔ HTML بررسی نکن. اگر هیچ نمونه‌ای ثبت نشود واکشی دوره‌ای انجام نمی‌شود.
 
 ## مدیریت و بازیابی
 
@@ -10,8 +12,39 @@
 
 schema.sql جداول v5_events و v5_review و v5_probes را بدون حذف جداول قبلی اضافه می‌کند. v5_snapshot در زمان استقرار آخرین ویرایش ذخیره‌شده را اگر وجود داشته باشد کپی می‌کند. پایهٔ نسخهٔ ۱ از knowledge.json و seed ساخته می‌شود. این نسخهٔ پشتیبان کل D1 نیست. daily_backup تا ۳۰ روز، editions تا ۱۰۰ نسخه و رخدادها ۱۴ روز نگه داشته می‌شوند. مسیرهای نمونه و تصمیم‌های رد در خروجی دانش پنل نیستند. پیش از عملیات تخریبی از کل D1 جداگانه پشتیبان بگیر.
 
-## انتشار بعدی
+## گزارش‌ها و نگهداری
 
-در پوشهٔ cloudflare با Node 24 و فونت مجاز، prepare-font.sh و node bundle.mjs را اجرا کن. سپس فایل‌های freshness-test.mjs، admin-test.mjs، test.mjs، learning-test.mjs و deploy-test.mjs را با Node اجرا کن. برای مرورگر local-preview.mjs و mobile-test.py با Chrome و Playwright لازم‌اند. فایل‌های تولیدی page.mjs و runtime.js را وارد گیت نکن. تغییر deploy-request.txt انتشار واقعی را فعال می‌کند. نتیجهٔ browser و deploy و آزمون زندهٔ verify.mjs را جدا بررسی کن. workflow فعلی را بدون مجوز برای انتشار تغییر نده.
+- `sync_usage` و `sync_watch` آمار اتصال و بازهٔ مشاهدهٔ پنج‌دقیقه‌ای را نگه می‌دارند. `structure_signals` برای پیشنهاد ساختار و `live_health` برای آمار زنده است. ثبت آمار زنده مستقیماً امتیازها را بازنویسی نمی‌کند.
+- زمان‌بند استقرار در `deploy.mjs` برای ۰۲:۱۷ UTC تنظیم شده است. در حالت فعال مدیریت و یادگیری، `worker.mjs` به ترتیب `daily` و `maintain5` را فراخوانی می‌کند. پاک‌سازی داده‌های ساختار و سلامت قدیمی‌تر از بازهٔ ۱۴ روز در `maintain5` انجام می‌شود.
+- پنل فقط سهمیه‌های داخلی این سرویس را نمایش می‌دهد. مصرف واقعی حساب را از کلادفلر بررسی کن.
 
-این محیط کلون محلی گیت نداشت. مبنای کار fa2fe0ad8d183a2211bbf6f09d06d2b261575bcd بود. فایل‌های تغییرکرده و اختلاف کامیت‌ها از طریق GitHub بررسی شدند. تماس با ارائه‌دهندهٔ مدل پولی وجود ندارد. پاسخ تغییرات در سطح کلیدهای بسته است. کش امضا در حافظهٔ Worker است و خواندن نسخهٔ فعلی از D1 ادامه دارد. آمار پنل جانشین صورت مصرف واقعی کل حساب نیست.
+## آزمون محلی پیش از انتشار
+
+در ریشهٔ شاخهٔ سرور با Bash، Node 24، unzip و sha256sum اجرا کن. اسکریپت فونت هش APK همین شاخه را کنترل می‌کند. جایگزینی آن با APK جدید اندروید می‌تواند ساخت پنل را متوقف کند. فایل فونت مستقل، `page.mjs` و `runtime.js` را وارد گیت نکن.
+
+```bash
+(
+  set -eu
+  export RUNNER_TEMP="$(mktemp -d)"
+  export GITHUB_ENV="$RUNNER_TEMP/github-env"
+  trap 'rm -rf "$RUNNER_TEMP"' EXIT
+  sh cloudflare/prepare-font.sh
+  export PANEL_FONT="$RUNNER_TEMP/nc-panel.ttf"
+  cd cloudflare
+  node bundle.mjs
+  for suite in freshness-test admin-test test learning-test deploy-test
+  do
+    node "$suite.mjs"
+  done
+)
+```
+
+پس از ساخت، برای آزمون رابط در یک ترمینال داخل cloudflare، `node local-preview.mjs` و در ترمینال دوم همان پوشه `python mobile-test.py` را اجرا کن. آزمون به Playwright پایتون و Chrome در `/usr/bin/google-chrome` نیاز دارد. پس از پایان، پیش‌نمایش را متوقف کن. [سناریوهای آزمون](TEST_SCENARIOS.md) را با تغییر جدید تطبیق بده.
+
+## انتشار روی کلادفلر
+
+۱. پیش از تغییر، آخرین کامیت شاخه، اختلاف محلی و تعریف فعلی گردش‌کار Deploy NavaChin sync را بررسی کن. برای مستندات تنها، فایل `cloudflare/deploy-request.txt` را دست‌نخورده بگذار.
+
+۲. برای استقرار واقعی، پس از آزمون و در محدودهٔ درخواست مالک، محتوای همان فایل را همراه تغییرات موردنظر روی شاخهٔ سرور تغییر بده. به GitHub Secrets با نام‌های `CLOUDFLARE_API_TOKEN` و `NAVACHIN_ADMIN_KEY` و کلید موجود Worker با نام `NC_SIGNING` وابسته‌ای. اگر کلید امضا در دسترس نبود انتشار را متوقف کن. تعویض کلید بدون هماهنگی کلاینت‌ها می‌تواند پذیرش دانش جدید را مختل کند.
+
+۳. نتیجهٔ browser و deploy را جدا بخوان. تطبیق D1 و زمان‌بند، پنل، امضای V5 و مسیرهای گزارش را در خروجی `verify.mjs` بررسی کن. آزمون زنده را با دادهٔ ساختگی قابل ثبت روی سامانهٔ اصلی انجام نده. برای تغییرات مدل داده، بازگشت به نسخهٔ سالم و حفظ گزارش‌های موجود را هم آزمایش کن.
