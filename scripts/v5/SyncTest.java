@@ -37,7 +37,7 @@ public class SyncTest {
     static class Mock extends HttpsURLConnection {
         final ByteArrayOutputStream body=new ByteArrayOutputStream();
         final int code,version;
-        String receipt="none";String response;
+        String receipt="none";String response,path;
         Mock(int status,int version,String data)throws Exception{
             super(new URL("https://navachin.mehdieslami.ir/v5/sync"));
             code=status;this.version=version;response=data;mocks.add(this);
@@ -84,8 +84,10 @@ public class SyncTest {
     static void run()throws Exception{
         URL.setURLStreamHandlerFactory(protocol->new URLStreamHandler(){
             protected URLConnection openConnection(URL u)throws IOException{
-                if(!u.toString().equals("https://navachin.mehdieslami.ir/v5/sync"))throw new IOException("unexpected URL");
-                return mocks.remove();
+                if(!List.of("/v5/sync","/v5/live","/v5/structure").contains(u.getPath())||
+                   !u.toString().equals("https://navachin.mehdieslami.ir"+u.getPath()))
+                    throw new AssertionError("unexpected URL");
+                Mock m=mocks.remove();m.path=u.getPath();return m;
             }
         });
         key=KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(System.in.readAllBytes()));
@@ -240,6 +242,7 @@ public class SyncTest {
         }
         assert mocks.isEmpty();
         System.out.println("Private mode, consent withdrawal, restore, delta repair, 204, 409, 400, 405, 415, timeout, 429 and 503 passed");
+        SignalTest.run(one,two);
         System.out.println("Synthetic full "+signed.toString().length()+" bytes, delta "+d2.toString().length()+" bytes");
     }
 }

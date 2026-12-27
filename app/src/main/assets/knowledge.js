@@ -64,6 +64,7 @@ const Knowledge5=(()=>{
    else localStorage.removeItem('nc5.offers')
   }catch{}
   consentEpoch++;
+  if(state.live||state.structure)restrictions();
   Nava.knowledge?.(++serial,'forgetCandidates','')
  }
  function candidateOK(h,plan){
@@ -143,16 +144,156 @@ const Knowledge5=(()=>{
   plan.routes5.add(target.href);
   return target.href
  }
- function jsonRecord(doc){
+ // Classify the document already being parsed. A page title by itself is not
+ // evidence of either a recording or a list. No links are opened by this code.
+ function pageType(url,r){
+  const u=new URL(url),parts=decode(u.pathname).toLowerCase().split('/').filter(Boolean);
+  const explicitSearch=/^(search|جستجو|جست‌وجو)$/.test(parts[0])||u.searchParams.has('s');
+  const search=explicitSearch||r?.plan?.routes5?.has(url);
+  const remix=parts.some(t=>/^(remix|remixes|ریمیکس|ریمکس)$/.test(t));
+  const category=/^(category|tag|genre|دسته|page|artist|artists|album)$/.test(parts[0]);
+  return {search,explicitSearch,remix,category,root:remix&&parts.length===1,
+   expected:!search&&!category&&!(remix&&(parts.length===1||parts.includes('page')))&&
+    !!(r?.directPages?.has(url)||r?.details5?.has(url)||r?.genreChildren?.has(url)||/^(post|song|track|music)$/.test(parts[0]))}
+ }
+ function identify(doc,url,r){
+  const hint=pageType(url,r);
+  let search=!!doc.body?.matches('.search-results,.search-no-results'),list=!!doc.body?.matches('.archive,.category,.tag'),record=null,n=0;
   for(const s of Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).slice(0,12)){
    if(s.textContent.length>96000)continue;
    try{
-    const obj=JSON.parse(s.textContent);
-    const list=[].concat(obj?.['@graph']||obj).filter(t=>t?.['@type']==='MusicRecording');
-    if(list.length===1)return list[0]
+    const j=JSON.parse(s.textContent);
+    for(const a of [].concat(j?.['@graph']||j).slice(0,48)){
+     if(['ItemList','CollectionPage','MusicPlaylist'].includes(a?.['@type']))list=true;
+     if(a?.['@type']==='SearchResultsPage')search=true;
+     if(a?.['@type']==='MusicRecording'){n++;record=a}
+    }
    }catch{}
   }
-  return null
+  const articles=doc.querySelectorAll('article').length;
+  list=list||articles>1||n>1;
+  const media=!!doc.querySelector('audio,[itemprop="lyrics"],[data-bm-playtrack],a[href*=".mp3"],meta[property="og:audio"]');
+  const named=!!doc.querySelector('meta[property="music:musician"],meta[property="og:type"][content="music.song"]');
+  const single=!!doc.body?.matches('.single-post,.single-track');
+  const track=!search&&!hint.explicitSearch&&!list&&!hint.root&&!hint.category&&
+   (n===1||!hint.search&&(single||named||media&&hint.expected||media&&doc.querySelectorAll('h1').length===1));
+  let kind='';
+  if(search||hint.search&&!track)kind='search';
+  else if(track)kind='track';
+  else if(list||hint.root||hint.category)kind=hint.remix?'remix':'category';
+  return {kind,record:track&&n===1?record:null,listing:!!kind&&!track,detail:track&&!!(n||media||named||single),expected:hint.expected}
+ }
+ function label(value){
+  return typeof value==='string'&&value.length<=155&&/[a-zA-Zآ-ی\u00c0-\u024f]/.test(value)&&
+   !/[<>]|https?:|@|captcha|access denied|^unknown$|^undefined$|^null$|^ناشناس$/i.test(value)&&!!norm(value)
+ }
+ function realTitle(value){
+  return label(value)&&!/^((دانلود )?(آهنگ|اهنگ|موزیک|ریمیکس|ریمکس|پخش|جدید)( جدید)?|جستجو|search|download|play|music|song|track)$/i.test(norm(value))
+ }
+ // Candidate rules are evaluated in shadow. They never enter plan.extractors.
+ function proposal(doc,url,page,items,spec){
+  const {kind,record}=page;
+  if(!kind)return null;
+  const track=kind==='track';
+  const choices=track?{title:['json:name','meta:og:title','h1'],artist:['json:byArtist','meta:music:musician'],
+   cover:['json:image','meta:og:image'],published:['json:datePublished','meta:article:published_time','time']}:
+   {title:['meta:og:title','h1']};
+  const old=track?spec.rules:{},rules={},values={};
+  const assigned=extract(doc,url,spec,record);
+  for(const [field,methods] of Object.entries(choices)){
+   for(const method of methods){
+    if(method.startsWith('json:')&&!record)continue;
+    if(method.startsWith('meta:')&&doc.querySelectorAll('meta[property="'+method.slice(5)+'"]').length!==1)continue;
+    const value=extract(doc,url,{rules:{[field]:method}},record)[field];
+    if(!value||field==='title'&&!(track?realTitle(value):label(value))||field==='artist'&&!label(value))continue;
+    values[field]=value;rules[field]=method;break
+   }
+  }
+  if(!rules.title)return null;
+  let identity;
+  if(track){
+   if(!rules.artist||!realTitle(values.title)||matchKey(values.title)===matchKey(values.artist))return null;
+   // An h1 or OG heading has to agree with independent track metadata.
+   const confirmed=items.some(t=>t.title&&t.artist&&matchKey(t.title)===matchKey(values.title)&&matchKey(t.artist)===matchKey(values.artist));
+   if(!confirmed&&!(rules.title==='json:name'&&rules.artist==='json:byArtist'))return null;
+   if(items.some(t=>t.artist&&realTitle(t.title)&&matchKey(t.artist)!==matchKey(values.artist)&&
+       matchKey(t.title)!==matchKey(values.title)))return null;
+   if(!Object.keys(rules).some(k=>!old[k]||!assigned[k]||(['title','artist'].includes(k)&&matchKey(assigned[k])!==matchKey(values[k]))))return null;
+   // Do not replace a proven selector with an equivalent standard field.
+   for(const k of Object.keys(rules))if(old[k]&&assigned[k]&&assigned[k]===values[k]){
+    if(choices[k].includes(old[k]))rules[k]=old[k];
+    else if(k==='cover'||k==='published')delete rules[k]
+   }
+   identity=norm(values.artist)+'|'+norm(values.title)
+  }else{
+   const links=new Set(items.map(t=>norm(t.title)).filter(Boolean));
+   for(const el of Array.from(doc.querySelectorAll('article a[href],h2 a[href],h3 a[href],a[rel="bookmark"]')).slice(0,32)){
+    const link=cleanURL(el.getAttribute('href'),url);
+    if(link&&new URL(link).origin===new URL(url).origin&&link!==url&&!audio.test(link)&&realTitle(el.textContent.trim())&&
+       (el.closest('article')?.querySelector('audio,[itemprop="byArtist"],a[href*=".mp3"]')||
+        /آهنگ|مداح|موزیک|ریمیکس|song|track|music|\/post\//i.test(el.textContent+' '+decode(new URL(link).pathname))))
+     links.add(norm(el.textContent))
+   }
+   if(links.size<2)return null;
+   identity=[...links].sort().slice(0,12).join('|')
+  }
+  return {kind,rules,rev:spec.rev||1,identity}
+ }
+ async function fingerprint(text){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes,0,16)].map(b=>b.toString(16).padStart(2,'0')).join('')
+ }
+ function signaturePath(url){
+  const u=new URL(url);
+  // Ignore tracking parameters, fragment, quality, trailing slash and search text.
+  const path=decode(u.pathname).replace(/\/+$/,'');
+  const keys=['p','id','page','paged','offset'].filter(k=>/^\d{1,12}$/.test(u.searchParams.get(k)||''));
+  return path+'|'+keys.map(k=>k+'='+u.searchParams.get(k)).join('&')
+ }
+ function signalAllowed(r,h){
+  const p=r?.plan?.public5;
+  return !!(r?.query&&r===run&&r.observations&&r.consent5===consentEpoch&&state.consent&&(state.live||state.structure)&&
+   !nova.privateMode&&p?.acceptReports&&p.version>0&&p.version===state.version&&profile(p,h)&&
+   allowed(r.plan,h)&&r.priority.includes(h)&&Nava.network()!=='offline')
+ }
+ // Only a tagged, uncached native reply can reach either observation path.
+ function note(r,url,receipt,doc,page,items=[],outcome){
+  try{
+   if(!receipt?.type||receipt.used)return;
+   receipt.used=true;
+   const h=new URL(url).hostname;
+   if(!signalAllowed(r,h))return;
+   const spec=profile(r.plan.public5,h),base={host:h,version:state.version,day:days()};
+   const send=data=>Nava.knowledge?.(++serial,'page5',JSON.stringify({...base,...data}));
+   if(state.live&&Number.isInteger(outcome))send({outcome});
+   if(!state.structure||!doc||!page?.kind||receipt.type!=='html'||!globalThis.crypto?.subtle)return;
+   const candidate=proposal(doc,url,page,items,spec);
+   if(!candidate)return;
+   const {identity,...sample}=candidate;
+   // Only digests cross the local bridge. They never enter the packet or a backup.
+   const route=signaturePath(url);
+   // Distinguish different result sets on one query endpoint without hashing user text.
+   const pageKey=sample.kind==='search'&&new URL(url).search?route+'|'+identity:route;
+   Promise.all([fingerprint(h+'|'+pageKey),fingerprint(h+'|'+identity)]).then(([page,value])=>{
+    if(r.consent5===consentEpoch&&state.structure&&state.consent&&!nova.privateMode&&
+       state.version===base.version&&days()===base.day&&!r.cancelled5)send({sample:{...sample,page,value}})
+   }).catch(()=>{})
+  }catch{} // Diagnostics cannot suppress a search result.
+ }
+ function refused(r,url,receipt,api=false){
+  if(receipt?.type==='http'&&(api||pageType(url,r).expected))note(r,url,receipt,null,null,[],0)
+ }
+ function playbackSource(t,s){
+  if(!t||s.id||!s.url||!state.consent||!state.live||nova.privateMode||!pack().acceptReports)return {};
+  const q=Object.keys(t.links||{}).find(k=>t.links[k]===s.url);
+  if(!q)return {};
+  const source=t.origins?.[q]||t.source;
+  if(!source)return {};
+  try{
+   const h=source==='Internet Archive'?'archive.org':source.startsWith('Openverse')?'api.openverse.org':new URL(source).hostname;
+   if(profile(pack(),h)&&!pack().disabled.includes(h))return {sourceHost5:h}
+  }catch{}
+  return {}
  }
  const selector=/^(h1|time|[.#][a-zA-Z][\w-]{1,48}|a\.[\w-]{2,48})$/;
  function extract(doc,url,pattern,record){
@@ -192,14 +333,15 @@ const Knowledge5=(()=>{
    if(sample&&(new URL(url).pathname==='/'||r.plan?.routes5?.has(url)))sample.directoryOnly=true;
    return {directory:true}
   }
-  const record=jsonRecord(doc);
+
   // An optional, explicitly hidden account dialog can coexist with public results.
   const login=Array.from(doc.querySelectorAll('input[type="password"]')).some(el=>!el.closest('[hidden],[aria-hidden="true"],dialog:not([open])'));
-  const restricted=login||!!doc.querySelector('.g-recaptcha,#challenge-form,iframe[src*="captcha"]')||/captcha|access denied|just a moment|ورود به حساب|محدودیت منطقه/i.test(doc.title||'');
+  const restricted=login||!!doc.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,#challenge-form,#cf-challenge-running,iframe[src*="captcha"],iframe[src*="challenges.cloudflare.com"]')||/captcha|access denied|just a moment|sign in|log ?in|ورود به حساب|محدودیت منطقه|دسترسی غیرمجاز/i.test(doc.title||'');
   if(restricted){if(sample)sample.incident='restricted';return {restricted:true}}
+  const page=identify(doc,url,r),record=page.record;
   const basic=record?extract(doc,url,{rules:{title:'json:name',artist:'json:byArtist',published:'json:datePublished',cover:'json:image'}},record):{};
   const values=extract(doc,url,spec,record);
-  const detail=!!(record||doc.querySelector('audio, [itemprop="lyrics"],[data-bm-playtrack],a[href*=".mp3"],meta[property="og:audio"]'))&&doc.querySelectorAll('article').length<=1;
+  const detail=page.detail;
   let selected=values;
   if(spec&&sample){
    const fields=detail?Object.keys(spec.rules||{}).filter(k=>k!=='track'):
@@ -226,7 +368,7 @@ const Knowledge5=(()=>{
     }
    }
   }
-  return {detail,values:{...basic,...selected},tracks:selected.track||[],sample}
+  return {detail,page,values:{...basic,...selected},tracks:selected.track||[],sample}
  }
  function failure(r,host,error){
   const o=observation4(r,host);if(!o)return;
@@ -257,7 +399,7 @@ const Knowledge5=(()=>{
    const ok=o.rank>0,confirmed=!!o.detailHits||ok,row={host:h};
    a.ms=Math.round(a.ms?(.8*a.ms+.2*o.elapsed/o.pages):o.elapsed/o.pages);
    a.pages=Math.min(1e9,(a.pages||0)+o.pages);
-   const broken=o.incident==='rate'||o.incident==='restricted'||o.incident==='redirect'||!ok&&o.incident&&o.errors>=o.pages;
+   const broken=!!o.incident;
    if(broken){
     a.fail=Math.min(1000,(a.fail||0)+1);a.failures=Math.min(1e9,(a.failures||0)+1);
     a.next=Math.max(o.retry||0,now+[15,60,360,1440,4320,10080][Math.min(5,a.fail-1)]*60000);
@@ -286,7 +428,7 @@ const Knowledge5=(()=>{
     }else if(o.suspect&&!o.detailHits&&!ok)row.kind='structure';
     else if(!ok&&a.success>=4&&r.hits.size>=3&&o.resultsPage&&!o.candidates&&!o.irrelevant)row.kind='empty';
     if(!row.kind&&o.suggestion&&r.hits.size<4){row.kind='discover';row.candidate=o.suggestion}
-    if(o.suspect||confirmed||o.badPattern)add(a,'extraction',o.badPattern||!confirmed?0:100);
+    if((!o.mediaAccessFailed||confirmed)&&(o.suspect||confirmed||o.badPattern))add(a,'extraction',o.badPattern||!confirmed?0:100);
     if(ok||o.failed||o.irrelevant||o.suspect){
      if(ok){a.success=Math.min(1e9,(a.success||0)+1);a.last=now}
      else a.miss=Math.min(1e9,(a.miss||0)+1);
@@ -459,8 +601,12 @@ const Knowledge5=(()=>{
    active={...data.pack,version:data.version};
    delete data.pack
   }
-  if(data.consent!==state.consent)consentEpoch++;
-  state={...state,...data};update();if(waiting)localReady()
+  const previous=state;
+  if(['consent','live','structure','version'].some(key=>key in data&&data[key]!==previous[key]))consentEpoch++;
+  state={...state,...data};update();
+  if(state.consent&&(state.live||state.structure)&&(!previous.consent||previous.version!==state.version||
+     previous.live!==state.live||previous.structure!==state.structure))restrictions();
+  if(waiting)localReady()
  }
  function boot(){
   if(started||!Nava.knowledge)return;
@@ -472,8 +618,21 @@ const Knowledge5=(()=>{
   if(state.busy||!Nava.knowledge)return;
   state.busy=true;update();Nava.knowledge(request=++serial,'manual','')
  }
+ function restrictions(){
+  const p=pack(),plan=readPlan();
+  const ids=p.hosts.filter(h=>!allowed(plan,h)).map(h=>profile(p,h).id);
+  Nava.knowledge?.(++serial,'blocked5',JSON.stringify({ids}))
+ }
+ function optSignal(name,value){
+  if(!['structure','live'].includes(name)||value&&(!state.consent||nova.privateMode||!pack().acceptReports))return;
+  consentEpoch++;state[name]=value;
+  Nava.knowledge?.(++serial,name,value?'yes':'no');
+  if(value)restrictions();
+  update()
+ }
  function consent(value){
-  if(!value)updateOffers(null);
+  consentEpoch++;
+  if(!value){state.live=state.structure=false;updateOffers(null)}
   state.consent=value;Nava.knowledge?.(++serial,'consent',value?'yes':'no');update()
  }
  function settings(){
@@ -482,7 +641,13 @@ const Knowledge5=(()=>{
    pref('note',L('یادگیری روی گوشی','On-device learning'),'','<span id="knowledgeLocal"></span>')+
    check('contribute5','globe',L('مشارکت در بهبود جست‌وجو','Help improve search'),state.consent,
     L('فقط آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه به نواچین می‌رسه. متن جست‌وجو فرستاده نمی‌شه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. با خاموش کردن، گزارش‌های در انتظار پاک می‌شن.',
-     'Share aggregate source statistics, repeated problems and domain suggestions with NavaChin. Search terms are excluded. Personal domains need separate permission. Turning this off clears pending reports.')),'aqua')
+     'Share aggregate source statistics, repeated problems and domain suggestions with NavaChin. Search terms are excluded. Personal domains need separate permission. Turning this off clears pending reports.'))+
+   check('structure5','refresh',L('کمک به تشخیص تغییر قالب سایت‌ها','Help detect site layout changes'),state.structure,
+    L('با روشن بودن مشارکت، بعد از بررسی چند صفحه فقط دامنه و نام نشانگرهای قالب رو می‌فرستیم. متن و آدرس صفحه فرستاده نمی‌شن.',
+     'With participation on, share the domain and layout markers after several matching pages. No page text or addresses.'))+
+   check('live5','note',L('گزارش روزانهٔ سلامت منابع','Daily source health reports'),state.live,
+    L('با روشن بودن مشارکت، تعداد تلاش‌ها و موفقیت‌های دسترسی، تشخیص آهنگ و پخش آنلاین هر سایت فرستاده می‌شه. نام آهنگ ارسال نمی‌شه.',
+     'With participation on, share daily counts of attempts and successes for access, track detection and streaming per site. No track names.')),'aqua')
  }
  function update(){
   const status=document.getElementById('knowledgeStatus');
@@ -490,6 +655,11 @@ const Knowledge5=(()=>{
   const privateMode=nova.privateMode||document.getElementById('privateMode')?.checked;
   const opt=document.getElementById('contribute5');
   opt.checked=!!state.consent;opt.disabled=!Nava.knowledge||!!privateMode&&!state.consent;
+  for(const name of ['structure','live']){
+   const toggle=document.getElementById(name+'5');
+   toggle.checked=!!state[name];
+   toggle.disabled=!Nava.knowledge||!state.consent||(!state[name]&&(!!privateMode||!pack().acceptReports||!state.version))
+  }
   const button=status.closest('button');
   button.disabled=!!state.busy||!Nava.knowledge;button.setAttribute('aria-busy',String(!!state.busy));
   const last=state.last?new Date(state.last).toLocaleString(en?'en-GB':'fa-IR',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):L('هنوز انجام نشده','Not yet');
@@ -512,6 +682,6 @@ const Knowledge5=(()=>{
    ' · '+(state.version?L('دانش ذخیره‌شده، نسخهٔ ','Saved knowledge, version ')+num(state.version):L('دانش همراه برنامه','Built-in knowledge'))+'\n'+
    L('برای دریافت اصلاحات تازه همگام کن. جست‌وجو مستقیم از گوشی انجام می‌شه.','Sync to get new fixes. Searches run directly from your phone.')
  }
- return {boot,defer,sync,consent,offers,updateOffers,settings,update,pack,domain,pin,publicHost,allowed,analyze,order,select,searchUrl,inspect,failure,learn,played,evidence,resolve,rank,future,cached,corrected,
+ return {boot,defer,sync,consent,optSignal,playbackSource,note,refused,realTitle,offers,updateOffers,settings,update,pack,domain,pin,publicHost,allowed,analyze,order,select,searchUrl,inspect,failure,learn,played,evidence,resolve,rank,future,cached,corrected,
   transfer,backup,restore,reset:()=>{learning=null},epoch:()=>state.consent?consentEpoch:0}
 })();

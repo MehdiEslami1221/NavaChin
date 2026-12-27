@@ -1555,7 +1555,7 @@ function phoneSaved(result){
   }
   const songs=rows.map(({title,key,artist,album,id,url})=>({id:id||(url?undefined:key),url,key,title,artist,album}));
   if(op==='next'||op==='queue'){
-   Nava.music('append',JSON.stringify({...songs[0],insertNext:op==='next'}));
+   Nava.music('append',JSON.stringify({...songs[0],...Knowledge5.playbackSource(tracks.get(songs[0].key),songs[0]),insertNext:op==='next'}));
    for(const b of dialog.querySelectorAll('button,input,select'))b.disabled=false;phoneCount();
    toast(op==='next'?L('آهنگ بعدی تعیین شد','Playing next'):L('به صف اضافه شد','Queued'));return
   }
@@ -1944,6 +1944,7 @@ function settings(){
 document.addEventListener('change',event=>{
  const field=event.target;
  if(field.id==='contribute5')Knowledge5.consent(field.checked);
+ if(field.id==='structure5'||field.id==='live5')Knowledge5.optSignal(field.id.slice(0,-1),field.checked);
  if(field.id==='privateMode')Knowledge5.update();
  if(field.id==='reactAudio'&&field.checked&&permission('mic')!=='on'){
   field.checked=false;askAccess('mic',true)
@@ -2173,6 +2174,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  if(run)stopSearch();
  const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),depth:nova.depth,max:isSearch?searchBudget(nova.depth):opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
  r.directPages=more?result.directPages:plan?.directPages;
+ r.details5=more?result.details5:new Set();
  r.plan=sourcePlan;r.info5=info5;r.consent5=Knowledge5.epoch();r.todo=r.todo.filter(u=>allowedSearch(r,u));
  r.meta=more?result.meta:new Map();r.hints=new Set();r.expanded=0;r.direct=direct;r.collection=new Set();
  r.hiddenKeys=more?result.hiddenKeys:new Set();
@@ -2511,7 +2513,7 @@ document.addEventListener('click',e=>{
  case 'append6':{
   if(!t||!now.title)break;
   const j=currentJobs().find(x=>x.key===v&&x.state==='done');
-  Nava.music('append',JSON.stringify({key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),artist:t.artist,album:t.album,...(j?{id:j.id}:{url:t.links[best(t)]})}));
+  Nava.music('append',JSON.stringify({key:t.key,title:[t.artist,t.title].filter(Boolean).join(' – '),artist:t.artist,album:t.album,...(j?{id:j.id}:{url:t.links[best(t)],...Knowledge5.playbackSource(t,{url:t.links[best(t)]})})}));
   dialog.close();toast(L('به انتهای صف اضافه شد','Added to queue'));break
  }
  case 'artist6':case 'album6':case 'versions6':case 'retry6':{
@@ -2799,7 +2801,7 @@ function launchList(songs,i,single=false,ordered=false,resumeMs=0){
  opening=true;lastPlayer='';
  mount({...first,local:!!first.id,ms:0,duration:0});
  showPlayer();
-  const withTags=songs.map(s=>{const t=tracks.get(s.key);return t?{...s,artist:t.artist,album:t.album}:s});
+  const withTags=songs.map(s=>{const t=tracks.get(s.key);return t?{...s,artist:t.artist,album:t.album,...Knowledge5.playbackSource(t,s)}:s});
  if(resumeMs)withTags[ordered?i:0]={...withTags[ordered?i:0],resumeMs};
  Nava.music('start',JSON.stringify({songs:withTags,index:ordered?i:0,en,single}));
  setTimeout(()=>{opening=false;pollPlayer()},450)
@@ -3915,7 +3917,7 @@ function privacyPanel(){
  ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
  ['Clipboard','When suggestions are enabled, opening or returning to Sites checks the current clip locally. You can also tap Paste. A suggested address is not saved or sent by the suggestion. Scanning contacts the site and may save the address.'],
  ['Online services','Search terms and variants go directly to selected music sites or catalogues. Those sites can see your IP address. Lyrics lookup sends the artist and title to LRCLIB and relevant music sites. Identifying a pasted link contacts its provider. Streaming and downloads contact the file host.'],
- ['Search knowledge','NavaChin checks the knowledge version on first setup and when you sync. It does not receive your search terms. Optional reports contain aggregate statistics, repeated problems or domain suggestions and use a random key that changes every 14 days. Personal domains require separate permission. Private mode pauses reports. Turning off participation clears pending reports.'],
+ ['Search knowledge','NavaChin checks the knowledge version on first setup and when you sync. It does not receive your search terms. Optional reports contain aggregate statistics, repeated problems or domain suggestions and use a random key that changes every 14 days. Personal domains require separate permission. Separate switches allow page layout markers and daily counts of access, track extraction and streaming. No page URLs or track names are reported. Private mode and opting out clear pending reports.'],
  ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. With microphone permission, the optional wave analyzes player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
  ['Home screen widgets','Playlist names and counts are cached locally for display. Widgets can show track names and covers on your home screen. With your consent, voice search uses web sources if the library has no match.'],
  ['Cafe Bazaar','Ratings and reviews are submitted in Bazaar. When you tap Share, Android offers to send the public app link to an app you choose.'],
@@ -3924,7 +3926,7 @@ function privacyPanel(){
  ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقهٔ جست‌وجو و آمار پخش رو می‌تونی جداگانه در تنظیمات پاک کنی. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
  ['کلیپ‌بورد','اگر پیشنهاد لینک روشن باشه، موقع ورود یا برگشت به منابع، محتوای فعلی کلیپ‌بورد روی گوشی بررسی می‌شه. پیشنهاد و جای‌گذاری، لینک رو ذخیره یا ارسال نمی‌کنن. با بررسی لینک، برنامه به سایت وصل می‌شه و ممکنه آدرس ذخیره بشه.'],
  ['ارتباط با اینترنت','عبارت جست‌وجو و شکل‌های مشابهش مستقیم به منابع موسیقی منتخب می‌رسه. این سایت‌ها آدرس IP تو رو می‌بینن. برای جست‌وجوی متن، نام خواننده و آهنگ به LRCLIB و منابع مرتبط فرستاده می‌شه. شناسایی لینک، پخش و دانلود هم به سایت مربوط وصل می‌شن.'],
- ['دانش جست‌وجو','نواچین موقع راه‌اندازی اولیه و همگام‌سازی، نسخهٔ دانش رو بررسی می‌کنه و متن جست‌وجوت رو دریافت نمی‌کنه. با اجازهٔ تو، آمار کلی، خطاهای تکراری یا پیشنهاد دامنه با یک شناسهٔ تصادفی فرستاده می‌شن که هر ۱۴ روز عوض می‌شه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. حالت خصوصی ارسال رو متوقف می‌کنه. با لغو مشارکت، گزارش‌های در انتظار پاک می‌شن.'],
+ ['دانش جست‌وجو','نواچین موقع راه‌اندازی اولیه و همگام‌سازی، نسخهٔ دانش رو بررسی می‌کنه و متن جست‌وجوت رو دریافت نمی‌کنه. با اجازهٔ تو، آمار کلی، خطاهای تکراری یا پیشنهاد دامنه با یک شناسهٔ تصادفی فرستاده می‌شن که هر ۱۴ روز عوض می‌شه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. برای نشانه‌های قالب و آمار روزانهٔ دسترسی، استخراج و پخش دو اجازهٔ جدا می‌گیریم. نشانی صفحه و نام اثر ارسال نمی‌شن. حالت خصوصی یا لغو مشارکت گزارش‌های در انتظار رو پاک می‌کنه.'],
  ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. جلوه‌های صوتی با مجوز میکروفون، صدای پخش‌کننده رو روی گوشی تحلیل می‌کنن. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
  ['ویجت‌های صفحه اصلی','اسم و تعداد قطعه‌های هر پلی‌لیست برای ویجت روی گوشی ذخیره می‌شن. نام آهنگ و کاور ممکنه روی صفحه اصلی دیده بشن. اگه آهنگ پیدا نشه، ویجت صوتی با اجازهٔ تو از جست‌وجوی وب استفاده می‌کنه.'],
  ['کافه‌بازار','امتیاز و نظر رو در بازار ثبت می‌کنی. با زدن دکمهٔ اشتراک‌گذاری، لینک عمومی نواچین به برنامه‌ای که خودت انتخاب می‌کنی فرستاده می‌شه.'],

@@ -18,6 +18,8 @@ import static ir.mehdieslami.navachin.KnowledgePack.*;
 /** Single writer for the signed snapshot, independent of WebView and direct source traffic. */
 final class KnowledgeSync {
     private static final String SYNC="https://navachin.mehdieslami.ir/v5/sync";
+    private static final String STRUCTURE="https://navachin.mehdieslami.ir/v5/structure";
+    private static final String LIVE="https://navachin.mehdieslami.ir/v5/live";
     private static KnowledgeSync singleton;
     static synchronized KnowledgeSync get(Context c){
         if(singleton==null)singleton=new KnowledgeSync(c.getApplicationContext());
@@ -42,6 +44,11 @@ final class KnowledgeSync {
     }
     private boolean opted(){return prefs.getBoolean("participate5",false);}
     private boolean permitted(){return opted()&&!prefs.getBoolean("private",false);}
+    private boolean selected(String route){return prefs.getBoolean("report5."+route,false);}
+    private boolean enabled(String route){
+        KnowledgePack p=store.current;
+        return permitted()&&selected(route)&&p!=null&&!store.damaged&&p.data.optBoolean("acceptReports");
+    }
     private boolean online(){
         ConnectivityManager manager=app.getSystemService(ConnectivityManager.class);
         NetworkCapabilities cap=manager.getNetworkCapabilities(manager.getActiveNetwork());
@@ -52,7 +59,8 @@ final class KnowledgeSync {
         if(activity!=null)activity.knowledgeMessage(op,id,data.toString());
     }
     private void show()throws Exception{
-        emit("state",request,store.snapshot(busy).put("consent",opted()));
+        emit("state",request,store.snapshot(busy).put("consent",opted())
+                .put("structure",selected(SearchSignals.STRUCTURE)).put("live",selected(SearchSignals.LIVE)));
     }
     private interface Step{void run()throws Exception;}
     private void enqueue(Step task){
@@ -69,8 +77,8 @@ final class KnowledgeSync {
         WeakReference<MainActivity> ref=new WeakReference<>(activity);
         serial.execute(()->{view=ref;request=id;});
         enqueue(()->{
+            if(!permitted()){store.clearQueue();purge(false,false);}
             show();
-            if(!opted())store.clearQueue();
             if(!busy&&(store.current==null||store.damaged)&&store.meta.optLong("next")==0&&store.meta.optInt("failures")==0)
                 start(null,false,false);
             else plan();
@@ -91,14 +99,80 @@ final class KnowledgeSync {
         if(reporting&&c!=null)serial.execute(c::disconnect);
     }
     void privacy(){
-        if(!permitted())cancelReports();
+        final boolean keep=permitted();
+        if(!keep)cancelReports();
         enqueue(()->{
-            if(!opted()){store.clearQueue();store.meta.remove("reportAt");store.saveStatus();}
+            if(!keep){
+                store.clearQueue();store.meta.remove("reportAt");store.saveStatus();
+                purge(false,false);
+            }
             show();plan();
         });
     }
+    private SearchSignals signals(JSONObject state,long now)throws Exception{
+        return new SearchSignals(state,store.damaged?null:store.current,now,
+            enabled(SearchSignals.STRUCTURE),enabled(SearchSignals.LIVE));
+    }
+    private void purge(boolean structure,boolean live)throws Exception{
+        JSONObject state=store.signals();
+        if(state.length()==0)return;
+        new SearchSignals(state,store.current,System.currentTimeMillis(),structure,live);
+        store.write("signals5",state.toString());
+    }
+    void optSignal(String name,boolean value){
+        if(!SearchSignals.STRUCTURE.equals(name)&&!SearchSignals.LIVE.equals(name))return;
+        if(value&&!permitted())return;
+        prefs.edit().putBoolean("report5."+name,value).apply();
+        cancelReports();
+        final boolean keepStructure=selected(SearchSignals.STRUCTURE),keepLive=selected(SearchSignals.LIVE);
+        enqueue(()->{
+            if(!value)purge(keepStructure,keepLive);
+            show();plan();
+        });
+    }
+    void blocked(String text){
+        if(text==null||text.length()>28000)return;
+        cancelReports();
+        enqueue(()->{
+            JSONObject state=store.signals();long now=System.currentTimeMillis();
+            signals(state,now).restriction(parse(text).getJSONArray("ids"));
+            signals(state,now);
+            store.write("signals5",state.toString());plan();
+        });
+    }
+    void page(String text){
+        if(text==null||text.length()>1024||!enabled(SearchSignals.STRUCTURE)&&!enabled(SearchSignals.LIVE))return;
+        int epoch=generation;
+        enqueue(()->{
+            if(epoch!=generation||!permitted()||!online())return;
+            long now=System.currentTimeMillis();
+            JSONObject state=store.signals();
+            String before=state.toString();
+            SearchSignals q=signals(state,now);
+            try{q.page(parse(text));}catch(Exception invalid){return;}
+            saveChanges(state,before,q);
+        });
+    }
+    PlaybackSample playback(String host){
+        if(!enabled(SearchSignals.LIVE)||!KnowledgePack.host(host))return null;
+        KnowledgePack atStart=store.current;
+        if(atStart==null||!atStart.data.optJSONObject("profiles").has(host))return null;
+        int epoch=generation;
+        long day=System.currentTimeMillis()/Feedback.DAY;
+        return new PlaybackSample(success->enqueue(()->{
+            long now=System.currentTimeMillis();
+            if(day!=now/Feedback.DAY||generation!=epoch||atStart!=store.current||!enabled(SearchSignals.LIVE)||!online())return;
+            JSONObject state=store.signals();
+            String before=state.toString();
+            SearchSignals q=signals(state,now);
+            q.count(host,true,success,false);
+            saveChanges(state,before,q);
+        }));
+    }
     void consent(boolean value){
-        prefs.edit().putBoolean("participate5",value).apply();privacy();
+        SharedPreferences.Editor editor=prefs.edit().putBoolean("participate5",value);
+        if(!value)editor.putBoolean("report5.structure",false).putBoolean("report5.live",false);
+        editor.apply();privacy();
     }
     void forgetCandidates(){
         cancelReports();
@@ -149,10 +223,20 @@ final class KnowledgeSync {
             emit("transfer",id,response);
         });
     }
-    private static long later(long now,int attempt){
+    static long later(long now,int attempt){
         long[] gaps={900000,3600000,21600000,86400000,259200000,604800000};
         long gap=gaps[Math.min(gaps.length-1,Math.max(0,attempt-1))];
         return now+gap+ThreadLocalRandom.current().nextLong(gap/10);
+    }
+    private void saveChanges(JSONObject state,String before,SearchSignals q)throws Exception{
+        String value=state.toString();
+        if(before.equals(value))return;
+        store.write("signals5",value);
+        // Existing earlier jobs can recheck a sliding quiet period when they wake.
+        long at=q.next();
+        if(!busy&&at!=0&&(scheduled==0||at<scheduled)){
+            KnowledgeJob.schedule(app,at);scheduled=at;
+        }
     }
     private void plan()throws Exception{
         if(busy)return;
@@ -160,6 +244,15 @@ final class KnowledgeSync {
         if(store.current==null||store.damaged)at=store.meta.optLong("next");
         else if(permitted()&&store.current.data.getBoolean("acceptReports"))at=store.meta.optLong("reportAt");
         if(at!=0)at=Math.max(at,store.meta.optLong("retryAfter"));
+        if(permitted()&&store.current!=null&&!store.damaged){
+            JSONObject state=store.signals();
+            if(state.length()!=0){
+                String before=state.toString();
+                long extra=signals(state,System.currentTimeMillis()).next();
+                if(!state.toString().equals(before))store.write("signals5",state.toString());
+                if(extra>0&&(at==0||extra<at))at=extra;
+            }
+        }
         if(at==scheduled&&at!=0)return;
         KnowledgeJob.schedule(app,at);scheduled=at;
     }
@@ -171,11 +264,12 @@ final class KnowledgeSync {
             try{
                 store.load();
                 long now=System.currentTimeMillis();
+                if(permitted()&&!store.damaged&&store.current!=null&&sendDueSignal(now))return;
                 if(store.meta.optLong("retryAfter")<=now){
                     if(store.damaged||store.current==null){
                         long at=store.meta.optLong("next");
                         if(at>0&&at<=now&&store.meta.optInt("failures")<=6){start(null,true,false);return;}
-                    }else if(permitted()&&store.meta.optLong("reportAt")>0&&store.meta.optLong("reportAt")<=now){
+                    }else if(permitted()&&store.current.data.getBoolean("acceptReports")&&store.meta.optLong("reportAt")>0&&store.meta.optLong("reportAt")<=now){
                         JSONObject queue=store.queue();
                         Feedback fb=new Feedback(queue,store.current,now);JSONObject packet=fb.packet();
                         store.write("feedback",queue.toString());
@@ -188,6 +282,49 @@ final class KnowledgeSync {
                 finishJob();plan();
             }catch(Exception invalid){finishJob();}
         });
+    }
+    // Only the existing, coalesced JobScheduler callback enters this path.
+    private boolean sendDueSignal(long now)throws Exception{
+        JSONObject state=store.signals();
+        if(state.length()==0)return false;
+        int epoch=generation;
+        SearchSignals signals=signals(state,now);
+        long next=signals.next();
+        if(next==0||next>now){store.write("signals5",state.toString());return false;}
+        JSONObject feedback=store.queue();
+        String key=new Feedback(feedback,store.current,now).periodKey();
+        SearchSignals.Delivery d=signals.prepare(key);
+        if(d==null)return false;
+        // A crash after sending must reuse the exact body and rotating key.
+        store.write("feedback",feedback.toString());
+        store.write("signals5",state.toString());
+        busy=reporting=background=true;
+        network.execute(()->{
+            Response r=new Response();
+            try{
+                if(online()&&eligible(d,epoch))post(d.body,r,epoch,d);
+                if(r.code==200)r.receipt=parse(r.body).getString("receipt");
+            }catch(Exception ignored){r.receipt="";}
+            finally{sending=null;}
+            serial.execute(()->{
+                try{
+                    if(epoch==generation&&enabled(d.route)){
+                        JSONObject latest=store.signals();
+                        signals(latest,System.currentTimeMillis()).complete(d,r.code,r.receipt,r.retry);
+                        store.write("signals5",latest.toString());
+                    }
+                }catch(Exception ignored){}
+                finally{
+                    busy=reporting=background=false;finishJob();
+                    try{plan();show();}catch(Exception ignored){}
+                }
+            });
+        });
+        return true;
+    }
+    private boolean eligible(SearchSignals.Delivery d,int epoch){
+        long day=System.currentTimeMillis()/Feedback.DAY;
+        return generation==epoch&&enabled(d.route)&&store.version()==d.version&&day==d.day;
     }
     private void finishJob(){Runnable done=job;job=null;if(done!=null)done.run();}
     void interruptJob(){HttpsURLConnection c=sending;if(background&&c!=null)serial.execute(c::disconnect);}
@@ -202,7 +339,7 @@ final class KnowledgeSync {
             try{
                 if(!online())result.error="offline";
                 else if(packet!=null&&(!permitted()||generation!=epoch))result.error="cancelled";
-                else post(body,result,epoch);
+                else post(body.toString(),result,epoch,null);
             }catch(SocketTimeoutException timeout){result.error="timeout";}
             catch(Exception e){result.error="server";}
             finally{sending=null;}
@@ -220,9 +357,11 @@ final class KnowledgeSync {
         int code;long version=-1,window=-1,retry;String receipt="",error="",body="";
     }
     private static long number(String s){try{return Long.parseLong(s);}catch(Exception e){return -1;}}
-    private void post(JSONObject body,Response out,int epoch)throws Exception{
-        byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);require(bytes.length<=4096);
-        HttpsURLConnection c=(HttpsURLConnection)new URL(SYNC).openConnection();
+    private void post(String body,Response out,int epoch,SearchSignals.Delivery signal)throws Exception{
+        byte[] bytes=body.getBytes(StandardCharsets.UTF_8);require(bytes.length<=4096);
+        String endpoint=signal==null?SYNC:SearchSignals.LIVE.equals(signal.route)?LIVE:STRUCTURE;
+        int limit=signal==null?MAX_BODY:4096;
+        HttpsURLConnection c=(HttpsURLConnection)new URL(endpoint).openConnection();
         sending=c;
         try{
             c.setInstanceFollowRedirects(false);c.setUseCaches(false);
@@ -231,19 +370,19 @@ final class KnowledgeSync {
             c.setRequestProperty("Content-Type","application/json");
             c.setRequestProperty("Accept-Encoding","gzip");c.setRequestProperty("Cookie","");
             try(OutputStream stream=c.getOutputStream()){
-                if(reporting&&(!permitted()||generation!=epoch)){out.error="cancelled";return;}
+                if(reporting&&(!permitted()||generation!=epoch||signal!=null&&!eligible(signal,epoch))){out.error="cancelled";return;}
                 stream.write(bytes);
             }
             out.code=c.getResponseCode();out.version=number(c.getHeaderField("X-Knowledge-Version"));
             out.window=number(c.getHeaderField("X-Feedback-Window"));out.receipt=c.getHeaderField("X-Report-Status");
             out.retry=retryAfter(c.getHeaderField("Retry-After"),System.currentTimeMillis());
             if(out.code!=200)return;
-            if(c.getContentLengthLong()>MAX_BODY){out.error="invalid";return;}
+            if(c.getContentLengthLong()>limit){out.error="invalid";return;}
             try(InputStream in="gzip".equalsIgnoreCase(c.getContentEncoding())?new GZIPInputStream(c.getInputStream()):c.getInputStream()){
                 ByteArrayOutputStream data=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;
                 long end=android.os.SystemClock.elapsedRealtime()+12000;
                 while((n=in.read(buf))!=-1){
-                    if(data.size()+n>MAX_BODY||android.os.SystemClock.elapsedRealtime()>end){out.error="invalid";return;}
+                    if(data.size()+n>limit||android.os.SystemClock.elapsedRealtime()>end){out.error="invalid";return;}
                     data.write(buf,0,n);
                 }
                 out.body=utf8(data.toByteArray());
@@ -298,7 +437,14 @@ final class KnowledgeSync {
                     m.put("failures",failures).put("next",failures<=6&&!error.equals("request")&&!error.equals("ahead")?later(now,failures):0);
                 }
             }
-            if(mayReport&&store.current!=null&&!store.damaged){
+            if(error.isEmpty()&&store.current!=null&&!store.damaged&&store.current.data.optBoolean("acceptReports")){
+                JSONObject state=store.signals();
+                if(state.length()!=0){
+                    signals(state,now).afterSync();
+                    store.write("signals5",state.toString());
+                }
+            }
+            if(mayReport&&store.current!=null&&!store.damaged&&store.current.data.optBoolean("acceptReports")){
                 JSONObject queue=store.queue();
                 if(packet==null&&error.isEmpty()&&store.current.data.getBoolean("acceptReports"))queue.remove("paused");
                 Feedback fb=new Feedback(queue,store.current,now);
@@ -316,7 +462,7 @@ final class KnowledgeSync {
         }finally{
             if(!again){
                 busy=false;reporting=false;background=false;finishJob();
-                try{show();plan();}catch(Exception ignored){}
+                try{plan();show();}catch(Exception ignored){}
             }
         }
     }

@@ -12,9 +12,9 @@ import static ir.mehdieslami.navachin.KnowledgePack.*;
 /** Native companion to Store5. Jobs never need to open a WebView. Single serial writer. */
 final class KnowledgeStore extends SQLiteOpenHelper {
     private final Context app;
-    KnowledgePack current;
+    volatile KnowledgePack current;
     JSONObject base,meta;
-    boolean damaged;
+    volatile boolean damaged;
     KnowledgeStore(Context context){
         super(context,"search-public-v5.db",null,1);
         app=context;
@@ -89,11 +89,19 @@ final class KnowledgeStore extends SQLiteOpenHelper {
         SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
         try{
             if(current!=null&&current.version<next.version)write("previous",current.chain.toString());
+            if(!next.data.getBoolean("acceptReports")){
+                clearQueue();
+                JSONObject flags=signals();
+                new SearchSignals(flags,next,System.currentTimeMillis(),false,false);
+                write("signals5",flags.toString());
+                updated.remove("reportAt");
+            }
             write("active",chain);write("mirror",chain);write("status",updated.toString());
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
         current=next;meta=updated;damaged=false;saveRecovery(chain);
     }
+    JSONObject signals()throws Exception{return new JSONObject(read("signals5","{}"));}
     JSONObject queue()throws Exception{return new JSONObject(read("feedback","{}"));}
     void clearQueue(){
         getWritableDatabase().execSQL("DELETE FROM knowledge WHERE k='feedback'");

@@ -230,12 +230,17 @@ public class MainActivity extends Activity {
             if(active!=null)active.put(id,c);
             int status;
             try{status=c.getResponseCode();}catch(IOException e){c.disconnect();throw e;}
-            if(status>=200 && status<300)return c;
+            boolean page=active!=null&&offset==-1;
+            long retry=status==429||page?KnowledgeSync.retryAfter(c.getHeaderField("Retry-After"),System.currentTimeMillis()):0;
+            boolean challenge=page&&"challenge".equalsIgnoreCase(c.getHeaderField("cf-mitigated"));
+            if(status>=200&&status<300&&!challenge&&retry<=System.currentTimeMillis())return c;
             String location=c.getHeaderField("Location");
-            long retry=status==429?KnowledgeSync.retryAfter(c.getHeaderField("Retry-After"),System.currentTimeMillis()):0;
+            if(challenge||retry>System.currentTimeMillis()||status<300||status>=400||location==null||status==304){
+                String reason=retry>System.currentTimeMillis()?"rate:"+retry:challenge?"restricted":"HTTP "+status;
+                IOException error=new SourceResponse.Refusal(reason,c,status);
+                c.disconnect();throw error;
+            }
             c.disconnect();
-            if(retry>0)throw new IOException("rate:"+retry);
-            if(status<300||status>=400||location==null)throw new IOException("HTTP "+status);
             URL target=new URL(url,location);
             if(active!=null&&!target.getHost().equalsIgnoreCase(url.getHost())){
                 String h=target.getHost().toLowerCase(java.util.Locale.ROOT);
@@ -246,8 +251,9 @@ public class MainActivity extends Activity {
         }
         throw new IOException("redirect");
     }
-    private void reply(int id,String val,String err){
-        web.post(()->{if(!isDestroyed())web.evaluateJavascript("answer("+id+","+JSONObject.quote(val)+","+JSONObject.quote(err)+")",null);});
+    private void reply(int id,String val,String err){reply(id,val,err,"");}
+    private void reply(int id,String val,String err,String source){
+        web.post(()->{if(!isDestroyed())web.evaluateJavascript("answer("+id+","+JSONObject.quote(val)+","+JSONObject.quote(err)+","+JSONObject.quote(source)+")",null);});
     }
     static String clean(String name){
         String n=name.replaceAll("[^\\p{L}\\p{N} _()-]"," ").trim();
@@ -746,6 +752,9 @@ public class MainActivity extends Activity {
                 case "boot":service.attach(MainActivity.this,request);break;
                 case "manual":service.manual(MainActivity.this,request);break;
                 case "observe":service.observe(input);break;
+                case "structure":case "live":service.optSignal(op,"yes".equals(input));break;
+                case "page5":service.page(input);break;
+                case "blocked5":service.blocked(input);break;
                 case "forgetCandidates":service.forgetCandidates();break;
                 case "consent":service.consent("yes".equals(input));break;
                 case "export":case "validate":case "restore":
@@ -1230,14 +1239,15 @@ public class MainActivity extends Activity {
                                 if(body.size()+n>3000000)throw new IOException("size");
                                 body.write(buf,0,n);
                             }
-                            reply(id,body.toString("UTF-8"),"");
+                            reply(id,body.toString("UTF-8"),"",SourceResponse.kind(c));
                         }
                     }
                 }catch(Exception e){
                     String m=e.getMessage();
                     if(epoch==generation)reply(id,"",e instanceof UnknownHostException?"dns":
                         e instanceof SocketTimeoutException?"timeout":
-                        m!=null&&m.matches("HTTP [0-9]+|format|size|rate:[0-9]+|redirect:[a-z0-9.-]{4,120}|restricted")?m:"network");
+                        m!=null&&m.matches("HTTP [0-9]+|format|size|rate:[0-9]+|redirect:[a-z0-9.-]{4,120}|restricted")?m:"network",
+                        e instanceof SourceResponse.Refusal&&((SourceResponse.Refusal)e).live?"http":"");
                 }finally{active.remove(id);if(c!=null)c.disconnect();}
             });
         }

@@ -147,6 +147,7 @@ public final class Player extends Service {
     }
     private boolean advancePrepared(){
         if(staged==null||!stagedReady||stagedIndex!=index+1||(!linked&&blend==0))return false;
+        discardSample();
         MediaPlayer prev=mp;mp=staged;staged=null;
         index=stagedIndex;blend=0;linked=false;stagedReady=false;stagedIndex=-1;
         revision++;cover=null;tags=new JSONObject();pointA=pointB=-1;wasPlaying=false;heard=0;counted=false;
@@ -156,6 +157,12 @@ public final class Player extends Service {
     }
 
     private boolean buffering;
+    // Not used for local files, staged transitions or play-history counters.
+    private PlaybackSample liveSample;
+    private void discardSample(){
+        if(liveSample!=null)liveSample.cancel();
+        liveSample=null;
+    }
     private void attachPlayback(){
             buffering=false;
             mp.setOnInfoListener((p,what,extra)->{
@@ -165,10 +172,18 @@ public final class Player extends Service {
                 }
                 return false;
             });
-            mp.setOnErrorListener((p,a,b)->{if(p==mp)failure();return true;});
-            mp.setOnSeekCompleteListener(p->{if(p==mp){loopingBack=false;update(true);}});
+            mp.setOnErrorListener((p,a,b)->{
+                if(p==mp){
+                    if(liveSample!=null&&(b==MediaPlayer.MEDIA_ERROR_IO||b==MediaPlayer.MEDIA_ERROR_UNSUPPORTED||
+                       b==MediaPlayer.MEDIA_ERROR_MALFORMED||b==MediaPlayer.MEDIA_ERROR_TIMED_OUT))liveSample.failed();
+                    failure();
+                }
+                return true;
+            });
+            mp.setOnSeekCompleteListener(p->{if(p==mp){if(liveSample!=null)liveSample.resumed();loopingBack=false;update(true);}});
             mp.setOnCompletionListener(p->{
                 if(mp!=p)return;
+                discardSample();
                 savePoint(0,mp.getDuration());pointKey="";listenTime(false,mp.getDuration(),mp.getDuration());
                 heard=0;counted=false;
                 checkTimer();
@@ -411,6 +426,7 @@ public final class Player extends Service {
             int ms=ready?mp.getCurrentPosition():0,duration=ready?Math.max(0,mp.getDuration()):0;
             long sampledAt=System.currentTimeMillis(),tick=SystemClock.elapsedRealtime();
             if(ready)rememberPlayback(playing,ms,duration,announce);
+            if(liveSample!=null)liveSample.sample(tick,ms,ready&&playing,buffering,rate);
             listenTime(playing,ms,duration);
             if(playing&&duration>0)transition(duration-ms);
             snapshot=new JSONObject().put("pointA",pointA).put("pointB",pointB).put("hz",hz).put("bassOk",bassOk).put("eqOk",eqOk).put("speedOk",speedOk).put("sound",sound).put("tags",tags).put("artist",tags.optString("artist",song().optString("artist"))).put("album",tags.optString("album",song().optString("album"))).put("route",route).put("device",deviceName).put("cover",cover==null?"":cover.token).put("single",order.mode==PlayOrder.STOP).put("repeatMode",order.mode).put("index",index).put("count",songs.length())
@@ -463,6 +479,7 @@ public final class Player extends Service {
                 snapshot="{\"building\":true}";
                 final Uri source=external;
                 final int generation=++pendingList;
+                discardSample();
                 building=true;
                 revision++;
                 finishPoint();detachSound();if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
@@ -615,7 +632,7 @@ public final class Player extends Service {
     }
     private void seek(long ms){
         unstage();
-        if(ready){wasPlaying=false;mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}
+        if(ready){if(liveSample!=null)liveSample.seek();wasPlaying=false;mp.seekTo(Math.max(0,Math.min(ms,mp.getDuration())),MediaPlayer.SEEK_CLOSEST);update(true);}
     }
     private void play(){
         if(!ready||closed)return;
@@ -642,11 +659,13 @@ public final class Player extends Service {
         load();
     }
     private void failure(){
+        discardSample();
         unstage();
         if(closed)return;
         failed=true;ready=false;snapshot="{\"error\":true}";stopSelf();
     }
     private void load(){
+        discardSample();
         finishPoint();
         unstage();
         currentText=new String[]{"",""};pointA=pointB=-1;loopingBack=false;tags=new JSONObject();cover=null;
@@ -667,14 +686,30 @@ public final class Player extends Service {
             return;
         }
         if(!id.isEmpty()){prepare(Transfers.uri(this,id),true);return;}
+        String provider=song().optString("sourceHost5","");
+        if(!provider.isEmpty()&&url.startsWith("https://"))
+            liveSample=KnowledgeSync.get(this).playback(provider);
         io.execute(()->{
             HttpURLConnection c=null;
             try{
                 c=MainActivity.connect(url,-2);
                 try(java.io.InputStream in=c.getInputStream()){Transfers.format(in);}
                 String link=c.getURL().toString();
-                ui.post(()->{if(!closed&&token==revision)prepare(link,false);});
-            }catch(Exception e){ui.post(()->{if(!closed&&token==revision)failure();});}
+                boolean fresh=SourceResponse.fresh(c);
+                ui.post(()->{if(!closed&&token==revision){
+                    // The player's existing range read decoded actual bytes for this attempt.
+                    if(fresh&&liveSample!=null)liveSample.networkData();
+                    prepare(link,false);
+                }});
+            }catch(Exception e){
+                // A definite invalid format follows the existing 16-byte read.
+                boolean refused=e instanceof SourceResponse.Refusal&&((SourceResponse.Refusal)e).live;
+                boolean invalid=c!=null&&"format".equals(e.getMessage())&&SourceResponse.fresh(c);
+                ui.post(()->{if(!closed&&token==revision){
+                    if(liveSample!=null&&(refused||invalid)){liveSample.networkData();liveSample.failed();}
+                    failure();
+                }});
+            }
             finally{if(c!=null)c.disconnect();}
         });
     }
@@ -688,7 +723,7 @@ public final class Player extends Service {
                     boolean audioFound=false;
                     for(MediaPlayer.TrackInfo track:p.getTrackInfo())
                         if(track.getTrackType()==MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO)audioFound=true;
-                    if(!audioFound){failure();return;}
+                    if(!audioFound){if(liveSample!=null)liveSample.failed();failure();return;}
                 }
                 ready=true;applySound(true);
                 setPointKey();
@@ -702,7 +737,7 @@ public final class Player extends Service {
                     }catch(Exception ignored){}
                 }
                 song().remove("resumeMs");
-                if(startMs>0&&startMs<p.getDuration()-1000)p.seekTo(startMs,MediaPlayer.SEEK_CLOSEST);
+                if(startMs>0&&startMs<p.getDuration()-1000){if(liveSample!=null)liveSample.seek();p.seekTo(startMs,MediaPlayer.SEEK_CLOSEST);}
                 checkTimer();if(!expired)play();else update(true);}});
             attachPlayback();
             if(local){
@@ -717,6 +752,7 @@ public final class Player extends Service {
         }catch(Exception e){failure();}
     }
     public void onDestroy(){
+        discardSample();
         palette.unregisterOnSharedPreferenceChangeListener(paletteChanged);
         if(ready&&mp!=null&&song()!=null)try{
             rememberPlayback(mp.isPlaying(),mp.getCurrentPosition(),mp.getDuration(),true);

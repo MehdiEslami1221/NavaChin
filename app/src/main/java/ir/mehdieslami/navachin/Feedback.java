@@ -38,6 +38,10 @@ final class Feedback {
             if(!active(r.optString("host"))||now-r.optLong("time")>=14*DAY)rows.remove(k);
         }
     }
+    String periodKey()throws Exception{
+        if(!state.has("key"))state.put("key",key());
+        return state.getString("key");
+    }
     private boolean active(String h)throws Exception{
         if(pack==null||!pack.data.getBoolean("acceptReports")||!pack.data.getJSONObject("profiles").has(h))return false;
         JSONArray off=pack.data.getJSONArray("disabled");
@@ -113,9 +117,8 @@ final class Feedback {
             int c=Boolean.compare(b.has("kind"),a.has("kind"));
             return c!=0?c:Integer.compare(b.optInt("trials"),a.optInt("trials"));
         });
-        if(!state.has("key"))state.put("key",key());
         JSONObject request=new JSONObject().put("consent",true).put("version",pack.version)
-            .put("window",window).put("key",state.getString("key"));
+            .put("window",window).put("key",periodKey());
         JSONObject first=eligible.get(0);
         if(first.has("kind")){
             JSONObject event=new JSONObject().put("host",first.getString("host")).put("kind",first.getString("kind"))

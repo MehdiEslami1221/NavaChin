@@ -29,7 +29,7 @@ function featuresScore(r,t){
 const cache6=new Map();
 function stopSearch(){
  if(!run)return;
- run.autoSong=false;run=null;
+ run.autoSong=false;run.cancelled5=true;run=null;
  Nava.cancelSearch?.();
  for(const [id,p] of pending){pending.delete(id);p.no(Error('cancelled'))}
 }

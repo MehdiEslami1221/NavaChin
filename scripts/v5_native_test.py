@@ -15,17 +15,18 @@ with tempfile.TemporaryDirectory() as folder:
     root=Path(folder)
     def write(name,code):
         (root/(name+'.java')).write_text(code)
-    for name in ['KnowledgePack','VerifyPack','KnowledgeStore','KnowledgeSync','Feedback']:
+    for name in ['KnowledgePack','VerifyPack','KnowledgeStore','KnowledgeSync','Feedback','SearchSignals','PlaybackSample','SourceResponse']:
         code=(src/(name+'.java')).read_text()
         if name=='VerifyPack':
             a=code.index('String SPKI = "')+len('String SPKI = "')
             code=code[:a]+public+code[code.index('"',a):]
-        if name=='KnowledgeSync':
+        if name in ('KnowledgeSync','KnowledgeStore'):
             code=code.replace('System.currentTimeMillis()','SyncTest.now')
         if name=='KnowledgePack':
             code=code.replace('android.util.Json','com.google.gson.stream.Json')
         write(name,code)
-    write('SyncTest',(repo/'scripts/v5/SyncTest.java').read_text())
+    for name in ['SyncTest','SignalTest']:
+        write(name,(repo/('scripts/v5/'+name+'.java')).read_text())
     write('SystemClock','package android.os; public class SystemClock{public static long elapsedRealtime(){return System.nanoTime()/1000000;}}')
     write('NetworkCapabilities','package android.net; public class NetworkCapabilities{public static int NET_CAPABILITY_INTERNET=12;public boolean hasCapability(int i){return true;}}')
     write('ConnectivityManager','''package android.net; public class ConnectivityManager {
@@ -36,7 +37,11 @@ with tempfile.TemporaryDirectory() as folder:
     write('SharedPreferences','''package android.content;
     public class SharedPreferences extends java.util.concurrent.ConcurrentHashMap<String,Boolean>{
         public boolean getBoolean(String name,boolean fallback){return getOrDefault(name,fallback);}
-        public SharedPreferences edit(){return this;}
+        public interface Editor { Editor putBoolean(String key,boolean flag); void apply(); }
+        public Editor edit(){return new Editor(){
+            public Editor putBoolean(String k,boolean b){put(k,b);return this;}
+            public void apply(){}
+        };}
         public SharedPreferences putBoolean(String key,boolean flag){put(key,flag);return this;}
         public void apply(){}
     }''')
