@@ -4,7 +4,7 @@ const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
 const read=n=>fs.readFileSync(root+n+'.js','utf8');
 const app=read('app'),reader=read('reader');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const code=[read('discovery'),part(reader,'const defaultSites=','function sourceMenu'),part(app,'function visible()','function updateLive()'),
+const code=[read('discovery'),read('knowledge'),part(reader,'const defaultSites=','function sourceMenu'),part(app,'function visible()','function updateLive()'),
  part(app,'function begin(','function submit('),part(read('finder'),'function matchKey','function featuresScore'),
  read('backup').replace('return {export(){choose','return {snapshot,entries,apply,export(){choose')];
 vm.runInNewContext(code.join('\n')+'\n('+test.toString()+')()',{
@@ -13,7 +13,7 @@ vm.runInNewContext(code.join('\n')+'\n('+test.toString()+')()',{
 async function test(){
  const mem=new Map(),noop=()=>{};
  Object.assign(globalThis,{
- localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},
+ coverSkin:x=>x,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},
  nova:{privateMode:false},Nava:{network:()=>'online'},economy6:false,cache6:new Map(),get:(k,d)=>JSON.parse(mem.get(k)||'null')??d,
  save:noop,historyList:[],lists:[],fav:new Set(),sources:[],Themes:{clean:()=>({})},opt:{},readNova:()=>({}),positions:{},fxPrefs:{},en:false,voiceLang:'fa-IR',car:false,reactAudio:false,dialog:{close:noop},document:{},reset:noop,draw:noop,publishWidgets:noop,syncScreen:noop,translateNumbers:noop,toast:noop,
  $:()=>({}),num:String,L:a=>a,persist:noop,updateLive:noop,results:noop,tracks:new Map(),scope:new Set(),tab:1,filter:'',artistFilter:'',album:'',mode:'',searchTest:()=>()=>true,extraResults:x=>x,sort:'new',result:null,

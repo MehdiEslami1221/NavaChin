@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
 const read=n=>fs.readFileSync(root+n+'.js','utf8');
 const r=read('reader'),f=read('finder');
-const src=[read('discovery'),r.slice(r.indexOf('const defaultSites='),r.indexOf('function sourceMenu')),f.slice(f.indexOf('function matchKey'),f.indexOf('function featuresScore')),read('backup')].join('\n');
+const src=[read('discovery'),read('knowledge'),r.slice(r.indexOf('const defaultSites='),r.indexOf('function sourceMenu')),f.slice(f.indexOf('function matchKey'),f.indexOf('function featuresScore')),read('backup')].join('\n');
 const images=new Map(),legacy=new Map([['fav','["A"]']]);
 const disk={transaction(name,mode){
  const changes=new Map();

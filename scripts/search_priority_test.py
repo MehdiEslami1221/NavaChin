@@ -17,7 +17,9 @@ with sync_playwright() as pw:
   setTimeout(()=>answer(id,body,''),probe&&host===window.slow?180:4)
  }}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
+ ev("opt.showSources=true")
  expected='behmusics.com www.teh-music.com gisomusic.com nakaman-music.ir musictag.ir kashoob.com nicmusic.net musico.ir rozmusic.com musicshah.ir biamusic.ir musiceman.net sevilmusics.com 4zarb.com itunes.apple.com pop-music.ir abanmelody.com tiarin.ir mytehranmusic.com beatmastering.ir musicdel.ir bir-music.com archive.org nexoramusic.ir vaezin.com ava-music.com worldofmusic.ir rapop.ir yme.ir api.openverse.org upmusics.com musics-fa.com musics-mehr.com mokhtalefmusic.com'.split()
  assert ev('hostList(readPlan())')==expected
  def search(q,sites=34,slow='',fixture=''):

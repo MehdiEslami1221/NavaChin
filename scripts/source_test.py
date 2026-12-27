@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  p.set_default_timeout(2300)
  p.add_init_script("""window.calls=[];window.Nava={network:()=>'online',api:()=>34,shared:()=>'',jobs:()=>'[]',stats:()=>'{}',local:()=>'[]',request:(id,u)=>{calls.push(u);setTimeout(()=>answer(id,'',''),5)}}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  def shot(name):
   p.wait_for_timeout(330)
