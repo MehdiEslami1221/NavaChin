@@ -155,6 +155,7 @@ function pageTracks(html,url,query='',song=null,owner=null){
  const doc=new DOMParser().parseFromString(html,'text/html');
  const pages=[],next=[],found=[],used=new Set(),pageScores=new Map(),pageDates=new Map();
  const parsed=Knowledge5.inspect(doc,url,owner);
+ if(parsed.directory)return {found:[],pages:[],directory:true};
  if(parsed.restricted)return {found:[],pages:[],restricted:true};
  const {sample,values:fields}=parsed;
  const meta=singleTrackMeta(doc,url);
@@ -984,7 +985,7 @@ function learn4(r){
  if(style>=0)targets.push(groups[style]||={});
  let changed=false;
  for(const [h,s] of observations){
-  if(!defaultSites.includes(h)||s.incident||!s.pages||(!s.rank&&!s.failed&&!s.errors&&(!r.hits.size||h==='itunes.apple.com')))continue;
+  if(!defaultSites.includes(h)||s.directoryOnly||s.incident||!s.pages||(!s.rank&&!s.failed&&!s.errors&&(!r.hits.size||h==='itunes.apple.com')))continue;
   const values=[s.rank?1:0,s.rank?0:1,s.pages,Math.round(s.elapsed),s.valid||0,s.failed];
   totals[h]=values.map((n,i)=>Math.min(1e12,n+(totals[h]?.[i]||0)));
   const speed=1/(1+s.elapsed/s.pages/1600);
@@ -1109,7 +1110,8 @@ async function scan13(r){
     const html=await rpc(url,false,r);if(run!==r)return;
     const feed=r.feeds14?.has(url),child=r.genreChildren?.has(url);
     const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.collection?.size?'':r.term||r.query;
-    const {found,pages,alternate,pageScores,pageDates,restricted}=pageTracks(html,url,term,r.intent,r);
+    const {found,pages,alternate,pageScores,pageDates,restricted,directory}=pageTracks(html,url,term,r.intent,r);
+    if(directory){r.blocked13.add(origin);continue}
     if(restricted){r.blocked13.add(origin);r.restrictedHost=host;continue}
     if(r.genre14!==undefined){
      for(const t of found)if(!t.date)t.date=r.genreDates.get(url)||0;

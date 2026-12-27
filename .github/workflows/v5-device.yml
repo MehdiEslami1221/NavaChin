@@ -1,16 +1,19 @@
-name: Offline Android V5 preview
+name: Android V5 preview checks
 on:
   push:
     branches: [experimental/android-v5-local-search]
     paths:
       - '.github/workflows/v5-device.yml'
       - 'scripts/v5/offline_device.sh'
+      - 'scripts/v5/field_device.py'
       - 'app/src/**'
 permissions:
   contents: read
 jobs:
-  offline:
-    if: contains(github.event.head_commit.message, '[v5-device]')
+  device:
+    if: contains(github.event.head_commit.message, '[v5-device]') || contains(github.event.head_commit.message, '[v5-field]')
+    env:
+      FIELD: ${{ contains(github.event.head_commit.message, '[v5-field]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -31,7 +34,11 @@ jobs:
           font=app/src/main/assets/IRANSansX-Regular.ttf
           unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
           echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
-          gradle :app:assembleDebug
+          if [ "$FIELD" = true ]; then
+            gradle :app:assembleDebug -Pv5Field
+          else
+            gradle :app:assembleDebug
+          fi
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -40,4 +47,4 @@ jobs:
           target: google_apis
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
-          script: bash scripts/v5/offline_device.sh
+          script: ${{ env.FIELD == 'true' && 'python3 -u scripts/v5/field_device.py' || 'bash scripts/v5/offline_device.sh' }}

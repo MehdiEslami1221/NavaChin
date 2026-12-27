@@ -119,7 +119,10 @@ const Knowledge5=(()=>{
   }
   return hostList(plan).filter(h=>{
    const row=stats[profile(p,h)?.id||h];
-   return allowed(plan,h)&&(!row||row.host!==h||row.next<=Date.now()||!row.next)
+   if(!allowed(plan,h))return false;
+   if(!row||row.host!==h)return true;
+   if(row.version===p.version&&row.directoryUntil>Date.now())return false;
+   return !row.next||row.next<=Date.now()
   }).map((h,i)=>[h,score(h,i)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0])
  }
  function select(plan){
@@ -183,8 +186,16 @@ const Knowledge5=(()=>{
  }
  function inspect(doc,url,r){
   const host=new URL(url).hostname,spec=r?.plan?.extractors?.[host],sample=r&&observation4(r,host);
+  // A file host may serve an index for every query. Never crawl that tree.
+  if(r?.query&&/^index of \//i.test((doc.title||'').trim())&&/^index of \//i.test(doc.querySelector('h1')?.textContent.trim()||'')&&
+     doc.querySelector('pre a[href],table a[href]')&&!doc.querySelector('form[role="search"],article')){
+   if(sample&&(new URL(url).pathname==='/'||r.plan?.routes5?.has(url)))sample.directoryOnly=true;
+   return {directory:true}
+  }
   const record=jsonRecord(doc);
-  const restricted=!!doc.querySelector('input[type="password"],.g-recaptcha,#challenge-form,iframe[src*="captcha"]')||/captcha|access denied|just a moment|ورود به حساب|محدودیت منطقه/i.test(doc.title||'');
+  // An optional, explicitly hidden account dialog can coexist with public results.
+  const login=Array.from(doc.querySelectorAll('input[type="password"]')).some(el=>!el.closest('[hidden],[aria-hidden="true"],dialog:not([open])'));
+  const restricted=login||!!doc.querySelector('.g-recaptcha,#challenge-form,iframe[src*="captcha"]')||/captcha|access denied|just a moment|ورود به حساب|محدودیت منطقه/i.test(doc.title||'');
   if(restricted){if(sample)sample.incident='restricted';return {restricted:true}}
   const basic=record?extract(doc,url,{rules:{title:'json:name',artist:'json:byArtist',published:'json:datePublished',cover:'json:image'}},record):{};
   const values=extract(doc,url,spec,record);
@@ -239,6 +250,8 @@ const Knowledge5=(()=>{
    if((old.version||0)>p.version&&p.version>0)continue;
    const a=stats[id]={...old,id,host:h,at:now,version:p.version};
    changed=true;
+   if(old.version!==p.version||old.host!==h)delete a.directoryUntil;
+   if(o.directoryOnly&&!o.rank&&!o.incident){a.directoryUntil=now+dayMs;continue}
    if(old.host!==h){a.fail=0;a.next=0;delete a.health;delete a.badRev}
    if(old.version!==p.version){a.misses=0;a.recover=0;a.fail=0}
    const ok=o.rank>0,confirmed=!!o.detailHits||ok,row={host:h};
@@ -468,8 +481,8 @@ const Knowledge5=(()=>{
    prefLink('syncKnowledge','refresh',L('همگام‌سازی دانش','Sync knowledge'),'', '<span id="knowledgeStatus" role="status" aria-live="polite"></span>')+
    pref('note',L('یادگیری روی گوشی','On-device learning'),'','<span id="knowledgeLocal"></span>')+
    check('contribute5','globe',L('مشارکت در بهبود جست‌وجو','Help improve search'),state.consent,
-    L('اختیاری و فوری. فقط آمار کلی منابع عمومی، خطاهای تکراری و پیشنهاد دامنه فرستاده می‌شه. عبارت جست‌وجو خصوصی می‌مونه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. با خاموش کردن، گزارش‌های در انتظار پاک می‌شن.',
-     'Optional. Share public source statistics, repeated problems and domain suggestions. Searches stay private. Personal domains need separate permission. Turning this off clears pending reports immediately.')),'aqua')
+    L('فقط آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه به نواچین می‌رسه. متن جست‌وجو فرستاده نمی‌شه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. با خاموش کردن، گزارش‌های در انتظار پاک می‌شن.',
+     'Share aggregate source statistics, repeated problems and domain suggestions with NavaChin. Search terms are excluded. Personal domains need separate permission. Turning this off clears pending reports.')),'aqua')
  }
  function update(){
   const status=document.getElementById('knowledgeStatus');

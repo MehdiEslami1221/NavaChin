@@ -127,4 +127,29 @@ with sync_playwright() as pw:
  assert ev("""()=>{const a=JSON.stringify(output.parts.knowledge);return output.parts.knowledge.learning.length===1&&!/candidate|attempts|consent|window|lastIssue|badRev|ticket|next|rules/.test(a)}""")
  assert not errors,errors
  print('Disabled ID, private sites, source Retry-After, selective portable backup passed')
+ ev("""dialog.close();nova.privateMode=false;window.fail5='';
+    reply=oneHost('files.music-test.org','files.music-test.org',4);
+    pageHtml='<title>Index of /</title><h1>Index of /</h1><pre><a href="/music/">music/</a></pre>';
+    web.length=0;refresh5(ticket,reply)""")
+ wait("Knowledge5.pack().version===4")
+ search('پاپ ایرانی')
+ assert ev("web.length===1 && !Knowledge5.order(readPlan(),Knowledge5.analyze('پاپ ایرانی')).length"),ev("web.length")
+ assert ev("sourceOn(readPlan(),'files.music-test.org')")
+ ev("""reply=oneHost('files.music-test.org','files.music-test.org',5);
+    pageHtml='<div role="dialog" aria-hidden="true"><form><input type="password"></form></div><h1>داریوش - بوی گندم</h1><a href="/داریوش - بوی گندم.mp3"></a>';
+    refresh5(ticket,reply)""")
+ wait("Knowledge5.pack().version===5")
+ assert search(phrases[0])==['بوی گندم']
+ assert ev("""()=>{const check=s=>pageTracks(s,'https://files.music-test.org/','پاپ',null,null);
+   return check('<form><input type="password"></form>').restricted &&
+     check('<div id="challenge-form"></div>').restricted &&
+     check('<title>Access denied</title><div hidden><input type="password"></div>').restricted &&
+     !check(pageHtml).restricted}""")
+ for language in [False,True]:
+  ev("lang=>{en=lang;draw();privacyPanel()}",language)
+  assert ev("!/(Google|Bing|Radio Javan|MusicBrainz|گوگل|رادیو جوان)/i.test(accessDialog.textContent)")
+  assert ev("/NavaChin|نواچین/.test(accessDialog.textContent) && /14|۱۴/.test(accessDialog.textContent)")
+  ev('accessDialog.close()')
+ assert not errors,errors
+ print('Directory cooldown, profile refresh, optional login dialog, restricted pages and bilingual privacy passed')
  b.close()

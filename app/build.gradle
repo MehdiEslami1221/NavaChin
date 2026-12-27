@@ -1,8 +1,14 @@
 plugins { id 'com.android.application' version '8.7.3' }
+def fieldPreview = project.hasProperty('v5Field')
 android {
     namespace 'ir.mehdieslami.navachin'
     compileSdk 35
-    buildTypes { debug { applicationIdSuffix '.v5preview' } }
+    buildTypes {
+        debug {
+            applicationIdSuffix fieldPreview ? '.v5field' : '.v5preview'
+            manifestPlaceholders = [previewLabel: fieldPreview ? 'NavaChin · V5 Test' : 'NavaChin · V5']
+        }
+    }
     defaultConfig {
         applicationId 'ir.mehdieslami.navachin'
         minSdk 29
