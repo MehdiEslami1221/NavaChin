@@ -4,7 +4,7 @@
 
 # نواچین در کافه‌بازار
 
-نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۷ با کد ۶۴۰، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
+نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۸ با کد ۶۴۱، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
 
 [صفحهٔ برنامه در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](../screens/cover.webp)
 
@@ -32,16 +32,18 @@
 
 ### حریم خصوصی
 
-نواچین برای پخش آهنگ‌های گوشی به حساب کاربری نیاز نداره. کتابخانه، آمار پخش و فهرست‌ها روی گوشی ذخیره می‌شن. جست‌وجوی آنلاین، عبارت و شکل‌های مشابه اون رو به سایت‌های موسیقی، منابع ذخیره‌شده و سرویس‌هایی مثل Bing، Openverse و Internet Archive می‌فرسته. سرویس تشخیص گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه. جزئیات دسترسی‌ها در تنظیمات، بخش «حریم خصوصی و حقوق سازنده» در دسترسه.
+برای پخش آهنگ‌های گوشی به حساب کاربری نیاز نداری. کتابخانه، آمار پخش و فهرست‌ها روی گوشی نگهداری می‌شن. جست‌وجوی آنلاین، عبارت و شکل‌های مشابه اون رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه.
 
-### تغییرات نسخهٔ ۶.۰.۷
+نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت در بهبود جست‌وجو اختیاریه. گزارش قالب و آمار روزانهٔ منابع هر کدوم اجازهٔ جداگانه دارن. با خاموش کردن مشارکت، گزارش‌های در انتظار پاک می‌شن.
 
-- در «موسیقی گوشی»، پوشه‌ها جمع‌وجورتر شده‌اند. از دکمهٔ سه‌نقطه زیر نام هر پوشه می‌توانید آن را پخش، سنجاق یا به پلی‌لیست اضافه کنید.
-- نمایش پیام‌های صوتی و صداهای ضبط‌شده در نصب تازه به‌طور پیش‌فرض خاموش است. انتخاب قبلی شما حفظ می‌شود.
-- نمایش زمان پخش و زمان باقی‌مانده در پلیر عادی، حالت ماشین و ویجت پخش هماهنگ‌تر شده است.
-- پیش از افزودن ویجت پخش، پلی‌لیست یا جست‌وجوی صوتی، تصویر آن را در تنظیمات می‌بینید.
-- جابه‌جایی بین تب‌ها و تغییر کلیدها و کادرهای انتخاب نرم‌تر شده است. رنگ‌های حالت روشن ملایم‌تر شده‌اند و برف تم زمستان حرکت طبیعی‌تری دارد.
-- گزینه‌های ادامهٔ پخش فایل‌های طولانی توضیح دارند. هنگام گرم شدن گوشی هم می‌توانید کاهش خودکار جلوه‌ها را برای همان بار خاموش کنید.
+### تغییرات نسخهٔ ۶.۰.۸
+
+- جست‌وجو با نوشتارهای مختلف نام خواننده و آهنگ بهتر کار می‌کند و نتایج تکراری کمتر می‌شوند.
+- برای پیدا کردن آهنگ‌های تازه، تاریخ انتشار اثر و اعتبار منابع بررسی می‌شود.
+- نواچین روی گوشی یاد می‌گیرد کدام سایت‌ها برای هر سبک نتیجهٔ بهتری دارند.
+- در «دانش و یادگیری جست‌وجو» می‌توانید اصلاحات منابع را دریافت کنید. اگر سرویس به‌روزرسانی قطع باشد، جست‌وجو در سایت‌های در دسترس ادامه دارد.
+- می‌توانید از دانش و یادگیری جست‌وجو پشتیبان بگیرید و آن را جداگانه بازیابی کنید.
+- مشارکت در تشخیص تغییر قالب سایت‌ها و گزارش سلامت منابع اختیاری و پیش‌فرض خاموش است. متن جست‌وجوی شما برای نواچین فرستاده نمی‌شود.
 
 ### دسترسی‌ها و راهنمای بررسی
 
@@ -65,14 +67,16 @@ Search by song, artist or album, or paste a link to a music page to find playabl
 
 Online results depend on third-party sites. Only stream or download music you have permission to use. Search terms may be sent to music sites and search services. The phone’s speech service may process requests online.
 
-**What’s new in 6.0.7**
+NavaChin checks for search knowledge updates without sending your search terms to its service. You can opt into site layout and daily source health reports separately. Turning off participation clears pending reports.
 
-- Browse compact, theme-matched folders in Phone music. Tap the menu below a folder to play it, pin it or add it to a playlist.
-- Voice messages and recordings are hidden by default on new installs. Your existing choices are kept.
-- Elapsed and remaining time stay better in sync in the regular player, car mode and player widget.
-- Preview all three home screen widgets in Settings before adding them.
-- Tabs, switches and checkboxes move more smoothly. Light mode has softer colors, and winter snow moves more naturally.
-- Get clearer guidance for resuming long tracks. When your phone gets warm, you can turn off the automatic reduction in visual effects until it cools.
+**What’s new in 6.0.8**
+
+- Find songs and artists across spelling variations and see fewer duplicate results.
+- Searches for new music now consider release dates and the reliability of each source.
+- NavaChin learns on your phone which sites work best for each genre.
+- Get updated search rules under Search knowledge & learning. You can still search available sites when the update service is down.
+- Back up and restore your search knowledge and local learning separately.
+- Sharing site layout markers and daily source health counts is optional and off by default. Your search terms stay out of reports to NavaChin.
 
 **Access and permissions**
 
