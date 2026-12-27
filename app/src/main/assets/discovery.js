@@ -664,7 +664,8 @@ function musicRank(words,t){
   const left=pool.slice();
   for(const w of words){
    let i=left.indexOf(w);
-   if(i<0&&near)i=left.findIndex(x=>similarWord(w,x));
+   if(i<0&&near)i=left.findIndex(x=>similarWord(w,x)||
+     (typeof Finglish!=='undefined'&&Finglish.matches(words,w,x)));
    if(i<0)return false;
    left.splice(i,1)
   }
@@ -850,12 +851,31 @@ function languagePlan(q,intent){
  const variants=new Set([q]),pages=[];
  const corrected=correctMusic(q);if(corrected!==q)variants.add(corrected);
  const group=i&&aliases.find(a=>a.name===musicText(i.artist))?.group;
- const artist=fa=>group?.filter(n=>faScript.test(n)===fa).sort((a,b)=>b.split(' ').length-a.split(' ').length)[0]||scriptForm(i.artist,fa);
+ const finglish=typeof Finglish!=='undefined'&&genreIndex14(q)<0?Finglish.expand(i?.text||q):[];
+ const write=(text,fa)=>{
+  if(!fa&&finglish.length&&faScript.test(text)){
+   if(text===i.text)return finglish[0];
+   return Finglish.expand(text)[0]||scriptForm(text,false)
+  }
+  return scriptForm(text,fa)
+ };
+ const artist=fa=>group?.filter(n=>faScript.test(n)===fa).sort((a,b)=>b.split(' ').length-a.split(' ').length)[0]||write(i.artist,fa);
  if(i){
-  const pair=fa=>[artist(fa),scriptForm(i.title,fa)].filter(Boolean).join(' ');
+  const pair=fa=>[artist(fa),write(i.title,fa)].filter(Boolean).join(' ');
   const known=faScript.test(q)||group||faScript.test(pair(true));
   if(known){
-   variants.add(pair(!faScript.test(q)));variants.add(pair(faScript.test(q)));
+   const latin=pair(false),persian=pair(true);
+   if(faScript.test(q)){variants.add(latin);variants.add(persian)}
+   else{variants.add(persian);variants.add(latin)}
+   if(finglish.length){
+    variants.add(finglish[0]);
+    // Include the canonical artist-first spelling as well as title-first.
+    if(i.artist&&i.title&&latin!==finglish[0]&&/^[a-z0-9 ]+$/.test(latin)&&latin.length<=240){
+     const extra=[' ','-','_'].map(sep=>latin.replaceAll(' ',sep));
+     finglish.splice(3,0,...extra);
+     finglish.splice(8)
+    }
+   }
    if(i.artist&&i.title&&i.kind!=='album'){
     const title=faScript.test(i.title)?norm(i.title):scriptForm(i.title,true);
     const add=(base,name,prefix)=>{
@@ -870,7 +890,7 @@ function languagePlan(q,intent){
   if(intent)for(const v of spokenVariants(i))variants.add(v)
  }
  for(const v of searchVariants(q))variants.add(v);
- return {pages,variants:[...variants].filter(Boolean).slice(0,nova.depth==="deep"?10:6)}
+ return {pages,finglish,variants:[...variants].filter(Boolean).slice(0,nova.depth==="deep"?10:6)}
 }
 function persianPages(query,intent){return languagePlan(query,intent).pages}
 // Parse non-executable JSON only. Keep the same URL validation and audio probe as HTML links.
@@ -1056,10 +1076,22 @@ function phrases13(r){
  names?.artist&&names.title?names.title+' '+names.artist:'',...r.variants];
  return [...new Set(terms.filter(Boolean).map(musicText))].filter(x=>x&&x!==raw).slice(0,6)
 }
-function plan13(r){
+function plan13(r,finglish=[]){
  const hosts=[...r.seeds],forms=phrases13(r);
  r.forms13=forms;
  const primary=r.todo.slice(),aux=[],early=[];
+ // Use one ordinary search in the first batch for the other script. A
+ // failed origin is skipped for the rest of the run, including its retries.
+ if(hosts.length>=3&&r.info5?.category<0){
+  const other=finglish[0]||(!faScript.test(r.term)&&forms.find(x=>faScript.test(x)&&!/[a-z]/i.test(x)));
+  const slot=primary.findIndex((u,i)=>i>0&&i<4&&u.includes('/?s='));
+  if(other&&slot>=0){
+   const url=new URL(primary[slot]).origin+'/?s='+enc(other);
+   if(!r.queued.has(url)){
+    early.push(primary[slot]);primary[slot]=url;r.queued.add(url);r.alternates.add(url)
+   }
+  }
+ }
  if(!r.intent&&genreIndex14(r.query)<0&&r.seeds.has(giso)&&!r.plan.extractors['gisomusic.com']?.search&&faScript.test(r.query)&&r.words.length>=2&&r.words.length<=7){
   const slug=norm(r.query).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
   if(slug&&slug.length<140){
@@ -1089,6 +1121,23 @@ function plan13(r){
    early.push(url);r.queued.add(url)
   }
  }
+ // Keep separators out of phrases13: its normalizer deliberately turns them
+ // into spaces for display. Distribute bounded spelling probes across the
+ // first sources. All routes still go through searchUrl, allowedSearch,
+ // the normal page budget, per-origin serialization and early stopping.
+ const reserve=[];
+ if(hosts.length&&r.info5?.category<0){
+  const count=Math.min(hosts.length,economy6?2:3);
+  for(const [i,phrase] of finglish.entries()){
+   const copies=i<3&&count>1&&!economy6?2:1;
+   for(let j=0;j<copies;j++){
+    const seed=hosts[(i+j)%count],url=seed+'/?s='+enc(phrase);
+    if(r.queued.has(url))continue;
+    r.queued.add(url);r.alternates.add(url);
+    (j===0?early:reserve).push(url)
+   }
+  }
+ }
  for(const [i,phrase] of forms.entries()){
   const count=i===0?hosts.length:Math.min(hosts.length,i<3?5:2);
   for(const seed of hosts.slice(0,count)){
@@ -1096,7 +1145,7 @@ function plan13(r){
    if(!r.queued.has(url)){r.queued.add(url);(seed===hosts[0]?early:aux).push(url);r.alternates.add(url)}
   }
  }
- r.todo=[...new Set([...primary.slice(0,4),...early,...primary.slice(4),...aux])]
+ r.todo=[...new Set([...primary.slice(0,4),...early,...primary.slice(4),...reserve,...aux])]
 }
 function options13(r){
  if(!r?.query)return '';

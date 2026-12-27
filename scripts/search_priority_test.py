@@ -16,7 +16,8 @@ with sync_playwright() as pw:
   let body=probe?'mp3|80000':host==='archive.org'?'{"response":{"docs":[]}}':host==='itunes.apple.com'||host==='api.openverse.org'?'{"results":[]}':u.pathname.startsWith('/wp-json')?'[]':window.fixture||'';
   setTimeout(()=>answer(id,body,''),probe&&host===window.slow?180:4)
  }}""")
- p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ assets=Path(os.environ.get('NAVA_ASSETS',Path(__file__).resolve().parents[1]/'app/src/main/assets'))
+ p.goto((assets.resolve()/'index.html').as_uri())
  p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  ev("opt.showSources=true")

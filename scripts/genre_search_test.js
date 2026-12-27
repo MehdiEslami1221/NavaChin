@@ -4,8 +4,8 @@ const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
 const read=n=>fs.readFileSync(root+n+'.js','utf8');
 const reader=read('reader'),app=read('app'),finder=read('finder');
 const slice=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const ctx={URL,assert,console,setTimeout:f=>setImmediate(f),clearTimeout:clearImmediate};
-const sources=[read('discovery'),read('knowledge'),slice(reader,'const defaultSites=','function sourceMenu'),slice(reader,'function manageHosts','const lyricKeys9'),reader.slice(reader.indexOf('function customSource15')),slice(finder,'function matchKey','function featuresScore'),slice(app,'function begin(','function finish(')];
+const ctx={URL,atob,assert,console,setTimeout:f=>setImmediate(f),clearTimeout:clearImmediate};
+const sources=[read('discovery'),read('finglish-data'),read('finglish'),read('knowledge'),slice(reader,'const defaultSites=','function sourceMenu'),slice(reader,'function manageHosts','const lyricKeys9'),reader.slice(reader.indexOf('function customSource15')),slice(finder,'function matchKey','function featuresScore'),slice(app,'function begin(','function finish(')];
 vm.runInNewContext(sources.join('\n')+'\n('+test.toString()+')()',ctx).catch(e=>{console.error(e);process.exitCode=1});
 async function test(){
  const elements={},$=selector=>elements[selector]??={querySelector:()=>({})},L=x=>x,num=String,esc=String,mini=()=>'',get=()=>({custom:['www.behmusics.com','my.example.org'],off:[],removed:[]});

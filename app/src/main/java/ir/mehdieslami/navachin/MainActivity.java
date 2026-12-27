@@ -176,7 +176,7 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index[.]html|knowledge[.]js|backup[.]js|themes[.]js|themes[.]css|reader[.]js|finder[.]js|nova[.]js|app[.]js|pulse[.]js|discovery[.]js|style[.]css|logo[.]png|IRANSansX-Regular[.]ttf")) try{
+                    if(name.matches("index[.]html|knowledge[.]js|backup[.]js|themes[.]js|themes[.]css|reader[.]js|finder[.]js|nova[.]js|app[.]js|pulse[.]js|discovery[.]js|finglish[.]js|finglish-data[.]js|style[.]css|logo[.]png|IRANSansX-Regular[.]ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}

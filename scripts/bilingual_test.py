@@ -19,7 +19,9 @@ with sync_playwright() as pw:
  setTimeout(()=>answer(id,hit?window.fixture:probe?'mp3|5000000':'',hit||probe?'':'network'),5)
  }}""")
  for q,spoken in [('نوازش تتلو',True),('Amir Tataloo – Navazesh',False)]:
-  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+  assets=Path(os.environ.get('NAVA_ASSETS',Path(__file__).resolve().parents[1]/'app/src/main/assets'))
+  p.goto((assets.resolve()/'index.html').as_uri())
+  p.wait_for_selector('body.rendered21')
   ev=p.evaluate
   ev("""([s,q,spoken])=>{window.fixture=s;go(1);tracks.clear();if(spoken){webListening=true;voiceResult(q)}else{query=q;begin(true)}}""",[fixture,q,spoken])
   for _ in range(110):

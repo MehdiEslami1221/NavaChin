@@ -2193,7 +2193,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  if(isSearch){
   r.local13=more?result.local13:local13(r);
   if(!more){
-   plan13(r);seed14(r);sort='new';
+   plan13(r,plan.finglish);seed14(r);sort='new';
    r.todo=[...new Set(r.todo.map(u=>Knowledge5.searchUrl(r.plan,u)))];
    r.queued=new Set(r.todo);
    if(!economy6)r.max=Math.max(r.max,Math.min(42,r.priority.length+8))

@@ -23,7 +23,9 @@ with sync_playwright() as pw:
   else if(u.pathname==='/single')html='<article><h1>داریوش - شب</h1><a href="/enc123.mp3">دانلود</a></article>';
   setTimeout(()=>answer(id,html,''),5)
  }}""")
- p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ assets=Path(os.environ.get('NAVA_ASSETS',Path(__file__).resolve().parents[1]/'app/src/main/assets'))
+ p.goto((assets.resolve()/'index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  ev("Nava.findSong=lang=>window.spoken=lang;go(1)")
  p.set_default_timeout(3900)
