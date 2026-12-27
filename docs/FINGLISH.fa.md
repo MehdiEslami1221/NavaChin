@@ -2,7 +2,9 @@
 
 # جست‌وجوی فینگلیش در نواچین
 
-نسخهٔ آزمایشی بر پایهٔ ۶.۰.۸ با کد ساخت ۶۴۱ از [کامیت 6c86657](https://github.com/MehdiEslami1221/NavaChin/commit/6c86657a8f1a676fe783073f7371e6a8a91a9c8c) ساخته شده است. این کار روی شاخهٔ محلی `feature/finglish-search` انجام شده و نسخهٔ رسمی را تغییر نمی‌دهد. فایل نصب این پیش‌نمایش با نام «NavaChin · Finglish» و شناسهٔ `ir.mehdieslami.navachin.finglish` کنار برنامهٔ اصلی نصب می‌شود. تنظیمات، تاریخچه، فهرست پخش و پایگاه دادهٔ برنامهٔ اصلی به این نسخه منتقل نمی‌شوند.
+این قابلیت از [نسخهٔ ۶.۰.۹، ساخت ۶۴۲](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.9-build642) در برنامهٔ اصلی با شناسهٔ `ir.mehdieslami.navachin` فعال است. مسیر تغییر از [مبنای شاخهٔ اصلی](https://github.com/MehdiEslami1221/NavaChin/commit/6c86657a8f1a676fe783073f7371e6a8a91a9c8c) به [کد جست‌وجو](https://github.com/MehdiEslami1221/NavaChin/commit/d0abcca66d30f60853bd2d353626ff590da5510a) و سپس [بستهٔ انتشار](releases/v6.0.9-build642.md) می‌رسد. بین پیش‌نمایش و انتشار، منطق فینگلیش تغییری نکرده است.
+
+پیش‌نمایش «NavaChin · Finglish» روی ۶.۰.۸ با کد ۶۴۱ و شناسهٔ `ir.mehdieslami.navachin.finglish` ساخته شد. گزینهٔ `-PfinglishPreview` هنوز یک خروجی debug از سورس جاری می‌سازد. هر دو نصب فضای دادهٔ مستقل دارند. تنظیمات، تاریخچه، فهرست پخش و پایگاه دادهٔ آزمایشی خودکار به برنامهٔ اصلی منتقل نمی‌شوند.
 
 ## رفتار مورد انتظار
 
@@ -52,20 +54,24 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/finglish_train.py train-
 
 ## ساخت و آزمون
 
-با JDK ۲۱، Gradle ۸٫۹ و Android SDK ۳۵، از ریشهٔ سورس اجرا کنید. فایل مستقل فونت در سورس توزیع نمی‌شود. در صورت داشتن مجوز، برای یکسان بودن نمایش از فونت داخل APK همراه استفاده کنید. اگر فایل نصب در مسیر دیگری است مسیر آن را در دستور اول تنظیم کنید. اگر فونت در دسترس نباشد ساخت با فونت سیستم انجام می‌شود.
+با JDK ۲۱، Gradle ۸٫۹ و Android SDK ۳۵، از ریشهٔ سورس اجرا کنید. فایل مستقل فونت در سورس توزیع نمی‌شود. در صورت داشتن مجوز، برای یکسان بودن نمایش از فونت داخل APK رسمی تأییدشدهٔ ریشه استفاده کنید. اگر فایل نصب در مسیر دیگری است مسیر آن را در دستور اول تنظیم کنید. اگر فونت در دسترس نباشد ساخت با فونت سیستم انجام می‌شود.
 
 </div>
 
 ```bash
 set -eu
-apk=../NavaChin-Finglish-Preview.apk
+apk=NavaChin.apk
+sha256sum -c SHA256SUMS
 font=app/src/main/assets/IRANSansX-Regular.ttf
 if [ ! -s "$font" ] && [ -f "$apk" ]; then
   unzip -p "$apk" assets/IRANSansX-Regular.ttf > "$font"
   echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
 fi
-gradle :app:assembleDebug -PfinglishPreview
-file=app/build/outputs/apk/debug/app-debug.apk
+# Check the signed APK shipped at this tag.
+file="$apk"
+# For local changes, build and test your own isolated preview instead.
+# gradle :app:assembleDebug -PfinglishPreview
+# file=app/build/outputs/apk/debug/app-debug.apk
 apksigner verify --verbose "$file"
 zipalign -c -P 16 4 "$file"
 test_dir="$(mktemp -d)"
@@ -84,6 +90,6 @@ python scripts/v5_native_test.py "$JSON_JAR" "$GSON_JAR" "$SQLITE_JAR"
 
 <div dir="rtl">
 
-برای متغیرهای JAR و Chromium به [راهنمای آزمون](AI-HANDOFF.fa.md) رجوع کنید. هر ۱۶ مجموعهٔ بالا روی میزبان موفق بودند. [آزمون فینگلیش](../scripts/finglish_test.py) شامل ۲۶ نمونهٔ تبدیل، شش کلمهٔ بیرون واژه‌نامه، جست‌وجوی تایپی و صوتی، استخراج از لینک صفحه، اعتبارسنجی فایل، آفلاین، توقف، حالت خصوصی و محدودیت منبع است. پاسخ‌های شبکه و پل اندروید در آزمون مرورگری ساختگی‌اند. آزمون روی گوشی یا شبیه‌ساز و آزمون سایت زنده انجام نشده است. شناسه و امضای آزمایشی برای انتشار فروشگاهی مناسب نیستند.
+برای متغیرهای JAR و Chromium به [راهنمای آزمون](AI-HANDOFF.fa.md) رجوع کنید. در ساخت ۶۴۲، هشت آزمون Node و هفت آزمون Chromium با دارایی‌های استخراج‌شده از APK رسمی و آزمون JVM روی کد Java همین نسخه موفق بودند. [آزمون فینگلیش](../scripts/finglish_test.py) شامل ۲۶ نمونهٔ تبدیل، شش کلمهٔ بیرون واژه‌نامه، جست‌وجوی تایپی و صوتی، استخراج از لینک صفحه، اعتبارسنجی فایل، آفلاین، توقف، حالت خصوصی و محدودیت منبع است. پاسخ‌های شبکه و پل اندروید در آزمون مرورگری ساختگی‌اند. آزمون روی گوشی یا شبیه‌ساز و آزمون سایت زنده انجام نشده است. نصب ارتقایی از ۶۴۱ و کار با دستگاه در این بررسی انجام نشد. برای تطبیق امضا و بررسی نصب به [راهنمای انتشار](MAINTENANCE.fa.md) مراجعه کنید.
 
 </div>

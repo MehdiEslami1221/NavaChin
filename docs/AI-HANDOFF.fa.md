@@ -6,19 +6,19 @@
 
 [مخزن اصلی](https://github.com/MehdiEslami1221/NavaChin) · [دستورهای مخزن](../AGENTS.md) · [راهنمای نگهداری](MAINTENANCE.fa.md) · [جست‌وجو و ارتباط V5](ANDROID-V5-641.fa.md) · [موسیقی گوشی](OFFLINE-605.fa.md)
 
-**پیش‌نمایش محلی جست‌وجوی فینگلیش** در شاخهٔ `feature/finglish-search` از مبنای `6c86657` ساخته شده است. [راهنمای کد، محدودیت‌ها و آزمون‌ها](FINGLISH.fa.md) را برای ادامهٔ این کار بخوانید. ساخت با `-PfinglishPreview` شناسهٔ جداگانهٔ `.finglish` دارد. فایل‌های انتشار قبلی در مخزن شامل این تغییرات نیستند.
+**جست‌وجوی فینگلیش از ۶.۰.۹ به نسخهٔ اصلی اضافه شده است.** [راهنمای فینگلیش](FINGLISH.fa.md) را برای مسیر کد، محدودیت‌ها، نمونهٔ عبارت‌ها، دادهٔ مدل و بازتولید آزمون بخوان. برای تغییر املا، سازگاری جست‌وجوی صوتی، مسیر مستقیم و حالت آفلاین را هم بررسی کن.
 
 ## ۱. نقطهٔ شروع تأییدشده
 
-آخرین بررسی این سند در ۲۷ دسامبر ۲۰۲۶ انجام شد. اگر تگ یا کد جدیدتری می‌بینی، ابتدا اختلاف را بخوان. شناسهٔ کامیت مستندات می‌تواند از تگ انتشار جلوتر باشد.
+آخرین بررسی این سند در ۲۸ دسامبر ۲۰۲۶ انجام شد. اگر تگ یا کد جدیدتری می‌بینی، ابتدا اختلاف را بخوان. شناسهٔ کامیت مستندات می‌تواند از تگ انتشار جلوتر باشد.
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۸ با کد ساخت ۶۴۱](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.8-build641) روی [کامیت 0b752e2](https://github.com/MehdiEslami1221/NavaChin/commit/0b752e29020bd92845e4c306acd0eabbc510c15f) |
-| آخرین بررسی پیش از بازنویسی راهنما | [b777562](https://github.com/MehdiEslami1221/NavaChin/commit/b777562dfe5973fbe6d42be5a1b09a9f8ad708ff) در `main` فقط مستندات را بعد از تگ تغییر داد. فایل‌های نصب، درخت برنامه و نسخه با تگ برابر بودند. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.8-build641.md) · [هش‌های ثابت](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.8-build641/SHA256SUMS) · [اجرای موفق انتشار و تطبیق دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52131250960) |
+| نسخهٔ رسمی GitHub | [۶.۰.۹ با کد ساخت ۶۴۲](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.9-build642) · [درخت انتشار](https://github.com/MehdiEslami1221/NavaChin/tree/v6.0.9-build642) در شاخهٔ `main` |
+| مبنای ادغام | [سر قبلی main در 6c86657](https://github.com/MehdiEslami1221/NavaChin/commit/6c86657a8f1a676fe783073f7371e6a8a91a9c8c) پس از ۶۴۱ فقط تغییرات مستندات داشت. [کد فینگلیش در d0abcca](https://github.com/MehdiEslami1221/NavaChin/commit/d0abcca66d30f60853bd2d353626ff590da5510a) با درخت کامیت محلی `253f9a8` یکسان است. |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.9-build642.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.9-build642/SHA256SUMS) · [شرط‌های انتشار](../.github/workflows/android.yml) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
-| کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۸ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
+| کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۹ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
 
 ### پیش از هر ویرایش
@@ -34,8 +34,8 @@ git diff --stat
 git diff --cached --stat
 git fetch origin --tags
 git tag --list 'v*' --sort=-version:refname | head
-git diff --stat v6.0.8-build641 origin/main
-git log --oneline v6.0.8-build641..origin/main
+git diff --stat v6.0.9-build642 origin/main
+git log --oneline v6.0.9-build642..origin/main
 git ls-remote origin refs/heads/main refs/heads/experimental/navachin-cloud-sync
 cat app/build.gradle
 sha256sum -c SHA256SUMS
@@ -49,10 +49,11 @@ sha256sum -c SHA256SUMS
 
 | خروجی | مرجع و کاربرد |
 | --- | --- |
-| اصلی قبلی | [۶.۰.۷، ساخت ۶۴۰](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.7-build640) مبنای مقایسهٔ ارتقاست. [تفاوت کد دو تگ](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.7-build640...v6.0.8-build641) را ببین. |
+| اصلی قبلی | [۶.۰.۸، ساخت ۶۴۱](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.8-build641) با کامیت `0b752e2` مبنای ارتقاست. [تفاوت دو تگ](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.8-build641...v6.0.9-build642) |
 | پیش‌نمایش نخست و دوم | شاخهٔ [experimental/android-v5-local-search](https://github.com/MehdiEslami1221/NavaChin/tree/experimental/android-v5-local-search) تا `1952936` شامل [اتصال نخست](ANDROID-V5.fa.md) و [آزمون منابع در ساخت دوم](ANDROID-V5-FIELD.fa.md) است. نسخهٔ دانش ۶ و ۳۵ میزبان در گزارش دوم، مشاهدهٔ همان آزمون‌اند. |
 | پیش‌نمایش فاز دوم | [گزارش P2](ANDROID-V5-PHASE2.fa.md) دربارهٔ فایل debug با نام NavaChin · V5 P2 است. `experimental/android-v5-page-health` نام شاخهٔ محلی بود. [کد d33bf59](https://github.com/MehdiEslami1221/NavaChin/commit/d33bf59aa716199859236eb535de9a9bddc7b85a) و [سند 71217aa](https://github.com/MehdiEslami1221/NavaChin/commit/71217aa2b7b26b660bbb70c0bdd161651ade4684) در GitHub همان محتوای کامیت‌های محلی `d498b87` و `f014af1` را دارند. |
-| نسخهٔ جاری | ساخت ۶۴۱ کد هر دو مرحله و تنظیمات رضایت مستقل را دارد. تفاوت پوشهٔ `app` بین `71217aa` و تگ رسمی، افزایش شمارهٔ نسخه و کد ساخت و تغییر سه متن نسخه در `app.js` است. |
+| پیش‌نمایش فینگلیش | `feature/finglish-search` شاخهٔ محلی بود. APK آزمایشی ۶.۰.۸ با پسوند `.finglish` و برچسب NavaChin · Finglish دادهٔ مستقل دارد. نصب نسخهٔ رسمی آن را جایگزین نمی‌کند. |
+| نسخهٔ جاری | در ساخت ۶۴۲ فینگلیش و هر دو فاز V5 فعال‌اند. تفاوت پوشهٔ `app` با [d0abcca](https://github.com/MehdiEslami1221/NavaChin/commit/d0abcca66d30f60853bd2d353626ff590da5510a) فقط عدد نسخه و کد ساخت Gradle و سه متن نسخه در خانه، تنظیمات و دربارهٔ برنامه است. شناسه، امضا، مجوزها، مبدأ WebView و قالب ذخیره‌سازی نسخهٔ اصلی حفظ شده‌اند. |
 
 برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
 
@@ -62,11 +63,12 @@ sha256sum -c SHA256SUMS
 
 برنامه یک ماژول اندرویدی با Java و WebView محلی دارد. در [AndroidManifest.xml](../app/src/main/AndroidManifest.xml) ورودی‌ها، سرویس‌ها، مجوزها و ویجت‌ها و در [MainActivity.java](../app/src/main/java/ir/mehdieslami/navachin/MainActivity.java) راه‌اندازی، پل `Nava` و فهرست مجاز دارایی‌ها را ببین.
 
-در [index.html](../app/src/main/assets/index.html) ترتیب بارگذاری از `discovery.js` به `pulse.js`، `nova.js`، `finder.js`، `reader.js`، `knowledge.js`، `themes.js` و `backup.js` می‌رسد. `app.js` از قبل دریافت می‌شود، اما اجرای آن را `backup.js` پس از تلاش برای آماده‌سازی ذخیره‌سازی آغاز می‌کند. آن را دوباره با تگ اسکریپت وارد نکن. دارایی جدید باید از مسیر محدود WebView در دسترس باشد.
+در [index.html](../app/src/main/assets/index.html) ترتیب بارگذاری از `discovery.js` به `finglish-data.js`، `finglish.js`، `pulse.js`، `nova.js`، `finder.js`، `reader.js`، `knowledge.js`، `themes.js` و `backup.js` می‌رسد. `app.js` از قبل دریافت می‌شود، اما اجرای آن را `backup.js` پس از تلاش برای آماده‌سازی ذخیره‌سازی آغاز می‌کند. آن را دوباره با تگ اسکریپت وارد نکن. دارایی جدید باید از مسیر محدود WebView در دسترس باشد.
 
 | تغییر درخواستی | نقطهٔ ورود و مسیر بازگشت |
 | --- | --- |
 | جست‌وجوی متن، صدا و دسته‌ها | [app.js](../app/src/main/assets/app.js) در `begin`، [reader.js](../app/src/main/assets/reader.js) در `readPlan`، [knowledge.js](../app/src/main/assets/knowledge.js) در `analyze/order` و [discovery.js](../app/src/main/assets/discovery.js) در `discover/stages13/scan13`. نتیجه در `visible` و یادگیری در `finish` است. |
+| املای لاتین و تطبیق فارسی | `begin` و `languagePlan`، سپس [Finglish.expand و matches](../app/src/main/assets/finglish.js). فهرست جداگانهٔ املا را در `plan13` تا `Knowledge5.searchUrl` دنبال کن. عبور از `phrases13` خط تیره و زیرخط را به فاصله تبدیل می‌کند. تطبیق تقریبی با امتیاز ۶۰ به حد ۹۴ برای شروع پخش صوتی نمی‌رسد. |
 | سایت یا آهنگ پیدا نمی‌شود | انتخاب دامنه، مهلت بررسی مجدد، `rpc`، `Nava.request`، `answer`، `pageTracks`، `candidate`، بررسی فایل و حذف تکرار را به‌ترتیب ببین. `inspect` بررسی فایل در discovery.js با `Knowledge5.inspect` برای بررسی سند فرق دارد. [نقشهٔ کامل](ANDROID-V5-641.fa.md) |
 | تنظیمات و همگام‌سازی | `settings` و `Knowledge5.settings/update`، سپس `Nava.knowledge`، `KnowledgeSync`، `KnowledgePack` و `KnowledgeStore`. پاسخ از `knowledgeMessage` با پیام‌های `nc5:state` یا `nc5:transfer` به درخواست دارای شناسهٔ متناظر برمی‌گردد. نسخهٔ دانش را از شمارهٔ برنامه استنتاج نکن. |
 | پخش و زمان‌بندی | `playKeys`، `Nava.music`، [Player.java](../app/src/main/java/ir/mehdieslami/navachin/Player.java)، `PlayOrder`، `pollPlayer`، `mount` و `paintClock`. در تغییر کاور، زمان یا صف، حالت عادی، ماشین، مینی‌پلیر، اعلان و `Widgets.timeline` را هم در نظر بگیر. |
@@ -101,7 +103,7 @@ sha256sum -c SHA256SUMS
 
 ### بازیابی انتخابی
 
-- قالب جاری `NavaChin/2` است. `decode` همچنان بخش‌های پشتیبانی‌شدهٔ `NavaChin/1` را می‌خواند. در ساخت ۶۴۱ فهرست `labels` در `SettingsArchive` شامل ۱۹ گروه است. در زمان بازیابی فقط گروه‌های موجود در فایل نمایش داده می‌شوند. فایل JSON رمزگذاری نشده و سقف خواندن و نوشتن آن در Java برابر ۱۲ مگابایت دودویی است. فایل صوتی و مجوز دسترسی منتقل نمی‌شوند.
+- قالب جاری `NavaChin/2` است. `decode` همچنان بخش‌های پشتیبانی‌شدهٔ `NavaChin/1` را می‌خواند. در ساخت ۶۴۲ فهرست `labels` در `SettingsArchive` شامل ۱۹ گروه است. در زمان بازیابی فقط گروه‌های موجود در فایل نمایش داده می‌شوند. فایل JSON رمزگذاری نشده و سقف خواندن و نوشتن آن در Java برابر ۱۲ مگابایت دودویی است. فایل صوتی و مجوز دسترسی منتقل نمی‌شوند.
 - `knowledge` شامل نسخهٔ قابل انتقال یادگیری و زنجیرهٔ عمومی است. تابع داخلی `portable` در `knowledge.js` فقط فیلدهای مجاز از حداکثر ۲۰۰ منبع را منتقل می‌کند. در `Knowledge5.restore` اطلاعات هر شناسه با رکورد موجود ترکیب می‌شود. مهلت موقت بررسی، وضعیت سلامت روز و الگوی قرنطینه از گوشی قبلی وارد نمی‌شوند. `plan` سایت‌های شخصی و اولویت‌های قبلی را حمل می‌کند. `sites` لینک‌های ذخیره‌شده را دارد. `privacy` می‌تواند ترجیح حالت خصوصی و گزینه‌های مرتبط را منتقل کند. رضایت ارسال گزارش، پیشنهاد شخصی، کلید دوره‌ای، صف‌ها و نمونه‌های موقت جزو فایل نیستند.
 - در خروجی پیش‌فرض، `playlists`، `favorites`، `marks`، `library`، `offline`، `history` و `privacy` انتخاب نشده‌اند. عکس شخصی هم نیازمند انتخاب است. اگر کاربر انتظار پلی‌لیست دارد، ابتدا انتخاب آن بخش را بررسی کن. در بازیابی، بخش‌های موجود در فایل از ابتدا انتخاب شده‌اند.
 - `entries` ورودی‌ها را بررسی می‌کند. `validate` پیش از ثبت، زنجیرهٔ عمومی را از ابتدا اعتبارسنجی می‌کند. `Store5.restore` روی کپی کار می‌کند. ثبت بومی دانش با `restore` مرحلهٔ بعد است. امکان موفقیت تنظیمات و شکست ذخیرهٔ بستهٔ عمومی وجود دارد. اگر زنجیره قدیمی‌تر از کف معتبر باشد، دانش فعلی حفظ می‌شود.
@@ -119,7 +121,7 @@ sha256sum -c SHA256SUMS
 
 ## ۶. ساخت و آزمون بدون گوشی
 
-ساخت رسمی ۶۴۱ با JDK 21، Gradle 8.9، Android Gradle Plugin 8.7.3 و Android SDK 35 انجام شد. دستورات زیر برای ریشهٔ کلون سالم با فایل‌های تأییدشدهٔ همان انتشار است. در صورت داشتن مجوز فونت و نبود نسخهٔ محلی، آن را فقط در محیط ساخت از APK تأییدشده استخراج کن. فونت مستقل را به Git اضافه نکن.
+ساخت رسمی ۶۴۲ با JDK 21، Gradle 8.9، Android Gradle Plugin 8.7.3 و Android SDK 35 انجام شد. دستورات زیر برای ریشهٔ کلون سالم با فایل‌های تأییدشدهٔ همان انتشار است. در صورت داشتن مجوز فونت و نبود نسخهٔ محلی، آن را فقط در محیط ساخت از APK تأییدشده استخراج کن. فونت مستقل را به Git اضافه نکن.
 
 </div>
 
@@ -141,6 +143,7 @@ gradle :app:assembleDebug
 | `gradle :app:assembleDebug` | پسوند `.v5preview` |
 | `gradle :app:assembleDebug -Pv5Field` | پسوند `.v5field` |
 | `gradle :app:assembleDebug -Pv5Phase2` | پسوند `.v5phase2` |
+| `gradle :app:assembleDebug -PfinglishPreview` | پسوند `.finglish` |
 | `gradle :app:assembleRelease` | `app/build/outputs/apk/release/app-release-unsigned.apk` پیش از امضای رسمی |
 
 همهٔ تنظیمات debug کد همان شاخهٔ جاری را می‌سازند. انتخاب پسوند قدیمی کد تاریخی را بازیابی نمی‌کند. مسیر خروجی debug مشترک است. برای نگهداری چند خروجی، هر کدام را پیش از ساخت بعدی در محل خصوصی مجزا کپی کن. یکسان بودن شناسه برای ارتقا کافی نیست و امضا هم باید سازگار باشد.
@@ -151,39 +154,43 @@ gradle :app:assembleDebug
 
 ```bash
 set -euo pipefail
-for suite in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search v5_freshness
-do
-  node "scripts/${suite}_test.js"
-done
-python scripts/v5_native_test.py "$JSON_JAR" "$GSON_JAR" "$SQLITE_JAR"
 assets_dir="$(mktemp -d)"
 unzip -q NavaChin.apk 'assets/*' -d "$assets_dir"
-NAVA_ASSETS="$assets_dir/assets" python scripts/v5_search_test.py
-NAVA_ASSETS="$assets_dir/assets" python scripts/v5_signals_test.py
+export NAVA_ASSETS="$assets_dir/assets"
+for suite in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search v5_freshness
+do
+  node "scripts/${suite}_test.js" "$NAVA_ASSETS/"
+done
+for suite in search search_priority bilingual voice_music finglish v5_search v5_signals
+do
+  python "scripts/${suite}_test.py"
+done
+python scripts/v5_native_test.py "$JSON_JAR" "$GSON_JAR" "$SQLITE_JAR"
 ```
 
 <div dir="rtl">
 
-دو فرمان آخر دارایی‌های فایل رسمی ریشه را می‌سنجند. برای کد در حال تغییر، به جای فایل ریشه مسیر APK ساخته‌شده از همان کد را بده یا آزمون‌ها را با مسیر پیش‌فرض سورس اجرا کن. آزمون JVM کد Java را با کلید آزمایشی، SQLite و شبکهٔ ساختگی بررسی می‌کند. از اطلاعات خصوصی واقعی برای fixture استفاده نکن.
+آزمون‌های Node و Chromium از دارایی‌های APK ریشه استفاده می‌کنند. برای سنجش تغییرات منتشرنشده، در فرمان استخراج مسیر فایل همین ساخت را جایگزین کن. آزمون JVM کد جاوا را با کلید آزمایشی، SQLite و شبکهٔ ساختگی می‌سنجد. از اطلاعات خصوصی واقعی برای fixture استفاده نکن.
 
 ### چه چیزی تأیید شده است؟
 
 | محدوده | شواهد | باقی‌مانده |
 | --- | --- | --- |
-| فایل رسمی ۶۴۱ | `assembleRelease` و بررسی‌های ساخت، شناسه، نسخه، گواهی، تراز، فونت، ZIP و برابری هش فایل‌های دانلودی با خروجی محلی موفق بودند. | انتشار مستقل در پیشخان بازار بررسی نشده است. |
+| فایل رسمی ۶۴۲ | ساخت تمیز debug و release، شناسه، نسخه، گواهی اصلی در مقایسه با ۶۴۱، تراز، فونت، محتوای دارایی‌ها و برابری APK با تنها عضو ZIP تأیید شد. | ارسال به کافه‌بازار انجام نشد. |
+| فینگلیش | [آزمون مرورگر](../scripts/finglish_test.py) در میان ۱۶ مجموعهٔ موفق، ۲۶ عبارت از جمله ۶ واژهٔ خارج از واژه‌نامه، حالت اقتصادی و خصوصی، ورودی صوتی، توقف و نتیجهٔ آفلاین را بررسی کرد. | این سناریوها با دادهٔ ساختگی اجرا شدند. دقت تلفظ نام‌های کمیاب و پوشش سایت‌های زنده از این تعداد به دست نمی‌آید. |
 | جست‌وجو | [آزمون مرورگر](../scripts/v5_search_test.py) روی دارایی‌های APK با پل ساختگی، ۱۴ سناریوی تحلیل و ۱۰ جست‌وجو و ۱۰ فرمان پخش محلی با صفر درخواست sync را پوشش داد. | این نتیجه دربارهٔ فراخوانی همگام‌سازی از مسیر کاربر است. کار زمان‌بندی‌شدهٔ مستقل ممکن است در همان زمان اجرا شود. |
 | گزارش و قطعی | [آزمون صفحه‌ها](../scripts/v5_signals_test.py)، [آزمون صف](../scripts/v5/SignalTest.java) و [آزمون همگام‌سازی](../scripts/v5/SyncTest.java) گذشتند. به‌ترتیب ۳ درخواست، ۳ دسترسی، ۲ استخراج، ۲ تلاش پخش و ۱ پخش موفق در دادهٔ ساختگی ثبت شد. | استقرار دو مسیر تازه، رفتار واقعی پلیر و زمان‌بند و شرایط شبکهٔ گوشی با این آزمون‌ها اثبات نمی‌شود. |
-| دستگاه | تست نصب و استفادهٔ اندروید طبق ترجیح مالک با خود اوست. آزمون قدیمی ساخت Field در گزارش همان نسخه ثبت شده است. | ارتقا از ۶۴۰ بدون حذف داده، پخش و اعلان و بلوتوث، حفظ ویجت‌ها، بازیابی روی گوشی دوم و رابط دستگاه واقعی در ساخت ۶۴۱ تأیید نشده‌اند. |
+| دستگاه | تست نصب و استفادهٔ اندروید طبق ترجیح مالک با خود اوست. آزمون قدیمی ساخت Field در گزارش همان نسخه ثبت شده است. | ارتقا از ۶۴۱ بدون حذف داده، پخش و اعلان و بلوتوث، حفظ ویجت‌ها، بازیابی روی گوشی دوم و رابط دستگاه واقعی در ساخت ۶۴۲ تأیید نشده‌اند. |
 
 ### پایان هر نوبت
 
 تفاوت فایل‌ها و نتیجهٔ `git diff --check` و `git diff --cached --check` را بررسی کن. اگر فقط متن عوض شد، پیوندها، نمایش فارسی، درستی نام توابع و تطابق نسخه و هش‌ها را بررسی کن. برای تغییرات برنامه، آزمون مرتبط و ساخت را انجام بده. طبق ترجیح مالک، تست روی گوشی و شبیه‌ساز را به او بسپار، مگر درخواست همان نوبت تغییر کند. نتیجهٔ انجام‌نشده را موفق گزارش نکن.
 
-فقط در صورت درخواست انتشار، [مراحل ساخت رسمی](MAINTENANCE.fa.md) را اجرا کن. گردش‌کار فعلی برای push عادی روی `main` کارهای ساخت و شبیه‌ساز دارد. اگر فقط فایل‌های راهنما را منتشر می‌کنی و آزمون دستگاه درخواست نشده، مانند کامیت مستندات `b777562` می‌توانی از `[skip ci]` در پیام همان کامیت استفاده کنی. در گردش‌کار ۶۴۱ شرط `github.event.before` روی سر قبلی main یعنی `47825da` تنظیم شده بود. این شناسه لزوماً والد مستقیم کامیت انتشار نیست. اجرای دستی این گردش‌کار ریلیز نمی‌سازد. هیچ‌وقت کلید، رمز، فایل پشتیبان کاربر یا متن گزارش واقعی را به Git، Actions یا مدارک عمومی وارد نکن.
+فقط در صورت درخواست انتشار، [مراحل ساخت رسمی](MAINTENANCE.fa.md) را اجرا کن. گردش‌کار فعلی برای push عادی روی `main` کارهای ساخت و شبیه‌ساز دارد. اگر فقط فایل‌های راهنما را منتشر می‌کنی و آزمون دستگاه درخواست نشده، مانند کامیت مستندات `b777562` می‌توانی از `[skip ci]` در پیام همان کامیت استفاده کنی. در گردش‌کار ۶۴۲ شرط `github.event.before` روی سر قبلی main یعنی `6c86657` تنظیم شده بود. این شناسه لزوماً والد مستقیم کامیت انتشار نیست. اجرای دستی این گردش‌کار ریلیز نمی‌سازد. هیچ‌وقت کلید، رمز، فایل پشتیبان کاربر یا متن گزارش واقعی را به Git، Actions یا مدارک عمومی وارد نکن.
 
 ## متن آماده برای گفت‌وگوی بعدی
 
-> توسعهٔ NavaChin را از آخرین وضعیت واقعی مخزن MehdiEslami1221/NavaChin ادامه بده. ابتدا AGENTS.md، docs/AI-HANDOFF.fa.md و بخش مرتبط docs/MAINTENANCE.fa.md را بخوان. برای جست‌وجو، docs/ANDROID-V5-641.fa.md و کد واقعی شاخهٔ سرور را هم بررسی کن. وضعیت main، تگ رسمی، تفاوت سورس و خروجی، شاخهٔ در حال کار و تغییرات محلی را قبل از ویرایش مشخص کن. داده‌ها، شناسه، امضا و عملکرد بخش‌های دیگر را حفظ کن. اگر کد را تغییر دادی، برنامه را بساز و آزمون‌های مرتبط را بدون گوشی اجرا کن. تست گوشی و شبیه‌ساز با خودم است. گزارش‌های آزمایشی را فقط در محیط ساختگی اجرا کن. تغییر نسخه و انتشار فقط با درخواست صریح من باشد. در پایان نتیجه، محدودیت‌ها و تغییر مستندات را گزارش کن.
+> توسعهٔ NavaChin را از آخرین وضعیت واقعی مخزن MehdiEslami1221/NavaChin ادامه بده. ابتدا AGENTS.md، docs/AI-HANDOFF.fa.md و بخش مرتبط docs/MAINTENANCE.fa.md را بخوان. برای جست‌وجو، docs/FINGLISH.fa.md و docs/ANDROID-V5-641.fa.md را بخوان. اگر تغییر به قرارداد سرور مربوط است کد همان شاخه را هم بررسی کن. وضعیت main، تگ رسمی، تفاوت سورس و خروجی، شاخهٔ در حال کار و تغییرات محلی را قبل از ویرایش مشخص کن. داده‌ها، شناسه، امضا و عملکرد بخش‌های دیگر را حفظ کن. اگر کد را تغییر دادی، برنامه را بساز و آزمون‌های مرتبط را بدون گوشی اجرا کن. تست گوشی و شبیه‌ساز با خودم است. گزارش‌های آزمایشی را فقط در محیط ساختگی اجرا کن. تغییر نسخه و انتشار فقط با درخواست صریح من باشد. در پایان نتیجه، محدودیت‌ها و تغییر مستندات را گزارش کن.
 >
 > درخواست این نوبت من …
 

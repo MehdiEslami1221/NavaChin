@@ -7,7 +7,7 @@
 **یه آهنگ قدیمی یادت افتاده یا دنبال تازه‌ترین آهنگ‌های خوانندهٔ محبوبتی؟** اسمش رو بنویس یا بگو. با نواچین می‌تونی نتیجه‌ها رو گوش بدی، آهنگ‌های مجاز رو برای بعد ذخیره کنی و کنار آهنگ‌های گوشی‌ات توی یه پلی‌لیست بذاری.
 
 <p align="center">
-  <a href="https://cafebazaar.ir/app/ir.mehdieslami.navachin"><strong>نصب رایگان نواچین از کافه‌بازار</strong></a> · <a href="https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk">دانلود مستقیم APK از گیت‌هاب</a><br>
+  <a href="https://cafebazaar.ir/app/ir.mehdieslami.navachin"><strong>نصب رایگان نواچین از کافه‌بازار</strong></a> · <a href="https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk">دانلود مستقیم APK از گیت‌هاب</a> · <a href="https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.zip">دانلود ZIP</a><br>
   اندروید ۱۰ به بالا · فارسی و انگلیسی · پخش آنلاین و آفلاین
 </p>
 
@@ -24,6 +24,8 @@
 ## وقتی اسم آهنگ رو دقیق یادت نیست
 
 «داریوش بوی گندم»، «داریوش بوی گندوم» و «Dariush Booye Gandom» رو امتحان کن. نواچین موقع جست‌وجو شکل‌های مختلف اسم و املای کلمه‌ها رو بررسی می‌کنه و سعی می‌کنه کیفیت‌های مختلف یه اجرا رو کنار هم نشون بده. اگه نتیجهٔ اول کافی نباشه، سراغ منابع بعدی می‌ره.
+
+**لازم نیست فینگلیش رو حدس بزنی.** مثلاً اگه «امید فردا» رو تایپ کنی یا با میکروفون بگی، نواچین روی گوشی شکل‌هایی مثل `omid farda`، `omid-farda` و `omid_farda` رو می‌سازه و در پس‌زمینه جست‌وجو می‌کنه. اگه فقط یه شباهت تقریبی پیدا کنه، انتخاب آهنگ با خودته.
 
 برای «پاپ جدید» یا «نوحه جدید محرم»، تاریخ خود اثر و اعتبار منبع اهمیت دارن. صرف اینکه سایتی نوشته «جدید» یا امروز صفحه‌اش رو ویرایش کرده باشه، دلیل تازه بودن آهنگ نیست. وقتی دنبال یه قطعهٔ مشخص می‌گردی، تطابق اسم خواننده و آهنگ اولویت داره.
 
@@ -107,7 +109,7 @@
 
 - **موسیقی و صدا** برای پیدا کردن فایل‌های گوشی و **اعلان‌ها** برای نمایش وضعیت پخش و دانلود استفاده می‌شن.
 - **میکروفون** برای فرمان صوتی و مجوز تحلیل صدای پلیر جهت هماهنگی جلوه‌ها کاربرد داره. جلوه‌ها صدای پخش خود برنامه رو روی گوشی تحلیل می‌کنن. سرویس تشخیص گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه.
-- **جست‌وجوی آنلاین** عبارت جست‌وجو رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس دانش نواچین متن جست‌وجوت رو دریافت نمی‌کنه. پیشنهاد جای‌گذاری لینک از کلیپ‌بورد اختیاریه.
+- **جست‌وجوی آنلاین** عبارت و شکل‌های انتخاب‌شدهٔ نوشتن اون رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس دانش نواچین متن جست‌وجوت رو دریافت نمی‌کنه. پیشنهاد جای‌گذاری لینک از کلیپ‌بورد اختیاریه.
 - **مشارکت در بهبود جست‌وجو** اختیاری و پیش‌فرض خاموشه. اگه روشنش کنی، نواچین می‌تونه آمار کلی منابع، خطاهای تکراری یا پیشنهاد دامنه بفرسته. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. برای تشخیص تغییر قالب سایت‌ها و گزارش روزانهٔ سلامت منابع هم دو کلید جدا داری. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
 پخش و دانلود آنلاین به دسترسی منبع و وجود لینک صوتی قابل استفاده بستگی داره. فقط محتوایی رو دانلود کن که اجازهٔ استفاده ازش رو داری.
@@ -141,18 +143,20 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 
 ### Search, backups and privacy
 
+**Search in Persian even when a title is written in Latin letters.** Type or say «امید فردا» and NavaChin can try `omid farda`, `omid-farda` and `omid_farda`. It generates these Finglish spellings on your phone. A loose match alone won’t start playback after a voice search.
+
 Open **Settings → Search knowledge & learning → Sync knowledge**. A new successful check time with the same knowledge version means your copy was current at that check. The app starts with built-in rules and can still search reachable sites if the knowledge service is down. Without internet access, you can play local files and revisit saved results. Streaming still requires a connection.
 
 Your phone learns which sites work best for each genre. You can keep this learning local. Optional participation covers aggregate statistics, repeated problems and domain suggestions. Sharing a personal site requires separate permission. Layout markers and daily source health counts each have their own switch, off by default. Turning off participation or entering private mode clears pending reports. The knowledge service does not receive your search terms.
 
 Under **Settings → Backup**, you can choose search knowledge, personal sites and priorities, playlists, favorites and other sections. The backup is unencrypted. Keep it private and move audio files separately. Report consent and pending reports stay off the backup.
 
-Your library and listening history stay on your device. You can pause history collection. Online searches share terms with search services and music sites. The device speech service may process speech online. Reactive effects analyze the player’s own audio locally. Availability depends on each source. Download only permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing this project.
+Your library and listening history stay on your device. You can pause history collection. Online searches send your terms and selected spellings to enabled sources. The device speech service may process speech online. Reactive effects analyze the player’s own audio locally. Availability depends on each source. Download only permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing this project.
 
 </details>
 
 <div dir="rtl">
 
-**برای توسعه‌دهنده‌ها** · [شروع کار روی کد](AGENTS.md) · [راهنمای توسعه برای دستیار بعدی](docs/AI-HANDOFF.fa.md) · [جست‌وجو و یادگیری](docs/ANDROID-V5-641.fa.md) · [ساخت و نگهداری](docs/MAINTENANCE.fa.md)
+**برای توسعه‌دهنده‌ها** · [شروع کار روی کد](AGENTS.md) · [راهنمای توسعه برای دستیار بعدی](docs/AI-HANDOFF.fa.md) · [جست‌وجوی فینگلیش](docs/FINGLISH.fa.md) · [جست‌وجو و یادگیری](docs/ANDROID-V5-641.fa.md) · [ساخت و نگهداری](docs/MAINTENANCE.fa.md)
 
 </div>
