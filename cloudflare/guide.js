@@ -63,7 +63,7 @@ document.addEventListener('paste',e=>{
  if(parts.length<2)return;
  e.preventDefault();
  if(parts.length!==3)return toast('دقیقاً سه لینک را با فاصله یا در سه خط بچسبان');
- parts.forEach((v,i)=>$('#path'+i).value=v);
+ parts.forEach((v,i)=>$('#path'+i).value=readable5(normalizePath(v,focus5)||v));
  sampleStatus();
 });
 document.addEventListener('input',e=>{if(/^path[012]$/.test(e.target.id))sampleStatus()});

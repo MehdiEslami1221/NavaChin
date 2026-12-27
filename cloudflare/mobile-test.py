@@ -170,6 +170,12 @@ with sync_playwright() as pw:
  document.querySelector('#path0').dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}))}""",host)
  assert p.is_enabled('[data-a=probe5]')
  assert p.evaluate('sampleStatus()')==['/track/1','/track/2','/track/3']
+ p.evaluate('''()=>{state.v5.probes=[{host:focus5,checked:1700000000,paths:['سهیل-غنی-پور-سراب','آه-من-الفراق','دانلود-ریمیکس-ماهان-خادمی-آنا-جان'].map(s=>'/'+encodeURIComponent(s)+'/'),result:{failure:'http-403',local:true,samples:[1,2,3].map(()=>({kind:'unknown',failure:'http-403',status:403}))}}];render()}''')
+ assert p.locator('.pageReport').count()==3
+ assert 'سهیل' in p.input_value('#path0') and 'سهیل' in p.locator('.pageReport').first.inner_text()
+ assert p.locator('.localNotice').is_visible()
+ assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+ p.evaluate('state.v5.probes=[];render()')
  p.fill('#path2','https://outside.invalid/test')
  assert p.is_disabled('[data-a=probe5]')
  choose(5)

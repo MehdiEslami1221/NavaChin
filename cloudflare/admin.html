@@ -106,7 +106,7 @@ function render(){
  }).join('')+btn('all','تأیید همه'):'<p>پیشنهادی برای بررسی وجود ندارد.</p>')+'</section>';
  if(tab===3)v='<section><h2>اصلاحات فارسی</h2><p class="hint">این پیشنهادها برای عبارت جست‌وجو هستند. عنوان اصلی آهنگ تغییر نمی‌کند.</p><div class="bar"><input id="from" class="grow" placeholder="عبارت ورودی"><input class="grow" id="to" placeholder="پیشنهاد درست">'+btn('word','افزودن')+'</div>'+p.words.map(([a,b],i)=>actionRow(escapeText(a)+' ← '+escapeText(b),'',btn('unword','حذف',i,'danger'))).join('')+'</section>';
  if(tab===4){
- const reasons={protect:"برگشت ایمنی",repair:'ترمیم خودکار',move5:'انتقال دامنه',back5:'بازگردانی الگو',apply5:'ترمیم دستی',edit:'ویرایش مدیر',restore:'بازگردانی',import:'ورود فایل',review:'تأیید امتیاز',auto:'انتشار خودکار',recovery:'بازیابی خودکار'};
+ const reasons={pattern5:'الگوی تأییدشدهٔ اپلیکیشن',protect:"برگشت ایمنی",repair:'ترمیم خودکار',move5:'انتقال دامنه',back5:'بازگردانی الگو',apply5:'ترمیم دستی',edit:'ویرایش مدیر',restore:'بازگردانی',import:'ورود فایل',review:'تأیید امتیاز',auto:'انتشار خودکار',recovery:'بازیابی خودکار'};
  v='<section><h2>پشتیبان دانش عمومی</h2><p class="hint">این فایل شامل تنظیمات، واژه‌ها و امتیازهاست. کلید و گزارش‌های خام در آن نیستند.</p><div class="bar">'+btn('download','دریافت فایل','','primary')+'<label class="file">بازیابی از فایل<input hidden id="upload" type="file" accept=".json"></label></div></section><section><h2>تاریخچه انتشار</h2>'+
  state.history.map(r=>actionRow('نسخه '+fa(r.version)+' · '+reasons[r.reason],new Date(r.created*1000).toLocaleString('fa-IR'),r.version===state.version?'<span class="tag">فعلی</span>':btn('restore','بازگردانی',r.version))).join('')+actionRow('نسخه پایه','۳۴ منبع اولیه',state.version===1?'فعلی':btn('restore','بازگردانی',1))+'</section><section><h2>نسخه‌های روزانه</h2>'+ (state.backups.map(r=>actionRow(date(r.day),'نسخه '+fa(r.version),btn('day','بازگردانی',r.day))).join('')||'اولین نسخه در اجرای روزانه ساخته می‌شود.')+'</section>';
  }
@@ -121,7 +121,7 @@ function render(){
     const recent=state.v5.health.find(row=>row.host===h);
     const check=state.v5.probes.find(row=>row.host===h);
     const note=recent?' · گزارش '+terms5[recent.kind]+' در '+date(recent.recent):'';
-    const diagnosis=check?' · '+(check.result.failure?(terms5[check.result.failure]||escapeText(check.result.failure)):check.result.missing.length?'تغییر احتمالی الگو':'بررسی شده'):'';
+    const diagnosis=check?' · '+(check.result.failure?(escapeText(issue5(check.result.failure))):check.result.missing.length?'تغییر احتمالی الگو':'بررسی شده'):'';
     return actionRow('<bdi>'+h+'</bdi>',s+note+diagnosis,(n===undefined?'—':fa(n)+' از ۱۰۰')+btn('inspect','بررسی',p.hosts.indexOf(h)));
   }).join('')+'</section>';
  }

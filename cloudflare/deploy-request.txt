@@ -1,1 +1,1 @@
-Enable private V5 usage and five-minute live sync monitor
+Per-page diagnostics and opt-in structure signals

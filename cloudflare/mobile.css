@@ -378,3 +378,12 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
 .syncBars b{background:var(--green)}
 @media(min-width:1000px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
+
+.pageReport,.localNotice{margin:10px 0;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.pageReport>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pageReport strong{font:inherit;font-weight:600}
+.pageReport>bdi,.pageReport>small{display:block;font:inherit;font-size:13px;margin-top:6px;text-align:right}
+.localNotice{background:var(--wash);color:var(--accent);font-size:13px}
+.localNotice p{margin-top:6px;color:var(--ink)}
+#view h3{margin:16px 0 6px;font-size:15px}
+

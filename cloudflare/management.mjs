@@ -117,7 +117,7 @@ export async function manage(db,data,x){
   const history=(await db.prepare('SELECT version,created,reason FROM editions ORDER BY version DESC LIMIT 100').all()).results;
   const backups=(await db.prepare('SELECT day,version FROM daily_backup ORDER BY day DESC LIMIT 30').all()).results;
   const counts=(await db.prepare('SELECT day,max(slot) n FROM observations WHERE day>=? GROUP BY day').bind(dayNow()-13).all()).results;
-  return {...state,v5:await dashboard5(db),history,backups,counts,day:dayNow(),genres,...{review:await pending(db,version)}};
+  return {...state,v5:await dashboard5(db,version),history,backups,counts,day:dayNow(),genres,...{review:await pending(db,version)}};
  }
  if(x.version!==version)conflict();
  if(typeof x.action==='string'&&x.action.endsWith('5'))return action5(db,state,x);
