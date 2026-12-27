@@ -4,14 +4,14 @@
 
 [![نواچین، از جست‌وجو تا پخش آهنگ](docs/screens/cover.webp)](https://cafebazaar.ir/app/ir.mehdieslami.navachin)
 
-**اسم خواننده رو بگو، چند ثانیه از آهنگ رو گوش بده و اگه دوستش داشتی، برای مسیر فردا ذخیره‌اش کن.** با نواچین می‌تونی آهنگ‌های روی گوشی و قطعه‌هایی رو که در وب پیدا می‌کنی، کنار هم توی یک پلی‌لیست بذاری.
+**یه آهنگ قدیمی یادت افتاده یا دنبال تازه‌ترین آهنگ‌های خوانندهٔ محبوبتی؟** اسمش رو بنویس یا بگو. با نواچین می‌تونی نتیجه‌ها رو گوش بدی، آهنگ‌های مجاز رو برای بعد ذخیره کنی و کنار آهنگ‌های گوشی‌ات توی یه پلی‌لیست بذاری.
 
 <p align="center">
-  <a href="https://cafebazaar.ir/app/ir.mehdieslami.navachin"><strong>نصب رایگان نواچین از کافه‌بازار</strong></a><br>
+  <a href="https://cafebazaar.ir/app/ir.mehdieslami.navachin"><strong>نصب رایگان نواچین از کافه‌بازار</strong></a> · <a href="https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk">دانلود مستقیم APK از گیت‌هاب</a><br>
   اندروید ۱۰ به بالا · فارسی و انگلیسی · پخش آنلاین و آفلاین
 </p>
 
-**نمای بزرگ هر صفحه**
+**تصاویر برنامه**
 
 [خانه](docs/screens/home.webp) · [جست‌وجو](docs/screens/search.webp) · [حالت ماشین](docs/screens/car.webp) · [مدیریت دانلودها](docs/screens/downloads.webp) · [منابع](docs/screens/sources.webp)
 
@@ -19,7 +19,15 @@
 
 - **یه آهنگ خاص توی ذهنته؟** اسم آهنگ، خواننده یا آلبوم رو بنویس یا با میکروفون بگو. با فیلتر منبع، کیفیت و وضعیت دانلود، زودتر به قطعه‌ای که می‌خوای برس.
 - **دنبال یه حال‌وهوای تازه‌ای؟** از صفحهٔ خانه پاپ ایرانی، سنتی، محلی، بی‌کلام، ریمیکس یا مداحی رو انتخاب کن. از بخش پرپخش‌ها هم می‌تونی به آهنگ‌هایی برگردی که بیشتر گوش دادی.
-- **لینک یه آلبوم رو داری؟** لینک رو از مرورگر با نواچین به اشتراک بذار یا در «منابع» وارد کن. قطعه‌های قابل پخش رو ببین، گوش بده و فقط اون‌هایی رو که می‌خوای انتخاب کن. در «سایت‌های من» هم می‌تونی منابع جست‌وجو رو مدیریت کنی.
+- **لینک یه آلبوم رو داری؟** لینک رو از مرورگر با نواچین به اشتراک بذار یا در «منابع» وارد کن. قطعه‌های قابل پخش رو ببین، گوش بده و فقط اون‌هایی رو که می‌خوای انتخاب کن. در «سایت‌های من» فقط سایت‌هایی رو می‌بینی که خودت اضافه کردی.
+
+## وقتی اسم آهنگ رو دقیق یادت نیست
+
+«داریوش بوی گندم»، «داریوش بوی گندوم» و «Dariush Booye Gandom» رو امتحان کن. نواچین موقع جست‌وجو شکل‌های مختلف اسم و املای کلمه‌ها رو بررسی می‌کنه و سعی می‌کنه کیفیت‌های مختلف یه اجرا رو کنار هم نشون بده. اگه نتیجهٔ اول کافی نباشه، سراغ منابع بعدی می‌ره.
+
+برای «پاپ جدید» یا «نوحه جدید محرم»، تاریخ خود اثر و اعتبار منبع اهمیت دارن. صرف اینکه سایتی نوشته «جدید» یا امروز صفحه‌اش رو ویرایش کرده باشه، دلیل تازه بودن آهنگ نیست. وقتی دنبال یه قطعهٔ مشخص می‌گردی، تطابق اسم خواننده و آهنگ اولویت داره.
+
+نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک بهتر جواب می‌دن. برای این یادگیری لازم نیست گزارش بفرستی.
 
 ## پوشه‌های موردعلاقه‌ات رو دم دست بذار
 
@@ -75,20 +83,32 @@
 
 **[نواچین رو از کافه‌بازار نصب کن و اولین پلی‌لیستت رو بساز](https://cafebazaar.ir/app/ir.mehdieslami.navachin)**
 
-## اتصال به منابع موسیقی
+## از کجا بفهمم دانش جست‌وجو به‌روزه؟
 
-نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک جواب بهتری می‌دن. برای آهنگ‌های تازه تاریخ انتشار رو هم بررسی می‌کنه. توی «تنظیمات ← دانش و یادگیری جست‌وجو» می‌تونی زمان آخرین همگام‌سازی رو ببینی، اصلاحات تازه رو بگیری و از یادگیری گوشی پشتیبان بگیری. اگه سرویس به‌روزرسانی در دسترس نباشه، نواچین با دانش ذخیره‌شده به جست‌وجوی مستقیم ادامه می‌ده.
+توی **تنظیمات ← دانش و یادگیری جست‌وجو** روی «همگام‌سازی دانش» بزن. بعد از بررسی موفق، زمان آخرین همگام‌سازی به‌روز می‌شه. اگه شمارهٔ دانش همون قبلی موند و زمان عوض شد، نسخهٔ تازه‌تری برای دریافت وجود نداشته. شمارهٔ دانش با شمارهٔ نسخهٔ برنامه فرق داره.
 
-بعضی از منابعی که اضافه می‌کنی ممکنه به VPN نیاز داشته باشن. اگه منبع بدون VPN در دسترسه، اتصال مستقیم ممکنه سریع‌تر باشه. از پیام اختیاری VPN می‌تونی تنظیمات شبکهٔ گوشی رو باز کنی. نمایش این پیام رو هم می‌تونی در تنظیمات خاموش کنی.
+| وضعیت | چه کاری می‌تونی انجام بدی؟ |
+| --- | --- |
+| اولین استفاده | از همون اول جست‌وجو کن. نواچین اطلاعات اولیه رو همراه خودش داره و به‌روزرسانی رو در پس‌زمینه بررسی می‌کنه. |
+| سرویس دانش در دسترس نیست | با اطلاعات ذخیره‌شده مستقیماً توی سایت‌هایی که باز می‌شن جست‌وجو کن. بعداً دوباره همگام‌سازی رو بزن. |
+| اینترنت گوشی قطعه | آهنگ‌های روی گوشی رو پخش کن و نتیجه‌های ذخیره‌شده رو ببین. باز کردن لینک آنلاین همچنان اینترنت می‌خواد. |
+
+اگه فقط یه سایت باز نمی‌شه، دسترسی به همون منبع رو بررسی کن. اعلان اختیاری VPN از تنظیمات قابل خاموش کردنه.
+
+## موقع عوض کردن گوشی چی رو می‌شه منتقل کرد؟
+
+در **تنظیمات ← پشتیبان ← پشتیبان‌گیری انتخابی** بخش‌هایی رو که می‌خوای انتخاب کن. برای انتقال تجربهٔ جست‌وجو، هر دو گزینهٔ «دانش و یادگیری جست‌وجو» و «سایت‌های من و اولویت‌های یادگرفته‌شده» رو انتخاب کن. پلی‌لیست‌ها، علاقه‌مندی‌ها، نشان‌های زمانی و جست‌وجوهای اخیر هم گزینه‌های جدا دارن.
+
+فایل پشتیبان رمزگذاری نمی‌شه. اون رو خصوصی نگه دار و فقط فایل مطمئن رو بازیابی کن. برای شنیدن آهنگ‌های محلی روی گوشی جدید، خود فایل‌های صوتی رو هم جداگانه منتقل کن و به نواچین اجازهٔ دسترسی بده. اجازهٔ ارسال گزارش و گزارش‌های در انتظار به گوشی جدید منتقل نمی‌شن.
 
 ## حریم خصوصی و دسترسی‌ها
 
-کتابخانه و سابقهٔ شنیدن روی گوشی نگهداری می‌شن. می‌تونی ثبت سابقهٔ جست‌وجو و پخش رو متوقف کنی یا آمار قبلی رو پاک کنی. با توقف ثبت سابقه، موقعیت آهنگ برای پیشنهاد ادامهٔ پخش هم ذخیره نمی‌شه. فایل پشتیبان شامل تنظیمات و منابع پشتیبانی‌شده است و آهنگ‌ها و پلی‌لیست‌ها رو کپی نمی‌کنه.
+کتابخانه و سابقهٔ شنیدن روی گوشی نگهداری می‌شن. می‌تونی ثبت سابقهٔ جست‌وجو و پخش رو متوقف کنی یا آمار قبلی رو پاک کنی. با توقف ثبت سابقه، موقعیت آهنگ برای پیشنهاد ادامهٔ پخش هم ذخیره نمی‌شه.
 
 - **موسیقی و صدا** برای پیدا کردن فایل‌های گوشی و **اعلان‌ها** برای نمایش وضعیت پخش و دانلود استفاده می‌شن.
 - **میکروفون** برای فرمان صوتی و مجوز تحلیل صدای پلیر جهت هماهنگی جلوه‌ها کاربرد داره. جلوه‌ها صدای پخش خود برنامه رو روی گوشی تحلیل می‌کنن. سرویس تشخیص گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه.
 - **جست‌وجوی آنلاین** عبارت جست‌وجو رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس دانش نواچین متن جست‌وجوت رو دریافت نمی‌کنه. پیشنهاد جای‌گذاری لینک از کلیپ‌بورد اختیاریه.
-- **مشارکت در بهبود جست‌وجو** اختیاری و پیش‌فرض خاموشه. برای ارسال نشانه‌های قالب سایت و تعداد تلاش‌های دسترسی، تشخیص آهنگ و پخش آنلاین دو کلید جدا داری. با خاموش کردن مشارکت، گزارش‌های در انتظار پاک می‌شن.
+- **مشارکت در بهبود جست‌وجو** اختیاری و پیش‌فرض خاموشه. اگه روشنش کنی، نواچین می‌تونه آمار کلی منابع، خطاهای تکراری یا پیشنهاد دامنه بفرسته. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. برای تشخیص تغییر قالب سایت‌ها و گزارش روزانهٔ سلامت منابع هم دو کلید جدا داری. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
 پخش و دانلود آنلاین به دسترسی منبع و وجود لینک صوتی قابل استفاده بستگی داره. فقط محتوایی رو دانلود کن که اجازهٔ استفاده ازش رو داری.
 
@@ -105,9 +125,11 @@
 
 ### Your phone’s music and the web in one player
 
-[Install NavaChin from Cafe Bazaar](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · Free for Android 10 and above · Persian and English
+[Install NavaChin from Cafe Bazaar](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [Download the official APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk) · Free for Android 10 and above · Persian and English
 
 Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it or hold it for more options.
+
+Try a Persian title, a common spelling variant or a familiar English spelling of the artist’s name. NavaChin checks sources in stages and groups matching versions when it can. For new releases, it looks for evidence of when the recording came out. A page edit or the word “new” alone cannot establish that date.
 
 - **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
@@ -117,7 +139,13 @@ Search by voice, artist, song or album. Share a supported page from your browser
 - **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of six illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 
-Search runs on your phone and learns which sources work well for each genre. You can update or back up this knowledge in Settings. Searches continue with saved rules if the update service is unavailable. NavaChin’s knowledge service does not receive your search terms. Site layout and daily health reports are separate opt-ins. Turning off participation clears pending reports.
+### Search, backups and privacy
+
+Open **Settings → Search knowledge & learning → Sync knowledge**. A new successful check time with the same knowledge version means your copy was current at that check. The app starts with built-in rules and can still search reachable sites if the knowledge service is down. Without internet access, you can play local files and revisit saved results. Streaming still requires a connection.
+
+Your phone learns which sites work best for each genre. You can keep this learning local. Optional participation covers aggregate statistics, repeated problems and domain suggestions. Sharing a personal site requires separate permission. Layout markers and daily source health counts each have their own switch, off by default. Turning off participation or entering private mode clears pending reports. The knowledge service does not receive your search terms.
+
+Under **Settings → Backup**, you can choose search knowledge, personal sites and priorities, playlists, favorites and other sections. The backup is unencrypted. Keep it private and move audio files separately. Report consent and pending reports stay off the backup.
 
 Your library and listening history stay on your device. You can pause history collection. Online searches share terms with search services and music sites. The device speech service may process speech online. Reactive effects analyze the player’s own audio locally. Availability depends on each source. Download only permitted content. Retain attribution to Mehdi Eslami or mage.code when using or redistributing this project.
 
@@ -125,6 +153,6 @@ Your library and listening history stay on your device. You can pause history co
 
 <div dir="rtl">
 
-**برای توسعه‌دهنده‌ها** · [شروع کار روی کد](AGENTS.md) · [راهنمای معماری، آزمون و انتشار](docs/MAINTENANCE.fa.md)
+**برای توسعه‌دهنده‌ها** · [شروع کار روی کد](AGENTS.md) · [راهنمای توسعه برای دستیار بعدی](docs/AI-HANDOFF.fa.md) · [جست‌وجو و یادگیری](docs/ANDROID-V5-641.fa.md) · [ساخت و نگهداری](docs/MAINTENANCE.fa.md)
 
 </div>

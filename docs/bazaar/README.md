@@ -14,27 +14,28 @@
 
 ### معرفی کوتاه
 
-آهنگ‌های گوشی‌ات رو مرتب کن، پلی‌لیست بساز و با فرمان صوتی موسیقی گوش بده.
+آهنگ پیدا کن، پلی‌لیست بساز و موسیقی گوشی‌ات رو آفلاین گوش بده.
 
 ### دربارهٔ برنامه
 
-گاهی اسم یه آهنگ یادت می‌مونه، گاهی فقط اسم خواننده رو می‌دونی. توی نواچین می‌تونی با تایپ کردن یا گفتن همین چند کلمه دنبال آهنگ بگردی. اگه لینک صفحهٔ آهنگ یا آلبوم رو داری، اون رو در بخش «منابع» وارد کن تا فایل‌های صوتی قابل پخش رو ببینی.
+برای پیدا کردن یه آهنگ قدیمی، اسم خواننده و هر قدر از عنوان رو که یادت مونده بنویس یا با میکروفون بگو. نواچین شکل‌های مختلف نوشتن اسم‌ها رو بررسی می‌کنه. اگه دنبال آهنگ‌های تازه‌ای، از دسته‌های صفحهٔ خانه شروع کن. نواچین برای مرتب کردن نتیجه‌ها، تاریخ انتشار خود اثر رو هم در نظر می‌گیره.
 
-توی «موسیقی گوشی» از بین همهٔ آهنگ‌ها و پوشه‌ها انتخاب کن. پوشه‌های موردعلاقه‌ات رو سنجاق کن تا زودتر پیداشون کنی، یا با چند لمس از آهنگ‌های یک پوشه پلی‌لیست بساز. با اکولایزر صدا رو تنظیم کن و برای آخر شب تایمر خواب بذار. برای مسیرهای طولانی هم قبل از حرکت، حالت ماشین رو فعال کن تا دکمه‌های بزرگ‌تر در دسترست باشن.
+نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک بهتر جواب می‌دن. از «دانش و یادگیری جست‌وجو» می‌تونی اصلاحات تازه رو بگیری. اگه سرویس به‌روزرسانی در دسترس نباشه، جست‌وجو توی سایت‌هایی که باز می‌شن ادامه داره.
 
-- پخش آهنگ‌های گوشی بدون نیاز به اینترنت
-- جست‌وجوی آنلاین با نام آهنگ، خواننده یا آلبوم
-- دانلود گروهی فایل‌های مجاز با امکان توقف و ادامه
-- پیش‌نمایش و افزودن ویجت پخش، پلی‌لیست و جست‌وجوی صوتی از تنظیمات
-- رابط فارسی و انگلیسی با ظاهر روشن، تیره و تم‌های فصلی
+- بین آهنگ‌ها و پوشه‌های گوشی بگرد، پوشه‌های محبوبت رو سنجاق کن و پلی‌لیست بساز.
+- لینک صفحهٔ آهنگ یا آلبوم رو در «منابع» وارد کن. فایل‌های مجاز رو تکی یا گروهی بگیر و برای فلش ماشین شماره‌گذاری کن.
+- موسیقی گوشی رو بدون اینترنت گوش بده. برای مسیرهای طولانی از حالت ماشین، کنترل بلوتوث و ویجت پخش استفاده کن.
+- با اکولایزر صدا رو تنظیم کن، یه قسمت از آهنگ رو تکرار کن یا پیش از خواب تایمر بذار.
+- از بین تم‌های روشن، تیره و فصلی انتخاب کن. محیط برنامه فارسی و انگلیسیه.
+- از تنظیمات، دانش جست‌وجو، پلی‌لیست‌ها و علاقه‌مندی‌ها به انتخاب خودت پشتیبان بگیر.
 
-نتایج آنلاین به سایت‌های دیگر و دسترسی به فایل‌ها بستگی دارن. نواچین دسترسی به همهٔ آهنگ‌ها رو تضمین نمی‌کنه. فقط از آثاری استفاده کن که اجازهٔ پخش یا دانلودشون رو داری.
+دسترسی آنلاین به هر آهنگ به منبعش بستگی داره. فقط آثاری رو پخش یا دانلود کن که اجازهٔ استفاده ازشون رو داری. فایل پشتیبان رمزگذاری نمی‌شه و فایل‌های صوتی رو همراه خودش منتقل نمی‌کنه.
 
 ### حریم خصوصی
 
 برای پخش آهنگ‌های گوشی به حساب کاربری نیاز نداری. کتابخانه، آمار پخش و فهرست‌ها روی گوشی نگهداری می‌شن. جست‌وجوی آنلاین، عبارت و شکل‌های مشابه اون رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه.
 
-نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت در بهبود جست‌وجو اختیاریه. گزارش قالب و آمار روزانهٔ منابع هر کدوم اجازهٔ جداگانه دارن. با خاموش کردن مشارکت، گزارش‌های در انتظار پاک می‌شن.
+نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت اختیاریه و پیش‌فرض خاموشه. اگه فعالش کنی، آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه ممکنه ارسال بشن. پیشنهاد سایت شخصی، گزارش تغییر قالب و آمار روزانهٔ دسترسی، تشخیص آهنگ و پخش آنلاین هر کدوم اجازهٔ جداگانه می‌خوان. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
 ### تغییرات نسخهٔ ۶.۰.۸
 
@@ -59,15 +60,23 @@
 
 **Short description**
 
-Organize your music, build playlists and control playback by voice.
+Find songs, build playlists and play your music offline.
 
 **About the app**
 
-Search by song, artist or album, or paste a link to a music page to find playable tracks. Listen to local files offline, pause and resume batch downloads, and switch to larger controls in car mode. Adjust the equalizer or set a sleep timer before bed. Pin favorite folders, preview the three home screen widgets in Settings and choose a light, dark or seasonal theme. The interface supports Persian and English.
+Type or say what you remember about a song. NavaChin checks different spellings of artist and track names. Looking for new music? Browse the home screen categories. NavaChin considers the recording’s release date and learns on your phone which sources work well for each genre.
 
-Online results depend on third-party sites. Only stream or download music you have permission to use. Search terms may be sent to music sites and search services. The phone’s speech service may process requests online.
+- Browse local music by song or folder, pin favorites and create playlists.
+- Open a supported page and queue permitted downloads. Number files for your car’s USB drive.
+- Play local music offline and use car mode, Bluetooth controls or the player widget.
+- Tune the equalizer, loop a passage or set a sleep timer. Choose light, dark or seasonal themes in Persian or English.
+- Choose which settings, search knowledge, playlists and favorites to back up. Keep backups private. They are unencrypted and exclude audio files.
 
-NavaChin checks for search knowledge updates without sending your search terms to its service. You can opt into site layout and daily source health reports separately. Turning off participation clears pending reports.
+Online availability depends on each source. Only play or download permitted content. Search terms go directly to selected music services. The phone’s speech service may process requests online.
+
+**Privacy**
+
+NavaChin checks for search updates without sending your search terms to its knowledge service. Direct search continues if that service is down. Optional participation covers aggregate statistics, recurring issues and domain suggestions. Suggesting personal sites, reporting layout changes and sharing daily access, extraction and streaming counts require separate permission. These options are off by default. Disabling participation or entering private mode clears pending reports.
 
 **What’s new in 6.0.8**
 
