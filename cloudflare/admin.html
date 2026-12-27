@@ -16,20 +16,21 @@ MOBILE_STYLES
 'use strict';
 const $=q=>document.querySelector(q),fa=n=>n.toLocaleString('fa-IR'), date=d=>new Date(d*86400000).toLocaleDateString('fa-IR',{timeZone:'UTC'});
 document.querySelectorAll('.brand').forEach(e=>e.append($('#logo').content.cloneNode(true)));
-const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات','سلامت منابع','آزمایش تاریخ','خودترمیمی','کشف و انتقال'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
+const pages=['نمای کلی','منابع','یادگیری','واژه‌ها','پشتیبان','تنظیمات','سلامت منابع','آزمایش تاریخ','خودترمیمی','کشف و انتقال','اتصال اپلیکیشن'],labels=['پاپ','سنتی','رپ','مذهبی','قدیمی','ریمیکس','بین‌المللی','سایر'];
 DERIVE_FUNCTION
 FRESHNESS_MODULE
 CONSOLE_MODULE
 GUIDE_MODULE
 APPEARANCE_MODULE
 CHOICES_MODULE
+TRAFFIC_MODULE
 const salt='PUBLIC_SALT';
 let persistent=false,key='',state,p,tab=0,dirty=false,timer,lock,busy=false,genre='',search='',filter='';
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function btn(a,t,i='',cls=''){return '<button class="'+cls+'" data-a="'+a+'" data-i="'+i+'">'+t+'</button>'}
 function actionRow(t,info,b){return '<div class="row"><div class="grow">'+t+'<div><small>'+info+'</small></div></div>'+b+'</div>'}
-function out(){hideChoices();closeList();drawer.replaceChildren();focus5='';queue5=[];search=genre=filter='';persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
+function out(){leaveTraffic();hideChoices();closeList();drawer.replaceChildren();focus5='';queue5=[];search=genre=filter='';persistent=false;$('#key').type='password';$('#show').textContent='نمایش';key='';state=p=null;dirty=false;tab=0;$('#dash').hidden=true;$('#view').replaceChildren();$('#login').hidden=false;$('#key').value='';clearTimeout(lock)}
 function reset(){if(key&&!persistent){clearTimeout(lock);lock=setTimeout(()=>{out();toast('نشست به پایان رسید')},900000)}}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,reset);
 async function api(action,extra={}){
@@ -90,12 +91,14 @@ function lab(){
 }
 
 function render(){
+ if(tab!==10)leaveTraffic();
  const n=Object.keys(state.review.items).length,today=state.counts.find(r=>r.day===state.day)?.n||0;
  $('#ver').textContent='نسخه '+fa(state.version)+' · '+date(state.day);
  $('nav').innerHTML=pages.map((t,i)=>btn('tab',t+(i===2&&n?' ('+fa(n)+')':''),i,i===tab?'active':'')).join('');
  $('#save').hidden=!dirty;
  let v='';
- if(tab===0)v=overview(n,today);
+ if(tab===0)v='<section class="syncJump">'+actionRow('اتصال اپلیکیشن','آخرین درخواست و نمایش زنده',btn('tab','مشاهده',10))+'</section>'+overview(n,today);
+ if(tab===10)v=trafficPanel();
  if(tab===1)v='<section><h2>منابع جست‌وجو</h2><div class="bar"><input class="grow" id="host" dir="ltr" placeholder="example.com">'+btn('add','افزودن')+'</div><div class="bar"><input class="grow" id="search" placeholder="جست‌وجوی دامنه" value="'+escapeText(search)+'"><select id="filter"><option value="">همه</option><option value="on">فعال</option><option value="off">خاموش</option></select><select id="genre"><option value="">امتیاز کلی</option>'+[...state.genres,...signalNames].map((g,i)=>'<option value="'+g+'">'+labelOf(g)+'</option>').join('')+'</select></div><p class="hint">امتیاز بین ۰ تا ۱۰۰ است. کادر خالی یعنی هنوز امتیازی ثبت نشده. فلش‌ها ترتیب کلی را عوض می‌کنند.</p><div id="list"></div></section>';
  if(tab===2)v='<section><h2>پیشنهادهای مدل</h2><p class="hint">تحلیل روزانه ساعت ۰۲:۱۷ به وقت جهانی · '+(p.automatic?'انتشار محدود خودکار روشن است':'انتشار فقط با تأیید مدیر')+'</p>'+
  (n?Object.entries(state.review.items).map(([k,c],i)=>{
@@ -131,6 +134,7 @@ function render(){
  if(tab===7)lab();
  if(tab===1){$('#genre').value=genre;$('#filter').value=filter;sourceList()}
  installChoices($('#view'));
+ if(tab===10)readTraffic('traffic');
 }
 async function publish(action,extra,msg){
  if(dirty&&action!=='save')return toast('اول تغییرات را منتشر یا لغو کن');

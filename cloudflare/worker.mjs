@@ -1,3 +1,4 @@
+import {trafficStats,noteSync} from './traffic.mjs';
 import {sync5,maintain5} from './v5.mjs';
 import {signed4} from './signed.mjs';
 import data from './knowledge.json' with {type:'json'};
@@ -76,6 +77,9 @@ async function admin(request,env,url){
  let x;
  try{x=await parse(request,131072)}catch{return reply(400,'input')}
  try{
+  if(['traffic','watchStart','watchStop'].includes(x.action)){
+   return Response.json(await trafficStats(db,x.action),{headers});
+  }
   if(x.action==='revoke'){
    await db.prepare('DELETE FROM admin_sessions WHERE token<>?').bind(id).run();
    return Response.json({ok:true},{headers});
@@ -87,7 +91,26 @@ async function admin(request,env,url){
  catch(e){return reply(e.message==='conflict'?409:e.message==='input'?400:503,'failed')}
 }
 export default {
-  async fetch(request, env) {
+  async fetch(request,env,ctx){
+    const info={};
+    const url=new URL(request.url);
+    const track=url.pathname==='/v5/sync'&&!url.search&&request.method==='POST'&&request.headers.get('X-NavaChin-Probe')!=='deployment';
+    const response=await handleRequest(request,env,info);
+    if(track&&env.DB){
+      const recorded=noteSync(env.DB,info,response).catch(()=>console.warn('Sync metrics unavailable'));
+      if(ctx?.waitUntil)ctx.waitUntil(recorded);else await recorded;
+    }
+    return response;
+  },
+  async scheduled(_event, env) {
+    try{
+    if(env.DB)await env.DB.prepare('DELETE FROM sync_usage WHERE day<?').bind(Math.floor((Date.now()+12600000)/86400000)-29).run();
+    if(env.DB)await env.DB.prepare("UPDATE sync_usage SET recent='[]' WHERE recent!='[]' AND NOT EXISTS(SELECT 1 FROM sync_watch WHERE expires>?)").bind(Date.now()).run();
+    }catch{console.warn('Metrics cleanup unavailable')}
+    return runScheduled(_event,env);
+  }
+};
+async function handleRequest(request,env,info){
     const url = new URL(request.url);
     if(!url.search && (url.pathname==='/admin'||url.pathname.startsWith('/admin/')))return admin(request,env,url);
     const v4=url.pathname==='/v4/sync';
@@ -100,7 +123,7 @@ export default {
       return reply(415,'json');
     let input;
     try { input = await parse(request); } catch { return reply(400,'body'); }
-    if(v5){try{return await sync5(input,request,{...env,seed:data})}catch{return reply(503,'keep-local')}}
+    if(v5){info.version=input?.version;try{return await sync5(input,request,{...env,seed:data})}catch{return reply(503,'keep-local')}}
     if (!fields(input,v2?['version','consent','window','key','items']:['version','batch','reports']) || !Number.isSafeInteger(input.version)
         || input.version < 0) return reply(400,'version');
     let receipt = 'none';
@@ -149,12 +172,11 @@ export default {
     }
     return input.version >= data.version ? new Response(null,{status:204,headers})
       : new Response(body,{headers});
-  },
-  async scheduled(_event, env) {
+  }
+async function runScheduled(_event,env){
     if(env.ADMIN_SALT)await env.DB.prepare('DELETE FROM admin_sessions WHERE expires<=? OR generation<>?').bind(Math.floor(Date.now()/1000),env.ADMIN_SALT).run();
     if(env.ADMIN_MODE==="1" && env.LEARN==="1") {await daily(env.DB,data);await maintain5(env.DB,data)}
     else if(env.LEARN==="1") await train(env.DB,data);
     if (env.DB) await env.DB.prepare('DELETE FROM reports WHERE day < ?')
       .bind(Math.floor(Date.now()/86400000)-30).run();
   }
-};

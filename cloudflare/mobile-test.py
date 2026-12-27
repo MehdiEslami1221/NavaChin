@@ -105,13 +105,13 @@ with sync_playwright() as pw:
   assert p.is_hidden('#sectionList')
  assert p.is_visible('.empty') and p.locator('.chart').count()==0
  p.click('#sectionPick')
- assert p.locator('#sectionList button span svg').count()==10
+ assert p.locator('#sectionList button span svg').count()==11
  assert p.locator('#sectionList [aria-current=page]').count()==1
  p.keyboard.press('Escape')
  assert p.is_hidden('#sectionList')
  for width in (320,360,390,430,768):
   p.set_viewport_size({'width':width,'height':800})
-  for n in range(10):
+  for n in range(11):
    pick('header .choiceTrigger','moon' if n%2 else 'sun')
    choose(n)
    p.click('.guide summary')
@@ -140,7 +140,18 @@ with sync_playwright() as pw:
     assert p.locator('#labRows .row').count()==3
     assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
  print('Verified input focus, menu position, switch state and single-session controls')
- print('All ten guides and mobile controls passed at 320, 360, 390, 430 and 768')
+ choose(10)
+ p.click('#watchButton')
+ p.wait_for_selector('#liveSync section')
+ p.evaluate('''async()=>{await fetch('/v5/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"version":1}'})}''')
+ p.wait_for_selector('#liveSync .syncEvent',timeout=12000)
+ assert '۲۰۴' in p.inner_text('#liveSync')
+ p.click('[data-days="30"]')
+ assert p.locator('.syncBars div').count()==30
+ p.click('#watchButton')
+ p.wait_for_selector('#liveSync section',state='hidden')
+ print('Live sync and 30 day chart verified')
+ print('All eleven guides and mobile controls passed at 320, 360, 390, 430 and 768')
  p.set_viewport_size({'width':360,'height':800})
  choose(6)
  pick('[data-choice=measure]','playable')

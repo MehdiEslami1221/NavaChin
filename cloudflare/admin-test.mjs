@@ -147,3 +147,31 @@ let attempted=false;
 await maintain5(DB,data,()=>{attempted=true;return fixture(1)});
 assert(!attempted);
 console.log('Verified V5 scheduled inspection budget and health panel');
+
+const {trafficStats,noteSync}=await import('./runtime.js');
+assert.equal((await call({action:'traffic'},'/admin/api','')).status,401);
+const usage=async()=>await (await call({action:'traffic'})).json();
+assert((await usage()).days.length);
+const prior=(await usage()).days[0];
+assert.equal((await call({action:'watchStart'})).status,200);
+for(const version of [0,14,15]){
+ const response=await v5({version});
+ assert.equal(response.status,version===14?204:version===15?409:200);
+ if(version===0)assert((await response.json()).signature);
+}
+assert.equal((await v5({version:14,query:'SENSITIVE'})).status,400);
+const stats=await usage(),todayRow=stats.days[0];
+assert.equal(todayRow.sent,prior.sent+1);
+assert.equal(todayRow.unchanged,prior.unchanged+1);
+assert.equal(todayRow.failed,prior.failed+2);
+assert(todayRow.bytes>prior.bytes);
+assert.equal(stats.recent.length,4);
+assert(stats.recent.some(e=>e.status===204&&e.requested===14&&e.served===14&&e.bytes===0));
+assert(!JSON.stringify(stats).includes('SENSITIVE'));
+assert.equal((await trafficStats(DB,'traffic',stats.expires+1)).recent.length,0);
+await call({action:'watchStop'});
+assert.equal((await usage()).expires,0);
+assert.deepEqual((await usage()).recent,[]);
+sql.exec('DROP TABLE sync_usage');
+assert.equal((await v5({version:14})).status,204);
+console.log('Verified private V5 usage, delivery isolation, traffic counts, watch expiry and stop');

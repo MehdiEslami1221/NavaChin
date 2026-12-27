@@ -85,7 +85,7 @@ const sections=[
  ['learn','پیشنهادهای امتیازدهی'],['words','اصلاح املا و نام خواننده'],
  ['backup','دریافت و بازیابی دانش'],['settings','تم، فونت و دسترسی‌ها'],
  ['health','کیفیت و خطاهای سایت‌ها'],['date','مقایسهٔ تازگی آثار'],
- ['repair','بررسی و اصلاح قالب سایت'],['find','منابع تازه و تغییر دامنه']
+ ['repair','بررسی و اصلاح قالب سایت'],['find','منابع تازه و تغییر دامنه'],['report','آمار و نمایش زندهٔ همگام‌سازی']
 ];
 const trigger=$('#sectionPick'),drawer=$('#sectionList');
 const menuShade=document.createElement('div');

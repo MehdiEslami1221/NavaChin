@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import data from './knowledge.json' with {type:'json'};
 const post=(v,body)=>fetch('https://navachin.mehdieslami.ir/'+v+'/sync',{
-  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+  method:'POST',headers:{'Content-Type':'application/json','X-NavaChin-Probe':'deployment'},body:JSON.stringify(body),
   redirect:'error',signal:AbortSignal.timeout(8000)});
 for(const v of ['v1','v2']) {
   const full=await post(v,{version:0});
@@ -48,6 +48,11 @@ try{
  const s=await r.json();
  assert.deepEqual(s.pack.hosts,pack.hosts);
  assert.equal(s.version,pack.version);
+ const stats=await request('api',{action:'traffic'},cookie);
+ assert.equal(stats.status,200);
+ assert(Array.isArray((await stats.json()).days));
+ assert(html.includes('اتصال اپلیکیشن'));
+ console.log('Verified private V5 traffic dashboard');
 }finally{
  assert.equal((await request('logout',{},cookie)).status,200);
 }

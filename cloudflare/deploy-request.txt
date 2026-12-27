@@ -1,1 +1,1 @@
-Prevent short pages from clipping the section menu and test real tap targets
+Enable private V5 usage and five-minute live sync monitor

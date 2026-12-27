@@ -361,3 +361,20 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
  html:has(#sectionList:not([hidden])){overflow:hidden}
  #sectionList{max-height:min(580px,calc(var(--menu-room,62vh) - env(safe-area-inset-bottom,0px)))}
 }
+
+.syncJump{padding-block:3px}
+#watchState{color:var(--accent)}
+#lastSync h3{margin:16px 0 0;font-size:14px}
+.syncEvent{padding-block:12px;border-bottom:1px solid var(--line)}
+.syncEvent:last-child{border:0}
+.syncEvent>div,.period{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.syncEvent small{display:block;margin-top:8px}
+.period{margin:10px 0}
+.period button{flex:1}
+.period button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+.syncBars{display:flex;direction:ltr;gap:3px;height:112px;background:var(--soft);border-radius:12px;padding:8px}
+.syncBars div{flex:1;display:flex;flex-direction:column;justify-content:end}
+.syncBars i{background:var(--red)}
+.syncBars b{background:var(--green)}
+@media(min-width:1000px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
