@@ -100,7 +100,10 @@ const Knowledge5=(()=>{
  }
  function add(group,name,value){
   const old=group[name],n=old?Math.min(59,old.n*Math.pow(.5,Math.max(0,days()-old.day)/42)):0;
-  group[name]={n:n+1,day:days(),mean:((old?.mean||0)*n+Math.min(100,Math.max(0,value)))/(n+1)}
+  // Incremental mean keeps a run of perfect observations exactly at 100
+  // even when the decayed sample count has a fractional part.
+  const prior=old?.mean||0,mean=prior+(value-prior)/(n+1);
+  group[name]={n:n+1,day:days(),mean:Math.min(100,Math.max(0,mean))}
  }
  function order(plan,info){
   const p=plan.public5,stats=records(),legacy=quality4(),styles=info.category<0?{}:genreQuality5()[info.category]||{};
@@ -377,7 +380,7 @@ const Knowledge5=(()=>{
    if(score){r.hits.add(t.key);r.ranks.set(t.key,score)}
   }
  }
- function portable(input){
+ function portable(input,local=false){
   if(!Array.isArray(input)||input.length>200)throw Error('learning');
   const seen=new Set(),number=(x,high=1e12)=>{
    if(!Number.isFinite(x)||x<0||x>high)throw Error('range');
@@ -385,7 +388,11 @@ const Knowledge5=(()=>{
   };
   function mean(v){
    if(!v)return undefined;
-   return {mean:number(v.mean,100),n:number(v.n,61),day:number(v.day,days()+1)}
+   // Local clocks can be corrected backwards. Normalize the exported copy
+   // only. Imported files still have to pass all range checks.
+   const score=local&&v.mean>100&&v.mean<100+1e-10?100:v.mean;
+   const day=local?Math.min(days(),v.day):v.day;
+   return {mean:number(score,100),n:number(v.n,61),day:number(day,days()+1)}
   }
   return input.map(a=>{
    if(!domain(a.id)||seen.has(a.id))throw Error('source');
@@ -397,7 +404,7 @@ const Knowledge5=(()=>{
    return item
   })
  }
- function backup(){return {learning:portable(Object.values(records())),chain:[]}}
+ function backup(){return {learning:portable(Object.values(records()),true),chain:[]}}
  function restore(value){
   if(!Array.isArray(value.chain)||value.chain.length>4)throw Error('chain');
   const combined={...records()};

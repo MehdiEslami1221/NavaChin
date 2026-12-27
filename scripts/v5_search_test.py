@@ -65,6 +65,30 @@ with sync_playwright() as pw:
  assert ev("play.length===10&&events5.length===1&&events5[0][0]==='boot'&&!web.some(u=>u.includes('navachin.mehdieslami.ir'))")
  assert ev("web.some(u=>u.startsWith('https://gisomusic.com/find?q='))")
  print('10 searches and 10 local play commands. 0 sync requests. Source calls including synthetic probes',ev('web.length'))
+ # The knowledge service can be unreachable while direct music sources are fine.
+ initial=ev("JSON.parse(Store5.read('sourceLearning5')[0]).success")
+ ev("""window.clock5=Date.now();Date.now=()=>clock5;
+   send5('state',ticket,{version:1,pack:reply,error:'server',last:clock5,consent:false,busy:false})""")
+ for day in range(7):
+  ev('clock5+=86400000')
+  assert search(phrases[0])==['بوی گندم']
+ assert ev("events5.length===1&&!report.length&&Knowledge5.pack().version===1")
+ assert ev("JSON.parse(Store5.read('sourceLearning5')[0]).success")==initial+7
+ ev("Store5.openDisk().then(db=>db.load()).then(x=>x.profile.byteLength)")
+ p.reload()
+ p.wait_for_selector('body.rendered21')
+ wait("Knowledge5.pack().hosts.length===1")
+ assert ev("JSON.parse(Store5.read('sourceLearning5')[0]).success")==initial+7
+ assert ev("events5.length===1&&events5[0][0]==='boot'&&!web.length")
+ assert ev("""()=>{const b=Knowledge5.backup(),m=b.learning[0].metrics.fast;
+   if(m.mean>100||m.day>Math.floor(Date.now()/86400000))return false;
+   m.mean=100.5;try{Knowledge5.restore(b);return false}catch{return true}}""")
+ ev("nova.privateMode=true; Knowledge5.consent(true)")
+ assert search(phrases[0])==['بوی گندم']
+ assert ev("JSON.parse(Store5.read('sourceLearning5')[0]).success")==initial+7
+ assert ev("!report.length")
+ ev("nova.privateMode=false; Knowledge5.consent(false)")
+ print("Seven days of independent learning, IndexedDB reopen and private search with consent enabled passed")
  ev("web.length=0;offline=true")
  assert search('داریوش بوی گندم')==['بوی گندم'] and not ev('web.length')
  ev('offline=false;settings();Knowledge5.sync();Knowledge5.sync()')
