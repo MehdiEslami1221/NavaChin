@@ -1,5 +1,5 @@
 import {trafficStats,noteSync} from './traffic.mjs';
-import {sync5,maintain5,receivePattern} from './v5.mjs';
+import {sync5,maintain5,receivePattern,receiveLive} from './v5.mjs';
 import {signed4} from './signed.mjs';
 import data from './knowledge.json' with {type:'json'};
 import {validFeedback,collect,train} from './learning.mjs';
@@ -118,12 +118,14 @@ async function handleRequest(request,env,info){
     const v5=url.pathname==='/v5/sync';
     const v2=v5||v3||url.pathname==='/v2/sync';
     const structure=url.pathname==='/v5/structure';
-    if ((!structure&&!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
+    const live=url.pathname==='/v5/live';
+    if ((!live&&!structure&&!v2 && url.pathname !== '/v1/sync') || url.search) return reply(404,'path');
     if (request.method !== 'POST') return reply(405,'POST');
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/json')
       return reply(415,'json');
     let input;
     try { input = await parse(request); } catch { return reply(400,'body'); }
+    if(live){try{return await receiveLive(input,request,env,data)}catch{return reply(503,'retry')}}
     if(structure){try{return await receivePattern(input,request,env,data)}catch{return reply(503,'retry')}}
     if(v5){info.version=input?.version;try{return await sync5(input,request,{...env,seed:data})}catch{return reply(503,'keep-local')}}
     if (!fields(input,v2?['version','consent','window','key','items']:['version','batch','reports']) || !Number.isSafeInteger(input.version)

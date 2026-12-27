@@ -176,6 +176,7 @@ async function probe5(db,s,h,paths,inspect=inspect5){
 }
 export async function maintain5(db,seed,inspect){
  const day=dayNow();
+ await db.prepare('DELETE FROM live_health WHERE day<?').bind(day-13).run();
  await db.prepare('DELETE FROM structure_signals WHERE day<?').bind(day-13).run();
  await db.prepare('DELETE FROM v5_events WHERE day<?').bind(day-13).run();
  const s=await current(db,seed),p=s.pack;
@@ -219,7 +220,7 @@ export async function dashboard5(db,version){
  const used=(await db.prepare('SELECT count(*) AS n FROM v5_events WHERE day=?').bind(day).first()).n;
  const health=(await db.prepare(`SELECT host,kind,max(day) AS recent,count(*) AS n
  FROM v5_events WHERE day>=? AND kind NOT IN ('discover','redirect') GROUP BY host,kind ORDER BY recent DESC,n DESC`).bind(day-13).all()).results;
- return {events,probes,rejected,used,health,patterns:await patternGroups(db,version)};
+ return {events,probes,rejected,used,health,live:await liveSummary(db,day),patterns:await patternGroups(db,version)};
 }
 export async function action5(db,s,x){
  const {pack:p,version}=s,h=x.host,c=x.candidate;
@@ -330,4 +331,41 @@ export async function reviewPages5(h,paths,old,inspect=inspect5){
  const candidate=pages.find(x=>x.candidate)?.candidate;
  if(fail||list)return {samples,local,failure:fail?.failure||'listing',...(candidate?{candidate}:{})};
  return {...infer5(pages,old),samples,local:false};
+}
+
+// Separate from ranking and repair evidence. A batch contains counters only.
+export async function receiveLive(x,request,env,base){
+ const replyLive=(status,receipt)=>Response.json({receipt},{status,headers:{'Cache-Control':'no-store'}});
+ const invalid=()=>replyLive(400,'invalid');
+ if(!exact5(x,['version','day','key','consent','items'])||x.consent!==true||
+ !Number.isSafeInteger(x.version)||x.version<1||!Number.isSafeInteger(x.day)||
+ typeof x.key!=='string'||!/^[a-f0-9]{32}$/.test(x.key)||!Array.isArray(x.items)||!x.items.length||x.items.length>12)return invalid();
+ const seen=new Set(),items=[];
+ for(const item of x.items){
+  if(!exact5(item,['host','requests','access','parsed','starts','played']))return invalid();
+  const {host,requests,access,parsed,starts,played}=item;
+  if(typeof host!=='string'||!allowedHost(host)||seen.has(host)||
+   ![requests,access,parsed,starts,played].every(n=>Number.isInteger(n)&&n>=0&&n<=20)||
+   access>requests||parsed>access||played>starts||requests+starts===0)return invalid();
+  seen.add(host);
+  items.push({host,requests,access,parsed,starts,played});
+ }
+ if(env.LEARN!=='1'||!env.GATE)return replyLive(503,'retry');
+ if(!(await env.GATE.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'})).success)return replyLive(429,'limited');
+ const day=dayNow(),s=await current(env.DB,base);
+ if(!s.pack.reports)return replyLive(200,'paused');
+ if(x.day!==day||x.version!==s.version)return replyLive(409,'refresh');
+ if(items.some(i=>!s.pack.hosts.includes(i.host)||s.pack.disabled.includes(i.host)))return invalid();
+ const tag=await digest(['live',day,x.key].join('|'));
+ const r=await env.DB.prepare(`INSERT OR IGNORE INTO live_health SELECT ?,?,?
+ WHERE (SELECT count(*) FROM live_health WHERE day=?)<100`).bind(day,tag,JSON.stringify(items),day).run();
+ if(r.meta.changes)return replyLive(200,'received');
+ return await env.DB.prepare('SELECT 1 FROM live_health WHERE day=? AND tag=?').bind(day,tag).first()?replyLive(200,'duplicate'):replyLive(429,'limited');
+}
+async function liveSummary(db,day){
+ return (await db.prepare(`SELECT json_extract(i.value,'$.host') host,max(l.day) recent,count(*) batches,
+ sum(json_extract(i.value,'$.requests')) requests,sum(json_extract(i.value,'$.access')) access,
+ sum(json_extract(i.value,'$.parsed')) parsed,sum(json_extract(i.value,'$.starts')) starts,
+ sum(json_extract(i.value,'$.played')) played
+ FROM live_health l,json_each(l.items) i WHERE l.day BETWEEN ? AND ? GROUP BY host`).bind(day-13,day).all()).results;
 }

@@ -29,7 +29,7 @@ function console5(){
  '<p class="hint">سه لینک عمومی از همین سایت را جداگانه یا یکجا در کادر اول بچسبان. فقط مسیر صفحه‌ها برای بررسی دوره‌ای ذخیره می‌شود.</p>'+
  [0,1,2].map(i=>'<input style="width:100%;margin-bottom:6px" dir="ltr" aria-label="مسیر '+fa(i+1)+'" id="path'+i+'" autocomplete="off" autocapitalize="off" placeholder="/track/'+(i+1)+'" value="'+escapeText(readable5(probe?.paths[i]||''))+'">').join('')+
  '<small id="sampleStatus" role="status"></small><div class="bar">'+btn('probe5',probe?'بررسی دوباره':'شروع بررسی','','primary')+(probe?btn('stop5','توقف بررسی'):'')+'</div>'+
- '<p class="hint">'+hint+'</p>'+sampleResult5(probe)+
+ '<p class="hint">'+hint+'</p>'+sampleResult5(probe)+liveHealth5(h,probe)+
  ((r?.rules||s?.last)?'<details '+(r?.rules?.title&&!same?'open':'')+'><summary>مقایسهٔ الگوها</summary>'+ruleRows+'</details>':'')+'<div class="bar">'+(r?.rules?.title&&!same&&!stale?btn('apply5','تأیید پیشنهاد','','primary'):'')+(s?.last?btn('back5','بازگردانی الگو'):'')+'</div>')+
  (customApi?'':'<details id="categoryPanel"><summary>بررسی جداگانهٔ فهرست یا دسته‌بندی</summary><p class="hint">برای تشخیص نوع صفحه و دسترسی سرور، مسیر عمومی مثل /remix/ را وارد کن. این بررسی یک‌باره است و سه نمونه یا الگوی فعلی را تغییر نمی‌دهد.</p><div class="bar"><input id="categoryPath" dir="ltr" class="grow" placeholder="/remix/">'+btn('diagnose5','بررسی صفحه')+'</div><div id="categoryResult" role="status"></div></details>'+received5(h))+
  '<details id="more5"><summary>تنظیمات پیشرفته و تغییر دامنه</summary><p class="hint">اگر جست‌وجوی سایت عوض شده، مسیر جدید را وارد کن. برای جای عبارت جست‌وجو از {q} استفاده کن. برای بازگشت به مسیر پیش‌فرض کادر را خالی و ثبت کن.</p><p>مسیر جست‌وجو</p><div class="bar"><input id="route5" class="grow" dir="ltr" value="'+escapeText(s?.search||'')+'" placeholder="/?s={q}">'+btn('route5','ثبت مسیر')+'</div>'+
@@ -118,7 +118,7 @@ function sampleResult5(probe){
  const r=probe.result;
  const needs=r.local||['http-403','http-401','challenge'].includes(r.failure);
  const cards=r.samples?r.samples.map((row,i)=>reportCard5(probe.paths[i],row,fa(i+1)+' · ')).join(''):'<p class="hint">این بررسی قدیمی است و نتیجهٔ جداگانهٔ هر لینک ثبت نشده است.</p>';
- return '<h3>آخرین بررسی ذخیره‌شده</h3>'+cards+(needs?'<div class="localNotice"><b>نیازمند بررسی توسط اپلیکیشن</b><p>خطای دسترسی به‌تنهایی نشانهٔ تغییر قالب نیست. امتیاز و الگوی قبلی حفظ شده‌اند. دریافت گزارش ساختاری به نسخهٔ سازگار برنامه و رضایت کاربر نیاز دارد.</p></div>':'');
+ return '<h3>آخرین بررسی ذخیره‌شده</h3>'+cards+(needs?'<div class="localNotice"><b>محدودیت دسترسی سرور</b><p>خطای دسترسی به‌تنهایی نشانهٔ تغییر قالب نیست. امتیاز و الگوی قبلی حفظ شده‌اند. دریافت گزارش ساختاری به نسخهٔ سازگار برنامه و رضایت کاربر نیاز دارد.</p></div>':'');
 }
 function received5(host){
  const groups=state.v5.patterns;
@@ -132,4 +132,23 @@ function received5(host){
    Object.entries(rules).map(([k,v])=>actionRow(names[k],'<bdi>'+escapeText(p.profiles?.[host]?.rules[k]||'—')+'</bdi>','<bdi>'+escapeText(v)+'</bdi>')).join('')+
    (can?btn('pattern5','تأیید و انتشار الگوی اثر',i,'primary'):'<small>فقط برای بررسی مدیر · انتشار خودکار ندارد.</small>')+'</div>';
  }).join('')||'<small>هنوز برای این منبع و نسخهٔ دانش، پیشنهادی دریافت نشده است.</small>');
+}
+
+function liveHealth5(host,probe,compact=false){
+ const a=state.v5.live?.find(i=>i.host===host),r=probe?.result;
+ const blocked=r?.local||['http-403','http-401','challenge'].includes(r?.failure);
+ const server=!r?'بررسی نشده':blocked?'محدودیت دسترسی':r.failure?'بررسی ناقص':'بررسی انجام شد';
+ const rate=(ok,total)=>total?fa(ok)+' از '+fa(total):'بدون نمونه';
+ const info=a?'دسترسی '+rate(a.access,a.requests)+' · استخراج '+rate(a.parsed,a.access)+' · پخش '+rate(a.played,a.starts):'هنوز گزارشی از گوشی نداریم';
+ if(compact)return '<br>گوشی‌ها در ۱۴ روز اخیر · '+info;
+ const verdict=r?.missing?.length?'تغییر احتمالی قالب را بررسی کن.':
+ a?.access>=3&&!a.parsed?'دسترسی موفق بوده اما استخراجی ثبت نشده است. نمونه‌ها را بررسی کن.':
+ a?.parsed&&blocked?'گوشی‌ها استخراج موفق گزارش کرده‌اند. محدودیت سرور به‌تنهایی دلیل ترمیم نیست.':
+ a?.parsed?'استخراج موفق گزارش شده است.':'برای تشخیص نیاز به ترمیم شواهد کافی نداریم.';
+ const row=(title,value)=>'<div><span>'+title+'</span><b>'+value+'</b></div>';
+ return '<div class="liveHealth"><h3>سرور و گوشی‌ها</h3>'+row('آخرین بررسی سرور',server)+
+ (a?'<small>'+fa(a.batches)+' بسته در ۱۴ روز اخیر · آخرین گزارش '+date(a.recent)+'</small>'+
+ row('دسترسی زنده',rate(a.access,a.requests))+row('استخراج از پاسخ معتبر',rate(a.parsed,a.access))+row('پخش آنلاین موفق',rate(a.played,a.starts)):
+ '<p>هنوز گزارشی از گوشی نداریم. نسخهٔ سازگار و رضایت کاربر لازم است.</p>')+
+ '<p>'+verdict+'</p><details><summary>این اعداد چه معنایی دارند؟</summary><p>اعداد، تعداد موفقیت از کل تلاش‌های گزارش‌شده‌اند. پخش پس از حداقل پنج ثانیه گزارش می‌شود. نتایج ذخیره‌شده حساب نمی‌شوند. تعداد بسته‌ها تعداد کاربران نیست. این آمار امتیاز منبع را تغییر نمی‌دهد.</p></details></div>';
 }

@@ -219,3 +219,20 @@ assert.equal((await call(confirmSignal)).status,200);
 assert.equal((await read()).pack.profiles[host].rules.title,'json:name');
 assert.equal((await read()).v5.patterns.length,0);
 console.log('Verified per-page 403 handling, listing isolation, 429 stop, consent and manual structural approval');
+
+const liveItem={host,requests:5,access:4,parsed:3,starts:2,played:1};
+const liveBody={version:15,day:dayNow(),key:signal.key,consent:true,items:[liveItem]};
+const livePost=change=>call({...liveBody,...change},'/v5/live','');
+const beforeLive=await read();
+for(const change of [{consent:false},{query:'x'},{items:[]},{items:[liveItem,liveItem]},
+ ...[{host:'unknown.invalid'},{url:'x'},{access:6},{parsed:5},{played:3},{starts:-1},{requests:21},{access:null}].map(c=>({items:[{...liveItem,...c}]}))])
+ assert.equal((await livePost(change)).status,400);
+for(const c of [{day:dayNow()-1},{version:14}])assert.equal((await livePost(c)).status,409);
+for(const receipt of ['received','duplicate'])assert.equal((await (await livePost({})).json()).receipt,receipt);
+assert.equal((await livePost({key:'b'.repeat(32),items:[{...liveItem,requests:0,access:0,parsed:0}]})).status,200);
+const afterLive=await read();
+assert.deepEqual(afterLive.v5.live,[{...liveItem,starts:4,played:2,recent:dayNow(),batches:2}]);
+assert.deepEqual(beforeLive.pack,afterLive.pack);
+sql.exec('UPDATE live_health SET day=day-14');
+assert.deepEqual((await read()).v5.live,[]);
+console.log('Verified live counters, consent, expiry, isolation and duplicates');

@@ -387,3 +387,9 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
 .localNotice p{margin-top:6px;color:var(--ink)}
 #view h3{margin:16px 0 6px;font-size:15px}
 
+
+.liveHealth{background:var(--soft);border-radius:14px;padding:12px;margin:12px 0;font-size:13px;overflow-wrap:anywhere}
+.liveHealth>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.liveHealth>div b{color:var(--accent);font-weight:600}
+.liveHealth p,.liveHealth h3{margin:6px 0}
+.liveHealth summary{font-size:13px}

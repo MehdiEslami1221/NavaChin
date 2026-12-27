@@ -1,1 +1,1 @@
-Per-page diagnostics and opt-in structure signals
+Show live client health separately from server probes
