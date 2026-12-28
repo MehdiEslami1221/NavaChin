@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private volatile Artwork resultCover;
     private volatile int coverRequest;
     private static boolean launched;
+    private AppUpdate updates;
     private boolean homeDrawn;
     private LaunchArt launch;
     private final Runnable finishLaunch=this::showHome;
@@ -41,9 +42,11 @@ public class MainActivity extends Activity {
     }
     private void showHome(){
         if(isDestroyed()||launch==null)return;
+        if(!homeDrawn)web.evaluateJavascript("document.documentElement.lang",lang->updates.language("\"en\"".equals(lang)));
         homeDrawn=true;
         web.removeCallbacks(launchTimeout);
         launch.removeCallbacks(finishLaunch);
+        if(updates.waiting())return;
         if(launch.remaining()>0){
             launch.postDelayed(finishLaunch,launch.remaining());
             return;
@@ -120,6 +123,7 @@ public class MainActivity extends Activity {
             limits.edit().clear().putBoolean("private",limits.getBoolean("private",false)).putBoolean("lite604",true).apply();
         }
         dm=getSystemService(DownloadManager.class);
+        updates=new AppUpdate(this,pool,()->{if(homeDrawn)showHome();});
         web=new WebView(this);
         web.setVerticalScrollBarEnabled(false);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
@@ -545,11 +549,11 @@ public class MainActivity extends Activity {
                 a.web.evaluateJavascript("window.pollPlayer && pollPlayer()",null);
         });
     }
-    @Override protected void onResume(){super.onResume();visible=true;syncSnowSensor();
+    @Override protected void onResume(){super.onResume();updates.resume();visible=true;syncSnowSensor();
         applyScreenPreference();
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess();window.pollPlayer && pollPlayer();window.refreshPower6 && refreshPower6()",null);
     }
-    @Override protected void onPause(){if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
+    @Override protected void onPause(){updates.pause();if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==41||code==7||code==42){
@@ -1300,5 +1304,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){watchTemperature(false);web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){updates.close();watchTemperature(false);web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }
