@@ -377,7 +377,7 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.12','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.13','text')+'</footer></div>'
 }
 // Backups from build 638 may still reference retired artwork.
 function coverSkin(value){
@@ -1148,7 +1148,7 @@ const liveRadar=(()=>{
  const card=$('#live'),open=$('#liveOpen'),stop=card.querySelector('[data-a=stop]'),more=card.querySelector('[data-a=continue]');
  const sheet=$('#radarSheet'),body=sheet.querySelector('.radarBody'),head=sheet.querySelector('.radarHead');
  const panel=sheet.querySelector('.radarPanel'),scrim=sheet.querySelector('.radarScrim'),dial=sheet.querySelector('.radarDial');
- const close=$('#radarClose'),background=$('#radarBackground'),cancel=sheet.querySelector('[data-a=radarStop]');
+ const deeper=$('#radarMore'),heading=$('#radarTitle'),background=$('#radarBackground'),cancel=sheet.querySelector('[data-a=radarStop]');
  const map=sheet.querySelector('.radarMap'),points=$('#radarPoints'),detail=$('#radarDetail'),list=$('#radarList');
  const pageSize=36,views=new Map(),effects=new WeakMap();
  let session=null,selectedId='',page=0,paintTimer=0,drag=null,travel=null,shade=null,leaving=false,lastTotal=null;
@@ -1276,7 +1276,7 @@ const liveRadar=(()=>{
   if(run)session.notify=schedule;
   sheet.showModal();lockPage();attr(open,'aria-expanded','true');
   movePanel(1,0,395,easeOut);
-  body.scrollTop=0;update();close.focus({preventScroll:true});
+  body.scrollTop=0;update();heading.focus({preventScroll:true});
   if(!quiet())dial.animate([{opacity:.52,transform:'scale(.965)'},{opacity:1,transform:'scale(1)'}],
    {delay:80,duration:350,easing:easeOut,fill:'backwards'})
  }
@@ -1370,7 +1370,6 @@ const liveRadar=(()=>{
    all.length?L('برای دیدن جزئیات، یک نقطه را لمس کن','Tap a point for source details'):
    L('منبع آنلاین بررسی نشده','No online sources checked'));
   put('radarState',busy?L('زنده','Live'):r.cancelled5?stateLabel('paused'):r.offline13?L('ذخیره‌شده','Saved'):L('پایان','Done'));
-  attr(close,'aria-label',L('بستن رادار','Close radar'));
   counter($('#radarTracks'),tracksLabel(r.hits.size));put('radarFound',r.offline13?L('ذخیره‌شده','Saved'):L('پیدا شده','Found'));
   counter($('#radarChecked'),num(done)+L(' منبع',done===1?' source':' sources'));put('radarDone',L('بررسی‌شده','Checked'));
   put('radarQueued',stateLabel('queued'));put('radarActive',num(counts.active)+' '+stateLabel('active'));
@@ -1413,10 +1412,13 @@ const liveRadar=(()=>{
   if(local)notes.push(num(local)+L(' آهنگ روی گوشی، جدا از این نتایج',' on-device tracks counted separately'));
   if(counts.paused)notes.push(num(counts.paused)+L(' بررسی متوقف شد',' checks stopped'));
   put('radarNote',notes.join(' · '));hide($('#radarNote'),!notes.length);
-  if(!busy&&document.activeElement===cancel)background.focus({preventScroll:true});
+  const moveFocus=!busy&&[cancel,background].includes(document.activeElement);
   text(cancel,stopLabel());hide(cancel,!busy);
   if(!busy)put('radarAnnouncement',$('#radarState').textContent+' · '+tracksLabel(r.hits.size));
-  text(background,busy?L('ادامه در پس‌زمینه','Continue in background'):L('بستن','Close'));
+  text(background,L('ادامه در پس‌زمینه','Continue in background'));hide(background,!busy);
+  text(deeper.querySelector('span'),more.textContent);hide(deeper,more.hidden);
+  hide(deeper.parentElement,!busy&&more.hidden);
+  if(moveFocus)(more.hidden?heading:deeper).focus({preventScroll:true});
   if(completed){reveal($('#radarState'));reveal(sheet.querySelector('.radarActions'))}
  }
  function flip(delta){
@@ -1438,7 +1440,7 @@ const liveRadar=(()=>{
   }
   if(id)choose(id)
  });
- open.onclick=show;close.onclick=background.onclick=scrim.onclick=()=>dismiss();
+ open.onclick=show;background.onclick=scrim.onclick=()=>dismiss();
  sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
  sheet.addEventListener('click',e=>{
   if(leaving){e.preventDefault();e.stopImmediatePropagation()}
@@ -2256,7 +2258,7 @@ function settings(){
  rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.12</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.13</span></div>
  <div id="prefScroll"><div class="prefInner">
  <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
@@ -2324,7 +2326,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.12',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.13',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}

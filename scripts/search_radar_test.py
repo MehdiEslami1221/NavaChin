@@ -189,9 +189,9 @@ def scenario(browser):
     tap('#radarSheet [data-a=radarStop]')
     assert ev("""!run && result===first && cancels===1 && result.cancelled5 && result.radar.pages===3 &&
         ![...result.radar.sources.values()].some(s=>s.active) && $('#radarSheet').open""")
-    tap('#radarClose')
+    assert ev("!$('#radarClose') && $('#radarBackground').hidden && !$('#radarMore').hidden && $('#radarMore').textContent===$('#live [data-a=continue]').textContent")
+    tap('#radarMore')
     closed()
-    tap('#live [data-a=continue]')
     assert ev('run!==first && run.continuing && run.radar!==first.radar && run.radar.pages===3 && run.hits.size===1')
     ev('window.second=run;oldJobs.forEach(req=>reply(req,fakeTrack));finish(first)')
     assert ev('run===second && run.radar.pages===3 && run.hits.size===1 && !result')
@@ -200,7 +200,8 @@ def scenario(browser):
     wait('!run && result===second')
     assert ev("""result.radar.pages>3 && result.hits.size===1 && $('#radarSheet').open &&
           !$('.radarSweep').getAnimations().length && !$('#radarPoints [data-state=active]')""")
-    tap('#radarBackground')
+    assert ev("$('#radarBackground').hidden && $('#radarMore').hidden===$('#live [data-a=continue]').hidden")
+    ev('back()')
     closed()
     ev("filter='nomatch';results();updateLive()")
     assert ev("visible().length===0 && $('#liveTotal').textContent==='۱ آهنگ' && !$('.liveRail').offsetHeight")
@@ -219,7 +220,8 @@ def scenario(browser):
     tap('#liveOpen')
     assert ev("""!$('#radarPoints').children.length && $('#radarDetail').hidden &&
       $('#radarNote').textContent.includes('روی گوشی') && !$('.radarSweep').getAnimations().length""")
-    tap('#radarClose')
+    assert ev("$('.radarActions').hidden && $('#radarMore').hidden")
+    ev('back()')
     closed()
     # A direct file has a source and probe, but no scanned HTML page.
     ev("offline=false;auto=true;site='https://files.example.org/sample.mp3';begin(false)")

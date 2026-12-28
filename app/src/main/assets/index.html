@@ -60,9 +60,8 @@
  <span id="radarAnnouncement" class="srOnly" role="status" data-url></span>
  <div class="radarHead">
   <span class="radarGrip" aria-hidden="true"></span>
-  <div class="fill"><h2 id="radarTitle"></h2><small id="radarHint"></small></div>
+  <div class="fill"><h2 id="radarTitle" tabindex="-1" autofocus></h2><small id="radarHint"></small></div>
   <span id="radarState" role="status"></span>
-  <button type="button" id="radarClose" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
  </div>
  <div class="radarBody">
   <div class="radarSurface">
@@ -126,6 +125,7 @@
  <div class="radarActions">
   <button type="button" data-a="radarStop" class="stopChip"></button>
   <button type="button" id="radarBackground"></button>
+  <button type="button" id="radarMore" data-a="continue" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><span></span></button>
  </div>
  </div>
 </dialog>
