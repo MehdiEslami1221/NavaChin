@@ -40,7 +40,7 @@ function releaseGuard(){
  for(const el of dialog.querySelectorAll('[data-guarded]')){el.removeAttribute('inert');el.removeAttribute('data-guarded')}
  $('#guardNote')?.remove();$('#guardPick')?.remove();
  const key=$('.guardKey');if(key){key.innerHTML=guardIcon('');key.setAttribute('aria-label',L('قفل صفحه پخش','Lock player'));key.focus()}
- syncScreen();if(!now.title&&dialog.classList.contains("screen"))dialog.close()
+ syncScreen();window.presentLyricNotice?.();if(!now.title&&dialog.classList.contains("screen"))dialog.close()
 }
 function guardPick(){
  if($('#guardPick'))return releaseGuard();

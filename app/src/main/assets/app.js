@@ -3712,6 +3712,7 @@ function paint(changed){
  const artist=cleanLabel(now.tags?.artist)||cleanLabel(now.artist)||cleanLabel(item?.artist);
  const oldLyrics=$('#player .lyrics8');
  if(!car){if(!oldLyrics)$('#songtitle').parentElement.insertAdjacentHTML('beforebegin',lyricsButton())}else oldLyrics?.remove();
+ presentLyricNotice();
  $('#songtitle').textContent=playingName(now);
  $('#trackBy bdi').textContent=artist||L('اطلاعات آهنگ','Track details');
  $('#listPlus').innerHTML=now.key&&!now.key.startsWith('view:')?addSong(now.key):mini('externalList','plus',L('وارد کردن برای پلی‌لیست','Import for playlists'));
@@ -3786,7 +3787,7 @@ function pollPlayer(){
  if(s.error||!s.title){
   if($('#lyLines'))closeAccess();
   if(guardMode){
-   now={};cancelLyricJob();syncScreen();syncClocks();
+   now={};cancelLyricJob();resetLyricNotice();syncScreen();syncClocks();
    const source=$('#source');
    source.removeAttribute('aria-label');source.removeAttribute('role');source.removeAttribute('title');
    source.textContent=L('پخش متوقف شد','Playback stopped');
@@ -3944,11 +3945,12 @@ function restoreTimeline(){
 window.addEventListener('resize',restoreTimeline);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){clearTimeout(clockTask);return}
- pollPlayer();syncClocks();refreshCover630()
+ pollPlayer();syncClocks();refreshCover630();presentLyricNotice()
 });
 const placeObserver=new ResizeObserver(placeDock);
 placeObserver.observe(dockPanel);
 placeObserver.observe($('nav'));
+accessDialog.addEventListener('close',presentLyricNotice);
 dialog.addEventListener('close',expandDock);
 document.addEventListener('visibilitychange',expandDock);
 let reactAudio=get('reactAudio',permission('mic')==='on'),capturing=false;

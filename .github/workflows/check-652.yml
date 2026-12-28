@@ -1,0 +1,56 @@
+name: Build NavaChin lyrics update 652
+on:
+  push:
+    branches: [build/android-update-652]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build unsigned application from source
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^ HEAD
+          git rev-parse HEAD:app
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+          gradle :app:assembleRelease :app:assembleDebug
+          mkdir result
+          cp app/build/outputs/apk/release/*unsigned.apk result/unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" result/
+          sha256sum result/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned652
+          path: result
+          retention-days: 1
+
+      - name: Review lyrics layout with offline responses in desktop Chrome
+        env:
+          UI_SHOTS_DIR: mock-views
+        run: |
+          set -euo pipefail
+          export CHROME="$(command -v google-chrome)"
+          python3 -m venv "$RUNNER_TEMP/preview"
+          "$RUNNER_TEMP/preview/bin/pip" install --quiet playwright==1.51.0
+          "$RUNNER_TEMP/preview/bin/python" scripts/lyrics_notice_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout652
+          path: mock-views
+          retention-days: 1
