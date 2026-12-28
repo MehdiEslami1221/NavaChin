@@ -749,6 +749,10 @@ public class MainActivity extends Activity {
         });
     }
     public class Bridge{
+        @JavascriptInterface public String appVersionName(){
+            try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+            catch(android.content.pm.PackageManager.NameNotFoundException ignored){return "";}
+        }
         @JavascriptInterface public void knowledge(int request,String op,String input){
             if(request<=0||op==null||input==null||current.get()!=MainActivity.this)return;
             KnowledgeSync service=KnowledgeSync.get(MainActivity.this);
