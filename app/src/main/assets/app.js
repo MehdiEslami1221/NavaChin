@@ -2129,7 +2129,7 @@ document.body.append(accessDialog);
 let acceptAction=null,pendingWave=false;
 function closeAccess(){
  if($('#playerList16')){accessDialog.classList.remove('full15');pendingKeys=[]}
- if($('#lyLines')){stopWords9();lyricState=null;syncRows=[];syncToken='';syncIndex=-2}
+ if($('#lyLines')){stopWords9();if(!lyricJob?.automatic)cancelLyricJob();lyricState=null;syncRows=[];syncToken='';syncIndex=-2}
  if(accessDialog.hasAttribute('data-speaking'))return cancelVoice();
  acceptAction=null;accessDialog.close();accessDialog.replaceChildren();lockPage()
 }
@@ -2276,6 +2276,8 @@ function settings(){
  '<div id="longOptions2" '+(opt.keepLong2===false?'hidden':'')+'>'+setting('minLong2','clock',L('حداقل مدت فایل','Minimum length'),[5,10,15,30].map(m=>[m,num(m)+L(' دقیقه',' min')]),opt.minLong2||10)+
  setting('autoLong2','play',L('رفتار ادامه پخش','Resume mode'),[['ask',L('با تأیید','Ask me')],['auto',L('خودکار','Auto')]],opt.autoLong2||'ask')+'</div>'+
  prefLink('clearLong2','bins',L('پاک‌کردن موقعیت‌های ذخیره‌شده','Clear listening positions'))+check('mini15','play',L('مینی‌پلیر','Mini player'),get('mini15',false),L('خاموشش کنی، موسیقی ادامه داره ولی نوار شناور دیده نمی‌شه.','Hide the floating player without stopping playback.'))+
+ check('autoLyrics651','note',L('جست‌وجوی خودکار متن آهنگ','Automatic lyrics lookup'),get('autoLyrics651',false)===true,
+  L('وقتی متن روی گوشی نیست، نام آهنگ و خواننده به منابع متن و در صورت نیاز آلبوم و مدت به LRCLIB فرستاده می‌شه. در حالت خصوصی متوقفه.','If lyrics are missing, send the title and artist to lyrics sources, plus album and duration to LRCLIB when needed. Paused in private mode.'))+
  check('hideCover','note',L('مخفی کردن کاور پلیر','Hide player artwork'),!!opt.hideCover,L('کاور و جلوه‌های دورش پنهان می‌شن. پس‌زمینه و کنترل‌ها باقی می‌مونن.','Keep the background and controls, hide the cover and its effects.'))+
  check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
@@ -2851,6 +2853,7 @@ document.addEventListener('click',e=>{
  case 'save':
   if(!validFolder($('#folder').value.trim())){explain('folder',L('نام پوشه معتبر نیست','Invalid folder name'),L('یک نام ساده تا ۱۲۸ حرف وارد کن، بدون علامت مسیر.','Choose a single folder name, up to 128 characters.'),L('باشه','OK'),()=>$('#folder').focus());break}
   for(const key of ['calm','contrast','privateMode','keep'])nova[key]=$('#'+key).checked;save('nova6.options',nova);if(nova.privateMode){if(run)run.observations=null;cache6.clear();resumePoint=null}Nava.privateHistory?.(nova.privateMode);novaAppearance();
+  save('autoLyrics651',$('#autoLyrics651').checked);queueLyricLookup(true);
   opt.keepLong2=$('#keepLong2').checked;opt.minLong2=+$('#minLong2').value;opt.autoLong2=$('#autoLong2').value;syncLong2();
   save('mini15',$('#mini15').checked);$('#dock').hidden=!now.title||!get('mini15',false);document.body.classList.toggle('hasPlayer',!$('#dock').hidden);
   save('suggestSite',$('#suggestLinks').checked);save('widgetVoiceConsent',$('#widgetConsent').checked);voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);publishWidgets();
@@ -3643,7 +3646,7 @@ function mount(s){
  if(now.key!==s.key){clearPulse();previewSeek=null;seekPending=null}
  const resetDock=now.playing!==s.playing||!s.title||!now.title;
  const updateQueue=dialog.open&&$('.queuePanel')&&s.title&&now.index!==s.index;
- now=s;Themes.apply();syncScreen();refreshRows16();updateJump();
+ now=s;queueLyricLookup();Themes.apply();syncScreen();refreshRows16();updateJump();
  if(updateQueue)playerExtras();
  if(tab===0&&$('#homeMix')){const el=$('#homeMix'),k=JSON.stringify([s.key,s.title,s.playing,s.cover,playingName(s)]);if(el.dataset.last!==k){el.innerHTML=horizon();el.dataset.last=k}}
  if(resetDock)expandDock();
@@ -3783,7 +3786,7 @@ function pollPlayer(){
  if(s.error||!s.title){
   if($('#lyLines'))closeAccess();
   if(guardMode){
-   now={};syncScreen();syncClocks();
+   now={};cancelLyricJob();syncScreen();syncClocks();
    const source=$('#source');
    source.removeAttribute('aria-label');source.removeAttribute('role');source.removeAttribute('title');
    source.textContent=L('پخش متوقف شد','Playback stopped');
@@ -3794,7 +3797,7 @@ function pollPlayer(){
   mount({});return
  }
  if(JSON.stringify(now.tags)!==JSON.stringify(s.tags)||['index','count','artist','album','route','device','cover','key','title','playing','ready','repeatMode','repeat','shuffle','local','single'].some(k=>now[k]!==s[k])||Math.ceil(now.sleep/60000)!==Math.ceil(s.sleep/60000))mount(s);
- else {now=s;paint(false)}
+ else {const changed=now.duration!==s.duration;now=s;if(changed)queueLyricLookup();paint(false)}
  if($('#loopReadout'))loopReadout();
  if(refreshInfo){const y=accessDialog.scrollTop;trackDetails();accessDialog.scrollTop=y}
 }
@@ -4306,7 +4309,7 @@ function privacyPanel(){
  const items=en?[
  ['On your phone','The library, saved sites, recent searches, likes, play counts and queue stay on this device. Clear searches and play counts separately in Settings. Removing the app does not remove exported files or public downloads.'],
  ['Clipboard','When suggestions are enabled, opening or returning to Sites checks the current clip locally. You can also tap Paste. A suggested address is not saved or sent by the suggestion. Scanning contacts the site and may save the address.'],
- ['Online services','Search terms and variants go directly to selected music sites or catalogues. Those sites can see your IP address. Lyrics lookup sends the artist and title to LRCLIB and relevant music sites. Identifying a pasted link contacts its provider. Streaming and downloads contact the file host.'],
+ ['Online services','Search terms and variants go directly to selected music sites or catalogues. Those sites can see your IP address. Lyrics lookup sends title and artist to LRCLIB and relevant sites. LRCLIB can also receive album and duration or a chosen recording ID. Automatic lookup is opt-in and pauses in private mode. Identifying a pasted link contacts its provider. Streaming and downloads contact the file host.'],
  ['Search knowledge','NavaChin checks the knowledge version on first setup and when you sync. It does not receive your search terms. Optional reports contain aggregate statistics, repeated problems or domain suggestions and use a random key that changes every 14 days. Personal domains require separate permission. Separate switches allow page layout markers and daily counts of access, track extraction and streaming. No page URLs or track names are reported. Private mode and opting out clear pending reports.'],
  ['Sound & files','Speech recognition runs on request through your phone’s provider, which may send audio online. With microphone permission, the optional wave analyzes player output locally. The file picker grants selected files only. Optional music access reads the Android music index locally and saves chosen entries. Backups are plain JSON.'],
  ['Home screen widgets','Playlist names and counts are cached locally for display. Widgets can show track names and covers on your home screen. With your consent, voice search uses web sources if the library has no match.'],
@@ -4315,7 +4318,7 @@ function privacyPanel(){
  ]:[
  ['روی گوشی خودت','کتابخانه، منابع، جست‌وجوها، محبوب‌ها، دفعات پخش و صف روی گوشی ذخیره می‌شن. سابقهٔ جست‌وجو و آمار پخش رو می‌تونی جداگانه در تنظیمات پاک کنی. با حذف برنامه، دانلودهای عمومی و بکاپ‌ها باقی می‌مونن.'],
  ['کلیپ‌بورد','اگر پیشنهاد لینک روشن باشه، موقع ورود یا برگشت به منابع، محتوای فعلی کلیپ‌بورد روی گوشی بررسی می‌شه. پیشنهاد و جای‌گذاری، لینک رو ذخیره یا ارسال نمی‌کنن. با بررسی لینک، برنامه به سایت وصل می‌شه و ممکنه آدرس ذخیره بشه.'],
- ['ارتباط با اینترنت','عبارت جست‌وجو و شکل‌های مشابهش مستقیم به منابع موسیقی منتخب می‌رسه. این سایت‌ها آدرس IP تو رو می‌بینن. برای جست‌وجوی متن، نام خواننده و آهنگ به LRCLIB و منابع مرتبط فرستاده می‌شه. شناسایی لینک، پخش و دانلود هم به سایت مربوط وصل می‌شن.'],
+ ['ارتباط با اینترنت','عبارت جست‌وجو و شکل‌های مشابهش مستقیم به منابع موسیقی منتخب می‌رسه. این سایت‌ها آدرس IP تو رو می‌بینن. برای متن آهنگ، نام خواننده و عنوان به LRCLIB و منابع مرتبط فرستاده می‌شه. LRCLIB ممکنه نام آلبوم و مدت یا شناسهٔ نسخهٔ انتخابی رو هم دریافت کنه. جست‌وجوی خودکار با انتخاب تو روشن می‌شه و در حالت خصوصی متوقفه. شناسایی لینک، پخش و دانلود هم به سایت مربوط وصل می‌شن.'],
  ['دانش جست‌وجو','نواچین موقع راه‌اندازی اولیه و همگام‌سازی، نسخهٔ دانش رو بررسی می‌کنه و متن جست‌وجوت رو دریافت نمی‌کنه. با اجازهٔ تو، آمار کلی، خطاهای تکراری یا پیشنهاد دامنه با یک شناسهٔ تصادفی فرستاده می‌شن که هر ۱۴ روز عوض می‌شه. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. برای نشانه‌های قالب و آمار روزانهٔ دسترسی، استخراج و پخش دو اجازهٔ جدا می‌گیریم. نشانی صفحه و نام اثر ارسال نمی‌شن. حالت خصوصی یا لغو مشارکت گزارش‌های در انتظار رو پاک می‌کنه.'],
  ['صدا و فایل‌ها','سرویس گفتار گوشی فقط با درخواست تو باز می‌شه و ممکنه صدا رو آنلاین پردازش کنه. جلوه‌های صوتی با مجوز میکروفون، صدای پخش‌کننده رو روی گوشی تحلیل می‌کنن. انتخاب تکی با فایل‌منیجر ممکنه. با مجوز موسیقی، فهرست آهنگ‌ها روی گوشی خونده می‌شه و موارد انتخابی ذخیره می‌شن. فایل پشتیبان رمزگذاری نمی‌شه.'],
  ['ویجت‌های صفحه اصلی','اسم و تعداد قطعه‌های هر پلی‌لیست برای ویجت روی گوشی ذخیره می‌شن. نام آهنگ و کاور ممکنه روی صفحه اصلی دیده بشن. اگه آهنگ پیدا نشه، ویجت صوتی با اجازهٔ تو از جست‌وجوی وب استفاده می‌کنه.'],

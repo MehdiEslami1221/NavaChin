@@ -1,0 +1,40 @@
+name: Build NavaChin lyrics update 651
+on:
+  push:
+    branches: [build/android-update-651]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build unsigned application from source
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^ HEAD
+          git rev-parse HEAD:app
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+          gradle :app:assembleRelease :app:assembleDebug
+          mkdir result
+          cp app/build/outputs/apk/release/*unsigned.apk result/unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" result/
+          sha256sum result/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned651
+          path: result
+          retention-days: 1
