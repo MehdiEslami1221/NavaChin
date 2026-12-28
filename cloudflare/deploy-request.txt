@@ -1,1 +1,1 @@
-Test loading update forms at all five mobile widths before rollout
+Wait for update form without evaluating scripts under panel CSP

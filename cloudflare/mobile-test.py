@@ -115,7 +115,10 @@ with sync_playwright() as pw:
    pick('header .choiceTrigger','moon' if n%2 else 'sun')
    choose(n)
    if n==11:
-    p.wait_for_function("!!document.querySelector('#upName, #updates button')")
+    try: p.wait_for_selector("#upName, #updates button",timeout=3500)
+    except Exception:
+     print(errors,p.inner_text("#view")[:220],p.evaluate("tab"))
+     raise
     assert p.is_visible('#upName') and not errors,(errors,p.inner_text('#updates')[:100])
    p.click('.guide summary')
    assert p.locator('.guide li').count()==3
