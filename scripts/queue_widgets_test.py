@@ -88,7 +88,12 @@ with sync_playwright() as pw:
  ev("settings()")
  assert not p.locator('.preferences .widgetSample').count()
  p.tap('[data-a=pinWidget][data-v=deck]')
- assert ev("!window.pinKey && $('#accessDialog .widgetSample').getAttribute('src')==='widget-preview/deck.png'")
+ # file:// has no Android image provider. The preview must fall back to
+ # a message and still require explicit confirmation before pinning.
+ p.wait_for_selector('#accessDialog[open] [data-a=allowAccess]')
+ p.wait_for_selector('#accessDialog .widgetSample',state='detached')
+ assert ev("""!window.pinKey && $('#accessDialog p').textContent.includes(
+    L('پیش‌نمایش در دسترس نیست.', 'Preview unavailable.'))"""),errors
  p.tap('#accessDialog [data-a=allowAccess]')
  assert ev('pinKey')=='deck'
  assert not errors,errors
