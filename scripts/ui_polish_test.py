@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  window.checkBorder=()=>{const el=document.querySelector('.pick9'),s=getComputedStyle(el);return [s.borderBottomColor,s.borderBottomWidth,s.transitionProperty,el.getAnimations().map(a=>a.transitionProperty)]};
  localStorage.setItem('options',JSON.stringify({styleMode:'custom',theme:'dark',hue:24}));
  localStorage.setItem('history',JSON.stringify(Array.from({length:12},(_,i)=>'عبارت نمونه '+i)));
- window.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>window.first=checkBorder()))""")
+ const observer=new MutationObserver(()=>{if(document.querySelector('.pick9')){observer.disconnect();window.first=checkBorder()}});observer.observe(document,{subtree:true,childList:true})""")
  p.route('**/widget-preview/*',lambda r:r.fulfill(path=root/'res/drawable-nodpi'/('preview_'+r.request.url.split('/')[-1])))
  p.goto((root/'assets/index.html').as_uri())
  p.wait_for_selector('body.rendered21')
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  def shot(name,wait=320):
   p.wait_for_timeout(wait)
   p.screenshot(path=str(out/(name+'.png')))
- print("home",ev('[first,checkBorder()]'))
+ print("home",ev('[window.first,checkBorder()]'))
  p.wait_for_timeout(380)
  print("after",ev("checkBorder()"))
  print("redraw",ev("draw();getComputedStyle($('.pick9')).borderBottomColor;new Promise(r=>requestAnimationFrame(()=>r(checkBorder())))"))

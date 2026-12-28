@@ -19,6 +19,7 @@ with sync_playwright() as pw:
  widgetLists:(e,l)=>window.widgetList=l,pin:k=>window.pinKey=k,findSong:lang=>window.lang=lang,music:(k,s)=>window.payload=JSON.parse(s),
  request:(id,url,probe)=>{requests.push(url);setTimeout(()=>answer(id,probe?'mp3|4200000':url.includes('openverse.org')?JSON.stringify({results:[{title:'مهتاب',creator:'خواننده',url:'https://example.org/song.mp3'}]}):'{}',''),10)}}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  def shot(name):
   if os.getenv('PREVIEW'):
