@@ -1,1 +1,1 @@
-Use explicit manual redirect handling for release discovery on Workers
+Check discovery after production propagation without redeployment

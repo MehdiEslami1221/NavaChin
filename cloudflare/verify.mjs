@@ -56,10 +56,11 @@ try{
  const updates=await request('api',{action:'updateRead'},cookie);
  assert.equal(updates.status,200);
  const stateUpdate=await updates.json();
- if(!stateUpdate.checked){
+ if(stateUpdate.checked)console.log('Update candidate imported',stateUpdate.candidate.latest);
+ else {
   const discovered=await request('api',{action:'updateCheck'},cookie);
   if(discovered.ok)console.log('Update candidate imported', (await discovered.json()).candidate.latest);
-  else console.warn('Automatic release import pending',discovered.status,(await discovered.json()).reason);
+  else {const result=await discovered.json();console.warn('Automatic release import pending',discovered.status,result.reason||result.error||'unknown')}
  }
  console.log('Verified private V5 traffic dashboard');
 }finally{
