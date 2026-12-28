@@ -73,7 +73,7 @@ def run(browser, width, height, english):
     ev("lang=>{en=lang;draw()}", english)
     verify_rows(ev('separators()'))
     shot('home')
-    ev("window.scrollTo(0,document.documentElement.scrollHeight)")
+    page.locator('.moreRecent').scroll_into_view_if_needed()
     page.wait_for_timeout(300)
     shot('recent')
     assert page.locator('.recentItem:visible').count() == 3

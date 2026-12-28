@@ -17,7 +17,16 @@ with sync_playwright() as pw:
  if(op==='remove')rows=rows.filter(j=>!ids.has(j.id));else if(op==='front')rows.sort((a,b)=>ids.has(b.id)-ids.has(a.id));
  else for(const j of rows)if(ids.has(j.id))j.state=op==='pause'?'paused':'waiting';queueResult(a.ids.length+'')},
  widgetLists:(e,l)=>window.widgetList=l,pin:k=>window.pinKey=k,findSong:lang=>window.lang=lang,music:(k,s)=>window.payload=JSON.parse(s),
- request:(id,url,probe)=>{requests.push(url);setTimeout(()=>answer(id,probe?'mp3|4200000':url.includes('openverse.org')?JSON.stringify({results:[{title:'مهتاب',creator:'خواننده',url:'https://example.org/song.mp3'}]}):'{}',''),10)}}""")
+ request:(id,url,probe)=>{
+   requests.push(url);
+   let body='';
+   if(probe)body='mp3|4200000';
+   else if(url.includes('archive.org/advancedsearch.php'))body=JSON.stringify({response:{docs:[{identifier:'navachin-test-fixture'}]}});
+   else if(url.endsWith('/metadata/navachin-test-fixture'))body=JSON.stringify({
+     metadata:{creator:'خواننده',licenseurl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+     files:[{title:'مهتاب',name:'Track-fixture.mp3'}]});
+   setTimeout(()=>answer(id,body,''),10)
+ }}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
  p.wait_for_selector('body.rendered21')
  ev=p.evaluate
@@ -72,8 +81,10 @@ with sync_playwright() as pw:
  ev("voiceResult('لالایی')")
  assert ev("lang==='fa-IR'&&payload.songs[0].id==='file:3'&&!requests.length")
  ev("receive();voiceResult('مهتاب')")
- p.wait_for_timeout(800)
- assert ev("payload.songs[0].url==='https://example.org/song.mp3'"),(errors,ev("requests"),ev("payload"))
+ for _ in range(60):
+  if ev('!!payload.songs[0].url'):break
+  p.wait_for_timeout(70)
+ assert ev("payload.songs[0].url==='https://archive.org/download/navachin-test-fixture/Track-fixture.mp3'"),(errors,ev("requests"),ev("payload"))
  ev("settings()")
  assert not p.locator('.preferences .widgetSample').count()
  p.tap('[data-a=pinWidget][data-v=deck]')

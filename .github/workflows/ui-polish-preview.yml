@@ -46,6 +46,12 @@ jobs:
           cp "$apk" NavaChin-UI-Preview.apk
           sha256sum NavaChin-UI-Preview.apk
           node scripts/lock8_test.js "$RUNNER_TEMP/preview/assets/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NavaChin-UI-Preview
+          path: NavaChin-UI-Preview.apk
+          retention-days: 7
+          if-no-files-found: error
       - name: Check UI with a simulated Android bridge
         run: |
           set -euo pipefail
@@ -54,12 +60,19 @@ jobs:
           pip install --quiet playwright==1.51.0
           export CHROME="$(command -v google-chrome)"
           export UI_SHOTS_DIR="$RUNNER_TEMP/ui-shots"
+          check_suites() {
+            local status=0
+            for suite in "$@"; do
+              echo "Testing $suite"
+              python "scripts/${suite}_test.py" || status=1
+            done
+            return "$status"
+          }
+          check_suites ui_polish themes player_theme settings playlist_scroll &
+          ui_pid=$!
           status=0
-          for suite in ui_polish themes player_theme normal_player motion8 settings navigation player_return playlist_scroll queue_widgets
-          do
-            echo "Testing $suite"
-            python "scripts/${suite}_test.py" || status=1
-          done
+          check_suites normal_player queue_widgets motion8 navigation player_return || status=1
+          wait "$ui_pid" || status=1
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -68,9 +81,3 @@ jobs:
           path: ${{ runner.temp }}/ui-shots/*.png
           retention-days: 1
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NavaChin-UI-Preview
-          path: NavaChin-UI-Preview.apk
-          retention-days: 7
-          if-no-files-found: error

@@ -94,7 +94,13 @@ with sync_playwright() as pw:
     threshold = ev("dialog.clientHeight") * .4
     for path in [(81,), (threshold-8,), (620,15), (640,520)]:
         gesture(*path)
-        page.wait_for_selector('dialog[data-pulling]',state='detached',timeout=2000)
+        # Inspect the rebound immediately. Locator retries can outlast the
+        # 420 ms light effect that starts when the rebound completes.
+        for _ in range(80):
+            if ev("!dialog.hasAttribute('data-pulling')"):
+                break
+            page.wait_for_timeout(20)
+        assert ev("!dialog.hasAttribute('data-pulling')"),path
         assert ev("dialog.open&&Math.abs(dialog.getBoundingClientRect().top)<1"),path
         assert ev("$('.gripLight').getAnimations().length>0"),path
     gesture(threshold+8)
