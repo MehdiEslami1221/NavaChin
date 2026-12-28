@@ -26,6 +26,7 @@ Object.assign(paths,{
 let artistFilter='',lastRefresh=0;
 let en=get('en',false),tab=0,mode='',album='',filter='',query='',site='',limit=40,sort='new',jobs=[],selected=new Set(),scope=null,result=null,timer;
 let fav=new Set(get('fav')),historyList=get('history'),sources=get('sources');
+let recentExpanded=false;
 const tracks=new Map();
 for(const t of get('tracks')){
  const key=t.key||norm(t.artist+' '+t.title);
@@ -233,6 +234,7 @@ function go(i,offerLink=true){if(guardMode)return;
  playerOrigin=null;
  if(run&&i!==1)run.autoSong=false;
  const prev=tab;
+ recentExpanded=false;
  tab=i;reset();document.body.scrollTop=0;window.scrollTo(0,0);draw();
  clipRequest=null;
  if(offerLink&&i===2&&prev!==2)suggestSite();
@@ -292,6 +294,7 @@ function draw(){novaAppearance();refreshPower6();
  }
  syncJobs();
  main.innerHTML=[home,search,sites,downloads,library][tab]();
+ syncRecentRows();
  updateLive();results()
 }
 let webListening=false;
@@ -346,7 +349,7 @@ function searchSite(t,j){
  return ''
 }
 function row13(t){
- return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+searchSite(t)+'</span><span class="disc9">'+icon('play')+'</span>','pick9',t.key)
+ return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+searchSite(t)+'</span><span class="disc9">'+icon('play')+'</span>','pick9 musicRow17',t.key)
 }
 function resumeCandidate(){
  if(!resumePoint||nova.privateMode||now.title)return null;
@@ -371,8 +374,8 @@ function home(){
  return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
- (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.10','text')+'</footer></div>'
+ recent()+
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.11','text')+'</footer></div>'
 }
 // Backups from build 638 may still reference retired artwork.
 function coverSkin(value){
@@ -891,7 +894,26 @@ function studio(){
 }
 function recent(){
  if(!historyList.length)return '';
- return '<div class="recentGroup">'+historyList.map((t,i)=>'<span>'+btn('history',icon('clock')+'<bdi dir="auto">'+esc(t)+'</bdi>','recentItem',i)+btn('dropRecent',icon('close'),'mini',i,L('حذف جستجو','Remove search')+' '+t)+'</span>').join('')+'</div>'
+ const rows=historyList.map((t,i)=>'<span>'+btn('history',icon('clock')+'<bdi dir="auto">'+esc(t)+'</bdi>','recentItem',i)+btn('dropRecent',icon('close'),'mini',i,L('حذف جستجو','Remove search')+' '+t)+'</span>').join('');
+ return title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+
+  '<div class="recentGroup" id="recentRows">'+rows+'</div>'+moreRecent('recentRows')
+}
+function moreRecent(id){
+ return '<button type="button" class="moreRecent" data-a="moreRecent" aria-controls="'+id+'" hidden></button>'
+}
+function syncRecentRows(){
+ const toggle=main.querySelector('.moreRecent');
+ if(!toggle)return;
+ const list=document.getElementById(toggle.getAttribute('aria-controls'));
+ // Filtering uses hidden. Collapsing only changes presentation, never indexes
+ // or the complete list offered by the separate selection dialog.
+ const rows=[...list.children].filter(row=>!row.hidden);
+ const count=tab===0?3:4;
+ toggle.hidden=rows.length<=count;
+ if(toggle.hidden)recentExpanded=false;
+ rows.forEach((row,i)=>row.toggleAttribute('data-folded',!recentExpanded&&i>=count));
+ toggle.setAttribute('aria-expanded',String(recentExpanded));
+ toggle.innerHTML=(recentExpanded?L('نمایش کمتر','Show less'):L('نمایش همه','Show all')+' ('+num(rows.length)+')')+icon('chevron')
 }
 function erase(action,label){return btn(action,icon('bins')+label,'text eraseLine')}
 function confirmList(label,fn){
@@ -938,7 +960,7 @@ document.addEventListener('keydown',e=>{
 });
 function search(){
  return `<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>${searchBar()}${heardLabel()}
- <div id="results"></div>${!scope&&!run?(historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
+ <div id="results"></div>${!scope&&!run?recent()||empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
 }
 Object.assign(paths,{
  paste:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6',
@@ -1013,7 +1035,7 @@ function sites(){
  'Enter a site such as https://example.com or a direct audio link. Saving AAC audio from a direct MP4 link downloads the entire video.')+'</p></details></section></div>'+
  '<div id="results"></div><section class="savedPanel">'+title(L('منابع ذخیره‌شده','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?multiButton('sites'):'')+
  (sources.length?(sources.length>4?'<div class="bar">'+icon('search')+field('sourceFilter',L('جست‌وجو در منابع','Search sources'))+'</div>':'')+
- '<div id="savedRows">'+sources.map(siteRow).join('')+'</div><p hidden id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
+ '<div id="savedRows">'+sources.map(siteRow).join('')+'</div>'+moreRecent('savedRows')+'<p hidden id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
  '<div class="noSources"><span class="sourceIcon">'+icon('bookmark')+'</span><div><b>'+L('هنوز لینکی ذخیره نشده','No links saved yet')+'</b><small>'+L('سایت‌هایی که بررسی می‌کنی اینجا می‌مونن.','Sites you scan will appear here for quick access.')+'</small></div></div>')+'</section>'
 }
 function library(){return `<h1>${L('کتابخانه','Library')}</h1>${listsButton()}<div class="bar">${icon('search')}${field('filter',L('بین آهنگ‌ها بگرد','Filter your music'),filter)}</div><div id="results"></div>`}
@@ -1270,25 +1292,26 @@ function phonePage(raw){
  phoneIntent='';
  phoneTools();filterPhone()
 }
-// The indicator moves independently of the labels. Use its visible position
-// when another tap interrupts a transition, even if the group is re-rendered.
+// Only slide inside a fixed, single-row switch. Grids and filter chips
+// paint their own selection without crossing other buttons or scroll areas.
 const tabEase='cubic-bezier(.22,.78,.26,1)';
 function canSlide(){return !nova.calm&&!reduced.matches&&!motionEco}
 function tabOrigin(button){
  if(!button||!canSlide())return null;
  const r=button.getBoundingClientRect();
  const transform=getComputedStyle(button,'::before').transform;
- const dx=transform==='none'?0:new DOMMatrixReadOnly(transform).m41;
- return {x:r.left+r.width/2+dx,y:r.top+r.height/2,w:r.width}
+ const matrix=transform==='none'?null:new DOMMatrixReadOnly(transform);
+ button.tabMotion?.cancel();
+ return {x:r.left+r.width/2+(matrix?.m41||0),w:r.width*(matrix?.m11||1)}
 }
 function slideTab(from,to){
  if(!from||!to||!canSlide()||!window.KeyframeEffect||!('pseudoElement' in KeyframeEffect.prototype))return;
  to.tabMotion?.cancel();
- const r=to.getBoundingClientRect(),dx=from.x-r.left-r.width/2,dy=from.y-r.top-r.height/2;
- if(!r.width||Math.abs(dx)+Math.abs(dy)<1)return;
+ const r=to.getBoundingClientRect(),dx=from.x-r.left-r.width/2;
+ if(!r.width||Math.abs(dx)<1)return;
  to.tabMotion=to.animate([
-  {transform:'translate('+dx+'px,'+dy+'px) scaleX('+from.w/r.width+')'},
-  {transform:'translate(0,0) scaleX(1)'}
+  {transform:'translateX('+dx+'px) scaleX('+from.w/r.width+')'},
+  {transform:'translateX(0) scaleX(1)'}
  ],{pseudoElement:'::before',duration:285,easing:tabEase})
 }
 function revealPanel(panel){
@@ -1297,20 +1320,6 @@ function revealPanel(panel){
  panel.reveal=panel.animate([{opacity:.64,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
   {duration:210,easing:tabEase})
 }
-// Filter rows can change their contents on selection, so resolve the new
-// target after the action handler has replaced the old row.
-document.addEventListener('click',e=>{
- const b=e.target.closest('.chips button[data-a],.toneRow button[data-field],.seasonChoices button[data-field]');
- if(!b||!canSlide())return;
- const row=b.parentElement,old=row.querySelector('button.active,button[aria-pressed=true]');
- if(!old||b===old)return;
- const from=tabOrigin(old);
- const selector=b.dataset.field?'[data-field="'+b.dataset.field+'"][aria-pressed=true]':'[data-a="'+b.dataset.a+'"].active';
- requestAnimationFrame(()=>{
-  const current=(row.isConnected?row:document).querySelector(selector);
-  if(current&&current.dataset.v===b.dataset.v&&current.dataset.value===b.dataset.value)slideTab(from,current)
- })
-},true);
 function phoneTools(){
  const folders=phoneCfg.view==='folders';
  const from=dialog.querySelector('.phoneSwitch [aria-pressed=true]');
@@ -1777,7 +1786,7 @@ accessDialog.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 function explain(symbol,heading,text,label,action){
  if(accessDialog.open)return;
  acceptAction=action;
- accessDialog.innerHTML=`<div data-symbol="${symbol}" class="explainIcon">${icon(symbol)}</div>
+ accessDialog.innerHTML=`${symbol?'<div data-symbol="'+symbol+'" class="explainIcon">'+icon(symbol)+'</div>':''}
  <h2 id="accessHeading">${heading}</h2><p>${text}</p>
  ${btn('allowAccess',(symbol==='bins'?icon('bins'):'')+label,symbol==='bins'?'removeNow wide':'primary wide')}
  ${btn('later',L('فعلاً نه','Not now'),'text wide')}`;
@@ -1854,10 +1863,20 @@ const setting=(id,i,label,options,value)=>pref(i,label,select(id,options,value))
 const check=(id,i,label,value,hint='')=>pref(i,label,`<input type="checkbox" id="${id}" role="switch" aria-label="${esc(label)}" ${value?'checked':''}>`,hint);
 const section=(label,content,tone='')=>`<section class="prefGroup ${tone}"><h3>${label}</h3><div class="prefBox">${content}</div></section>`;
 function prefLink(action,i,label,key='',sub=''){
- const widget=action==='pinWidget';
- const status=key&&!widget?'<span class="accessState" id="state-'+key+'"></span>':'';
- const preview=widget?'<img decoding="async" alt="" class="widgetSample" src="widget-preview/'+key+'.png">':'';
- return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${status}${icon('arrow')}${preview}`,'pref',key)
+ const status=action==='permission'?'<span class="accessState" id="state-'+key+'"></span>':'';
+ return btn(action,`<span class="prefIcon">${icon(i)}</span><span class="prefName">${label}${sub?'<small dir="auto">'+sub+'</small>':''}</span>${status}${icon('arrow')}`,'pref',key)
+}
+function previewWidget(button){
+ const key=button.dataset.v;
+ if(accessDialog.open||!['voice','deck','lists'].includes(key))return;
+ const name=button.querySelector('.prefName').firstChild.textContent;
+ const hint=button.querySelector('small').textContent;
+ explain('',esc(name),'<img class="widgetSample" alt="'+esc(L('پیش‌نمایش ','Preview of ')+name)+'">'+esc(hint),
+  L('افزودن به صفحهٔ اصلی','Add to home screen'),()=>Nava.pin(key));
+ const image=accessDialog.querySelector('.widgetSample');
+ image.onerror=()=>{image.replaceWith(L('پیش‌نمایش در دسترس نیست. ','Preview unavailable. '))};
+ image.src='widget-preview/'+key+'.png';
+ accessDialog.scrollTop=0
 }
 function updateHeatNotice(){
  const panel=$('#heatNotice');
@@ -1895,7 +1914,7 @@ function settings(){
  rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.10</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.11</span></div>
  <div id="prefScroll"><div class="prefInner">
  <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
@@ -1963,7 +1982,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.10',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.11',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -2286,7 +2305,8 @@ document.addEventListener('input',e=>{
    row.hidden=!norm(row.querySelector('.sourceName').textContent).includes(key);
    if(!row.hidden)count++
   }
-  $('#noSources').hidden=count>0
+  $('#noSources').hidden=count>0;
+  recentExpanded=false;syncRecentRows()
  }
  if(x.id==='findArtist')delayed(x,()=>paintArtists(x.value));
  if(x.id==='findAlbum')delayed(x,()=>paintAlbums(x.value));
@@ -2363,7 +2383,7 @@ document.addEventListener('click',e=>{
   if(chosenPhone.size){
    saveDevice([...chosenPhone])
   }break;
- case 'pinWidget':Nava.pin(v);break;
+ case 'pinWidget':previewWidget(el);break;
  case 'go':go(i);break;
  case 'artists':case 'artistSearch':artistPicker(a==='artistSearch');break;
  case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
@@ -2438,6 +2458,13 @@ document.addEventListener('click',e=>{
  }
  case 'extras':playerExtras();break;
  case 'jump':case 'single':case 'sleep':Nava.music(a,v);showPlayer();break;
+ case 'moreRecent':{
+  const first=main.querySelector('[data-folded]:not([hidden]) button');
+  recentExpanded=!recentExpanded;syncRecentRows();
+  if(recentExpanded&&!e.detail)first?.focus({preventScroll:true});
+  if(!recentExpanded)el.scrollIntoView({block:'nearest'});
+  break
+ }
  case 'dropRecent':removeRecent(el.parentElement.querySelector('.recentItem'));break;
  case 'clearSites':explain('bins',L('همهٔ سایت‌های ذخیره‌شده حذف بشن؟','Remove all saved sites?'),L('این کار برگشت‌پذیر نیست.','This cannot be undone.'),L('حذف','Remove'),()=>{if(save('sources',[])){sources=[];draw()}});break;
  case 'emptyList':confirmList(L('همهٔ آهنگ‌ها از پلی‌لیست حذف بشن؟','Clear this playlist?'),()=>{
@@ -3739,7 +3766,7 @@ function hintFor(target){
  addGroup:['آهنگ‌ها رو با هم به یک پلی‌لیست جدید یا قبلی اضافه کن.','Add the tracks to a new or existing playlist.'],
  phoneAll:['همهٔ آهنگ‌های فیلترشده رو انتخاب کن یا تیکشون رو بردار.','Select or deselect tracks matching your current filters.'],
  phoneRefresh:['اگه فایل تازه‌ای اضافه کردی، فهرست موسیقی گوشی رو دوباره بخون.','Scan your device again to show newly added music.'],
- pinWidget:['این ویجت رو انتخاب کن و درخواست افزودن به صفحهٔ اصلی گوشی رو تأیید کن.','Choose this widget and confirm adding it to your home screen.'],
+ pinWidget:['برای دیدن پیش‌نمایش و افزودن ویجت به صفحهٔ اصلی گوشی، روی آن بزن.','Tap to preview this widget and add it to your home screen.'],
  playShelf:['پخش رو از اولین آهنگ فهرست فیلترشده با ترتیب فعلی شروع کن.','Start with the first track in the current filtered order.'],
  shelf:['بین آهنگ‌های آنلاین و آفلاین جست‌وجو کن و ترتیب پخش رو تغییر بده.','Find online and offline tracks and change their playback order.'],
  favorites:['فقط آهنگ‌هایی رو ببین که با قلب علامت زدی.','Show tracks you marked with a heart.'],

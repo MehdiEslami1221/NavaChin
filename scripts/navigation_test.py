@@ -9,8 +9,9 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 360, 'height': 780},has_touch=True,is_mobile=True)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    page.add_init_script("""window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',shared:()=>'',music:(op,v)=>window.action=[op,v]}""")
+    page.add_init_script("""localStorage.setItem('mini15','true');window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',shared:()=>'',music:(op,v)=>window.action=[op,v]}""")
     page.goto((root/'app/src/main/assets/index.html').as_uri())
+    page.wait_for_selector('body.rendered21')
     for english in (True,False):
         page.evaluate('v=>{en=v;go(0)}',english)
         for i,name in enumerate(['home','search','globe','down','note']):
@@ -49,6 +50,7 @@ with sync_playwright() as pw:
     drag('#dock [data-a=fullPlayer]',187,590)
     assert page.evaluate("Math.abs($('nav').getBoundingClientRect().top-$('#dock').getBoundingClientRect().bottom-8)<2")
     page.reload()
+    page.wait_for_selector('body.rendered21')
     page.evaluate("""()=>mount({key:'track',playing:true,ready:true,title:'NavaChin',ms:20000,duration:90000})""")
     page.wait_for_timeout(5400)
     restored=page.locator('.bubble').bounding_box()

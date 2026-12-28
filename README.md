@@ -29,6 +29,8 @@
 
 **می‌تونی اسم خواننده و حال‌وهوای آهنگ رو کنار هم بگی.** «آهنگ‌های شاد معین» رو امتحان کن. برای «موسیقی بی‌کلام» هم نواچین معادل انگلیسی `instrumental music` رو روی گوشی می‌سازه و در منابع فعال جست‌وجو می‌کنه.
 
+توی خانه سه جست‌وجوی آخر و توی صفحهٔ جست‌وجو چهار مورد رو می‌بینی. برای دسترسی به بقیه، «نمایش همه» رو بزن. در صفحهٔ منابع هم می‌تونی همهٔ لینک‌های ذخیره‌شده رو حتی وقتی فهرست جمع شده جست‌وجو کنی.
+
 برای «پاپ جدید» یا «نوحه جدید محرم»، تاریخ خود اثر و اعتبار منبع اهمیت دارن. صرف اینکه سایتی نوشته «جدید» یا امروز صفحه‌اش رو ویرایش کرده باشه، دلیل تازه بودن آهنگ نیست. وقتی دنبال یه قطعهٔ مشخص می‌گردی، تطابق اسم خواننده و آهنگ اولویت داره.
 
 نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک بهتر جواب می‌دن. برای این یادگیری لازم نیست گزارش بفرستی.
@@ -73,7 +75,7 @@
 
 - **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. گاهی چند دونه برف روی صفحه می‌شینن و آروم سُر می‌خورن. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
 - **کاور پلیر** — برای دیدن پیش‌نمایش طرح‌ها، کاور آهنگ رو در حالت عادی یا ماشین سه ثانیه نگه دار. می‌تونی جلوهٔ دور کاور رو جدا از رنگ برنامه تنظیم کنی.
-- **پس‌زمینه** — بین شش تصویر آماده از جمله بهار شکوفه‌ها، ساحل آفتابی و کلبهٔ پاییزی انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
+- **پس‌زمینه** — بین هشت تصویر آماده از جمله بهار شکوفه‌ها، ساحل آفتابی و کلبهٔ پاییزی انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
 
 برای اینکه پس‌زمینه رو کامل‌تر ببینی، از بخش «پخش و صدا» گزینهٔ «مخفی کردن کاور پلیر» رو فعال کن. جای دکمه‌ها و نوار زمان ثابت می‌مونه. برای دیدن سه طرح دنباله‌دار، موج ابریشمی و ستاره‌باران هم به تب «کاور پلیر» برو.
 
@@ -83,7 +85,7 @@
 
 ۲. کارت پخش صفحهٔ خانه رو نگه دار تا طرحش رو تغییر بدی.
 
-۳. توی تنظیمات، بخش «ویجت‌های صفحه اصلی» رو باز کن. تصویر ویجت پخش، پلی‌لیست و جست‌وجوی صوتی رو ببین و روی گزینهٔ دلخواهت بزن تا به صفحهٔ گوشی اضافه بشه.
+۳. در تنظیمات، بخش «ویجت‌های صفحه اصلی» رو باز کن. روی نام ویجت پخش، پلی‌لیست یا جست‌وجوی صوتی بزن تا پیش‌نمایشش رو ببینی. برای اضافه کردنش، «افزودن به صفحهٔ اصلی» رو بزن و درخواست گوشی رو تأیید کن.
 
 **[نواچین رو از کافه‌بازار نصب کن و اولین پلی‌لیستت رو بساز](https://cafebazaar.ir/app/ir.mehdieslami.navachin)**
 
@@ -135,12 +137,13 @@ Search by voice, artist, song or album. Share a supported page from your browser
 
 Try a Persian title, a common spelling variant or a familiar English spelling of the artist’s name. NavaChin checks sources in stages and groups matching versions when it can. For new releases, it looks for evidence of when the recording came out. A page edit or the word “new” alone cannot establish that date.
 
+- **Recent searches** — See your last three searches on Home and four on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
 - **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
-- **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. Preview the player, playlists and voice search widgets in Settings before adding them.
+- **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. In Settings, tap the player, playlists or voice search widget to preview it, then choose Add to home screen.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion. If Android reports that the phone is getting warm, a temporary card in Settings lets you turn off automatic effects reduction until the phone cools.
-- **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of six illustrated backgrounds or a local photo using the suggested dimensions.
+- **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of eight illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 
 ### Search, backups and privacy

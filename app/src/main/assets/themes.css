@@ -26,7 +26,8 @@ html[data-palette] #carPlayer .transport .primary{
 html[data-palette][data-theme=dark] #carPlayer .transport button:not(.primary){background:var(--deep)}
 html[data-palette] #dock .bubble:before{background:conic-gradient(var(--shine) var(--played),#ffffff36)}
 html[data-palette] .artBox{--ring15:conic-gradient(var(--purple),var(--cyan),var(--purple))!important}
-html[data-palette]:not(.nccalm) :is(body,nav,.prefBox,button){transition:background-color .28s,color .28s,border-color .28s}
+/* A separator should never tween from a borderless button's currentColor. */
+html[data-palette]:not(.nccalm) :is(body,nav,.prefBox,button){transition:background-color .28s,color .28s}
 #choicePane.themeStudio[open]{
  position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;
  max-height:none;border:0;border-radius:0;padding:14px max(14px,calc((100vw - 580px)/2));
@@ -222,9 +223,16 @@ html body button.primary:is([data-a=playGroup],[data-a=playList],[data-a=playShe
 }
 html body :is(.bulkKey,.trashKey,.erase,.eraseLine,.removeHits,.phoneButton):active{opacity:.76}
 .recentGroup button svg{width:16px;height:16px;flex:none}
-html .recentGroup{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+html .recentGroup{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
 html .recentGroup>span{background:transparent;border:0;border-radius:0;padding:0}
-html .recentGroup>span+span{border-top:1px solid #9297ad29}
+html .recentGroup>span+span{border-top:1px solid var(--stroke)}
+main :is(#recentRows,#savedRows)>[data-folded]{display:none}
+main .moreRecent{
+ width:100%;margin:8px 0 16px;min-height:44px;gap:6px;border:0;
+ font-size:13px;border-radius:14px;color:var(--purple);background:var(--wash)
+}
+.moreRecent svg{width:17px;height:17px}
+.moreRecent[aria-expanded=true] svg{transform:rotate(180deg)}
 html body .recentGroup button.recentItem{flex:1;justify-content:flex-start;gap:10px;padding-inline:4px;font-size:14px;color:var(--ink)!important}
 .recentItem bdi{overflow:hidden;text-overflow:ellipsis}
 .recentItem svg{color:var(--muted)}
@@ -260,7 +268,8 @@ html[data-theme=light]:not(.nccontrast) dialog.screen.driving{
 }
 html:not([data-palette]) dialog.screen:not(.driving)::before{display:none!important}
 html.nccontrast dialog.screen{background:#000!important;--pEdge:#ccc}
-html.hasWall:not(.nccontrast) dialog.screen:not(.driving) .playerHead{background:var(--bg);border-radius:26px}
+html.hasWall:not(.nccontrast) dialog.screen:not(.driving) .playerHead>button svg{filter:drop-shadow(0 1px 3px var(--bg))}
+html.hasWall:not(.nccontrast) dialog.screen:not(.driving) .switcher button:not(.chosenMode){text-shadow:0 1px 3px var(--bg)}
 html body dialog.screen:not(.driving) .playerHead{direction:ltr;grid-template-columns:48px minmax(0,210px) 48px;justify-content:space-between;align-self:start}
 html body dialog.screen:not(.driving) .playerHead>button.mini{
  width:48px;height:48px;min-width:48px;background:none;border:0;color:var(--pA);box-shadow:none
@@ -629,7 +638,10 @@ html[data-theme=light]{--veil:.15}
 html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
 #paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
 }
-html body dialog.screen:is(.driving,:not(.driving)) .switcher button{font-weight:600!important}
+/* The bundled IRANSansX face is static. Give just these labels a light stroke. */
+html body dialog.screen:is(.driving,:not(.driving)) .switcher button{
+ font-weight:500!important;-webkit-text-stroke:.22px currentColor
+}
 html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
@@ -638,18 +650,15 @@ html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 :is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button:active{transform:none}
 /* A sliding pill must not extend the page during a resize or direction switch. */
 :is(.phoneSwitch,.studioTabs,.switcher){overflow:hidden;overflow:clip}
-:is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices){isolation:isolate}
-:is(.phoneSwitch,.studioTabs,.chips,.toneRow,.seasonChoices)>button:is([aria-pressed=true],.active)::before{
+:is(.phoneSwitch,.studioTabs){isolation:isolate}
+:is(.phoneSwitch,.studioTabs)>button[aria-pressed=true]::before{
  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit
 }
 .phoneSwitch button[aria-pressed=true]::before{background:linear-gradient(110deg,var(--purple),var(--cyan))}
 .studioTabs button[aria-pressed=true]::before{background:var(--card);box-shadow:0 1px 5px #14213517}
-.chips button.active::before{inset:-1px;border:1px solid var(--purple);background:var(--wash)}
-#themeBody :is(.toneRow,.seasonChoices) button[aria-pressed=true]::before{
- inset:-1px;background:var(--wash);border:2px solid var(--purple)
-}
-#themeBody :is(.toneRow,.seasonChoices) button[aria-pressed=true],.chips button.active{
- background:transparent;border:1px solid transparent
+.chips button.active{border:1px solid var(--purple);background:var(--wash)}
+#themeBody :is(.toneRow,.seasonChoices) button[aria-pressed=true]{
+ border:1px solid var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:var(--wash)
 }
 html[dir=ltr] body dialog.screen .playerHead .switcher{direction:ltr}
 html[dir=rtl] body dialog.screen .playerHead .switcher{direction:rtl}
@@ -696,7 +705,5 @@ html #studio .eqBank .genres button.active{background:var(--wash);color:var(--pu
 #heatNotice input[role=switch]{--purple:var(--accent)}
 #heatHint{font-size:12px;line-height:1.82;color:var(--ink);margin:2px 0 13px}
 html.nccontrast #heatNotice .prefGroup{--accent:var(--purple);--tint:var(--card)}
-.preferences .pref[data-a=pinWidget]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:10px;padding-block:15px}
-.pref .widgetSample{display:block;grid-column:1/-1;justify-self:center;max-width:100%;width:268px;aspect-ratio:310/68;object-fit:contain}
-.pref[data-v=deck] .widgetSample{aspect-ratio:310/144}
-.pref[data-v=voice] .widgetSample{width:212px;aspect-ratio:238/68}
+#accessDialog .widgetSample{display:block;width:min(100%,310px);max-height:34vh;object-fit:contain;margin:16px auto}
+#accessDialog .widgetSample[src$="/voice.png"]{width:min(100%,238px)}

@@ -4,7 +4,7 @@
 
 # نواچین در کافه‌بازار
 
-نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۱۰ با کد ۶۴۳، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
+نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۱۱ با کد ۶۴۴، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
 
 [صفحهٔ برنامه در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](../screens/cover.webp)
 
@@ -37,12 +37,13 @@
 
 نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت اختیاریه و پیش‌فرض خاموشه. اگه فعالش کنی، آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه ممکنه ارسال بشن. پیشنهاد سایت شخصی، گزارش تغییر قالب و آمار روزانهٔ دسترسی، تشخیص آهنگ و پخش آنلاین هر کدوم اجازهٔ جداگانه می‌خوان. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
-### تغییرات نسخهٔ ۶.۰.۱۰
+### تغییرات نسخهٔ ۶.۰.۱۱
 
-- وقتی «دانلود آهنگ‌های معین» را می‌نویسید یا می‌گویید، نواچین دنبال آثار معین می‌گردد و املاهای moein و moin را هم امتحان می‌کند.
-- برای «پاپ جدید» و «موسیقی بی‌کلام»، برنامه معادل‌های انگلیسی مثل new pop music و instrumental music را هم جست‌وجو می‌کند.
-- می‌توانید نام خواننده را با حال‌وهوای آهنگ ترکیب کنید. مثلاً «آهنگ‌های شاد معین» و «آهنگ معین به نام شاد» دو جست‌وجوی متفاوت‌اند.
-- املای رایج واژه‌هایی مثل «دانلود»، «ریمیکس» و «کاور» در جست‌وجوی لاتین حفظ می‌شود. در ویجت صوتی هم با گفتن یک سبک یا نام خواننده، انتخاب آهنگ با شماست.
+- نوار تیرهٔ بالای پلیر حذف شده و پس‌زمینهٔ انتخابی‌تان پشت کنترل‌ها دیده می‌شود. نوشته‌های «عادی» و «ماشین» کمی پررنگ‌تر و آیکن‌های پلی‌لیست و متن آهنگ بزرگ‌تر شده‌اند.
+- هنگام تغییر سریع تم، فصل یا رنگ، کادر انتخاب روی همان گزینه می‌ماند.
+- در تنظیمات روی نام ویجت بزنید تا پیش‌نمایش آن را ببینید. بعد می‌توانید آن را به صفحهٔ اصلی گوشی اضافه کنید.
+- خط بین آهنگ‌ها در خانه از همان ابتدا با تم هماهنگ است.
+- سه جست‌وجوی آخر در خانه و چهار مورد در صفحه‌های جست‌وجو و منابع دیده می‌شود. با «نمایش همه» به بقیهٔ فهرست دسترسی دارید.
 
 ### دسترسی‌ها و راهنمای بررسی
 
@@ -76,12 +77,13 @@ Online availability depends on each source. Only play or download permitted cont
 
 NavaChin checks for search updates without sending your search terms to its knowledge service. Direct search continues if that service is down. Optional participation covers aggregate statistics, recurring issues and domain suggestions. Suggesting personal sites, reporting layout changes and sharing daily access, extraction and streaming counts require separate permission. These options are off by default. Disabling participation or entering private mode clears pending reports.
 
-**What’s new in 6.0.10**
+**What’s new in 6.0.11**
 
-- Ask for an artist’s songs in Persian. For «دانلود آهنگ‌های معین», NavaChin searches for the artist and tries both moein and moin.
-- Searches for genres and moods can now include English terms such as new pop music and instrumental music.
-- Combine a mood with an artist, or say «به نام» to specify a track title.
-- Latin searches use standard spellings such as download, remix and cover. When you ask the voice widget for an artist or genre, you choose which track to play.
+- The player now shows your background behind the top controls. The Normal and Car labels are slightly bolder, and the playlist and lyrics icons are larger.
+- The selection outline stays on the option you tap when switching themes, seasons or colors.
+- In Settings, tap a widget to preview it before adding it to your home screen.
+- Track dividers on Home match the theme from the first frame.
+- Home shows your three latest searches. Search and Saved sources show four entries each. Tap Show all to see the rest.
 
 **Access and permissions**
 

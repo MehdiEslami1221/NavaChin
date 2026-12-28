@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(190)
         assert first != ev(frame), (fx, errors)
     tap('#wallTab')
-    assert ev("document.querySelectorAll('[data-wall]').length===7")
+    assert ev("[...document.querySelectorAll('[data-wall]')].map(b=>b.dataset.wall).join()===',0,1,2,3,4,5,6,7'")
     for i in range(3,6):
         tap('[data-wall="'+str(i)+'"]')
         assert ev("get('wall4')") == str(i)

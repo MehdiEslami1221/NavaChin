@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         layout=ev("[dialog.scrollWidth,dialog.scrollHeight,$('.homeGrip').getBoundingClientRect().bottom,$('.voiceKey').getBoundingClientRect().bottom]")
         assert layout[0]<=w+1 and layout[1]<=h+2 and layout[3]<=layout[2]-46,(w,h,layout)
     page.set_viewport_size(dict(width=390,height=812))
-    ev("setGuard('stay');homeFromPlayer();back()")
+    ev("setGuard('stay');dismissPlayer();back()")
     assert ev("dialog.open&&$('.homeGrip').inert")
     assert plain('.guardKey')
     ev("releaseGuard()")
@@ -88,19 +88,28 @@ with sync_playwright() as pw:
         page.mouse.down()
         for dy in positions:
             page.mouse.move(x,y-dy,steps=6)
+        # Isolate distance from fling velocity (the last 110 ms).
+        page.wait_for_timeout(145)
         page.mouse.up()
-    for path in [(81,),(478,),(620,15),(640,520)]:
+    threshold = ev("dialog.clientHeight") * .4
+    for path in [(81,), (threshold-8,), (620,15), (640,520)]:
         gesture(*path)
-        page.wait_for_selector('dialog[data-pulling]',state='detached',timeout=2000)
+        # Inspect the rebound immediately. Locator retries can outlast the
+        # 420 ms light effect that starts when the rebound completes.
+        for _ in range(80):
+            if ev("!dialog.hasAttribute('data-pulling')"):
+                break
+            page.wait_for_timeout(20)
+        assert ev("!dialog.hasAttribute('data-pulling')"),path
         assert ev("dialog.open&&Math.abs(dialog.getBoundingClientRect().top)<1"),path
         assert ev("$('.gripLight').getAnimations().length>0"),path
-    gesture(490)
+    gesture(threshold+8)
     page.wait_for_selector('dialog[open]',state='detached')
-    assert ev('tab===0&&now.playing')
+    assert ev('tab===1&&now.playing')
     ev("car=false;showPlayer()")
     locks={ev("$('.guardKey svg').innerHTML")}
     for mode in ('full','stay'):
-        ev("setGuard('"+mode+"');back();homeFromPlayer()")
+        ev("setGuard('"+mode+"');back();dismissPlayer()")
         assert ev("dialog.open&&$('.homeGrip').inert")
         assert plain('.guardKey')
         locks.add(ev("$('.guardKey svg').innerHTML"))
@@ -144,10 +153,10 @@ with sync_playwright() as pw:
     page.mouse.down()
     page.mouse.move(grip['x']+45,grip['y']-490,steps=6)
     page.mouse.up()
-    assert ev("tab===0&&!dialog.open&&now.playing&&actions.length===1&&posBefore===localStorage.getItem('dockPositions')")
+    assert ev("tab===1&&!dialog.open&&now.playing&&actions.length===1&&posBefore===localStorage.getItem('dockPositions')")
     page.wait_for_timeout(100)
     ev("go(1);showPlayer();back()")
-    assert ev("tab===0&&!dialog.open")
+    assert ev("tab===1&&!dialog.open")
     ev("document.body.scrollTop=500")
     assert ev("Math.abs($('nav').getBoundingClientRect().bottom-innerHeight)<1&&$('nav').scrollWidth===$('nav').clientWidth")
     ev("""nova.calm=false;opt.hideCover=false;nova.contrast=false;go(1);showPlayer();
@@ -167,7 +176,7 @@ with sync_playwright() as pw:
     assert ev("dialog.open&&Math.abs(dialog.getBoundingClientRect().top)<1")
     page.locator('.homeGrip').click()
     page.wait_for_selector('dialog[open]',state='detached')
-    assert ev('tab===0')
+    assert ev('tab===1')
     ev("document.body.scrollTop=0;document.body.style.height='300px';main.style.minHeight='900px'")
     ev("main.dispatchEvent(new WheelEvent('wheel',{deltaY:-30,bubbles:true}))")
     assert ev("!!$('.listEdgeFeedback')")
@@ -183,5 +192,5 @@ with sync_playwright() as pw:
         decks.add(tuple(ev("[getComputedStyle($('.deck13')).backgroundImage,getComputedStyle($('.deck13 small svg')).color]")))
     assert len({d[0] for d in decks})==len({d[1] for d in decks})==4
     assert not errors,errors
-    print('Normal player, 24 palette combinations, six layouts, range, 60% gesture, guards and home passed')
+    print('Normal player, 24 palette combinations, six layouts, range, 40% gesture, guards and return to search passed')
     browser.close()

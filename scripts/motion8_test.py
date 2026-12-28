@@ -21,6 +21,14 @@ with sync_playwright() as pw:
         page.wait_for_selector("body.rendered21")
         ev = page.evaluate
 
+        def wait_for_position(ms):
+            # Poll from the host. The WebView policy disallows in-page eval.
+            for _ in range(60):
+                if ev("$('#seek').valueAsNumber") >= ms:
+                    return
+                page.wait_for_timeout(40)
+            raise AssertionError((lang, ms, ev("$('#seek').valueAsNumber")))
+
         def shot(name):
             if os.getenv("PREVIEW"):
                 page.wait_for_timeout(330)
@@ -89,7 +97,7 @@ with sync_playwright() as pw:
         ev("""Object.assign(opt,{styleMode:'seasonal',season:'winter',intensity:1});
           car=false;mount({key:'file:0',title:'Clock',duration:223850,ready:true,playing:true,
             ms:92840,sampledAt:Date.now(),clockRate:1});showPlayer()""")
-        page.wait_for_function("()=>$('#seek').valueAsNumber>=93000")
+        wait_for_position(93000)
         assert ev("""$('.playerBody .passed').textContent===digits('1:33') &&
                     $('.playerBody .remaining').textContent===digits('−2:10') && !!$('#seasonCanvas')"""), errors
         ev("mount({...now,playing:false,ms:93100})")
@@ -101,7 +109,7 @@ with sync_playwright() as pw:
         transition("[data-a=drive]",".chosenMode")
         assert ev("!$('#seasonCanvas') && !!$('#carPlayer')")
         ev("mount({...now,playing:true,ms:16670,sampledAt:Date.now(),clockRate:2})")
-        page.wait_for_function("()=>$('#seek').valueAsNumber>=17000")
+        wait_for_position(17000)
         ev("mount({...now,ms:17890,sampledAt:Date.now(),clockRate:0})")
         shot("car")
         assert ev("""[...document.querySelectorAll('#carPlayer .transport button:not(.primary)')].every(b=>{
