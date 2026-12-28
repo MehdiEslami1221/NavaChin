@@ -1,0 +1,38 @@
+name: Build Android update 648
+on:
+  push:
+    branches: [build/android-update-648]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          set -eu
+          git diff --check HEAD^ HEAD
+          git rev-parse HEAD:app
+          node --check app/src/main/assets/app.js
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          gradle :app:assembleRelease :app:assembleDebug
+          mkdir result
+          cp app/build/outputs/apk/release/*unsigned.apk result/unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" result/
+          sha256sum result/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned648
+          path: result
+          retention-days: 1

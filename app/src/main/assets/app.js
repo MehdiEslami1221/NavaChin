@@ -1,4 +1,11 @@
 'use strict';
+const appVersionLabel=(()=>{
+ try{
+  const v=Nava.appVersionName();
+  if(typeof v==='string' && /^[0-9]+(?:\.[0-9]+){2}(?:[-.][a-zA-Z0-9.-]+)?$/.test(v))return 'NavaChin '+v;
+ }catch(e){}
+ return 'NavaChin';
+})();
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog');
 
 const paths={
@@ -377,7 +384,7 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.13','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  '+appVersionLabel,'text')+'</footer></div>'
 }
 // Backups from build 638 may still reference retired artwork.
 function coverSkin(value){
@@ -2258,7 +2265,7 @@ function settings(){
  rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.13</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">${appVersionLabel}</span></div>
  <div id="prefScroll"><div class="prefInner">
  <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
@@ -2326,7 +2333,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.13',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show(appVersionLabel,`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
