@@ -257,6 +257,13 @@ console.log('Verified live counters, consent, expiry, isolation and duplicates')
  assert.equal((await call({action:'updateRead'},'/admin/api','')).status,401);
  assert.equal(await policy(),null);
  await updateCheck(DB,latest);
+ await updateCheck(DB,async url=>{
+  if(url.startsWith('https://api.github.com/'))return new Response('',{status:403});
+  if(url.startsWith('https://github.com/'))return Response.redirect('https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.14-build647');
+  assert.equal(url,'https://raw.githubusercontent.com/MehdiEslami1221/NavaChin/v6.0.14-build647/docs/releases/v6.0.14-build647.md');
+  return new Response(release.body);
+ });
+ await assert.rejects(updateCheck(DB,async()=>Response.redirect('https://example.org/v9.0.0-build999')));
  await assert.rejects(updateCheck(DB,async()=>Response.json({...release,prerelease:true})));
  const adminUpdate=async(action,extra={},status=200)=>{
   const response=await call({action,...extra});

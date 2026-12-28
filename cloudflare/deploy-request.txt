@@ -1,1 +1,1 @@
-Confirm stop response before checking the update timeline
+Use canonical stable GitHub release permalink and matching tagged notes when API is unavailable
