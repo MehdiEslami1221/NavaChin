@@ -29,10 +29,52 @@ let syncRows=[],syncIndex=-2,syncToken='';
 function lyricsButton(){
  return btn('lyrics8','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h18M2 9h11M2 14h7M15 19v-8l7-3v9"/><ellipse cx="12.5" cy="19" rx="2.5" ry="1.8"/><ellipse cx="19.5" cy="17" rx="2.5" ry="1.8"/></svg>','mini lyrics8','',L('متن آهنگ','Lyrics'))
 }
+// One notification per playing item, even if tags, panels or timers change.
+// Keep an unseen result until the normal player (and its anchor) is visible.
+let lyricNotice={track:'',ready:false,shown:false},lyricNoticeTimer=0;
+function dismissLyricNotice(){
+ clearTimeout(lyricNoticeTimer);lyricNoticeTimer=0;
+ $('#lyFound')?.remove()
+}
+function resetLyricNotice(){
+ dismissLyricNotice();
+ lyricNotice={track:now.key,ready:false,shown:false}
+}
+function presentLyricNotice(){
+ const n=lyricNotice;
+ if(!n.ready||n.shown||n.track!==now.key||!now.key||!lyricAuto()||document.hidden||
+    car||guardMode||!dialog.open||accessDialog.open||$('#guardPick'))return;
+ const anchor=$('#player .songHeading .lyrics8');
+ if(!anchor||!anchor.isConnected||!anchor.offsetWidth)return;
+ dismissLyricNotice();
+ n.shown=true;
+ const bubble=document.createElement('span');
+ bubble.id='lyFound';bubble.dir=en?'ltr':'rtl';bubble.setAttribute('role','status');
+ const label=L('متن آهنگ پیدا شد','Lyrics found');
+ const action=btn('lyrics8','<span class="lyFoundCheck">'+icon('check')+'</span><bdi>'+label+'</bdi>','lyFoundAction','',label);
+ // The song heading puts the 48px lyrics target in the right column in both languages.
+ if(anchor.getBoundingClientRect().top<60)bubble.className='below';
+ anchor.after(bubble);
+ bubble.innerHTML=action;
+ lyricNoticeTimer=setTimeout(dismissLyricNotice,4200)
+}
+function lyricsAvailable(){
+ if(!lyricAuto()||!now.key||lyricNotice.track!==now.key)return;
+ lyricNotice.ready=true;
+ if($('#lyLines'))lyricNotice.shown=true;
+ presentLyricNotice()
+}
 function openLines(){
  if(car||guardMode||!$('#player')||accessDialog.open)return;
+ dismissLyricNotice();
  syncToken='';syncRows=[];syncIndex=-2;
- accessDialog.innerHTML='<div class="row">'+mini('later','close',L('بستن','Close'))+'<h2 class="fill" id="accessHeading">'+L('متن آهنگ','Lyrics')+'</h2>'+mini('music','pause',L('پخش یا مکث','Play or pause'),'toggle','lyPlay')+'</div><bdi id="lyName"></bdi><small id="lyCredit" role="status"></small><div id="lyTools"></div><div id="lyLines" tabindex="0"></div><div id="lyShift" hidden></div><small id="lyTime" dir="ltr"></small>';
+ accessDialog.innerHTML='<div id="lyHead">'+mini('later','close',L('بستن','Close'))+
+  '<div class="lyHeadText"><h2 id="accessHeading">'+L('متن آهنگ','Lyrics')+'</h2>'+
+  '<div class="lyMeta"><bdi id="lyName"></bdi><bdi id="lyOrigin"></bdi></div></div>'+
+  mini('music','pause',L('پخش یا مکث','Play or pause'),'toggle','lyPlay')+'</div>'+
+  '<div id="lyTools" role="group" aria-label="'+L('ابزارهای متن آهنگ','Lyrics tools')+'"></div>'+
+  '<small id="lyCredit" role="status"></small><div id="lyLines" tabindex="0"></div>'+
+  '<div id="lyShift" hidden></div><small id="lyTime" dir="ltr"></small>';
  accessDialog.showModal();lockPage();syncClocks()
 }
 function syncLines(ms){
@@ -256,8 +298,8 @@ function showWords9(raw,source,embedded=false,test=false){
  }else{
   area.className='plain9';area.textContent=raw
  }
- const credit=$('#lyCredit');
- credit.textContent=source+(rows.length?'':L(' · بدون زمان‌بندی',' · Unsynced'));
+ $('#lyOrigin').textContent=source;
+ $('#lyCredit').textContent=rows.length?'':L('متن ساده · بدون زمان‌بندی','Plain lyrics · Unsynced');
  if(embedded){
   markLyrics9(now.key);
  }
@@ -525,11 +567,16 @@ async function lyricSources(q,job,linked){
 function startLyricJob(q,automatic,linked=''){
  const session=lyricSession(),key=JSON.stringify([q,linked]);
  if(lyricJob?.session===session&&lyricJob.key===key&&
-    (!lyricJob.finished||automatic&&Date.now()-lyricJob.finished<60000))return lyricJob;
+    (!lyricJob.finished||automatic&&(lyricJob.found||Date.now()-lyricJob.finished<60000)))return lyricJob;
  cancelLyricJob();
  const job=lyricJob={session,key,track:now.key,privateMode:nova.privateMode,automatic,request:0,deadline:Date.now()+16000};
  job.result=lyricSources(q,job,linked).catch(()=>({options:[],issue:'network'}))
   .finally(()=>{job.finished=Date.now()});
+ if(automatic)job.result.then(result=>{
+  if(!lyricActive(job)||!result.options.length)return;
+  job.found=true;
+  lyricsAvailable()
+ });
  return job
 }
 function lyricCache(){
@@ -554,6 +601,8 @@ function validLyricQuery(q){
 }
 function queueLyricLookup(force=false){
  const session=lyricSession(),changed=session!==lyricPlayback;
+ if(lyricNotice.track!==now.key||force&&!lyricAuto())resetLyricNotice();
+ else if(changed&&!lyricNotice.shown)lyricNotice.ready=false;
  if(!changed&&!force&&(!now.playing||lyricJob||lyricDelay))return;
  if(changed||force){
   lyricPlayback=session;
@@ -564,9 +613,10 @@ function queueLyricLookup(force=false){
  clearTimeout(lyricDelay);
  lyricDelay=setTimeout(()=>{
   lyricDelay=0;
-  if(lyricPlayback!==session||session!==lyricSession()||!now.playing||!lyricAuto()||$('#lyLines')||Nava.network()==='offline')return;
+  if(lyricPlayback!==session||session!==lyricSession()||!now.playing||!lyricAuto()||$('#lyLines'))return;
   const local=localLyric();
-  if(local?.raw)return;
+  if(local?.raw)return lyricsAvailable();
+  if(Nava.network()==='offline')return;
   const query=lyricQuery();
   if(validLyricQuery(query)||local?.id)startLyricJob(query,true,local?.id)
  },1250)
@@ -574,14 +624,18 @@ function queueLyricLookup(force=false){
 
 let lyricState=null;
 const lyricButton=(action,label,v='')=>btn('lyAction',label,'lyTool',action+':'+v);
+function lyricTool(action,glyph,short,full=short){
+ const drawing=glyph==='link'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/></svg>':icon(glyph);
+ return btn('lyAction',drawing+'<span>'+short+'</span>','lyTool',action+':',full)
+}
 function lyricTools(){
  const s=lyricState,tool=$('#lyTools');
  if(!tool||!s)return;
- tool.innerHTML=lyricButton('search',L('جست‌وجو','Search'))+
-  lyricButton('link',L('لینک LRCLIB','LRCLIB link'))+
-  lyricButton('edit',s.raw?L('ویرایش','Edit'):L('افزودن متن','Add lyrics'))+
-  (s.options.length?lyricButton('options',L('نتایج','Results')):'')+
-  (s.saved?lyricButton('reset',L('حذف ذخیره','Forget')):'');
+ tool.innerHTML=lyricTool('search','search',L('جست‌وجو','Search'),L('جست‌وجوی متن','Find lyrics'))+
+  lyricTool('link','link',L('لینک','Link'),L('لینک LRCLIB','LRCLIB link'))+
+  lyricTool('edit',s.raw?'edit':'plus',s.raw?L('ویرایش','Edit'):L('افزودن','Add'),s.raw?L('ویرایش متن','Edit lyrics'):L('افزودن متن','Add lyrics'))+
+  (s.options.length?lyricTool('options','list',L('نتایج','Results')):'')+
+  (s.saved?lyricTool('reset','bins',L('حذف','Forget'),L('حذف متن ذخیره‌شده','Forget saved lyrics')):'');
  const bar=$('#lyShift');
  bar.hidden=!syncRows.length;
  bar.innerHTML=syncRows.length?lyricButton('early',L('زودتر','Earlier'))+'<bdi dir="ltr">'+digits((s.shift/1000).toFixed(2))+' s</bdi>'+lyricButton('late',L('دیرتر','Later')):''
@@ -609,6 +663,7 @@ function lyricPanel(html,status=''){
  stopWords9();syncRows=[];syncIndex=-2;
  const area=$('#lyLines');
  area.className='lyForm';area.innerHTML=html;area.scrollTop=0;
+ $('#lyOrigin').textContent='';
  $('#lyCredit').textContent=status;
  lyricTools()
 }
@@ -662,7 +717,8 @@ async function findLyrics(automatic=false,linked='',restore=false){
  if(!originalNames)query.album='';
  const fail=message=>linked&&!restore?lyricLinkForm(message,linked):lyricSearchForm(query,message);
  if(!linked&&!validLyricQuery(query))return fail(L('نام آهنگ رو بدون لینک وارد کن.','Enter a song title without a link.'));
- if(Nava.network()==='offline')return fail(L('اتصال اینترنت رو بررسی کن','Check your connection'));
+ const ready=automatic&&lyricJob?.found&&lyricActive(lyricJob)&&lyricJob.key===JSON.stringify([query,linked]);
+ if(!ready&&Nava.network()==='offline')return fail(L('اتصال اینترنت رو بررسی کن','Check your connection'));
  s.options=[];
  lyricPanel(lyricButton('cancel',L('انصراف','Cancel')),L('در حال بررسی نسخه‌ها…','Checking recordings…'));
  const token=generation9,job=startLyricJob(query,automatic,linked);
@@ -719,6 +775,7 @@ function lyricAction(value){
 function resolveWords9(allowAuto=true){
  const key=JSON.stringify([now.key,lyricIdentity()]);
  const local=localLyric();
+ if(local?.raw||lyricNotice.ready)lyricNotice.shown=true;
  const s=lyricState={key,track:now.key,raw:'',label:'',options:[],shift:Number(local?.shift)||0,saved:!!local?.saved,id:lyricId(local?.id)};
  if(local?.raw&&renderLyric(local.raw,local.label,s.shift,false,s.id))return;
  if(allowAuto&&lyricAuto()&&now.key)return findLyrics(true,s.id,!!s.id);

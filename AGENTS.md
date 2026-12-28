@@ -2,9 +2,9 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۱۸ با کد ساخت ۶۵۱
+## نسخهٔ اصلی ۶.۰.۱۹ با کد ساخت ۶۵۲
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.18-build651)، [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52372698398) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.18-build651/SHA256SUMS) تطبیق بده. برای تغییرات متن آهنگ [مسیر جست‌وجو و ذخیره](docs/LYRICS.fa.md) و [بررسی محلی](scripts/lyrics_lookup_test.js) را ببین. اجازهٔ جست‌وجوی خودکار، حالت خصوصی و لغو مستقل درخواست متن را حفظ کن.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.19-build652)، [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52376453089) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.19-build652/SHA256SUMS) تطبیق بده. برای تغییرات متن آهنگ [مسیر جست‌وجو و ذخیره](docs/LYRICS.fa.md)، [بررسی محلی](scripts/lyrics_lookup_test.js) و [چیدمان و حباب متن](scripts/lyrics_notice_test.py) را ببین. اجازهٔ جست‌وجوی خودکار، حالت خصوصی و لغو مستقل درخواست متن را حفظ کن.
 
 ## مرجع رادار در ساخت ۶۴۵
 

@@ -1721,9 +1721,75 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
 }
 
 /* Lyrics search and recording selection */
-#lyTools{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;max-width:100%}
-#lyTools .lyTool{flex:none;white-space:nowrap;min-height:40px;padding-inline:12px}
-#lyCredit{line-height:1.75;overflow-wrap:anywhere}
+/* Lyrics dialog. Keep every available action visible at once, including
+   saved results. The heading and the playback controls share one row. */
+#accessDialog:has(#lyHead){
+ padding:clamp(12px,4vw,20px);background:var(--bg);
+ background:linear-gradient(165deg,color-mix(in srgb,var(--purple) 9%,var(--bg)),var(--bg) 42%);
+}
+#lyHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#accessDialog #lyHead .mini{
+ width:44px;height:44px;min-height:44px;min-width:0;border-radius:50%;padding:0;
+ background:var(--card);border:1px solid var(--stroke);color:var(--muted);box-shadow:none
+}
+#accessDialog #lyHead .lyPlay{color:var(--purple);background:var(--wash);border-color:transparent}
+#lyHead .mini svg{width:20px;height:20px}
+#lyHead .lyHeadText{min-width:0}
+#accessDialog #lyHead h2{color:var(--ink);font-size:16px;line-height:1.55;font-weight:650;margin:0}
+#lyHead .lyMeta{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;line-height:1.6}
+#lyHead #lyName,#lyHead #lyOrigin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin:0;font-size:12px}
+#lyHead #lyOrigin{flex:none;max-width:49%;color:var(--purple);font-size:11px;background:var(--wash);border-radius:8px;padding:1px 7px}
+#lyHead #lyOrigin:empty,#lyCredit:empty{display:none}
+#accessDialog #lyTools{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;
+ border:1px solid var(--stroke);background:var(--card);border-radius:18px;
+ margin:14px 0 8px;padding:3px;gap:0;max-width:100%
+}
+#accessDialog #lyTools .lyTool{
+ position:relative;display:flex;min-width:0;min-height:54px;width:100%;padding:6px 1px;
+ flex-direction:column;gap:4px;line-height:1.5;font-size:clamp(11px,3.15vw,12px);font-weight:500;
+ white-space:normal;overflow-wrap:anywhere;box-shadow:none;border:0;
+ background:transparent;color:var(--ink);border-radius:13px
+}
+#lyTools .lyTool+.lyTool::before{content:'';position:absolute;inset-inline-start:0;top:24%;height:52%;width:1px;background:var(--stroke)}
+#lyTools .lyTool svg{color:var(--purple);width:19px;height:19px;stroke-width:1.75}
+#lyTools .lyTool[data-v="reset:"] svg{color:var(--rose,var(--muted))}
+#accessDialog #lyTools .lyTool:is(:active,:focus-visible){background:var(--wash);color:var(--purple)}
+#lyCredit{line-height:1.75;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin:7px 3px 4px}
+#accessDialog:has(#lyHead) #lyLines{height:min(48dvh,445px,max(135px,calc(88dvh - 260px)))}
+@media(max-height:500px){
+ #accessDialog:has(#lyHead){padding-block:10px}
+ #accessDialog #lyTools{margin-block:6px}
+ #accessDialog #lyTools .lyTool{padding-block:2px;gap:1px;min-height:44px}
+}
+
+/* A floating callout, anchored to the lyrics target, using the same two
+   active palette colours and foreground as the player play button. */
+#player .songHeading{position:relative;overflow:visible}
+#lyFound{
+ position:absolute;z-index:5;right:0;bottom:calc(100% - 1px);width:max-content;max-width:100%;
+ transform-origin:calc(100% - 24px) 100%;animation:lyricsArrive .32s cubic-bezier(.2,.8,.25,1.18) both,lyricsLeave .24s ease 3.94s forwards
+}
+#lyFound.below{top:calc(100% - 2px);bottom:auto;transform-origin:calc(100% - 24px) 0}
+#player #lyFound .lyFoundAction{
+ position:relative;isolation:isolate;min-height:38px;max-width:100%;padding:8px 13px;
+ border:0;border-radius:16px;gap:7px;font-size:13px;font-weight:600;line-height:1.55;
+ background:linear-gradient(105deg,var(--pB),var(--pA) 75%);color:var(--pOn);
+ box-shadow:0 6px 22px #09071e30,inset 0 1px #ffffff38
+}
+#lyFound .lyFoundAction::after{
+ content:'';position:absolute;z-index:-1;right:18px;bottom:-4px;width:12px;height:12px;
+ background:var(--pA);transform:rotate(45deg);border-radius:0 0 3px 0
+}
+#lyFound.below .lyFoundAction::after{top:-4px;bottom:auto;border-radius:3px 0 0}
+#lyFound .lyFoundCheck{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid currentColor}
+#lyFound .lyFoundCheck svg{width:12px;height:12px;stroke-width:2.6}
+dialog[data-guard] #lyFound{display:none}
+@keyframes lyricsArrive{from{opacity:0;transform:translateY(5px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes lyricsLeave{from{opacity:1}to{opacity:0}}
+html:is(.nccalm,.eco6) #lyFound{animation:none}
+@media(prefers-reduced-motion:reduce){#lyFound{animation:none}}
+
 #lyLines.lyForm :is([data-v="go:"],[data-v="load:"]){background:var(--teal);color:var(--cyan);font-weight:700}
 #lyLines.lyForm [data-v^="select:"]{align-items:stretch;text-align:start;white-space:normal;line-height:1.75;padding:12px 14px}
 #lyLines.lyForm [data-v^="select:"] bdi{display:block;unicode-bidi:isolate}
