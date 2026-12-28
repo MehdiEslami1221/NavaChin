@@ -18,9 +18,9 @@
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۱۲ با کد ساخت ۶۴۵](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.12-build645) در شاخهٔ `main` |
+| نسخهٔ رسمی GitHub | [۶.۰.۱۲ با کد ساخت ۶۴۵](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.12-build645) روی [کامیت 4f7c77b](https://github.com/MehdiEslami1221/NavaChin/commit/4f7c77bfbba9ec40690c0a3c0aac030a22b983a2) در شاخهٔ `main` |
 | مبنای ادغام | [سر قبلی main](https://github.com/MehdiEslami1221/NavaChin/commit/f6b2ffeb0915b61a096cc1aae46de2e9b3754a7e) و [پیش‌نمایش دوم رادار](SEARCH-RADAR.fa.md). شناسهٔ درخت پوشهٔ `app` در نسخهٔ رسمی `203287665a6a3e4f38ee668ae156767da76c7412` است. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.12-build645.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.12-build645/SHA256SUMS) · [شرط‌های انتشار](../.github/workflows/android.yml) |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.12-build645.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.12-build645/SHA256SUMS) · [انتشار و تطبیق دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52320983725) · [شرط‌های انتشار](../.github/workflows/android.yml) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
 | کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۱۲ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
