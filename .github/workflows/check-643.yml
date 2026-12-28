@@ -1,0 +1,92 @@
+name: Build and verify unsigned 643
+on:
+  push:
+    branches: [candidate/build643]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Record the runner SDK signing tool before the build
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/sdk35"
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" "$RUNNER_TEMP/sdk35/"
+          cd "$RUNNER_TEMP/sdk35"
+          sha256sum apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SDK35-APKSigner-643
+          path: ${{ runner.temp }}/sdk35/apksigner.jar
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify the previous official package and build both variants
+        run: |
+          set -euo pipefail
+          echo 'ffc398bb97c6c8753baceff9e1b9f0124545a55bbfef60fe58354f0690dfca7e  NavaChin.apk' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs NavaChin.apk > "$RUNNER_TEMP/cert.txt"
+          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
+          font=app/src/main/assets/IRANSansX-Regular.ttf
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
+          echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
+          git rev-parse HEAD:app
+          gradle clean :app:assembleDebug :app:assembleRelease
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk unsigned-643.apk
+          "$tools/zipalign" -c -P 16 4 unsigned-643.apk
+          "$tools/aapt" dump badging unsigned-643.apk > "$RUNNER_TEMP/pkg.txt"
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='643' versionName='6.0.10'" "$RUNNER_TEMP/pkg.txt"
+          grep -F "application-label:'NavaChin'" "$RUNNER_TEMP/pkg.txt"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/pkg.txt"; then exit 1; fi
+          "$tools/aapt" dump permissions NavaChin.apk > "$RUNNER_TEMP/old.txt"
+          "$tools/aapt" dump permissions unsigned-643.apk | diff -u "$RUNNER_TEMP/old.txt" -
+          unzip -q unsigned-643.apk 'assets/*' -d "$RUNNER_TEMP/apk"
+          diff -qr app/src/main/assets "$RUNNER_TEMP/apk/assets"
+          echo "NAVA_ASSETS=$RUNNER_TEMP/apk/assets" >> "$GITHUB_ENV"
+          sha256sum unsigned-643.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Unsigned-NavaChin-643
+          path: unsigned-643.apk
+          retention-days: 1
+          if-no-files-found: error
+      - name: Nine Node suites on release assets
+        run: |
+          set -euo pipefail
+          for suite in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search v5_freshness music_intent
+          do
+            node "scripts/${suite}_test.js" "$NAVA_ASSETS/"
+          done
+      - name: Seven browser suites with simulated network and bridge
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          source "$RUNNER_TEMP/test-venv/bin/activate"
+          pip install --quiet playwright==1.51.0 cryptography
+          export CHROME="$(command -v google-chrome)"
+          for suite in search search_priority bilingual voice_music finglish v5_search v5_signals
+          do
+            python "scripts/${suite}_test.py"
+          done
+      - name: JVM fixtures for V5, including offline sync and signals
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/test-venv/bin/activate"
+          for jar in org/json/json/20250517/json-20250517.jar com/google/code/gson/gson/2.10.1/gson-2.10.1.jar org/xerial/sqlite-jdbc/3.49.1.0/sqlite-jdbc-3.49.1.0.jar
+          do
+            curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/$jar" -o "$RUNNER_TEMP/${jar##*/}"
+          done
+          python scripts/v5_native_test.py "$RUNNER_TEMP/json-20250517.jar" "$RUNNER_TEMP/gson-2.10.1.jar" "$RUNNER_TEMP/sqlite-jdbc-3.49.1.0.jar"
