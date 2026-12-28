@@ -16,9 +16,9 @@
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۱۱ با کد ساخت ۶۴۴](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.11-build644) در شاخهٔ `main` |
+| نسخهٔ رسمی GitHub | [۶.۰.۱۱ با کد ساخت ۶۴۴](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.11-build644) روی [کامیت 38a73f1](https://github.com/MehdiEslami1221/NavaChin/commit/38a73f1a1d383882fb3279188794cdfe73dc7166) در شاخهٔ `main` |
 | مبنای ادغام | [سر قبلی main](https://github.com/MehdiEslami1221/NavaChin/commit/8ed86b93409ddc61d2c5c7376ab7c59bcb7ae0a5)، [پیش‌نمایش رابط](https://github.com/MehdiEslami1221/NavaChin/commit/e0df741a78a78eb976f879588c8a41e88a957f3e) و [درخت برنامهٔ نامزد ۶۴۴](https://github.com/MehdiEslami1221/NavaChin/tree/feab40058b121b63cd56e1ed31be4f71f046173e/app) با شناسهٔ `ae871d4abfab394744bcbe2e1420d9f06d88b81d`. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.11-build644.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.11-build644/SHA256SUMS) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52266895308) · [شرط‌های انتشار](../.github/workflows/android.yml) |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.11-build644.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.11-build644/SHA256SUMS) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52266895308) · [تطبیق دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52268231290) · [شرط‌های انتشار](../.github/workflows/android.yml) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
 | کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۱۱ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
