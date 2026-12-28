@@ -14,9 +14,9 @@
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۱۰ با کد ساخت ۶۴۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) در شاخهٔ `main` |
+| نسخهٔ رسمی GitHub | [۶.۰.۱۰ با کد ساخت ۶۴۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) · [کامیت 50eed5b](https://github.com/MehdiEslami1221/NavaChin/commit/50eed5bcf0f09a5f4443f1c8b2fad9cad60ec421) در شاخهٔ `main` |
 | مبنای ادغام | [سر قبلی main](https://github.com/MehdiEslami1221/NavaChin/commit/4c9360902bea7b6e34b2b16c514c08f9f3078904)، [کد جست‌وجوی پیش‌نمایش](https://github.com/MehdiEslami1221/NavaChin/commit/be524d113cbc5355bf8bc5808a499be6fd9051d9) و [درخت برنامهٔ نامزد ۶۴۳](https://github.com/MehdiEslami1221/NavaChin/tree/ce268154116b0da291b197d967bb31233c1f8b84/app) با شناسهٔ `702b898c248d4b0fba6ffcdca4927b3bb50024bf`. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.10-build643.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.10-build643/SHA256SUMS) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52224432571) · [شرط‌های انتشار](../.github/workflows/android.yml) |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.10-build643.md) · [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.10-build643/SHA256SUMS) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52224432571) · [تأیید انتشار و دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52225207814) · [شرط‌های انتشار](../.github/workflows/android.yml) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
 | کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۱۰ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
@@ -56,7 +56,7 @@ sha256sum -c SHA256SUMS
 | پیش‌نمایش Search | [شاخهٔ جست‌وجو](https://github.com/MehdiEslami1221/NavaChin/tree/feature/offline-music-intent) با برچسب NavaChin · Search و پسوند `.searchpreview` برای آزمایش مستقل ساخته شد. بستهٔ رسمی داده‌های آن را وارد نمی‌کند. |
 | نسخهٔ جاری | [ساخت ۶۴۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) همهٔ تغییرات جست‌وجوی پیش‌نمایش را دارد. تفاوت پوشهٔ `app` با پیش‌نمایش فقط شمارهٔ نسخه، کد ساخت و برچسب نسخه در خانه، تنظیمات و دربارهٔ برنامه است. شناسه، امضا، مجوزها، مبدأ WebView و قالب ذخیره‌سازی رسمی حفظ شده‌اند. |
 
-با `git diff v6.0.10-build643..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
+بعد از انتشار ۶۴۳، مشخصات تگ و نتیجهٔ تطبیق دانلودها در مستندات ثبت شد. با `git diff v6.0.10-build643..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
 
 برای جزئیات قدیمی‌تر، [سابقهٔ ۶.۰.۷ و پیش‌نمایش‌های رابط ۸ و ۹](https://github.com/MehdiEslami1221/NavaChin/blob/b777562dfe5973fbe6d42be5a1b09a9f8ad708ff/docs/AI-HANDOFF.fa.md) و بخش‌های تاریخی راهنمای نگهداری را ببین.
 

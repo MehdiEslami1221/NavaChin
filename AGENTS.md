@@ -4,7 +4,7 @@
 
 ## نسخهٔ اصلی ۶.۰.۱۰ با کد ساخت ۶۴۳
 
-برای ادامهٔ کار از آخرین `main` شروع کن. برای بررسی انتشار از [تگ v6.0.10-build643](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) و [یادداشت نسخه](docs/releases/v6.0.10-build643.md) استفاده کن. هر دو فاز V5 و مسیرهای جست‌وجوی فارسی، فینگلیش و معادل‌های انگلیسی موسیقی فعال‌اند.
+برای ادامهٔ کار از آخرین `main` شروع کن. برای بررسی انتشار از [تگ v6.0.10-build643](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643)، [کامیت 50eed5b](https://github.com/MehdiEslami1221/NavaChin/commit/50eed5bcf0f09a5f4443f1c8b2fad9cad60ec421) و [یادداشت نسخه](docs/releases/v6.0.10-build643.md) استفاده کن. هر دو فاز V5 و مسیرهای جست‌وجوی فارسی، فینگلیش و معادل‌های انگلیسی موسیقی فعال‌اند.
 
 [راهنمای جست‌وجو](docs/FINGLISH.fa.md)، [آزمون عبارت‌ها](scripts/music_intent_test.js) و [آزمون مرورگر](scripts/finglish_test.py) را ببین. مسیر خواننده و سبک در `focusSearch` و مسیر عنوان در `plan13` است. شکل‌های دارای فاصله، خط تیره و زیرخط تا ارسال درخواست جدا بمانند. تطبیق تقریبی، درخواست سبک و نام خواننده به‌تنهایی نباید در ویجت پخش خودکار را شروع کنند. برای انتشار `assembleRelease` با شناسهٔ `ir.mehdieslami.navachin` بساز.
 

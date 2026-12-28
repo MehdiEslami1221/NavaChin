@@ -10,7 +10,7 @@
 
 ## انتشار ۶.۰.۱۰ · ساخت ۶۴۳
 
-[نسخهٔ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) · [تغییرات کاربر](releases/v6.0.10-build643.md) · [مقایسه با ۶۴۲](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.9-build642...v6.0.10-build643) · [راهنمای جست‌وجو](FINGLISH.fa.md) · [متن بازار](bazaar/README.md)
+[نسخهٔ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) · [کامیت 50eed5b](https://github.com/MehdiEslami1221/NavaChin/commit/50eed5bcf0f09a5f4443f1c8b2fad9cad60ec421) · [تأیید انتشار و دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52225207814) · [تغییرات کاربر](releases/v6.0.10-build643.md) · [مقایسه با ۶۴۲](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.9-build642...v6.0.10-build643) · [راهنمای جست‌وجو](FINGLISH.fa.md) · [متن بازار](bazaar/README.md)
 
 - مبنای انتشار، [شاخهٔ اصلی پس از ۶۴۲](https://github.com/MehdiEslami1221/NavaChin/commit/4c9360902bea7b6e34b2b16c514c08f9f3078904) و [آخرین کد پیش‌نمایش Search](https://github.com/MehdiEslami1221/NavaChin/commit/be524d113cbc5355bf8bc5808a499be6fd9051d9) است. در پوشهٔ برنامه تنها تفاوت نسبت به این پیش‌نمایش، نسخه و کد ساخت در Gradle و متن نسخه در خانه، تنظیمات و دربارهٔ برنامه است. شناسهٔ درخت `app` برابر `702b898c248d4b0fba6ffcdca4927b3bb50024bf` است.
 - در `discovery.js` فرمان‌ها، نام خواننده، عنوان و توصیف‌های موسیقی جدا می‌شوند. `knowledge.js` نتیجهٔ تحلیل را به مسیر مشترک جست‌وجو می‌دهد. در `app.js` درخواست خواننده و سبک وارد `focusSearch` و درخواست عنوان وارد `plan13` می‌شود. `finglish.js` از املاهای تثبیت‌شده و یک خوانش کمکی برای واژه‌های نادر استفاده می‌کند. دستور بازسازی وابستگی و مجوز آن در راهنمای جست‌وجو آمده است.
@@ -18,6 +18,7 @@
 - [ساخت جداگانهٔ ۶۴۳](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52224432571) با JDK ۲۱ و Gradle ۸٫۹ شامل ساخت تمیز debug و release و کنترل شناسه، نسخه، تراز، مجوزها و تمام دارایی‌ها بود. [دستورهای آزمون نامزد](https://github.com/MehdiEslami1221/NavaChin/blob/ce268154116b0da291b197d967bb31233c1f8b84/.github/workflows/check-643.yml) روی شاخهٔ `candidate/build643` مانده‌اند. برای توسعه از `main` شروع کنید.
 - ۹ مجموعهٔ Node و ۷ مجموعهٔ مرورگر با دارایی‌های بستهٔ release و یک مجموعهٔ JVM روی کد Java گذشتند. پاسخ منابع و پل اندروید ساختگی بودند. آزمون سایت زنده، نصب روی گوشی، شبیه‌ساز و ارتقای عملی از ۶۴۲ در این مرحله انجام نشدند.
 - امضا با ابزار Android SDK ۳۵ و کلید اصلی در محیط خصوصی انجام شد. گواهی v3 با ۶۴۲ مطابقت داشت. محتوای هر ۷۸ ورودی اولیه بعد از امضا و هر ۲۷ دارایی، از جمله فونت، با ورودی ساخت مطابقت داشت. ۹ مجموعهٔ Node روی دارایی‌های فایل امضاشده دوباره اجرا شدند. تنها عضو ZIP همان APK امضاشده است.
+- در [تأیید انتشار و دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52225207814)، گردش‌کار GitHub امضا، شناسه، شمارهٔ نسخه، فونت و دارایی‌های جست‌وجو را کنترل کرد. تگ روی `50eed5bcf0f09a5f4443f1c8b2fad9cad60ec421` قرار گرفت. فایل‌های APK، ZIP و SHA256SUMS پس از انتشار دوباره دانلود شدند و با خروجی محلی یکسان بودند. این نسخه هنگام تحویل آخرین ریلیز عمومی GitHub بود. ارسال به پیشخان بازار انجام نشد.
 
 </div>
 
@@ -221,12 +222,12 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.10-build643](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) با کد ۶۴۳ در `main` و [یادداشت انتشار](releases/v6.0.10-build643.md) |
+| انتشار گیت‌هاب | [v6.0.10-build643](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.10-build643) با کد ۶۴۳ روی `50eed5b` در `main` و [یادداشت انتشار](releases/v6.0.10-build643.md) |
 | خروجی قابل تطبیق | [هش‌های ثابت همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.10-build643/SHA256SUMS) · تنها فایل درون ZIP این ریلیز `NavaChin-6.0.10-build643.apk` است. |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 21 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
-| بررسی ساخت ۶۴۳ | [ساخت و آزمون بدون گوشی](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52224432571) · کنترل‌های انتشار در [گردش‌کار اندروید](../.github/workflows/android.yml) تعریف شده‌اند. آزمون دستگاه با مالک است. |
+| بررسی ساخت ۶۴۳ | [ساخت و آزمون بدون گوشی](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52224432571) · [تأیید انتشار و دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52225207814) · [گردش‌کار اندروید](../.github/workflows/android.yml). آزمون دستگاه با مالک است. |
 
 برای بازتولید ایراد یک نسخهٔ فعال، تگ همان نسخه را جدا بررسی کن. برای توسعهٔ معمول، اول اختلاف آن با شاخهٔ اصلی را ببین تا اصلاحات جدید دیگران از دست نرود. نمونهٔ زیر از ریشهٔ مخزن و با درخت کاری تمیز اجرا می‌شود. در دفعات بعد، تگ و نام شاخه را طبق کار جاری انتخاب کن.
 
