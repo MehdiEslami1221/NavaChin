@@ -80,19 +80,19 @@ const Knowledge5=(()=>{
   return text.trim()
  }
  function analyze(raw,input,p=pack()){
-  const q=corrected(raw,p),stripped=q.replace(/\b(?:newest|new|latest|songs?|music|by)\b|(?:^| )(جدیدترین|تازه ترین|تازه|جدید|آخرین|اخرین|ترانه|موزیک|آهنگ|اهنگ|اثر|از|های|ها)(?= |$)/gi,' ').replace(/\s+/g,' ').trim();
-  const recent=/جدید|تازه|آخرین|اخرین|\b(new|latest|newest)\b/i.test(q);
-  const known=recent&&aliases.find(a=>a.name===musicText(stripped));
-  let intent=input||spokenMusic(q);
-  if(known)intent={kind:'artist',title:'',artist:stripped,text:stripped};
-  const category=genreIndex14(q);
-  const precise=!!intent?.artist&&!!intent.title&&intent.kind==='song'&&!known;
-  const mode=precise?'exact':/قدیمی|نوستالژی|دهه|\bold\b/i.test(q)&&!(recent&&/ریمیکس|remix/i.test(q))?'old':
-   /محبوب|پرطرفدار|پربازدید|\bpopular\b/i.test(q)?'popular':recent||category>=0?'newest':'exact';
-  const style=['pop','remix','other','other','traditional','religious','rap','other','classic'][category]||
+  const original=corrected(raw,p);
+  const parsed=input||spokenMusic(original);
+  const category=parsed?.kind==='genre'?genreIndex14(parsed.text):genreIndex14(original);
+  const intent=category<0&&parsed&&parsed.kind!=='genre'&&(parsed.kind!=='any'||parsed.artist)?parsed:null;
+  const order=parsed?.order||musicOrder(original);
+  const download=!!parsed?.download;
+  const q=parsed?.text||original;
+  const precise=!!intent?.artist&&!!intent.title&&intent.kind==='song';
+  const mode=precise?'exact':order||(category>=0?'newest':'exact');
+  const style=category>=0?(['pop','remix','other','other','traditional','religious','rap','other','classic'][category]||'other'):
    (/رپ|\brap\b/i.test(q)?'rap':/نوحه|مداح|محرم|روضه/.test(q)?'religious':/ریمیکس|remix/i.test(q)?'remix':
     /سنتی|traditional/i.test(q)?'traditional':/کلاسیک|classical/i.test(q)?'classic':/پاپ|\bpop\b/i.test(q)?'pop':!faScript.test(q)?'international':'other');
-  return {q,category,style,mode,intent:category<0&&intent&&(intent.kind!=='any'||intent.artist)?intent:null}
+  return {q,category,style,mode,intent,download,order}
  }
  function average(record,prior=50){
   if(!record?.n)return prior;

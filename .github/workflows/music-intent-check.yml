@@ -1,0 +1,69 @@
+name: Offline music search preview
+on:
+  push:
+    branches: [feature/offline-music-intent]
+    paths:
+      - app/src/**
+      - scripts/music_intent_test.js
+      - .github/workflows/music-intent-check.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble isolated Finglish preview
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          font=app/src/main/assets/IRANSansX-Regular.ttf
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
+          echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
+          gradle :app:assembleDebug -PfinglishPreview
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ir.mehdieslami.navachin.finglish'" "$RUNNER_TEMP/package.txt"
+          grep -F "application-debuggable" "$RUNNER_TEMP/package.txt"
+          unzip -q "$apk" 'assets/*' -d "$RUNNER_TEMP/preview"
+          diff -qr app/src/main/assets "$RUNNER_TEMP/preview/assets"
+          echo "NAVA_ASSETS=$RUNNER_TEMP/preview/assets" >> "$GITHUB_ENV"
+          cp "$apk" NavaChin-Search-Preview.apk
+          sha256sum NavaChin-Search-Preview.apk
+      - name: Offline JavaScript tests on packaged files
+        run: |
+          set -euo pipefail
+          for suite in offline_transfer lock8 storage5 storage5_boot freshness song_retrieval genre_search v5_freshness music_intent
+          do
+            node "scripts/${suite}_test.js" "$NAVA_ASSETS/"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NavaChin-Search-Preview
+          path: NavaChin-Search-Preview.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Browser regressions with local fixtures
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          source "$RUNNER_TEMP/test-venv/bin/activate"
+          pip install --quiet playwright==1.51.0
+          export CHROME="$(command -v google-chrome)"
+          for suite in search search_priority bilingual voice_music finglish v5_search v5_signals
+          do
+            python "scripts/${suite}_test.py"
+          done
