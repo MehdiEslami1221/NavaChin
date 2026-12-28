@@ -1,0 +1,40 @@
+name: Check radar and assemble 646
+on:
+  push:
+    branches: [work/radar-deeper-646]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          sha256sum -c SHA256SUMS
+          font=app/src/main/assets/IRANSansX-Regular.ttf
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
+          echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
+          node scripts/search_radar_test.js
+          node scripts/music_intent_test.js
+          gradle :app:assembleRelease
+          git rev-parse HEAD:app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned646
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 1
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          python -m pip install playwright
+          CHROME="$(which google-chrome)" python scripts/search_radar_test.py
