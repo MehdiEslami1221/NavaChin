@@ -61,7 +61,9 @@
 
 ## یه قسمت از آهنگ رو دوباره گوش بده
 
-**برای تمرین ساز یا همراهی با خواننده**، در پلیر نقطهٔ شروع و پایان رو با A و B مشخص کن تا فقط همون بخش تکرار بشه. اگه فایل متن زمان‌بندی‌شده داشته باشه، می‌تونی هم‌زمان با پخش، خط فعلی رو دنبال کنی. برای آهنگ‌های دیگه هم امکان جست‌وجوی متن در وب هست.
+**برای تمرین ساز یا همراهی با خواننده**، در پلیر نقطهٔ شروع و پایان رو با A و B مشخص کن تا فقط همون بخش تکرار بشه. اگه فایل متن زمان‌بندی‌شده داشته باشه، می‌تونی هم‌زمان با پخش، خط فعلی رو دنبال کنی. برای آهنگ‌های دیگه، نام فارسی یا فینگلیش رو جست‌وجو کن یا لینک مستقیم LRCLIB رو وارد کن. اگه زمان‌بندی مناسب نباشه، می‌تونی متن ساده رو بخونی.
+
+برای آماده شدن متن موقع پخش، «جست‌وجوی خودکار متن آهنگ» رو از تنظیمات «پخش و صدا» روشن کن. این گزینه در ابتدا خاموشه و در حالت خصوصی متوقف می‌شه. نام آهنگ و خواننده به منابع متن و در صورت نیاز آلبوم و مدت به LRCLIB می‌رسه. [راهنمای متن آهنگ](docs/LYRICS.fa.md)
 
 **برای برگشتن به یه لحظهٔ خاص**، در صف پخش «نشان‌گذاری این لحظه» رو بزن. اگه موقع خروج آهنگی در حال پخش بوده و هنوز در دسترس باشه، کارت خانه هم بهت پیشنهاد می‌ده از همون‌جا ادامه بدی.
 
@@ -147,6 +149,7 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 - **Recent searches** — See your last three searches on Home and four on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
 - **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
+- **Lyrics** — Search by title, artist or Finglish spelling, or paste a direct LRCLIB link. Choose a recording and read plain text if the timing differs. Automatic lookup in Playback & sound is off by default and pauses in private mode. Lyrics sources receive the title and artist. LRCLIB may also receive the album and duration.
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
 - **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. In Settings, tap the player, playlists or voice search widget to preview it, then choose Add to home screen.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion. If Android reports that the phone is getting warm, a temporary card in Settings lets you turn off automatic effects reduction until the phone cools.

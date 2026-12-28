@@ -223,7 +223,10 @@ public class MainActivity extends Activity {
             c.setConnectTimeout(16000);
             c.setReadTimeout(14000);
             if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
-            c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
+            if("lrclib.net".equalsIgnoreCase(url.getHost())){
+                c.setConnectTimeout(5000);c.setReadTimeout(7000);
+                c.setRequestProperty("User-Agent","NavaChin/6.0.18 (https://github.com/MehdiEslami1221/NavaChin)");
+            }else c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){
                 c.setConnectTimeout(5000);c.setReadTimeout(5000);
@@ -1209,19 +1212,29 @@ public class MainActivity extends Activity {
         }
         private volatile int generation;
         private final java.util.concurrent.ConcurrentMap<Integer,HttpURLConnection> active=new java.util.concurrent.ConcurrentHashMap<>();
+        // Player lookups have their own cancellation scope. Search and its radar
+        // can stop without interrupting an unrelated lyrics request.
+        private volatile int lyricGeneration;
+        private final java.util.concurrent.ConcurrentMap<Integer,HttpURLConnection> lyricActive=new java.util.concurrent.ConcurrentHashMap<>();
+        @JavascriptInterface public void cancelLyrics(){
+            lyricGeneration++;
+            for(HttpURLConnection c:lyricActive.values())c.disconnect();
+        }
         @JavascriptInterface public void cancelSearch(){
             generation++;
             for(HttpURLConnection c:active.values())c.disconnect();
         }
         @JavascriptInterface public void request(int id,String url,String options){
-            final int epoch=generation;
+            final boolean lyrics="lyrics".equals(options);
+            final int epoch=lyrics?lyricGeneration:generation;
+            final java.util.concurrent.ConcurrentMap<Integer,HttpURLConnection> connections=lyrics?lyricActive:active;
             pool.execute(()->{
                 HttpURLConnection c=null;
                 try{
-                    if(epoch!=generation)return;
+                    if(epoch!=(lyrics?lyricGeneration:generation))return;
                     boolean download=options.equals("probe");
-                    c=connect(url,download?-2:-1,active,id);
-                    active.put(id,c);if(epoch!=generation)return;
+                    c=connect(url,download?-2:-1,connections,id);
+                    connections.put(id,c);if(epoch!=(lyrics?lyricGeneration:generation))return;
                     try(InputStream in=new BufferedInputStream(c.getInputStream())){
                         if(download){
                             in.mark(32);
@@ -1252,11 +1265,11 @@ public class MainActivity extends Activity {
                     }
                 }catch(Exception e){
                     String m=e.getMessage();
-                    if(epoch==generation)reply(id,"",e instanceof UnknownHostException?"dns":
+                    if(epoch==(lyrics?lyricGeneration:generation))reply(id,"",e instanceof UnknownHostException?"dns":
                         e instanceof SocketTimeoutException?"timeout":
                         m!=null&&m.matches("HTTP [0-9]+|format|size|rate:[0-9]+|redirect:[a-z0-9.-]{4,120}|restricted")?m:"network",
                         e instanceof SourceResponse.Refusal&&((SourceResponse.Refusal)e).live?"http":"");
-                }finally{active.remove(id);if(c!=null)c.disconnect();}
+                }finally{connections.remove(id);if(c!=null)c.disconnect();}
             });
         }
         @JavascriptInterface public String statuses(){

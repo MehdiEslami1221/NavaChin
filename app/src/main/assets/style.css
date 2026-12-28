@@ -1719,3 +1719,13 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
  .radarCounts{grid-area:2/2;margin:9px 0}
  #radarNote{grid-area:3/2;margin:0;align-self:start}
 }
+
+/* Lyrics search and recording selection */
+#lyTools{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;max-width:100%}
+#lyTools .lyTool{flex:none;white-space:nowrap;min-height:40px;padding-inline:12px}
+#lyCredit{line-height:1.75;overflow-wrap:anywhere}
+#lyLines.lyForm :is([data-v="go:"],[data-v="load:"]){background:var(--teal);color:var(--cyan);font-weight:700}
+#lyLines.lyForm [data-v^="select:"]{align-items:stretch;text-align:start;white-space:normal;line-height:1.75;padding:12px 14px}
+#lyLines.lyForm [data-v^="select:"] bdi{display:block;unicode-bidi:isolate}
+#lyLines.lyForm [data-v^="select:"] bdi:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lyLines.lyForm #lyLink{font-variant-numeric:tabular-nums}
