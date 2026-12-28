@@ -2,10 +2,8 @@ package ir.mehdieslami.navachin;
 
 import android.app.*;
 import android.content.*;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.*;
-import android.view.*;
 import android.widget.*;
 import java.io.*;
 import java.net.*;
@@ -21,7 +19,7 @@ final class AppUpdate {
     private final Runnable ready;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final long build;
-    private AlertDialog dialog;
+    private Dialog dialog;
     private boolean foreground,checking,initial=true,closed;
     private Policy active;
     private long revision,issued;
@@ -139,17 +137,9 @@ final class AppUpdate {
         if(!valid||!hard&&(initial||time<until)){dismiss();return;}
         if(dialog!=null)return;
         boolean en=english;
-        AlertDialog.Builder b=new AlertDialog.Builder(host)
-            .setTitle(p.title).setMessage((hard?(en?"Required update":"به‌روزرسانی الزامی"):(en?"New version":"نسخهٔ جدید"))
-                +"  "+p.name+"\n\n"+p.notes)
-            .setCancelable(!hard).setPositiveButton(en?"Update in Bazaar":"به‌روزرسانی از بازار",null);
-        if(!hard)b.setNegativeButton(en?"Later":"بعداً",(d,i)->later(p)).setOnCancelListener(d->later(p));
-        dialog=b.create();dialog.setCanceledOnTouchOutside(!hard);dialog.show();
-        dialog.getButton(-1).setOnClickListener(v->market(en));
-        View root=dialog.getWindow().getDecorView();
-        root.setLayoutDirection(en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
-        try{font(root,Typeface.createFromAsset(host.getAssets(),"IRANSansX-Regular.ttf"));}
-        catch(RuntimeException ignored){}
+        dialog=new UpdateScreen(host,en,hard,p.name,p.title,p.notes,()->market(en));
+        if(!hard)dialog.setOnCancelListener(d->later(p));
+        dialog.show();
     }
     private void later(Policy p){
         prefs.edit().putLong("laterBuild",p.latest).putLong("laterUntil",now()+3600*p.hours).apply();
@@ -161,10 +151,5 @@ final class AppUpdate {
             try{host.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://cafebazaar.ir/app/"+PKG)));}
             catch(RuntimeException ignored){Toast.makeText(host,en?"Cannot open Bazaar":"باز کردن بازار ممکن نیست",Toast.LENGTH_SHORT).show();}
         }
-    }
-    private static void font(View v,Typeface face){
-        if(v instanceof TextView)((TextView)v).setTypeface(face);
-        if(v instanceof ViewGroup){ViewGroup group=(ViewGroup)v;
-            for(int i=0;i<group.getChildCount();i++)font(group.getChildAt(i),face);}
     }
 }
