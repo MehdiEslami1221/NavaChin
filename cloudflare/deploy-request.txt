@@ -1,1 +1,1 @@
-Deploy independent signed Android update policy and admin controls, initially off
+Test loading update forms at all five mobile widths before rollout

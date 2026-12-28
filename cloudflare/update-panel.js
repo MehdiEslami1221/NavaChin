@@ -1,7 +1,7 @@
 function loadUpdates(){
  const target=$('#updates');
- api('updateRead').then(s=>{if(target.isConnected)showUpdates(s)}).catch(()=>{
-  if(target.isConnected)target.innerHTML=btn('updateRead','تلاش دوباره');
+ api('updateRead').then(s=>{if(target.isConnected)showUpdates(s)},err=>{
+  if(target.isConnected)target.innerHTML=escapeText(err.message)+btn('updateRead','تلاش دوباره');
  });
 }
 let updateState;

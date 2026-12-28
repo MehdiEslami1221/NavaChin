@@ -114,6 +114,9 @@ with sync_playwright() as pw:
   for n in range(12):
    pick('header .choiceTrigger','moon' if n%2 else 'sun')
    choose(n)
+   if n==11:
+    p.wait_for_function("!!document.querySelector('#upName, #updates button')")
+    assert p.is_visible('#upName') and not errors,(errors,p.inner_text('#updates')[:100])
    p.click('.guide summary')
    assert p.locator('.guide li').count()==3
    assert p.evaluate("window.scrollX===0 && document.documentElement.scrollWidth<=innerWidth"),(width,n)
