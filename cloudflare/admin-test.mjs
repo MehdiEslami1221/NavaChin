@@ -252,6 +252,24 @@ console.log('Verified live counters, consent, expiry, isolation and duplicates')
   assert.equal(msg.type,'navachin.android.update');
   assert.equal(msg.expires-msg.issued,86400);
   assert(!('draft' in msg));
+  const syncUpdate=version=>worker.fetch(new Request('https://localhost/v5/sync',{
+   method:'POST',headers:{'Content-Type':'application/json','X-NavaChin-Update':'1','X-NavaChin-Probe':'deployment'},
+   body:JSON.stringify({version})}),env);
+  const full=await syncUpdate(0);
+  assert.equal(full.status,200);
+  const same=await syncUpdate(Number(full.headers.get('X-Knowledge-Version')));
+  assert.equal(same.status,204);
+  assert.equal(await same.text(),'');
+  for(const res of [full,same]){
+   const h=JSON.parse(res.headers.get('X-NavaChin-Update'));
+   const raw=Buffer.from(h.payload,'base64');
+   assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(h.signature,'base64'),raw));
+   const delivered=JSON.parse(raw);
+   assert.equal(delivered.revision,msg.revision);
+   assert.deepEqual(delivered.policy,msg.policy);
+  }
+  assert.equal((await v5({version:0})).headers.has('X-NavaChin-Update'),false);
+  assert.equal((await syncUpdate(-1)).headers.has('X-NavaChin-Update'),false);
   return msg.policy;
  }
  assert.equal((await call({action:'updateRead'},'/admin/api','')).status,401);

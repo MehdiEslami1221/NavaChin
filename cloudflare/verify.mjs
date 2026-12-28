@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import data from './knowledge.json' with {type:'json'};
 const post=(v,body)=>fetch('https://navachin.mehdieslami.ir/'+v+'/sync',{
-  method:'POST',headers:{'Content-Type':'application/json','X-NavaChin-Probe':'deployment'},body:JSON.stringify(body),
+  method:'POST',headers:{'Content-Type':'application/json','X-NavaChin-Probe':'deployment',...(v==='v5'?{'X-NavaChin-Update':'1'}:{})},body:JSON.stringify(body),
   redirect:'error',signal:AbortSignal.timeout(8000)});
 for(const v of ['v1','v2']) {
   const full=await post(v,{version:0});
@@ -100,7 +100,20 @@ const full5=JSON.parse(wire5);
 assert.equal(full5.schema,5);
 assert.deepEqual(full5.hosts,pack.hosts);
 assert.equal(Object.keys(full5.profiles).length,pack.hosts.length);
-assert.equal((await post('v5',{version:full5.version})).status,204);
+const same5=await post('v5',{version:full5.version});
+assert.equal(same5.status,204);
+for(const res of [five,same5]){
+ const h=JSON.parse(res.headers.get('X-NavaChin-Update'));
+ assert.equal(h.kid,envelope.kid);
+ assert.equal(h.algorithm,'ES256');
+ const raw=Buffer.from(h.payload,'base64');
+ assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pinned,Buffer.from(h.signature,'base64'),raw));
+ const m=JSON.parse(raw);
+ assert.equal(m.type,'navachin.android.update');
+ assert.equal(m.packageName,'ir.mehdieslami.navachin');
+ assert.equal(m.schema,1);
+}
+console.log('Verified signed Android policy on V5 200 and 204');
 assert.equal((await post('v5',{version:full5.version+1})).status,409);
 assert.equal((await post('v5',{version:full5.version,query:'invalid'})).status,400);
 assert(html.includes('خودترمیمی'));

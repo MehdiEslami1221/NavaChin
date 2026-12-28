@@ -105,6 +105,13 @@ export default {
     const url=new URL(request.url);
     const track=url.pathname==='/v5/sync'&&!url.search&&request.method==='POST'&&request.headers.get('X-NavaChin-Probe')!=='deployment';
     const response=await handleRequest(request,env,info);
+    // Opt-in only. Keep the signed knowledge body and 204 semantics intact.
+    if(url.pathname==='/v5/sync' && response.ok && request.headers.get('X-NavaChin-Update')==='1'){
+      try{
+        const wire=await (await updatePublic(env)).text();
+        if(wire.length<=16384)response.headers.set('X-NavaChin-Update',wire);
+      }catch{ /* Missing update data must never break knowledge sync. */ }
+    }
     if(track&&env.DB){
       const recorded=noteSync(env.DB,info,response).catch(()=>console.warn('Sync metrics unavailable'));
       if(ctx?.waitUntil)ctx.waitUntil(recorded);else await recorded;

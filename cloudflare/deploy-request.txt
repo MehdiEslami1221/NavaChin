@@ -1,1 +1,1 @@
-Check discovery after production propagation without redeployment
+Deliver signed Android policy with opted-in V5 sync responses (build 650)
