@@ -2,9 +2,9 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۱۱ با کد ساخت ۶۴۴
+## نسخهٔ اصلی ۶.۰.۱۲ با کد ساخت ۶۴۵
 
-برای ادامهٔ کار از آخرین `main` شروع کن. برای بررسی انتشار از [تگ v6.0.11-build644](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.11-build644)، [کامیت 38a73f1](https://github.com/MehdiEslami1221/NavaChin/commit/38a73f1a1d383882fb3279188794cdfe73dc7166)، [تطبیق دانلودها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52268231290) و [یادداشت نسخه](docs/releases/v6.0.11-build644.md) استفاده کن. [تغییرهای رابط و سابقه‌ها](docs/UI-PREVIEW-643.fa.md) و [آزمون رابط](scripts/ui_polish_test.py) را ببین. دو فاز V5 و مسیرهای جست‌وجوی فارسی، فینگلیش و انگلیسی حفظ شده‌اند.
+برای ادامهٔ کار از آخرین `main` شروع کن. برای بررسی انتشار از [تگ v6.0.12-build645](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.12-build645)، [یادداشت نسخه](docs/releases/v6.0.12-build645.md) و [هش‌های همان تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.12-build645/SHA256SUMS) استفاده کن. [راهنمای رادار](docs/SEARCH-RADAR.fa.md)، [آزمون نشست](scripts/search_radar_test.js) و [آزمون رابط](scripts/search_radar_test.py) را ببین. ثبت وضعیت فقط در حافظهٔ نشست است. داده‌های V5، رتبه‌بندی و مسیر درخواست‌ها را از نمایش رادار جدا نگه دار.
 
 [راهنمای جست‌وجو](docs/FINGLISH.fa.md)، [آزمون عبارت‌ها](scripts/music_intent_test.js) و [آزمون مرورگر](scripts/finglish_test.py) را ببین. مسیر خواننده و سبک در `focusSearch` و مسیر عنوان در `plan13` است. شکل‌های دارای فاصله، خط تیره و زیرخط تا ارسال درخواست جدا بمانند. تطبیق تقریبی، درخواست سبک و نام خواننده به‌تنهایی نباید در ویجت پخش خودکار را شروع کنند. برای انتشار `assembleRelease` با شناسهٔ `ir.mehdieslami.navachin` بساز.
 

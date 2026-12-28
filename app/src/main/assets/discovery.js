@@ -324,13 +324,112 @@ function pageTracks(html,url,query='',song=null,owner=null,receipt=null){
  return {found,pages:[...new Set([...pages,...next])],pageScores,pageDates,alternate:!found.length&&!pages.length?searchForm13(doc,url,query):''}
 }
 const pending=new Map();let seq=0,run=null;
-function rpc(url,probe=false,owner=null,receipt=null){
+// Ephemeral UI data only. Do not mix it with observations, ranking or V5 reports.
+// The request owner is the run, never the currently selected tab or dialog.
+class SearchActivity{
+ constructor(r,previous){
+  this.pages=previous?.pages||0;
+  this.sources=new Map();
+  this.checks=new WeakMap();
+  this.next=previous?.next||0;
+  if(previous)for(const [id,s] of previous.sources){
+   this.sources.set(id,{...s,keys:new Set(s.keys),active:0,waiting:0})
+  }
+  for(const url of r.todo)if(!r.visited.has(url))this.queue(url)
+  for(const t of r.probes||[])this.reserve(t)
+ }
+ source(host){
+  const id=host8Key(host.replace(/\.$/,''));
+  if(!this.sources.has(id)){
+   this.sources.set(id,{id,host,slot:this.next++,active:0,waiting:0,replies:0,errors:0,ms:null,keys:new Set()})
+  }
+  return this.sources.get(id)
+ }
+ queue(url){this.source(new URL(url).hostname).paused=false}
+ current(){return run?.radar===this&&!this.sealed}
+ // Time a real bridge round trip. Cache reads and file checks on another
+ // host must never masquerade as the response time of the source page.
+ request(url,cached){
+  if(!this.current())return;
+  const s=this.source(new URL(url).hostname);
+  s.paused=false;
+  if(cached){s.replies++;this.notify?.();return}
+  const start=this.clock();
+  s.active++;this.notify?.();
+  return error=>{
+   if(!this.current())return;
+   s.active--;
+   if(error)s.errors++;
+   else{s.replies++;s.ms=Math.max(0,Math.round(this.clock()-start))}
+   this.notify?.()
+  }
+ }
+ clock(){return globalThis.performance?.now()??Date.now()}
+ page(url,restricted){
+  if(!this.current())return;
+  if(restricted){
+   const s=this.source(new URL(url).hostname);
+   s.replies=Math.max(0,s.replies-1);s.errors++
+  }else this.pages++;
+  this.notify?.()
+ }
+ // A parsed page can still have candidates waiting for a worker. Do not
+ // label it empty while those checks are queued, or count a candidate as a hit.
+ reserve(t){
+  let host;
+  try{host=provider4(t)}catch{return}
+  const s=this.source(host);
+  this.checks.set(t,s);s.waiting++;s.paused=false
+ }
+ probe(t){
+  if(!this.current())return;
+  const s=this.checks.get(t);
+  if(!s)return;
+  this.checks.delete(t);s.waiting--;
+  if(run.hiddenKeys?.has(t.key))return;
+  const start=this.clock();
+  s.paused=false;
+  s.active++;this.notify?.();
+  return ok=>{
+   if(!this.current())return;
+   s.active--;
+   if(ok){
+    // A direct file has no HTML page. Only time the direct, uncached check.
+    if(!run.query&&!s.replies&&s.ms===null)s.ms=Math.max(0,Math.round(this.clock()-start));
+    this.hit(s.host,t.key)
+   }else if(!s.replies)s.errors++;
+   this.notify?.()
+  }
+ }
+ hit(host,key){
+  if(!this.current()||run.hiddenKeys?.has(key))return;
+  const s=this.source(host);
+  if(!s.keys.has(key)){s.keys.add(key);this.notify?.()}
+ }
+ state(s){
+  return s.active||s.waiting&&s.replies?'active':s.keys.size?'found':s.paused?'paused':
+   s.replies?'empty':s.errors?'failed':'queued'
+ }
+ seal(r){
+  this.sealed=true;this.notify=null;
+  const waiting=new Set(r.todo.filter(u=>!r.visited.has(u)).map(u=>host8Key(new URL(u).hostname)));
+  for(const [id,s] of this.sources){
+   s.paused=!!s.active||!!s.waiting||s.paused;s.active=0;s.waiting=0;
+   // Skipped jobs (e.g. metadata cooldown) are not completed checks.
+   if(this.state(s)==='queued'&&!waiting.has(id))this.sources.delete(id)
+  }
+ }
+}
+function rpc(url,probe=false,owner=null,receipt=null,activity=owner?.radar){
  const use=!nova.privateMode&&run?.query&&url.length<1500;
  const k=(probe?'p':'m')+url,c=use&&cache6.get(k);
- if(c&&c.until>Date.now())return Promise.resolve(c.value);
+ const cached=!!c&&c.until>Date.now();
+ const reply=!probe&&activity?.request(url,cached);
+ if(cached)return Promise.resolve(c.value);
  const sample=owner&&!probe&&owner.query?observation4(owner,new URL(url).hostname):null;
  const start=Date.now();
  function measure(error){
+  if(reply)reply(error);
   if(!sample||owner!==run||nova.privateMode)return;
   sample.pages++;sample.elapsed+=Math.min(20500,Math.max(0,Date.now()-start));
   if(error){
@@ -399,6 +498,7 @@ function candidate(r,t){
   if(r.query&&r.plan&&!sourceOn(r.plan,new URL(url).hostname))continue;
   r.urls.add(url);
   r.probes.push({key,rank,coverHint5:t.coverHint5,saved4:tracks.get(key)===t,lyrics:t.lyrics,lyricHit,title,artist,album,order:t.order,fallback:cleanURL(t.fallbacks?.[q]||''),source:t.origins?.[q]||t.source||new URL(url).origin,date:stamp4(t.date),release4:stamp4(t.release4),cat:t.cat||genre([artist,title,album].join(' ')),q,url})
+  r.radar?.reserve(r.probes.at(-1))
  }
 }
 // Reconcile shared links only after the file probe succeeded.
@@ -406,6 +506,7 @@ function credit5(r,t,row){
  if(!row||row.key!==t.key)return;
  Knowledge5.evidence(row,t,r.plan.public5);
  const host=provider4(t),s=observation4(r,host);
+ r.radar?.hit(host,t.key);
  if(s){
   const proofs=s.probes||=new Set();
   if(proofs.has(t.url)){s.duplicates=(s.duplicates||0)+1;return}
@@ -423,7 +524,10 @@ function credit5(r,t,row){
  }
 }
 async function inspect(r,t){
- if(r!==run||r.hiddenKeys?.has(t.key))return;
+ if(r!==run)return;
+ const checkedSource=r.radar?.probe(t);
+ if(r.hiddenKeys?.has(t.key))return;
+ let accepted=false;
  try{
   let checked;
   try{checked=await rpc(t.url,true)}
@@ -480,7 +584,8 @@ async function inspect(r,t){
    row.links[t.q]=t.url;row.sizes[t.q]=Number(size);row.ext=ext;
   }
   if(r.query){r.ranks.set(t.key,Math.max(t.rank,r.ranks.get(t.key)||0));if(t.rank>=80)r.strong=true;if(t.rank>=100)r.exact=true}
-  r.hits.add(t.key);r.changed=true;
+  r.hits.add(t.key);r.changed=true;accepted=true;
+  if(checkedSource)checkedSource(true);
   if(r.autoSong)widgetHit(r,row)
  }catch(e){
   if(run===r&&r.query&&!t.saved4){
@@ -491,7 +596,9 @@ async function inspect(r,t){
     else if(e.message==='format')sample.failed++
    }
   }
+  if(run!==r)return;
   r.dead++;if(e.message==='network'||e.message==='HTTP 403'||e.message==='HTTP 451')r.errors++}
+ finally{if(!accepted)checkedSource?.(false)}
 }
 async function catalog(r,host){
  const q=r.english||r.term||r.query;
@@ -551,13 +658,18 @@ async function crawl(r){
    }
    try{
     const html=await rpc(url,false,r);if(run!==r)return;
-    const {found,pages}=pageTracks(html,url,r.collection?.size?'':r.query);
+    const {found,pages,restricted}=pageTracks(html,url,r.collection?.size?'':r.query);
+    r.radar?.page(url,restricted);
     found.forEach(t=>candidate(r,t));
 
     if(!r.query||r.seeds.has(new URL(url).origin)){
-     for(const u of pages)if(!r.visited.has(u)&&!r.queued.has(u)&&r.todo.length<4500){r.queued.add(u);if(r.query&&!/[?&]s=/.test(u))r.todo.unshift(u);else r.todo.push(u)}
+     for(const u of pages)if(!r.visited.has(u)&&!r.queued.has(u)&&r.todo.length<4500){
+      r.radar?.queue(u);
+      r.queued.add(u);if(r.query&&!/[?&]s=/.test(u))r.todo.unshift(u);else r.todo.push(u)
+     }
     }
    }catch(e){
+    if(run!==r)return;
     r.errors++;
     if(e.message==='HTTP 451')r.restrictedHost=new URL(url).hostname;
     if(e.message==='HTTP 429')r.todo=r.todo.filter(u=>new URL(u).origin!==new URL(url).origin)
@@ -1123,7 +1235,7 @@ async function indexLookup(r){
  await parallel(hosts,3,async host=>{
   if(!allowedSearch(r,host)||run!==r||(r.exact&&r.depth!=="deep")||!phrase)return;
   try{
-   const data=await rpc(host+'/wp-json/wp/v2/search?type=post&per_page=12&search='+enc(phrase));
+   const data=await rpc(host+'/wp-json/wp/v2/search?type=post&per_page=12&search='+enc(phrase),false,null,null,r.radar);
    if(run!==r)return;
    for(const hit of JSON.parse(data).slice(0,12)){
     const url=cleanURL(hit?.url);
@@ -1407,6 +1519,7 @@ async function scan13(r){
     const feed=r.feeds14?.has(url),child=r.genreChildren?.has(url);
     const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.collection?.size?'':r.term||r.query;
     const {found,pages,alternate,pageScores,pageDates,restricted,directory}=pageTracks(html,url,term,r.intent,r,receipt);
+    r.radar?.page(url,restricted);
     if(directory){r.blocked13.add(origin);continue}
     if(restricted){r.blocked13.add(origin);r.restrictedHost=host;continue}
     if(r.genre14!==undefined){

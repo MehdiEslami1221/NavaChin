@@ -1,0 +1,77 @@
+'use strict';
+// Synthetic bridge and monotonic clock. No network or user files.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
+const read=f=>fs.readFileSync(root+f+'.js','utf8');
+const reader=read('reader');
+const context={URL,assert,console,setTimeout,clearTimeout,performance:{now:()=>context.time},time:0};
+const code=[read('discovery'),reader.slice(reader.indexOf('const defaultSites='),reader.indexOf('function sourceMenu')),read('finder')];
+vm.runInNewContext(code.join('\n')+'\n('+test.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});
+async function test(){
+ const requests=[];
+ Object.assign(globalThis,{nova:{privateMode:true},Nava:{request:(id,url,probe)=>requests.push({id,url,probe})}});
+ const a='https://www.one.test/a',again='https://one.test/b',b='https://two.test/',c='https://three.test/';
+ const create=(todo,previous)=>{
+  const owner={todo,visited:new Set(),query:'fixture',plan:{},observations:null};
+  owner.radar=new SearchActivity(owner,previous);
+  run=owner;return owner
+ };
+ const first=create([a,again,b,c]);
+ const tracker=first.radar,rows=tracker.sources;
+ assert.equal(rows.size,3);
+ const one=rows.get('one.test'),two=rows.get('two.test');
+ const p=rpc(a,false,first),second=rpc(again,false,first),bad=rpc(b,false,first);
+ assert.equal(one.active,2);
+ assert.equal(tracker.state(one),'active');
+ assert.equal(tracker.state(rows.get('three.test')),'queued');
+ assert.equal(tracker.pages,0);
+ assert.equal(one.ms,null);
+ globalThis.time=87;
+ answer(requests[0].id,'<article/>','','html');
+ await p;tracker.page(a,false);
+ assert.equal(one.ms,87);
+ assert.equal(tracker.state(one),'active');
+ answer(requests[1].id,'','dns');
+ await assert.rejects(second,/dns/);
+ assert.equal(tracker.state(one),'empty');
+ assert.equal(one.ms,87);
+ answer(requests[2].id,'','timeout');
+ await assert.rejects(bad,/timeout/);
+ assert.equal(tracker.state(two),'failed');
+ assert.equal(two.ms,null);
+ assert.equal(tracker.pages,1);
+ const task={source:a,url:'https://cdn.test/track',key:'song'};
+ tracker.reserve(task);
+ assert.equal(tracker.state(one),'active');
+ const check=tracker.probe(task);
+ assert.equal(tracker.state(one),'active');
+ assert.equal(one.keys.size,0);
+ check(true);tracker.hit('one.test','song');tracker.hit('www.one.test','song');
+ assert.equal(tracker.state(one),'found');
+ assert.equal(rows.size,3);
+ assert.equal(one.keys.size,1);
+ const late=tracker.request(c,false);
+ stopSearch();tracker.seal(first);
+ assert.equal(tracker.state(rows.get('three.test')),'paused');
+ const next=create([c],tracker),copy=next.radar;
+ assert.notEqual(copy.sources.get(one.id).keys,one.keys);
+ assert.equal(copy.pages,1);
+ assert.equal(copy.sources.get(one.id).slot,one.slot);
+ late(null);tracker.hit('one.test','stale');tracker.page(again,false);
+ assert.equal(copy.sources.get(one.id).keys.size,1);
+ assert.equal(copy.pages,1);
+ assert.equal(copy.state(copy.sources.get('three.test')),'queued');
+ assert.equal(rows.get('three.test').ms,null);
+ nova.privateMode=false;
+ cache6.set('m'+c,{value:'<p>Cached</p>',until:Date.now()+1000});
+ await rpc(c,false,next);copy.page(c,false);
+ assert.equal(copy.sources.get('three.test').ms,null);
+ assert.equal(copy.pages,2);
+ assert.equal(requests.length,3);
+ const fresh=create([a]),old=copy.request(b,false);
+ assert.equal(old,undefined);
+ assert.equal(fresh.radar.sources.size,1);
+ assert.equal(fresh.radar.pages,0);
+ assert.equal(fresh.radar.sources.get(one.id).keys.size,0);
+ console.log('Search radar: same-host concurrency, unknown data, cache, failure, deduplication, stop, continuation and late callbacks passed')
+}

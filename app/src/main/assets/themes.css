@@ -707,3 +707,16 @@ html #studio .eqBank .genres button.active{background:var(--wash);color:var(--pu
 html.nccontrast #heatNotice .prefGroup{--accent:var(--purple);--tint:var(--card)}
 #accessDialog .widgetSample{display:block;width:min(100%,310px);max-height:34vh;object-fit:contain;margin:16px auto}
 #accessDialog .widgetSample[src$="/voice.png"]{width:min(100%,238px)}
+
+/* The ring and glyph also encode each state, independent of the palette. */
+#radarSheet{--positive:#83ddc1;--positive:color-mix(in srgb,#78eac1 82%,var(--cyan));--signal:var(--muted)}
+html[data-theme=light] #radarSheet{--positive:#116750;--positive:color-mix(in srgb,#00694a 80%,var(--cyan))}
+html.nccontrast #radarSheet{--positive:#8affda;--warn:#ffe4ae;--panel:var(--bg)}
+html.nccontrast #radarSheet .radarGrid{opacity:.9}
+html.nccontrast #radarBackground{border-color:var(--ink)}
+#radarSheet [data-state=active]{--signal:var(--purple)}
+#radarSheet [data-state=found]{--signal:var(--positive)}
+#radarSheet [data-state=empty]{--signal:var(--muted)}
+#radarSheet [data-state=failed]{--signal:var(--warn)}
+#radarSheet [data-state=queued]{--signal:var(--cyan)}
+#radarSheet [data-state=paused]{--signal:var(--muted)}

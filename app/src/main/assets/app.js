@@ -243,7 +243,9 @@ function go(i,offerLink=true){if(guardMode)return;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
 
 }
-function back(){if(dialog.open&&!accessDialog.open&&dialog.querySelector('#phoneRows')){if(selectPhone){exitSelect();return true}if(phoneFolder){phoneUp();return true}}if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))dismissPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
+function back(){
+ if(liveRadar.sheet.open){liveRadar.dismiss();return true}
+ if(dialog.open&&!accessDialog.open&&dialog.querySelector('#phoneRows')){if(selectPhone){exitSelect();return true}if(phoneFolder){phoneUp();return true}}if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))dismissPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
  progressOnly=false;
@@ -375,7 +377,7 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.11','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.12','text')+'</footer></div>'
 }
 // Backups from build 638 may still reference retired artwork.
 function coverSkin(value){
@@ -1138,15 +1140,354 @@ function visible(){
  }
  return a.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title):sort==='size'?(a.sizes[best(a)]||0)-(b.sizes[best(b)]||0):orderedAlbum?a.order-b.order:(search?search.ranks.get(b.key)-search.ranks.get(a.key):0)||b.date-a.date)
 }
-function updateLive(){
- const r=run||result;
- if(!r||(!run&&tab!==r.tab)){$('#live').innerHTML='';return}
- const text=r.offline13?(Nava.network()==='offline'?L('آفلاین · نتایج ذخیره‌شده','Offline · saved results'):L('نتایج ذخیره‌شده','Saved results')):run?L('در حال بررسی','Scanning'):L('نتیجه بررسی','Results');
- $('#live').innerHTML=`<div class="row status ${run?'busy':''}"><span class="fill"><b>${text} · ${num(r.hits.size+(r.local13?.length||0))} ${L('آهنگ','tracks')}</b><small>${num(r.pages)} ${L('صفحه','pages')} · ${num(r.fresh)} ${L('تازه','new')}${r.dead?' · '+num(r.dead)+L(' لینک نامعتبر',' unavailable'):''}</small></span>
- ${run?btn('stop',L('توقف','Stop')):(r.todo.length||r.probes.length)?btn('continue',L('ادامه','Continue')):''}</div>
- ${r.video&&!r.errors?'<p>'+L('پخش صوتی ویدیو · ذخیره به صورت M4A به دریافت کل ویدیو نیاز داره.','Audio playback · Saving M4A transfers the entire video.')+'</p>':''}
- ${!run&&r.errors&&!r.hits.size?'<p class="warning">'+(r.restrictedHost&&Nava.network()==='online'?L('دسترسی به '+esc(r.restrictedHost)+' محدوده. ممکنه فقط برای این منبع به VPN نیاز باشه.', 'Access to '+esc(r.restrictedHost)+' is restricted. This source may require a VPN.'):L('بعضی منابع پاسخ ندادن. اتصال رو بررسی کن.','Some sources were unreachable. Check your connection.'))+'</p>':''}`
-}
+function updateLive(){liveRadar.update()}
+
+// The status strip has a stable tree, including while its counters change.
+// The modal never owns a search. It subscribes only while it is visible.
+const liveRadar=(()=>{
+ const card=$('#live'),open=$('#liveOpen'),stop=card.querySelector('[data-a=stop]'),more=card.querySelector('[data-a=continue]');
+ const sheet=$('#radarSheet'),body=sheet.querySelector('.radarBody'),head=sheet.querySelector('.radarHead');
+ const panel=sheet.querySelector('.radarPanel'),scrim=sheet.querySelector('.radarScrim'),dial=sheet.querySelector('.radarDial');
+ const close=$('#radarClose'),background=$('#radarBackground'),cancel=sheet.querySelector('[data-a=radarStop]');
+ const map=sheet.querySelector('.radarMap'),points=$('#radarPoints'),detail=$('#radarDetail'),list=$('#radarList');
+ const pageSize=36,views=new Map(),effects=new WeakMap();
+ let session=null,selectedId='',page=0,paintTimer=0,drag=null,travel=null,shade=null,leaving=false,lastTotal=null;
+ const text=(el,value)=>{if(el.textContent===value)return false;el.textContent=value;return true};
+ const put=(id,value)=>text($('#'+id),value);
+ const attr=(el,key,value)=>{if(el.getAttribute(key)!==value)el.setAttribute(key,value)};
+ const hide=(el,hidden)=>{if(el.hidden!==!!hidden)el.hidden=!!hidden};
+ const quiet=()=>nova.calm||nova.contrast||economy6||reduced.matches||document.hidden;
+ const tracksLabel=n=>num(n)+L(' آهنگ',n===1?' track':' tracks');
+ const title=()=>L('رادار جستجوی زنده','Live search radar');
+ const stopLabel=()=>L('توقف','Stop');
+ const stateLabel=state=>({
+  queued:L('در صف','Queued'),active:L('در حال بررسی','Scanning'),found:L('دارای نتیجه','Matches'),
+  empty:L('بدون نتیجه','No matches'),failed:L('بی‌پاسخ','No response'),paused:L('متوقف شد','Stopped')
+ })[state];
+ // The dialog stays modal until the panel reaches the bottom. Its dimmer
+ // uses the same displacement so reversing a slide never flashes the page.
+ const slide=y=>'translate3d(0,'+(100*y)+'%,0)';
+ const clamp=y=>Math.max(0,Math.min(1,y));
+ const easeOut='cubic-bezier(.2,.82,.22,1)';
+ function offset(){
+  const box=panel.getBoundingClientRect();
+  return clamp((box.bottom-sheet.getBoundingClientRect().bottom)/Math.max(1,box.height))
+ }
+ function cancelTravel(){
+  travel?.cancel();shade?.cancel();travel=shade=null;
+  panel.style.removeProperty('transform');scrim.style.removeProperty('opacity')
+ }
+ function movePanel(from,to,duration,easing){
+  cancelTravel();
+  if(quiet()||Math.abs(from-to)<.002){if(to)closeNow();return}
+  const timing={duration,easing,fill:'both'};
+  const motion=panel.animate([{transform:slide(from)},{transform:slide(to)}],timing);
+  travel=motion;
+  shade=scrim.animate([{opacity:1-from},{opacity:1-to}],timing);
+  motion.onfinish=()=>{
+   if(motion!==travel)return;
+   if(to)closeNow();else cancelTravel()
+  }
+ }
+ // Combine bursts without querying layout or restarting a pulse per hit.
+ function effect(el,frames,duration,easing=easeOut){
+  if(quiet()||leaving||effects.get(el)?.playState==='running')return;
+  effects.set(el,el.animate(frames,{duration,easing}))
+ }
+ function reveal(el,dy=5,duration=210){
+  effect(el,[{opacity:.55,transform:'translateY('+dy+'px)'},{opacity:1,transform:'none'}],duration)
+ }
+ // Only animate actual changes, never invent intermediate counts or
+ // restart an effect on an unchanged refresh.
+ function counter(el,value){
+  if(text(el,value)&&!travel&&!drag)reveal(el,3,240)
+ }
+ function clearView(){
+  clearTimeout(paintTimer);paintTimer=0;
+  if(session)session.notify=null;
+  session=null;views.clear();points.replaceChildren();list.replaceChildren();
+  for(const id of ['radarHost','radarTime','radarMatches','radarAnnouncement'])put(id,'');
+  detail.removeAttribute('aria-label');
+  hide(list,true);dial.removeAttribute('inert');attr(detail,'aria-expanded','false');
+  page=0;selectedId='';drag=null;leaving=false;lastTotal=null;sheet.classList.remove('leaving','pulling')
+ }
+ function closeNow(){
+  if(!sheet.open)return;
+  cancelTravel();
+  sheet.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  sheet.close();attr(open,'aria-expanded','false');clearView();lockPage();
+  if(!card.hidden)open.focus({preventScroll:true})
+ }
+ function dismiss(speed=0){
+  if(!sheet.open||leaving)return;
+  const from=offset();
+  leaving=true;drag=null;sheet.classList.remove('pulling');sheet.classList.add('leaving');
+  clearTimeout(paintTimer);paintTimer=0;session.notify=null;
+  const duration=Math.max(110,285*Math.sqrt(1-from)/(1+.22*speed));
+  movePanel(from,1,duration,speed>0?'cubic-bezier(.2,.48,.42,1)':'cubic-bezier(.35,.02,.4,1)')
+ }
+ function update(){
+  const r=run||result;
+  // A standalone V5 check can have a request owner without a search UI.
+  hide(card,!r?.radar||(!run&&tab!==r.tab));
+  if(!r?.radar){closeNow();return}
+  if(sheet.open&&session!==r.radar)closeNow();
+  if(card.hidden&&!sheet.open)return;
+  const busy=!!run&&!r.offline13,local=r.local13?.length||0;
+  const label=r.offline13?(Nava.network()==='offline'?L('آفلاین · ذخیره‌شده','Offline · saved'):L('نتایج ذخیره‌شده','Saved results')):
+   busy?L('در حال جستجو','Searching'):r.cancelled5?L('جستجو متوقف شد','Stopped'):L('پایان جستجو','Search complete');
+  const pages=r.radar.pages,summary=busy?num(pages)+L(' صفحه بررسی‌شده',pages===1?' page checked':' pages checked'):
+   local?num(local)+L(' روی گوشی',' on device'):'';
+  const total=tracksLabel(r.hits.size);
+  card.classList.toggle('scanning',busy);
+  card.classList.toggle('still',quiet());
+  put('liveTitle',label);put('livePages',summary);put('liveTotal',total);
+  hide($('#livePages'),!summary);put('liveStop',stopLabel());
+  attr(open,'aria-label',[title(),label,total,summary].filter(Boolean).join(' · '));
+  if(!busy&&document.activeElement===stop)open.focus({preventScroll:true});
+  hide(stop,!busy);hide(more,!!run||r.offline13||!(r.todo.length||r.probes.length));
+  text(more,L('جستجوی عمیق‌تر','Search deeper'));
+  const video=$('#liveVideo'),warning=$('#liveWarning');
+  hide(video,!r.video||r.errors);
+  if(!video.hidden)text(video,L('پخش صوتی ویدیو · ذخیره به صورت M4A به دریافت کل ویدیو نیاز داره.','Audio playback · Saving M4A transfers the entire video.'));
+  hide(warning,run||!r.errors||r.hits.size);
+  if(!warning.hidden)text(warning,r.restrictedHost&&Nava.network()==='online'?
+   L('دسترسی به '+r.restrictedHost+' محدوده. ممکنه فقط برای این منبع به VPN نیاز باشه.', 'Access to '+r.restrictedHost+' is restricted. This source may require a VPN.'):
+   L('بعضی منابع پاسخ ندادن. اتصال رو بررسی کن.','Some sources were unreachable. Check your connection.'));
+  if(sheet.open&&quiet()){
+   if(leaving){closeNow();return}
+   if(travel)cancelTravel();
+   if(!sheet.classList.contains('still'))panel.getAnimations({subtree:true}).forEach(a=>a.cancel())
+  }
+  if(sheet.open&&!leaving)paint(r,busy,local)
+ }
+ function schedule(){
+  if(paintTimer||!sheet.open||leaving||document.hidden)return;
+  const observed=session;
+  paintTimer=setTimeout(()=>{
+   paintTimer=0;
+   if(sheet.open&&observed===run?.radar&&session===observed)update()
+  },100)
+ }
+ function show(){
+  const r=run||result;
+  if(!r?.radar||sheet.open)return;
+  session=r.radar;
+  if(run)session.notify=schedule;
+  sheet.showModal();lockPage();attr(open,'aria-expanded','true');
+  movePanel(1,0,395,easeOut);
+  body.scrollTop=0;update();close.focus({preventScroll:true});
+  if(!quiet())dial.animate([{opacity:.52,transform:'scale(.965)'},{opacity:1,transform:'scale(1)'}],
+   {delay:80,duration:350,easing:easeOut,fill:'backwards'})
+ }
+ function toggleList(expanded){
+  if(leaving)return;
+  // Keep the map's layout so the sheet and its controls stay put.
+  dial.toggleAttribute('inert',expanded);hide(list,!expanded);attr(detail,'aria-expanded',String(expanded));
+  update();
+  if(expanded){
+   const selected=views.get(selectedId)?.item;
+   if(selected){
+    selected.focus({preventScroll:true});
+    list.scrollTop=selected.offsetTop-(list.clientHeight-selected.offsetHeight)/2
+   }
+   body.scrollTop=0
+  }
+  reveal(expanded?list:dial,expanded?8:-6,255)
+ }
+ function choose(id){
+  const source=session?.sources.get(id);
+  if(!source||leaving)return;
+  selectedId=id;page=Math.floor(source.slot/pageSize);
+  if(!list.hidden){
+   toggleList(false);
+   detail.focus({preventScroll:true})
+  }else update();
+  put('radarAnnouncement',detail.getAttribute('aria-label'))
+ }
+ // Thirteen and 36 are coprime. Consecutive domains spread around the
+ // dial while retaining exactly the same bearing across retries and rings.
+ function makeView(s){
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','g');
+  dot.setAttribute('role','button');dot.setAttribute('tabindex','0');dot.setAttribute('data-url','');
+  dot.style.setProperty('--lag',-(s.slot%7)*.27+'s');
+  dot.innerHTML='<circle class="radarHalo" r="11"/><circle class="radarPulse" r="6.4"/><circle class="radarSelection" r="8.5"/>'+
+   '<circle class="radarDot" r="5.2"/><path class="radarGlyph"/>';
+  dot.onclick=()=>choose(s.id);
+  dot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(s.id)}};
+  const item=document.createElement('button');
+  item.type='button';item.innerHTML='<i></i><bdi dir="ltr" data-url></bdi><span></span>';
+  item.children[1].textContent=s.host;
+  item.onclick=()=>choose(s.id);
+  const angle=(s.slot*13%pageSize)*2*Math.PI/pageSize-.44;
+  const view={dot,item,angle,hits:s.keys.size,state:''};
+  views.set(s.id,view);points.append(dot);list.append(item);return view
+ }
+ function paintPoint(s,state,shown){
+  const v=views.get(s.id)||makeView(s),{dot,item,angle}=v;
+  const chosen=selectedId===s.id;
+  if(v.state!==state){
+   v.state=state;
+   dot.dataset.state=item.dataset.state=state;
+   const radius=state==='active'?68:state==='queued'||state==='paused'?94:43;
+   v.x=110+radius*Math.cos(angle);v.y=110+radius*Math.sin(angle);
+   dot.style.transform='translate('+v.x+'px,'+v.y+'px)';
+   attr(dot.lastElementChild,'d',({found:'M-2.2 0l1.5 1.6L2.3-1.6',empty:'M-2 0h4',failed:'M0-2v2M0 2v.1',paused:'M-1.4-2v4M1.4-2v4'})[state]||'')
+  }
+  dot.classList.toggle('offPage',!shown);
+  const label=stateLabel(state)+(s.keys.size?' · '+num(s.keys.size):'');
+  attr(dot,'aria-pressed',String(chosen));attr(item,'aria-pressed',String(chosen));
+  attr(dot,'aria-label',s.host+' · '+label);text(item.lastElementChild,label);
+  if(s.keys.size>v.hits&&shown&&list.hidden){
+   effect(dot.firstElementChild,[
+    {opacity:.95,transform:'scale(.45)'},{opacity:0,transform:'scale(1.7)'}
+   ],850,'ease-out')
+  }
+  v.hits=s.keys.size
+ }
+ function paint(r,busy,local){
+  const all=[...session.sources.values()];
+  for(const [id,v] of views)if(!session.sources.has(id)){v.dot.remove();v.item.remove();views.delete(id)}
+  if(!session.sources.has(selectedId)){
+   selectedId=(all.find(s=>s.active)||all.find(s=>s.keys.size)||all[0])?.id||'';
+   page=Math.floor((session.sources.get(selectedId)?.slot||0)/pageSize)
+  }
+  const counts={queued:0,active:0,found:0,failed:0,empty:0,paused:0};
+  for(const s of all){
+   const state=session.state(s);counts[state]++;
+   paintPoint(s,state,Math.floor(s.slot/pageSize)===page)
+  }
+  const done=counts.found+counts.empty+counts.failed;
+  if(lastTotal!==null&&r.hits.size>lastTotal&&list.hidden&&!travel){
+   effect(map.querySelector('.radarEcho'),[{opacity:.7,transform:'scale(1)'},{opacity:0,transform:'scale(1.46)'}],735,'ease-out')
+  }
+  const completed=lastTotal!==null&&sheet.classList.contains('scanning')&&!busy;
+  lastTotal=r.hits.size;
+  sheet.classList.toggle('scanning',busy);
+  sheet.classList.toggle('still',quiet());
+  sheet.classList.toggle('dense',done>15);
+  put('radarTitle',title());put('radarHint',!list.hidden?L('یک منبع را از فهرست انتخاب کن','Choose a source from the list'):
+   all.length?L('برای دیدن جزئیات، یک نقطه را لمس کن','Tap a point for source details'):
+   L('منبع آنلاین بررسی نشده','No online sources checked'));
+  put('radarState',busy?L('زنده','Live'):r.cancelled5?stateLabel('paused'):r.offline13?L('ذخیره‌شده','Saved'):L('پایان','Done'));
+  attr(close,'aria-label',L('بستن رادار','Close radar'));
+  counter($('#radarTracks'),tracksLabel(r.hits.size));put('radarFound',r.offline13?L('ذخیره‌شده','Saved'):L('پیدا شده','Found'));
+  counter($('#radarChecked'),num(done)+L(' منبع',done===1?' source':' sources'));put('radarDone',L('بررسی‌شده','Checked'));
+  put('radarQueued',stateLabel('queued'));put('radarActive',num(counts.active)+' '+stateLabel('active'));
+  put('radarComplete',L('بررسی‌شده','Checked'));
+  for(const el of sheet.querySelectorAll('.radarCounts > div')){
+   const state=el.dataset.state;
+   counter(el.firstElementChild,num(counts[state]));text(el.lastElementChild,stateLabel(state))
+  }
+  const pages=1+Math.floor((all.at(-1)?.slot||0)/pageSize);
+  hide($('#radarPaging'),pages<=1);
+  if(pages>1){
+   put('radarPrev',L('قبلی','Previous'));put('radarNext',L('بعدی','Next'));
+   put('radarPage',num(page+1)+L(' از ',' of ')+num(pages));
+   for(const [id,disabled] of [['radarPrev',!page],['radarNext',page===pages-1]]){
+    const button=$('#'+id);if(button.disabled!==disabled)button.disabled=disabled
+   }
+  }
+  const s=session.sources.get(selectedId),unknown=L('نامشخص','Unknown');
+  hide(detail,!s);
+  if(s){
+   const state=session.state(s);
+   const ms=s.ms===null?unknown:num(s.ms)+' ms';
+   const count=(s.keys.size||state==='empty')?num(s.keys.size)+L(' نتیجه',s.keys.size===1?' match':' matches'):unknown;
+   const timeLabel=L('زمان پاسخ','Response');
+   if(detail.dataset.state!==state)detail.dataset.state=state;
+   const changed=put('radarHost',s.host);
+   const statusChanged=put('radarStatus',stateLabel(state));
+   put('radarTimeLabel',timeLabel);
+   if(changed){
+    put('radarTime',ms);put('radarMatches',count);
+    if(!travel)for(const el of detail.querySelectorAll('.radarName,.radarTiming,#radarMatches'))reveal(el)
+   }else{
+    counter($('#radarTime'),ms);counter($('#radarMatches'),count);
+    if(statusChanged)reveal($('#radarStatus'),3)
+   }
+   attr(detail,'aria-label',[s.host,stateLabel(state),timeLabel+' '+ms,L('نتایج','Results')+' '+count,
+    list.hidden?L('نمایش فهرست منابع','Show all sources'):L('بستن فهرست منابع','Hide sources')].join(' · '))
+  }
+  const notes=[];
+  if(local)notes.push(num(local)+L(' آهنگ روی گوشی، جدا از این نتایج',' on-device tracks counted separately'));
+  if(counts.paused)notes.push(num(counts.paused)+L(' بررسی متوقف شد',' checks stopped'));
+  put('radarNote',notes.join(' · '));hide($('#radarNote'),!notes.length);
+  if(!busy&&document.activeElement===cancel)background.focus({preventScroll:true});
+  text(cancel,stopLabel());hide(cancel,!busy);
+  if(!busy)put('radarAnnouncement',$('#radarState').textContent+' · '+tracksLabel(r.hits.size));
+  text(background,busy?L('ادامه در پس‌زمینه','Continue in background'):L('بستن','Close'));
+  if(completed){reveal($('#radarState'));reveal(sheet.querySelector('.radarActions'))}
+ }
+ function flip(delta){
+  const next=[...session.sources.values()].find(s=>Math.floor(s.slot/pageSize)===page+delta);
+  if(next)choose(next.id)
+ }
+ $('#radarPrev').onclick=()=>flip(-1);$('#radarNext').onclick=()=>flip(1);
+ detail.onclick=()=>toggleList(list.hidden);
+ // A near miss on the small markers selects the closest real point only.
+ map.addEventListener('click',e=>{
+  if(e.target.closest('[role=button]'))return;
+  let best=22,id;
+  for(const [key,v] of views){
+   if(v.dot.classList.contains('offPage'))continue;
+   // A source might be in transit between two rings at tap time.
+   const box=v.dot.getBoundingClientRect();
+   const d=Math.hypot(e.clientX-box.x-box.width/2,e.clientY-box.y-box.height/2);
+   if(d<best){best=d;id=key}
+  }
+  if(id)choose(id)
+ });
+ open.onclick=show;close.onclick=background.onclick=scrim.onclick=()=>dismiss();
+ sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ sheet.addEventListener('click',e=>{
+  if(leaving){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ head.onpointerdown=e=>{
+  if(leaving||drag||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  const start=offset();
+  cancelTravel();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start,height:panel.getBoundingClientRect().height,
+   peak:0,samples:[[e.timeStamp,e.clientY]]};
+  head.setPointerCapture(e.pointerId);
+  if(start)pull(start)
+ };
+ function pull(fraction){
+  panel.style.transform=slide(fraction);scrim.style.opacity=String(1-fraction)
+ }
+ function sampleDrag(e){
+  const samples=drag.samples;
+  samples.push([e.timeStamp,e.clientY]);
+  while(samples.length>1&&e.timeStamp-samples[0][0]>105)samples.shift();
+  return Math.max(0,(e.clientY-samples[0][1])/Math.max(16,e.timeStamp-samples[0][0]))
+ }
+ head.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  sampleDrag(e);
+  const dy=e.clientY-drag.y;
+  if(!drag.vertical){
+   if(Math.abs(dy)<Math.max(4,Math.abs(e.clientX-drag.x)))return;
+   drag.vertical=true;sheet.classList.add('pulling')
+  }
+  drag.peak=Math.max(drag.peak,dy);
+  if(!quiet())pull(clamp(drag.start+dy/drag.height))
+ };
+ head.onpointerup=head.onpointercancel=head.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const speed=sampleDrag(e),dy=e.clientY-drag.y;
+  const downward=drag.vertical&&dy>Math.abs(e.clientX-drag.x)&&drag.peak-dy<20;
+  const far=dy>=Math.min(108,drag.height*.24),flick=dy>=36&&speed>.7;
+  drag=null;sheet.classList.remove('pulling');
+  if(e.type==='pointerup'&&downward&&(far||flick))dismiss(speed);
+  else movePanel(offset(),0,305,easeOut)
+ };
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&drag){drag=null;sheet.classList.remove('pulling');cancelTravel()}
+  if(sheet.open||!card.hidden)update()
+ });
+ return {update,dismiss,sheet}
+})();
+
 let resultCount=0;
 // Store stable keys only. Re-resolve download IDs and stream links at playback.
 const phoneButton=(target='')=>btn('phoneMusic',icon('note')+L('آهنگ‌های گوشی','Phone music'),'wide phoneButton',target);
@@ -1632,7 +1973,8 @@ function removeFromResults(one){
    result=null;scope=null;reset();updateLive();results();return
   }
   for(const key of keys){
-   r.hiddenKeys.add(key);r.hits.delete(key);selected.delete(key)
+   r.hiddenKeys.add(key);r.hits.delete(key);selected.delete(key);
+   for(const s of r.radar.sources.values())s.keys.delete(key)
   }
   r.strong=[...r.hits].some(k=>r.ranks.get(k)>=80);
   if(!visible().length)reset();
@@ -1914,7 +2256,7 @@ function settings(){
  rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.11</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.12</span></div>
  <div id="prefScroll"><div class="prefInner">
  <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
@@ -1982,7 +2324,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.11',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.12',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -2224,6 +2566,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
   }else{r.forms13=result.forms13;r.feeds14=result.feeds14;r.genre14=result.genre14;r.genreChildren=result.genreChildren;r.genreDates=result.genreDates}
   if(Nava.network()==='offline'||!priority4.length){r.todo=[];r.probes=[];r.offline13=true;Knowledge5.cached(r)}
  }
+ r.radar=new SearchActivity(r,more?result.radar:null);
  run=r;
  if(q&&r.genre14===undefined&&!r.offline13&&!more&&!skipExisting6&&!sourcePlan.off.length&&!sourcePlan.removed.length){
   const eligible=t=>t?.source?.startsWith('https://')&&seeds.includes('https://'+safeHost(t.source));
@@ -2234,10 +2577,14 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  }
  scope=r.hits;result=null;discover(r);go(r.tab)
 }
-function finish(r){
+function finish(r,stopped=false){
+ if(stopped?run||result||!r.cancelled5:run!==r)return;
+ r.radar.seal(r);
  if(r.query)Knowledge5.learn(r);
  learn4(r);
- $('#novaStatus').textContent=num(r.hits.size+(r.local13?.length||0))+L(' آهنگ پیدا شد',' tracks found');
+ $('#novaStatus').textContent=(stopped?L('جستجو متوقف شد · ','Stopped · '):'')+
+  num(r.hits.size)+L(' آهنگ پیدا شد',' tracks found')+
+  (r.local13?.length?' · '+num(r.local13.length)+L(' روی گوشی',' on device'):'');
  
  result=r;run=null;persist();updateLive();
  if(r.autoSong)toast(L('آهنگ مرتبط پیدا نشد. نتیجه‌ها رو ببین.','No matching track. Check the results.'));
@@ -2515,8 +2862,8 @@ document.addEventListener('click',e=>{
  case 'search':begin(true);break;
  case 'source':site=sources[i];begin(false);break;
  case 'forget':sources.splice(i,1);save('sources',sources);draw();break;
- case 'stop':if(run){const old=run;stopSearch();finish(old)}break;
- case 'continue':begin(result.tab===1,true);break;
+ case 'radarStop':case 'stop':if(run){const old=run;stopSearch();finish(old,true)}break;
+ case 'continue':if(!run&&result&&(result.todo.length||result.probes.length))begin(result.tab===1,true);break;
  case 'favorites':go(4);mode='★';results();break;
  case 'fav':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);results();break;
  case 'mode':mode=v;selected.clear();limit=40;results();break;
@@ -3385,7 +3732,7 @@ function paint(changed){
  if($('#saveSong').dataset.markup!==downloadTool){$('#saveSong').innerHTML=downloadTool;$('#saveSong').dataset.markup=downloadTool}
 }
 function lockPage(){
- document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open||pane.open)
+ document.documentElement.classList.toggle('dialogOpen',dialog.open||accessDialog.open||pane.open||liveRadar.sheet.open)
 }
 dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModal();guardHint();return}
  if(!dialog.open){
@@ -3594,6 +3941,7 @@ dialog.addEventListener('close',expandDock);
 document.addEventListener('visibilitychange',expandDock);
 let reactAudio=get('reactAudio',permission('mic')==='on'),capturing=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+reduced.addEventListener?.('change',()=>{if(liveRadar.sheet.open)updateLive()});
 function animateWave(){
  if(dialog.hasAttribute("data-pulling"))return;
  const preview=!!$('#fxPreview .artBox');

@@ -32,6 +32,9 @@ function stopSearch(){
  run.autoSong=false;run.cancelled5=true;run=null;
  Nava.cancelSearch?.();
  for(const [id,p] of pending){pending.delete(id);p.no(Error('cancelled'))}
+ // A replacement may be deferred (e.g. resolving a title). Retire the
+ // old strip only if neither a replacement nor explicit Stop took over.
+ if(typeof updateLive==='function')Promise.resolve().then(()=>{if(!run&&!result)updateLive()})
 }
 function linkedService(u){
  return /(^|\.)(radiojavan\.com|spotify\.com|soundcloud\.com|youtube\.com|youtube-nocookie\.com|youtu\.be|music\.apple\.com)$/i.test(u.hostname)

@@ -4,7 +4,7 @@
 
 # نواچین در کافه‌بازار
 
-نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۱۱ با کد ۶۴۴، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
+نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۱۲ با کد ۶۴۵، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
 
 [صفحهٔ برنامه در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](../screens/cover.webp)
 
@@ -37,13 +37,13 @@
 
 نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت اختیاریه و پیش‌فرض خاموشه. اگه فعالش کنی، آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه ممکنه ارسال بشن. پیشنهاد سایت شخصی، گزارش تغییر قالب و آمار روزانهٔ دسترسی، تشخیص آهنگ و پخش آنلاین هر کدوم اجازهٔ جداگانه می‌خوان. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
-### تغییرات نسخهٔ ۶.۰.۱۱
+### تغییرات نسخهٔ ۶.۰.۱۲
 
-- نوار تیرهٔ بالای پلیر حذف شده و پس‌زمینهٔ انتخابی‌تان پشت کنترل‌ها دیده می‌شود. نوشته‌های «عادی» و «ماشین» کمی پررنگ‌تر و آیکن‌های پلی‌لیست و متن آهنگ بزرگ‌تر شده‌اند.
-- هنگام تغییر سریع تم، فصل یا رنگ، کادر انتخاب روی همان گزینه می‌ماند.
-- در تنظیمات روی نام ویجت بزنید تا پیش‌نمایش آن را ببینید. بعد می‌توانید آن را به صفحهٔ اصلی گوشی اضافه کنید.
-- خط بین آهنگ‌ها در خانه از همان ابتدا با تم هماهنگ است.
-- سه جست‌وجوی آخر در خانه و چهار مورد در صفحه‌های جست‌وجو و منابع دیده می‌شود. با «نمایش همه» به بقیهٔ فهرست دسترسی دارید.
+- کارت جمع‌وجور جست‌وجو تعداد آهنگ‌های پیدا‌شده و صفحه‌های بررسی‌شده را نشان می‌دهد. آهنگ‌های روی گوشی جدا شمرده می‌شوند.
+- روی کارت بزنید تا رادار زنده از پایین باز شود. روی هر نقطه بزنید تا نام منبع، وضعیت، زمان پاسخ و تعداد نتیجه‌های مرتبط را ببینید.
+- با لمس نام منبع، فهرست همهٔ منابع باز می‌شود. در حالت افقی روی صفحه‌های عریض، جزئیات را کنار رادار می‌بینید.
+- پنل را پایین بکشید یا «ادامه در پس‌زمینه» را بزنید تا جست‌وجو هنگام کار با بخش‌های دیگر نواچین ادامه پیدا کند.
+- اگر کار دیگری در صف باشد، با «جستجوی عمیق‌تر» می‌توانید جست‌وجوی قبلی را ادامه دهید.
 
 ### دسترسی‌ها و راهنمای بررسی
 
@@ -77,13 +77,13 @@ Online availability depends on each source. Only play or download permitted cont
 
 NavaChin checks for search updates without sending your search terms to its knowledge service. Direct search continues if that service is down. Optional participation covers aggregate statistics, recurring issues and domain suggestions. Suggesting personal sites, reporting layout changes and sharing daily access, extraction and streaming counts require separate permission. These options are off by default. Disabling participation or entering private mode clears pending reports.
 
-**What’s new in 6.0.11**
+**What’s new in 6.0.12**
 
-- The player now shows your background behind the top controls. The Normal and Car labels are slightly bolder, and the playlist and lyrics icons are larger.
-- The selection outline stays on the option you tap when switching themes, seasons or colors.
-- In Settings, tap a widget to preview it before adding it to your home screen.
-- Track dividers on Home match the theme from the first frame.
-- Home shows your three latest searches. Search and Saved sources show four entries each. Tap Show all to see the rest.
+- The compact search card shows tracks found and pages checked. Tracks on your phone are counted separately.
+- Tap the card to bring up the live radar. Select a dot to see the source, its status, response time and matching tracks.
+- Tap the source name to browse all sources. On wide landscape screens, details appear beside the radar.
+- Swipe the panel down or tap Continue in background to keep searching while using other parts of NavaChin.
+- When more work is queued, tap Search deeper to resume the same search.
 
 **Access and permissions**
 

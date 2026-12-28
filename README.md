@@ -35,6 +35,12 @@
 
 نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک بهتر جواب می‌دن. برای این یادگیری لازم نیست گزارش بفرستی.
 
+## جست‌وجو به کجا رسیده؟
+
+روی کارت بالای صفحه بزن تا **رادار جست‌وجوی زنده** باز بشه. حلقهٔ بیرونی منابع توی صف رو نشون می‌ده، حلقهٔ میانی برای منابع در حال بررسیه و حلقهٔ داخلی نتیجهٔ بررسی‌ها رو نشون می‌ده. روی هر نقطه بزن تا ببینی اون سایت چند آهنگ مرتبط پیدا کرده و چقدر طول کشیده تا جواب بده. اگه انتخاب نقطه‌ها سخته، روی نام سایت بزن و از فهرست انتخاب کن.
+
+پنل رو پایین بکش تا جست‌وجو حین کار با بخش‌های دیگهٔ نواچین ادامه پیدا کنه. برای قطع جست‌وجو «توقف» رو بزن. اگه هنوز موردی برای بررسی مونده باشه، «جستجوی عمیق‌تر» از همون‌جا ادامه می‌ده.
+
 ## پوشه‌های موردعلاقه‌ات رو دم دست بذار
 
 در **موسیقی گوشی** بین «همه آهنگ‌ها» و «پوشه‌ها» جابه‌جا شو. زیر اسم هر پوشه تعداد آهنگ‌ها رو می‌بینی. روی سه‌نقطهٔ کنارش بزن تا پوشه رو سنجاق کنی، همهٔ آهنگ‌هاش رو پخش کنی یا به پلی‌لیست اضافه کنی.
@@ -137,6 +143,7 @@ Search by voice, artist, song or album. Share a supported page from your browser
 
 Try a Persian title, a common spelling variant or a familiar English spelling of the artist’s name. NavaChin checks sources in stages and groups matching versions when it can. For new releases, it looks for evidence of when the recording came out. A page edit or the word “new” alone cannot establish that date.
 
+- **Live search radar** — Tap the search card, then choose a dot or pick a source from the list to see its status, response time and matching tracks. Swipe the panel down to keep searching while you browse the app.
 - **Recent searches** — See your last three searches on Home and four on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
 - **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.

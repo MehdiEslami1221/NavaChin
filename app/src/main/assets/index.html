@@ -39,8 +39,96 @@
 </defs>
 </svg>
 <header><button id="info" aria-label="درباره نواچین"></button><span id="net"></span><strong dir="ltr"><button type="button" id="brandTap" class="brandTap" aria-label="NavaChin"><svg class="mark603" viewBox="-83 -47 166 94" aria-hidden="true"><defs><linearGradient id="logo603"><stop stop-color="var(--purple)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient><linearGradient id="headerBrand"><stop stop-color="#bb60ff"/><stop offset=".333" stop-color="#8848ff"/><stop offset=".667" stop-color="#478aff"/><stop offset="1" stop-color="#29e9ed"/></linearGradient><path id="brandPath" d="M-71 0h3 M-50 0h8Q-31 0-31-11 M-31 27V-24C-31-35-25-36-18-26L18 26C25 36 31 35 31 24V-27 M31 11Q31 0 42 0H50 M68 0h3" stroke-width="13" stroke-linecap="round" fill="none"/><use id="symbol603" href="#brandPath" stroke="url(#headerBrand)"/></defs><use href="#brandPath" stroke="url(#headerBrand)" y="3" style="filter:brightness(.62)"/><use href="#brandPath" stroke="url(#headerBrand)"/></svg></button></strong></header>
-<div id="live"></div><span id="novaStatus" role="status" class="srOnly"></span><main></main><aside id="dock" hidden></aside><nav></nav>
+<div id="live" hidden>
+ <div class="searchStatus">
+  <button id="liveOpen" type="button" aria-haspopup="dialog" aria-controls="radarSheet" aria-expanded="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity=".34"/><path d="M3 12a9 9 0 1 1 12 8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+   <span class="liveCopy"><b id="liveTitle"></b><small id="livePages"></small></span>
+   <span id="liveTotal"></span>
+  </button>
+  <button data-a="stop" type="button"><span class="stopChip" id="liveStop"></span></button>
+  <button data-a="continue" type="button" hidden></button>
+  <span class="liveRail" aria-hidden="true"></span>
+ </div>
+ <p id="liveVideo" hidden></p><p class="warning" id="liveWarning" hidden></p>
+</div>
+<span id="novaStatus" role="status" class="srOnly"></span><main></main><aside id="dock" hidden></aside><nav></nav>
 <dialog></dialog><div id="toast" role="status" hidden></div>
+<dialog id="radarSheet" aria-labelledby="radarTitle" aria-describedby="radarHint">
+ <div class="radarScrim" aria-hidden="true"></div>
+ <div class="radarPanel">
+ <span id="radarAnnouncement" class="srOnly" role="status" data-url></span>
+ <div class="radarHead">
+  <span class="radarGrip" aria-hidden="true"></span>
+  <div class="fill"><h2 id="radarTitle"></h2><small id="radarHint"></small></div>
+  <span id="radarState" role="status"></span>
+  <button type="button" id="radarClose" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+ </div>
+ <div class="radarBody">
+  <div class="radarSurface">
+   <div class="radarDial">
+   <div class="radarTotals"><div><b id="radarTracks"></b><small id="radarFound"></small></div>
+    <div><b id="radarChecked"></b><small id="radarDone"></small></div></div>
+   <svg class="radarMap" viewBox="0 0 220 220" role="group" aria-labelledby="radarTitle">
+    <g aria-hidden="true">
+     <defs>
+      <linearGradient id="radarBeam" x1="0" x2=".15" y1="0" y2="1">
+       <stop stop-color="var(--purple)" stop-opacity="0"/>
+       <stop offset=".58" stop-color="var(--purple)" stop-opacity=".09"/>
+       <stop offset="1" stop-color="var(--purple)" stop-opacity=".38"/>
+      </linearGradient>
+      <radialGradient id="radarField">
+       <stop stop-color="var(--purple)" stop-opacity=".14"/>
+       <stop offset="1" stop-color="var(--purple)" stop-opacity="0"/>
+      </radialGradient>
+     </defs>
+     <circle cx="110" cy="110" r="95" stroke="none" fill="url(#radarField)"/>
+     <g class="radarGrid">
+      <path d="M110 16v188M16 110h188M43.5 43.5l133 133m-133 0 133-133" opacity=".36"/>
+      <circle cx="110" cy="110" r="99" stroke-width="4" stroke-dasharray=".7 9.667" stroke-linecap="butt"/>
+      <circle cx="110" cy="110" r="99" stroke-width="8" stroke-dasharray=".9 50.94" stroke-linecap="butt"/>
+      <circle cx="110" cy="110" r="94"/><circle cx="110" cy="110" r="68"/><circle cx="110" cy="110" r="43"/>
+     </g>
+     <g class="radarSweep">
+      <path d="M110 110 163.92 33A94 94 0 0 1 204 110Z" fill="url(#radarBeam)" stroke="none"/>
+      <path d="M110 110h94" stroke="var(--purple)" stroke-width="1.15"/>
+      <path d="M202.57 93.68A94 94 0 0 1 204 110" stroke="var(--purple)" stroke-width="1.4" opacity=".8"/>
+     </g>
+     <circle class="radarEcho" cx="110" cy="110" r="26"/>
+     <circle cx="110" cy="110" r="26" fill="var(--bg)" stroke="var(--stroke)" stroke-width="1.4"/>
+     <use href="#symbol603" transform="translate(110 110) scale(.23)"/>
+    </g>
+    <g id="radarPoints"></g>
+   </svg>
+   <div class="radarLegend">
+    <span data-state="queued"><i></i><span id="radarQueued"></span></span>
+    <span data-state="active"><i></i><span id="radarActive"></span></span>
+    <span data-state="found"><i></i><span id="radarComplete"></span></span>
+   </div>
+   <div id="radarPaging" hidden>
+    <button type="button" id="radarPrev"></button><span id="radarPage"></span><button type="button" id="radarNext"></button>
+   </div>
+   </div>
+   <div id="radarList" hidden></div>
+  </div>
+  <button type="button" id="radarDetail" aria-expanded="false" aria-controls="radarList">
+   <span class="radarName"><small id="radarStatus"></small><bdi dir="ltr" data-url id="radarHost"></bdi></span>
+   <span class="radarTiming"><bdi id="radarTime"></bdi><small id="radarTimeLabel"></small></span>
+   <span id="radarMatches"></span>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+  </button>
+  <div class="radarCounts">
+   <div data-state="found"><b></b><small></small></div><div data-state="empty"><b></b><small></small></div>
+   <div data-state="failed"><b></b><small></small></div><div data-state="queued"><b></b><small></small></div>
+  </div>
+  <small id="radarNote" hidden></small>
+ </div>
+ <div class="radarActions">
+  <button type="button" data-a="radarStop" class="stopChip"></button>
+  <button type="button" id="radarBackground"></button>
+ </div>
+ </div>
+</dialog>
 <script src="discovery.js"></script>
 <script src="finglish-data.js"></script><script src="finglish.js"></script>
 <script src="pulse.js"></script><script src="nova.js"></script><script src="finder.js"></script><script src="reader.js"></script><script src="knowledge.js"></script><script src="themes.js"></script><link rel="preload" href="app.js" as="script"><script src="backup.js"></script>
