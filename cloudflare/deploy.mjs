@@ -55,6 +55,7 @@ export async function deploy(call=api) {
     signing,{type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
     {type:'ratelimit',name:'AUTH',namespace_id:'6392462',simple:{limit:8,period:60}},
     {type:'plain_text',name:'ADMIN_SALT',text:salt},
+    {type:'plain_text',name:'UPDATE_DISCOVERY',text:'1'},
     {type:'plain_text',name:'ADMIN_MODE',text:'1'},
     ...(key?[{type:'secret_text',name:'ADMIN_HASH',text:createHash('sha256').update(key).digest('hex')}]:[]),
     {type:'plain_text',name:'LEARN',text:'1'},

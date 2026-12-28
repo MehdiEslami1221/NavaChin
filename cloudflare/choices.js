@@ -9,7 +9,7 @@ Object.assign(icons,{
  close:'M6 6l12 12M6 18 18 6',
  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z'
 });
-const choiceNames={measure:'معیار سلامت منابع',filter:'وضعیت منابع',genre:'نوع امتیاز',labMode:'ترتیب نتایج',pick5:'انتخاب منبع',mode5:'روش انتشار الگو',age5:'زمان نصف شدن امتیاز تازگی'};
+const choiceNames={upMode:'نوع اعلان',measure:'معیار سلامت منابع',filter:'وضعیت منابع',genre:'نوع امتیاز',labMode:'ترتیب نتایج',pick5:'انتخاب منبع',mode5:'روش انتشار الگو',age5:'زمان نصف شدن امتیاز تازگی'};
 const metricChoices={
  dateTrust:['date','اطمینان به تاریخ واقعی انتشار اثر'],
  timely:['learn','پیدا کردن آهنگ‌های تازه منتشرشده'],
@@ -20,6 +20,7 @@ const metricChoices={
  relevant:['target','تناسب آهنگ‌ها با درخواست کاربر']
 };
 function choiceInfo(s,o){
+ if(s.id==='upMode')return {soft:['review','ادامه با یادآوری بعدی'],hard:['pause','ورود فقط بعد از نصب نسخهٔ جدید'],mixed:['settings','اجبار فقط برای ساخت‌های قدیمی‌تر از حد تعیین‌شده']}[o.value];
  if(s.id==='pick5')return ['globe',p.disabled.includes(o.value)?'خاموش':'فعال'];
  if(s.id==='age5')return ['review',o.value==='30'?'پیش‌فرض':''];
  if(s.id==='genre'&&o.value&&!metricChoices[o.value])return ['music','سبک موسیقی'];

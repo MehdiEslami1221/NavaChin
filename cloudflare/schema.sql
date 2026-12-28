@@ -63,3 +63,12 @@ CREATE TABLE IF NOT EXISTS live_health (
  day INTEGER NOT NULL, tag TEXT NOT NULL, items TEXT NOT NULL,
  PRIMARY KEY(day,tag)
 ) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS update_history (
+ revision INTEGER PRIMARY KEY, created INTEGER NOT NULL,
+ action TEXT NOT NULL, active TEXT NOT NULL, draft TEXT
+);
+CREATE TABLE IF NOT EXISTS update_candidate (
+ id INTEGER PRIMARY KEY CHECK(id=1), checked INTEGER NOT NULL,
+ candidate TEXT NOT NULL
+);

@@ -1,1 +1,1 @@
-Show live client health separately from server probes
+Deploy independent signed Android update policy and admin controls, initially off

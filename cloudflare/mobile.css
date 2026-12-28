@@ -393,3 +393,12 @@ html:has(#save:not([hidden])){scroll-padding-bottom:118px}
 .liveHealth>div b{color:var(--accent);font-weight:600}
 .liveHealth p,.liveHealth h3{margin:6px 0}
 .liveHealth summary{font-size:13px}
+#updates label{display:block;margin:12px 0}
+#updates label[hidden]{display:none}
+#updates input:not([type=checkbox]),#updates textarea,#updates select:not([hidden]){display:block;width:100%;min-width:0;margin-top:5px}
+#updates textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--b);border-radius:12px;padding:10px;resize:vertical}
+#updates a{color:var(--accent)}
+#updates button:disabled{opacity:.5}
+.upFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 12px}
+.upPreview{padding:14px;background:var(--wash);border-radius:16px;margin:12px 0;overflow-wrap:anywhere}
+#upBody{white-space:pre-wrap}

@@ -236,3 +236,55 @@ assert.deepEqual(beforeLive.pack,afterLive.pack);
 sql.exec('UPDATE live_health SET day=day-14');
 assert.deepEqual((await read()).v5.live,[]);
 console.log('Verified live counters, consent, expiry, isolation and duplicates');
+
+// Local test database and mocked GitHub responses. Never post a sample to production.
+{
+ const {updateCheck}=await import('./updates.mjs');
+ const release={tag_name:'v6.0.14-build647',draft:false,prerelease:false,body:'## Changes\n- first'};
+ const latest=async()=>Response.json(release);
+ const publicRequest=()=>worker.fetch(new Request('https://localhost/v1/android/update'),env);
+ async function policy(){
+  const response=await publicRequest();
+  assert.equal(response.status,200);
+  const a=await response.json(),bytes=Buffer.from(a.payload,'base64');
+  assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(a.signature,'base64'),bytes));
+  const msg=JSON.parse(bytes);
+  assert.equal(msg.type,'navachin.android.update');
+  assert.equal(msg.expires-msg.issued,86400);
+  assert(!('draft' in msg));
+  return msg.policy;
+ }
+ assert.equal((await call({action:'updateRead'},'/admin/api','')).status,401);
+ assert.equal(await policy(),null);
+ await updateCheck(DB,latest);
+ await assert.rejects(updateCheck(DB,async()=>Response.json({...release,prerelease:true})));
+ const adminUpdate=async(action,extra={},status=200)=>{
+  const response=await call({action,...extra});
+  assert.equal(response.status,status,action);
+  return response.json();
+ };
+ const {candidate}=await adminUpdate('updateRead');
+ assert.equal(candidate.latest,647);
+ assert.equal(candidate.notes,'- first');
+ await adminUpdate('updateSave',{revision:0,policy:{...candidate,minimum:648}},400);
+ let s=await adminUpdate('updateSave',{revision:0,policy:candidate});
+ assert.equal(await policy(),null);
+ await adminUpdate('updatePublish',{revision:1},400);
+ s=await adminUpdate('updatePublish',{revision:1,bazaarBuild:647});
+ assert.equal((await policy()).minimum,0);
+ for(const minimum of [645,647]){
+  s=await adminUpdate('updateSave',{revision:s.revision,policy:{...candidate,minimum}});
+  await adminUpdate('updatePublish',{revision:s.revision,bazaarBuild:647},400);
+  s=await adminUpdate('updatePublish',{revision:s.revision,bazaarBuild:647,confirmMinimum:minimum});
+  assert.equal((await policy()).minimum,minimum);
+ }
+ await adminUpdate('updateOff',{revision:1},409);
+ await updateCheck(DB,latest);
+ assert.equal((await policy()).minimum,647);
+ const restore=s.revision;
+ s=await adminUpdate('updateOff',{revision:s.revision});
+ s=await adminUpdate('updateRestore',{revision:s.revision,restore});
+ assert.equal(await policy(),null);
+ assert.equal(s.draft.minimum,647);
+ console.log('Verified signed Android updates, GitHub discovery, soft/mixed/hard, confirmation, conflicts and stop');
+}

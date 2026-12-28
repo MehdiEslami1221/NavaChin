@@ -105,13 +105,13 @@ with sync_playwright() as pw:
   assert p.is_hidden('#sectionList')
  assert p.is_visible('.empty') and p.locator('.chart').count()==0
  p.click('#sectionPick')
- assert p.locator('#sectionList button span svg').count()==11
+ assert p.locator('#sectionList button span svg').count()==12
  assert p.locator('#sectionList [aria-current=page]').count()==1
  p.keyboard.press('Escape')
  assert p.is_hidden('#sectionList')
  for width in (320,360,390,430,768):
   p.set_viewport_size({'width':width,'height':800})
-  for n in range(11):
+  for n in range(12):
    pick('header .choiceTrigger','moon' if n%2 else 'sun')
    choose(n)
    p.click('.guide summary')
@@ -140,6 +140,25 @@ with sync_playwright() as pw:
     assert p.locator('#labRows .row').count()==3
     assert 'اثر تازه' in p.locator('#labRows .row').first.inner_text()
  print('Verified input focus, menu position, switch state and single-session controls')
+ choose(11)
+ p.fill('#upName','6.0.14')
+ p.fill('#upLatest','647')
+ p.fill('#upNotes','تغییرات تازه <b>متن</b>')
+ assert p.locator('#upBody b').count()==0
+ pick('[data-choice=upMode]','mixed')
+ p.fill('#upMinimum','645')
+ p.click('#updateForm button[type=submit]')
+ p.wait_for_selector('#upReady')
+ assert p.is_disabled('[data-a=updatePublish]')
+ p.check('#upReady')
+ p.click('[data-a=updatePublish]')
+ p.click('[data-a=updateOff]')
+ p.wait_for_selector('[data-a=updateRestore]')
+ assert p.locator('[data-a=updateOff]').count()==0
+ p.click('[data-a=updateRestore]')
+ p.wait_for_selector('#upReady')
+ assert p.input_value('#upMinimum')=='645'
+ print('Verified mobile update draft, publication, stop and recovery')
  choose(10)
  p.click('#watchButton')
  p.wait_for_selector('#liveSync section')

@@ -52,6 +52,15 @@ try{
  assert.equal(stats.status,200);
  assert(Array.isArray((await stats.json()).days));
  assert(html.includes('اتصال اپلیکیشن'));
+ assert(html.includes('به‌روزرسانی برنامه'));
+ const updates=await request('api',{action:'updateRead'},cookie);
+ assert.equal(updates.status,200);
+ const stateUpdate=await updates.json();
+ if(!stateUpdate.checked){
+  const discovered=await request('api',{action:'updateCheck'},cookie);
+  if(discovered.ok)console.log('Update candidate imported', (await discovered.json()).candidate.latest);
+  else console.warn('Automatic release import pending',discovered.status);
+ }
  console.log('Verified private V5 traffic dashboard');
 }finally{
  assert.equal((await request('logout',{},cookie)).status,200);
@@ -114,3 +123,17 @@ assert(html.includes('id="sectionPick"')&&html.includes('function guidePanel()')
 execFileSync('java',['handoff/VerifyPack.java'],{input:[signed5.kid,signed5.algorithm,signed5.payload,signed5.signature].join('\n')+'\n',encoding:'utf8'});
 console.log('Java verified live V5 and rejected mutated payload');
 console.log('Verified V5 signature, profiles, version guards and panel',full5.version,full5.hosts.length);
+const androidResponse=await fetch('https://navachin.mehdieslami.ir/v1/android/update',{redirect:'error',signal:AbortSignal.timeout(8000)});
+assert.equal(androidResponse.status,200);
+const androidEnvelope=await androidResponse.json();
+const androidBytes=Buffer.from(androidEnvelope.payload,'base64');
+assert.equal(androidEnvelope.kid,envelope.kid);
+assert.equal(androidEnvelope.algorithm,'ES256');
+assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pinned,Buffer.from(androidEnvelope.signature,'base64'),androidBytes));
+const androidMessage=JSON.parse(androidBytes);
+assert.equal(androidMessage.type,'navachin.android.update');
+assert.equal(androidMessage.packageName,'ir.mehdieslami.navachin');
+assert.equal(androidMessage.schema,1);
+assert.equal(androidMessage.expires-androidMessage.issued,86400);
+if(androidMessage.revision===0)assert.equal(androidMessage.policy,null);
+console.log('Verified signed Android update policy',androidMessage.revision,androidMessage.policy?'active':'off');

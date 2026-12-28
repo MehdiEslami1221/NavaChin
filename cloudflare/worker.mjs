@@ -1,3 +1,4 @@
+import {updateAdmin,updateCheck,updatePublic} from './updates.mjs';
 import {trafficStats,noteSync} from './traffic.mjs';
 import {sync5,maintain5,receivePattern,receiveLive} from './v5.mjs';
 import {signed4} from './signed.mjs';
@@ -77,6 +78,8 @@ async function admin(request,env,url){
  let x;
  try{x=await parse(request,131072)}catch{return reply(400,'input')}
  try{
+  if(typeof x?.action==='string'&&x.action.startsWith('update'))
+   return Response.json(await updateAdmin(db,x),{headers});
   if(['traffic','watchStart','watchStop'].includes(x.action)){
    return Response.json(await trafficStats(db,x.action),{headers});
   }
@@ -107,12 +110,19 @@ export default {
     if(env.DB)await env.DB.prepare('DELETE FROM sync_usage WHERE day<?').bind(Math.floor((Date.now()+12600000)/86400000)-29).run();
     if(env.DB)await env.DB.prepare("UPDATE sync_usage SET recent='[]' WHERE recent!='[]' AND NOT EXISTS(SELECT 1 FROM sync_watch WHERE expires>?)").bind(Date.now()).run();
     }catch{console.warn('Metrics cleanup unavailable')}
+    if(env.UPDATE_DISCOVERY==='1'){
+      try{await updateCheck(env.DB)}catch{console.warn('Release check unavailable')}
+    }
     return runScheduled(_event,env);
   }
 };
 async function handleRequest(request,env,info){
     const url = new URL(request.url);
     if(!url.search && (url.pathname==='/admin'||url.pathname.startsWith('/admin/')))return admin(request,env,url);
+    if(!url.search&&url.pathname==='/v1/android/update'){
+      if(request.method!=='GET')return reply(405,'GET');
+      try{return await updatePublic(env)}catch{return reply(503,'retry')}
+    }
     const v4=url.pathname==='/v4/sync';
     const v3=v4||url.pathname==='/v3/sync';
     const v5=url.pathname==='/v5/sync';
