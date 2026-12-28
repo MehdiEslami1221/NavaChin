@@ -1,1 +1,1 @@
-Wait for update form without evaluating scripts under panel CSP
+Keep separate navigation guides for traffic and Android updates
