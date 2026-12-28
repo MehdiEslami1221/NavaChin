@@ -1,0 +1,53 @@
+name: Build Android update 650
+on:
+  push:
+    branches: [build/android-update-650]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          set -eu
+          git diff --check HEAD^ HEAD
+          git rev-parse HEAD:app
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          gradle :app:assembleRelease :app:assembleDebug
+          cat > GateTest.java <<'JAVA'
+          package ir.mehdieslami.navachin;
+          public class GateTest {
+            public static void main(String[] args) {
+              if(AppUpdate.needsCheck(650,0,500,100) || AppUpdate.needsCheck(650,650,500,100)
+                 || AppUpdate.needsCheck(650,651,100,100) || AppUpdate.needsCheck(650,649,500,100)
+                 || !AppUpdate.needsCheck(650,651,500,100)) throw new AssertionError();
+              System.out.println("Only applicable and unexpired required updates allow standalone checks");
+            }
+          }
+          JAVA
+          classes=$(find app/build/intermediates/javac/release -type d -name classes | head -1)
+          test -n "$classes"
+          cp="$classes:$ANDROID_HOME/platforms/android-35/android.jar"
+          javac -cp "$cp" -d . GateTest.java
+          java -cp ".:$cp" ir.mehdieslami.navachin.GateTest
+          mkdir result
+          cp app/build/outputs/apk/release/*unsigned.apk result/unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" result/
+          sha256sum result/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned650
+          path: result
+          retention-days: 1

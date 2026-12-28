@@ -367,6 +367,7 @@ final class KnowledgeSync {
             c.setInstanceFollowRedirects(false);c.setUseCaches(false);
             c.setConnectTimeout(5000);c.setReadTimeout(8000);
             c.setRequestMethod("POST");c.setDoOutput(true);c.setFixedLengthStreamingMode(bytes.length);
+            if(signal==null)c.setRequestProperty("X-NavaChin-Update","1");
             c.setRequestProperty("Content-Type","application/json");
             c.setRequestProperty("Accept-Encoding","gzip");c.setRequestProperty("Cookie","");
             try(OutputStream stream=c.getOutputStream()){
@@ -376,6 +377,8 @@ final class KnowledgeSync {
             out.code=c.getResponseCode();out.version=number(c.getHeaderField("X-Knowledge-Version"));
             out.window=number(c.getHeaderField("X-Feedback-Window"));out.receipt=c.getHeaderField("X-Report-Status");
             out.retry=retryAfter(c.getHeaderField("Retry-After"),System.currentTimeMillis());
+            if(signal==null&&(out.code==200||out.code==204))
+                AppUpdate.receive(app,c.getHeaderField("X-NavaChin-Update"));
             if(out.code!=200)return;
             if(c.getContentLengthLong()>limit){out.error="invalid";return;}
             try(InputStream in="gzip".equalsIgnoreCase(c.getContentEncoding())?new GZIPInputStream(c.getInputStream()):c.getInputStream()){
