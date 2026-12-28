@@ -1,0 +1,46 @@
+name: NavaChin UI preview
+on:
+  push:
+    branches: [feature/ui-polish-643]
+    paths:
+      - app/src/**
+      - app/build.gradle
+      - scripts/*_test.py
+      - .github/workflows/ui-polish-preview.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check UI on the existing build
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+      - name: Check UI with a simulated Android bridge
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          source "$RUNNER_TEMP/test-venv/bin/activate"
+          pip install --quiet playwright==1.51.0
+          export CHROME="$(command -v google-chrome)"
+          export UI_SHOTS_DIR="$RUNNER_TEMP/ui-shots"
+          status=0
+          for suite in ui_polish themes player_theme normal_player motion8 settings navigation playlist_scroll queue_widgets
+          do
+            echo "Testing $suite"
+            python "scripts/${suite}_test.py" || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI-Screens
+          path: ${{ runner.temp }}/ui-shots/*.png
+          retention-days: 1
+          if-no-files-found: warn
