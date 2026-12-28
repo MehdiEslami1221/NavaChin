@@ -59,7 +59,7 @@ try{
  if(!stateUpdate.checked){
   const discovered=await request('api',{action:'updateCheck'},cookie);
   if(discovered.ok)console.log('Update candidate imported', (await discovered.json()).candidate.latest);
-  else console.warn('Automatic release import pending',discovered.status);
+  else console.warn('Automatic release import pending',discovered.status,(await discovered.json()).reason);
  }
  console.log('Verified private V5 traffic dashboard');
 }finally{

@@ -78,8 +78,14 @@ async function admin(request,env,url){
  let x;
  try{x=await parse(request,131072)}catch{return reply(400,'input')}
  try{
-  if(typeof x?.action==='string'&&x.action.startsWith('update'))
-   return Response.json(await updateAdmin(db,x),{headers});
+  if(typeof x?.action==='string'&&x.action.startsWith('update')){
+   try{return Response.json(await updateAdmin(db,x),{headers})}
+   catch(e){
+    if(x.action!=='updateCheck')throw e;
+    const reason=/^(api-(network|[0-9]{3})-page-[0-9]{3}(-notes-[0-9]{3})?|release)$/.test(e.message)?e.message:'unavailable';
+    return Response.json({reason},{status:503,headers});
+   }
+  }
   if(['traffic','watchStart','watchStop'].includes(x.action)){
    return Response.json(await trafficStats(db,x.action),{headers});
   }

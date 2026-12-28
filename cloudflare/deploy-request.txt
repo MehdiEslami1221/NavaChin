@@ -1,1 +1,1 @@
-Use canonical stable GitHub release permalink and matching tagged notes when API is unavailable
+Use explicit manual redirect handling for release discovery on Workers

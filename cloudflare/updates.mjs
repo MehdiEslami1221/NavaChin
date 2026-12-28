@@ -20,22 +20,25 @@ async function updateHead(db){
 }
 async function githubUpdate(get){
  const repo='MehdiEslami1221/NavaChin';
- const options=(accept,redirect='error')=>({headers:{Accept:accept,'User-Agent':'NavaChin-Update-Manager'},redirect,signal:AbortSignal.timeout(4000)});
+ let stage='api-network';
+ const options=(accept,redirect='manual')=>({headers:{Accept:accept,'User-Agent':'NavaChin-Update-Manager'},redirect,signal:AbortSignal.timeout(4000)});
  try{
   const res=await get('https://api.github.com/repos/'+repo+'/releases/latest',options('application/vnd.github+json'));
+  stage='api-'+res.status;
   if(res.ok)return await res.json();
  }catch{ /* The public release permalink also resolves the latest stable tag. */ }
  const origin='https://github.com/'+repo+'/releases/';
  const page=await get(origin+'latest',options('text/html','manual'));
+ stage+='-page-'+page.status;
  const location=page.headers.get('Location')||'';
- if(![301,302,303,307,308].includes(page.status)||!location.startsWith(origin+'tag/'))throw Error('release');
+ if(![301,302,303,307,308].includes(page.status)||!location.startsWith(origin+'tag/'))throw Error(stage);
  const tag=location.slice((origin+'tag/').length);
  if(!/^v\d{1,4}\.\d{1,4}\.\d{1,4}-build\d{1,10}$/.test(tag))throw Error('release');
  const notes=await get('https://raw.githubusercontent.com/'+repo+'/'+tag+'/docs/releases/'+tag+'.md',options('text/plain'));
- if(!notes.ok)throw Error('notes');
+ if(!notes.ok)throw Error(stage+'-notes-'+notes.status);
  return {tag_name:tag,draft:false,prerelease:false,body:await notes.text()};
 }
-export async function updateCheck(db,get=fetch){
+export async function updateCheck(db,get=(url,options)=>fetch(url,options)){
  const r=await githubUpdate(get);
  const m=/^v(\d{1,4}\.\d{1,4}\.\d{1,4})-build(\d+)$/.exec(r.tag_name);
  if(!m||r.draft!==false||r.prerelease!==false||!buildOK(Number(m[2])))throw Error('release');
