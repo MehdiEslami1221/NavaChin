@@ -24,6 +24,13 @@ def scenario(browser, width, height, english, theme):
     p.add_init_script(fixture + 'localStorage.setItem("en","' + str(english).lower() + '");')
     ev = p.evaluate
 
+    def wait_count(count):
+        for _ in range(120):
+            if ev('requests.length') == count:
+                return
+            p.wait_for_timeout(40)
+        raise AssertionError((count, ev('requests.length'), errors))
+
     def shot(name):
         if shots:
             p.screenshot(path=str(Path(shots) / (name + '-' + str(width) + '.png')))
@@ -42,7 +49,7 @@ def scenario(browser, width, height, english, theme):
             syncedLyrics:rows.map((s,i)=>'[0'+(i>>1)+':'+(i%2?'30':'00')+'.00]'+s).join('\\n')};
           mount(item);showPlayer()
         }""", [english, theme])
-        p.wait_for_function('requests.length===1')
+        wait_count(1)
         assert ev("!$('#lyFound') && requests[0].kind==='lyrics'")
         ev("answer(requests[0].id,JSON.stringify(matchFixture),'')")
         p.wait_for_selector('#lyFound')
@@ -74,14 +81,17 @@ def scenario(browser, width, height, english, theme):
         assert ev("!$('#lyFound')")
         if width == 360:
             ev("mount({...item,key:'file:02'});")
-            p.wait_for_function('requests.length===2')
+            wait_count(2)
             ev("mount({...item,key:'file:03'});answer(requests[1].id,JSON.stringify(matchFixture),'')")
             assert ev("!$('#lyFound')")
-            p.wait_for_function('requests.length===3')
+            wait_count(3)
             ev("answer(requests[2].id,'','HTTP 429')")
             p.wait_for_timeout(150)
             assert ev("!$('#lyFound')")
         assert not errors, errors
+    except Exception:
+        shot('error')
+        raise
     finally:
         if errors:
             print('Page errors', errors)
