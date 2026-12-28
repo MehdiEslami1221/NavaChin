@@ -159,6 +159,7 @@ with sync_playwright() as pw:
  p.check('#upReady')
  p.click('[data-a=updatePublish]')
  p.click('[data-a=updateOff]')
+ p.wait_for_selector('[data-a=updateOff]',state='detached')
  p.wait_for_selector('[data-a=updateRestore]')
  assert p.locator('[data-a=updateOff]').count()==0
  p.click('[data-a=updateRestore]')

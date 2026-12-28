@@ -1,1 +1,1 @@
-Keep separate navigation guides for traffic and Android updates
+Confirm stop response before checking the update timeline
