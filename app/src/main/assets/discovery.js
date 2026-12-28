@@ -227,7 +227,9 @@ function pageTracks(html,url,query='',song=null,owner=null,receipt=null){
      Object.values(links).some(link=>audio.test(link)))items.push({title:row.title,artist:row.artist});
   const text=[row.title,row.artist,row.album,...Object.values(links).map(nameOf)].join(' ');
   const broad=owner?.info5?.category===7&&row.title&&row.artist;
-  if(query&&!broad&&!musicRank(words,row)&&!lyricHit&&!genreMatch13(query,text+' '+hint)){
+  const aliasHit=song?.kind==='artist'&&row.artist&&artistNames.has(musicText(song.artist))&&
+   artistNames.get(musicText(song.artist))===artistNames.get(musicText(row.artist));
+  if(query&&!broad&&!aliasHit&&!musicRank(words,row)&&!lyricHit&&!genreMatch13(query,text+' '+hint)){
    if(sample)sample.irrelevant=(sample.irrelevant||0)+1;
    return
   }
@@ -492,7 +494,7 @@ async function inspect(r,t){
   r.dead++;if(e.message==='network'||e.message==='HTTP 403'||e.message==='HTTP 451')r.errors++}
 }
 async function catalog(r,host){
- const q=r.term||r.query;
+ const q=r.english||r.term||r.query;
  const providers=[
   async()=>{
    const data=JSON.parse(await rpc('https://api.openverse.org/v1/audio/?q='+enc(q)+'&page_size=40',false,r));
@@ -718,39 +720,131 @@ function searchVariants(query){
  return [...variants].filter(Boolean).slice(0,5)
 }
 
-// Keep title and artist boundaries for ranking. Only send the music terms to providers.
+// Treat commands only at the edges. Never remove these words from stored
+// metadata, a quoted song title, a URL, or the user's search history.
+function musicRequest(raw){
+ let s=norm(raw).replace(/[،,؟?!«»"“”–—]/g,' ').replace(/\s+/g,' ').trim();
+ const download=/(?:^| )(?:دانلود|داونلود|دانلد|download)(?= |$)/.test(s);
+ for(let pass=0;pass<2;pass++){
+  s=s.replace(/^(?:(?:لطفا|برام|واسم|میشه|میخوام|می خوام|دنبال|بگرد دنبال|پیدا کن|بگرد|جستجو کن|جست و جو کن|سرچ کن|پخش کن|دانلود کن|دانلود|داونلود|دانلد|please|can you|search for|search|find|play|download|the) )+/,'')
+   .replace(/ (?:رو |را )?(?:برام |واسم |برای من )?(?:(?:جستجو|جست و جو|سرچ|پیدا|پخش|دانلود) (?:کن|کنی|بکن)|بگرد|میخوام|می خوام|please|for me)$/,'').trim()
+ }
+ return {text:s,download:download&&!/(?:^| )(?:دانلود|داونلود|دانلد|download)(?= |$)/.test(s)}
+}
+const musicPeople=[
+ ['معین زد','moein z','moein zed','moin z'],
+ ['شروین حاجی پور','شروین حاجیپور','shervin hajipour','shervin haji pour'],
+ ['امیرعباس گلاب','امیر عباس گلاب','amirabbas golab','amir abbas golab'],
+ ['محمد اصفهانی','mohammad esfahani'],['سالار عقیلی','salar aghili'],
+ ['ایرج بسطامی','iraj bastami'],['شهرام ناظری','shahram nazeri'],['کیهان کلهر','kayhan kalhor','keyhan kalhor'],
+ ['حسین علیزاده','hossein alizadeh'],['علیرضا افتخاری','alireza eftekhari'],
+ ['فریدون فروغی','fereydoon foroughi','fereydoun foroughi'],['فرامرز اصلانی','faramarz aslani'],
+ ['ستار','sattar','satar'],['لیلا فروهر','leila forouhar','leyla forouhar'],['شهرام شب پره','shahram shabpareh'],
+
+ ['مهدی احمدوند','mehdi ahmadvand'],['مهدی یراحی','mehdi yarrahi','mehdi yarahi'],
+ ['مهدی جهانی','mehdi jahani'],['مهدی یغمایی','mehdi yaghmaei'],['علیرضا طلیسچی','alireza talischi','alireza talischy'],
+ ['مجید رضوی','majid razavi'],['مهراد جم','mehrad jam'],['رضا ملک زاده','reza malekzadeh'],
+ ['احسان دریادل','ehsan daryadel'],
+ ['ابی عالی','ebi ali','ebi aali'],['طالب طالع','taleb tale'],
+ ['حسین تهی','hossein tohi'],['شایع','shayea','shaye'],
+ ['ماکان بند','macan band','makan band'],['پازل بند','puzzle band'],['هوروش بند','hoorosh band','hoorush band'],
+ ['رضا یزدانی','reza yazdani'],['روزبه بمانی','roozbeh bemani'],
+ ['مهراد هیدن','mehrad hidden'],['علی سورنا','ali sorena'],['شاهین نجفی','shahin najafi'],
+ ['سیروان خسروی','sirvan khosravi'],['زانیار خسروی','xaniar khosravi','zaniar khosravi'],
+ ['بهروز صفاریان','behrooz saffarian'],['حمید هیراد','hamid hiraad','hamid hirad'],
+ ['بنیامین بهادری','benyamin bahadori'],['فرزاد فرخ','farzad farokh'],['سینا درخشنده','sina derakhshande'],
+ ['سینا شعبانخانی','sina shabankhani'],['گرشا رضایی','garsha rezaei','garsha rezaee'],
+ ['آرون افشار','aron afshar','aaron afshar'],['آرش','arash'],['شکیلا','shakila'],
+ ['مایکل جکسون','michael jackson'],['لینکین پارک','linkin park'],['انریکه ایگلسیاس','enrique iglesias'],
+ ['سلنا گومز','selena gomez'],['دوا لیپا','dua lipa'],['لیدی گاگا','lady gaga'],['هری استایلز','harry styles'],
+ ['هالزی','halsey'],['انیا','enya'],['یانی','yanni'],['هانس زیمر','hans zimmer']
+];
+// Search-only aliases. Do not silently change existing track IDs or the
+// confidence threshold of voice playback by changing musicWords().
+const searchNames=[...aliases,...musicPeople.flatMap(group=>group.map(name=>({name:musicText(name),group})))]
+ .sort((a,b)=>b.name.length-a.name.length);
+const artistNames=new Map();
+for(const entry of searchNames)if(!artistNames.has(entry.name))artistNames.set(entry.name,entry.group);
+function musicOrder(q){
+ const s=' '+musicText(q)+' ';
+ if(/ (?:قدیمی|نوستالژی|نوستالژیک|دهه|old|classic hits) /.test(s)&&!/ (?:ریمیکس|ریمکس|remix) (?:جدید|new) /.test(s))return 'old';
+ if(/ (?:بهترین|محبوب|پرطرفدار|پربازدید|گلچین|popular|best|top) /.test(s))return 'popular';
+ if(/ (?:جدیدترین|تازه ترین|تازه|جدید|اخرین|new|latest|newest) /.test(s))return 'newest';
+ return ''
+}
+function artistOnly(s,kind){
+ // Require a known complete name when discarding order words or a
+ // collection prefix without an explicit request for a singer.
+ const bare=s.replace(/^(?:از |by )/,'').trim();
+ if(artistNames.has(musicText(bare)))return bare;
+ const name=bare.replace(/^(?:(?:جدیدترین|تازه ترین|آخرین|اخرین|محبوب|گلچین|بهترین|جدید|قدیمی|آهنگ|اهنگ|موزیک|ترانه|های|ها|از|آثار|اثار|خواننده|گروه|songs?|by|new|latest|best|old) )+/,'')
+  .replace(/ (?:جدید|قدیمی|جدیدترین|جدیداش|new|old|songs?)$/,'').trim();
+ if(artistNames.has(musicText(name)))return name;
+ if(kind==='artist')return bare.replace(/^(?:جدید|قدیمی|محبوب|جدیدترین) (?:از )?/,'').trim();
+ return ''
+}
+// A style in a collection request describes the tracks, not the artist.
+// Only split a complete known artist at an edge, with no unmatched words.
+function styledArtist(s){
+ const key=musicText(s);
+ const known=searchNames.find(a=>key.endsWith(' '+a.name)||key.startsWith(a.name+' '));
+ if(!known)return null;
+ const first=key.startsWith(known.name+' '),parts=s.split(' '),n=known.name.split(' ').length;
+ const artist=parts.splice(first?0:-n,n).join(' ');
+ if(musicText(artist)!==known.name)return null;
+ const rest=parts.join(' ').replace(/ (?:از|با صدای|از خواننده|by)$/,'');
+ const styles=musicStyle(rest);
+ return styles.length&&!styles.includes(7)?{artist,styles}:null
+}
 function spokenMusic(raw){
  if(!raw||raw.length>240||/(:\/\/|www\.|#missing)/i.test(raw))return null;
- let s=norm(raw).replace(/[،,؟?!«»"“”–—]/g,' ').replace(/\s+/g,' ').trim();
- const strip=()=>{
-  s=s.replace(/^(?:(?:لطفا|لطفاً|برام|واسم|میشه|میخوام|می خوام|دنبال|بگرد دنبال|پیدا کن|بگرد|جستجو کن|جست و جو کن|سرچ کن|پخش کن|please|can you|search for|search|find|play|the) )+/,'')
-   .replace(/ (?:رو |را )?(?:برام |واسم |برای من )?(?:(?:جستجو|جست و جو|سرچ|پیدا|پخش) (?:کن|کنی|بکن)|بگرد|میخوام|می خوام|please|for me)$/,'').trim()
- };
- strip();strip();
+ const request=musicRequest(raw),order=musicOrder(request.text);
+ let s=request.text;
+ if(!s||!musicText(s))return null;
+ const result=(kind,title,artist)=>({kind,title,artist,text:[title,artist].filter(Boolean).join(' '),download:request.download,order});
+ if(genreIndex14(s)>=0)return result('genre',s,'');
+ s=s.replace(/^(?:بهترین|محبوب ترین|جدیدترین|تازه ترین|گلچین) (?=[آا]هنگ|موزیک|ترانه)/,'');
  if(/^(یه|یک) (آهنگ|اهنگ|موزیک|ترانه) /.test(s))s=s.slice(s.indexOf(' ')+1);
- const prefix=s.match(/^(آلبوم|البوم|album|آهنگ های جدید|آهنگ های|اهنگ های|آهنگای|اهنگای|آهنگها|اهنگها|songs by|songs|artist|خواننده|آهنگ|اهنگ|موزیک|ترانه|song|track)(?: |$)/);
+ const prefix=s.match(/^(فول آلبوم|فول البوم|آلبوم|البوم|album|(?:[آا]هنگ|موزیک|موسیقی|ترانه)(?: ?های| ?ها|ای)|songs by|songs|artist|خواننده|آهنگ|اهنگ|موزیک|موسیقی|ترانه|song|track)(?: |$)/);
  let kind='any';
  if(prefix){
-  kind=/^(آلبوم|البوم|album)$/.test(prefix[1])?'album':/های|ای$|ها$|songs|artist|خواننده/.test(prefix[1])?'artist':'song';
+  kind=/^(آلبوم|البوم|album)$/.test(prefix[1])?'album':/های|ای$|ها$|songs|artist|خواننده|فول/.test(prefix[1])?'artist':'song';
   s=s.slice(prefix[0].length).trim()
  }
  if(!s||!musicText(s)||/^(از|by|رو|را|for)$/.test(s))return null;
- let title=s,artist='';
+ if((kind==='artist'||order&&kind!=='album')&&!/[«»"“”]/.test(raw)){
+  const collection=styledArtist(s);
+  if(collection)return {...result('artist','',collection.artist),styles:collection.styles,text:request.text}
+ }
+ if(kind==='song'&&/^(?:جدید|قدیمی|new|latest) /.test(s)){
+  const rest=s.slice(s.indexOf(' ')+1);
+  if(searchNames.some(x=>musicText(rest).startsWith(x.name+' ')))s=rest
+ }
+ const only=kind!=='album'&&artistOnly(s,kind);
  const reversed=s.match(/^(.+?) (?:به نام|به اسم|با نام|called|titled) (.+)$/);
  const split=s.match(/^(.+) (?:از خواننده|از گروه|از|با صدای|با اجرای|با خوانندگی|by) (.+)$/);
- if(reversed){artist=reversed[1];title=reversed[2]}
- else if(split){title=split[1];artist=split[2]}
- else if(kind==='artist'){artist=s.replace(/^(از|by) /,'');title=''}
- else if(/^(از|by) /.test(s)){artist=s.replace(/^(از|by) /,'');title='';kind='artist'}
+ let title=s,artist='';
+ if(only&&artistNames.has(musicText(only)))return result('artist','',only);
+ if(reversed){artist=artistOnly(reversed[1],'any')||reversed[1];title=reversed[2]}
+ else if(split){
+  if(kind!=='album'&&/^(?:جدید|قدیمی|جدیدترین|بهترین|new|latest|old)$/.test(split[1]))return result('artist','',split[2]);
+  title=split[1];artist=split[2]
+ }
+ else if(only)return result('artist','',only);
+ else if(/^(از|by) /.test(s))return result('artist','',s.replace(/^(از|by) /,''));
  else{
-  const known=aliases.find(a=>s.endsWith(' '+a.name)||s.startsWith(a.name+' '));
-  if(known){artist=known.name;title=s.startsWith(artist+' ')?s.slice(artist.length+1):s.slice(0,-artist.length-1)}
+  // Locate the boundary in the original spelling, including Persian آ.
+  const key=musicText(s);
+  const known=searchNames.find(a=>key.endsWith(' '+a.name)||key.startsWith(a.name+' '));
+  if(known){
+   const parts=s.split(' '),n=known.name.split(' ').length;
+   artist=parts.splice(key.startsWith(known.name+' ')?0:-n,n).join(' ');
+   title=parts.join(' ')
+  }
  }
  artist=artist.replace(/^(خواننده|artist) /,'').replace(/ (رو|را)$/,'');
- if(kind==='any'&&artist&&title)kind='song';
- const text=[title,artist].filter(Boolean).join(' ');
- if(!musicText(text))return null;
- return {kind,title,artist,text}
+ if(artist&&title&&kind!=='album')kind='song';
+ return result(kind,title,artist)
 }
 function spokenVariants(i){
  const a=i.artist,t=i.title;
@@ -763,6 +857,19 @@ function spokenVariants(i){
 }
 function intentRank(r,t){
  const score=musicRank(r.words,t),i=r.intent;
+ // A curated alternate spelling is retrieval evidence only. Keep the
+ // direct matches and the stricter widget playback check unchanged.
+ if(r.intent?.kind==='artist'&&t.artist){
+  const names=artistNames.get(musicText(r.intent.artist));
+  if(names&&names===artistNames.get(musicText(t.artist))){
+   if(i.styles){
+    const label=i.styles.map(id=>musicStyles[id][0]).join(' ');
+    return genreMatch13(label,[t.title,t.album,t.genre].join(' '))?108:72
+   }
+   if(score<80)return 85
+  }
+ }
+ if(r.info5?.category>=0&&genreMatch13(r.term,[t.title,t.artist,t.album,t.genre].join(' ')))return 85;
  if(!i){
   if(score>=94){
    const parts=musicWords(t.title);
@@ -842,15 +949,78 @@ const roman={ا:'a',آ:'a',ب:'b',پ:'p',ت:'t',ث:'s',ج:'j',چ:'ch',ح:'h',خ:
 function scriptForm(value,fa){
  return musicText(value).split(' ').map(word=>{
   if(faScript.test(word)===fa)return word;
+  if(!fa&&typeof Finglish!=='undefined'&&Finglish.loanword(word))return Finglish.loanword(word);
   if(alternateSpelling.has(word))return alternateSpelling.get(word);
   return fa?word:word.replace(/[\u0600-\u06ff]/g,c=>roman[c]||c)
  }).join(' ')
 }
-function languagePlan(q,intent){
+// A small domain translator: protect names and song titles. Translate
+// only recognized music phrases, artist requests, and explicit modifiers.
+function musicPlan(q,intent,info){
+ const category=info?.category??genreIndex14(q);
+ const request=info||intent||musicRequest(q);
+ const order=info?.order??intent?.order??musicOrder(q);
+ const [faOrder,enOrder]=({newest:['جدید','new'],old:['قدیمی','old'],popular:['محبوب','popular']})[order]||['',''];
+ const join=(...words)=>words.filter(Boolean).join(' ');
+ const terms=new Set();
+ const add=(...items)=>items.forEach(x=>{if(x&&x.length<=240&&musicText(x))terms.add(x)});
+ const latin=s=>typeof Finglish!=='undefined'?Finglish.expand(s):[];
+ let subject,english;
+ if(category>=0){
+  const ids=musicStyle(q);
+  if(!ids.length)ids.push(category);
+  const [fa,en,...alts]=musicStyles[category],combo=ids.length>1;
+  subject=ids.map(id=>musicStyles[id][0]).join(' ');
+  const desc=category===7&&/(?:^| )(?:موزیک|موسیقی|music)(?: |$)/.test(musicText(q))?'music':translateStyle(ids);
+  english=join(enOrder,desc);
+  const primary=join(subject,faOrder);
+  if(!faScript.test(q))add(musicText(q).replace(/^(?:download|play) /,''));
+  add(primary,combo?desc:en,subject,english);
+  if(request.download)add('download '+english);
+  if(combo)add('موسیقی '+subject,latin(subject)[0]);
+  else if(category!==7){
+   add(alts.find(x=>faScript.test(x)&&x.includes(' ')),alts.find(x=>/^[a-z]+ /.test(x)));
+   if(category<=8||fa.split(' ').length===1)add(latin(fa)[0]);
+   if(category===0)add('persian pop');
+   if(category===4)add('traditional persian music')
+  }else add(join('آهنگ',faOrder,'ایرانی'),join(enOrder,'persian songs'))
+ }else if(intent?.kind==='artist'&&intent.artist){
+  subject=intent.artist;
+  const group=artistNames.get(musicText(subject))||[];
+  const fa=faScript.test(subject)?subject:group.find(s=>faScript.test(s))||'';
+  const foreign=group.filter(s=>/^[a-z0-9 ]+$/.test(s)).sort((a,b)=>b.split(' ').length-a.split(' ').length);
+  const forms=latin(subject);
+  const main=foreign.find(s=>s===forms[0])||foreign[0]||forms[0]||(!faScript.test(subject)?subject:'');
+  const other=foreign.find(s=>s!==main)||(!foreign.length&&forms.find(s=>s!==main&&!/[-_]/.test(s)));
+  english=main;
+  if(intent.styles){
+   const label=intent.styles.map(id=>musicStyles[id][0]).join(' ');
+   const style=translateStyle(intent.styles).replace(/ music$/,'');
+   const noun=/(?:remix|performance|soundtrack|karaoke)$/.test(style);
+   if(main)english=noun?join(enOrder,main,style):join(enOrder,style,'songs by',main);
+   if(fa)add(join(label,faOrder,fa));
+   add(english);
+   if(request.download&&main)add('download '+english);
+   if(fa)add(join('آهنگ های',label,faOrder,fa))
+  }
+  add(subject,faScript.test(subject)?main:fa,other,fa,main);
+  if(main&&request.download&&!intent.styles)add(join('download',enOrder,main,'songs'));
+  if(faOrder&&fa)add(join('آهنگ های',faOrder,fa));
+  if(fa)add(join('آهنگ های',fa));
+  if(main)add(join(enOrder,main,'songs'),main+' music');
+  if(fa)add('موزیک '+fa,'آلبوم '+fa);
+  if(main?.includes(' '))add(main.replaceAll(' ','-'),main.replaceAll(' ','_'))
+ }else return null;
+ const variants=[...terms].slice(0,12);
+ return {subject,english,variants,pages:[],finglish:[],focused:true}
+}
+function languagePlan(q,intent,info){
  const i=intent||spokenMusic(q);
+ const focused=musicPlan(q,i,info);
+ if(focused)return focused;
  const variants=new Set([q]),pages=[];
  const corrected=correctMusic(q);if(corrected!==q)variants.add(corrected);
- const group=i&&aliases.find(a=>a.name===musicText(i.artist))?.group;
+ const group=i&&artistNames.get(musicText(i.artist));
  const finglish=typeof Finglish!=='undefined'&&genreIndex14(q)<0?Finglish.expand(i?.text||q):[];
  const write=(text,fa)=>{
   if(!fa&&finglish.length&&faScript.test(text)){
@@ -890,7 +1060,11 @@ function languagePlan(q,intent){
   if(intent)for(const v of spokenVariants(i))variants.add(v)
  }
  for(const v of searchVariants(q))variants.add(v);
- return {pages,finglish,variants:[...variants].filter(Boolean).slice(0,nova.depth==="deep"?10:6)}
+ // Add one natural English command only after a useful title or artist
+ // was identified. Keep a clean title in the primary search and ranking.
+ const terms=[...variants].filter(x=>/^[a-z0-9 ]+$/.test(x)&&!/^download(?: |$)/.test(x));
+ const download=(info?.download||i?.download)&&terms[0]?'download '+terms[0]:'';
+ return {pages,finglish,download,variants:[...variants].filter(Boolean).slice(0,nova.depth==="deep"?10:6)}
 }
 function persianPages(query,intent){return languagePlan(query,intent).pages}
 // Parse non-executable JSON only. Keep the same URL validation and audio probe as HTML links.
@@ -944,7 +1118,7 @@ function enqueuePage(r,url,label){
  r.queued.add(link);r.details5?.add(link);r.todo.unshift(link)
 }
 async function indexLookup(r){
- const phrase=r.intent?.title||musicPhrase(r.query);
+ const phrase=r.intent?.title||r.term||musicPhrase(r.query);
  const hosts=[...r.seeds].filter(h=>!r.blocked13.has(h)&&!r.plan.extractors[new URL(h).hostname]?.search).slice(0,economy6?2:5);
  await parallel(hosts,3,async host=>{
   if(!allowedSearch(r,host)||run!==r||(r.exact&&r.depth!=="deep")||!phrase)return;
@@ -1076,6 +1250,35 @@ function phrases13(r){
  names?.artist&&names.title?names.title+' '+names.artist:'',...r.variants];
  return [...new Set(terms.filter(Boolean).map(musicText))].filter(x=>x&&x!==raw).slice(0,6)
 }
+// Allocate the first few origins to different forms, then restore the
+// canonical search on every enabled host. No request goes outside the
+// existing scheduler, consent boundary, or the normal page budget.
+function focusSearch(r){
+ const hosts=[...r.seeds],count=Math.min(hosts.length,economy6?2:4);
+ const forms=r.variants.filter(x=>x!==r.term),queue=[],broad=[],reserve=[],catalogs=[];
+ const url=(host,term)=>host+'/?s='+enc(term);
+ r.forms13=forms.slice(0,6);
+ for(const host of r.priority){
+  if(host in directories)catalogs.push('https://'+host+'/');
+  else if(r.seeds.has('https://'+host))broad.push(url('https://'+host,r.term))
+ }
+ const variants=[...new Set([r.variants[0],...forms,r.term].filter(Boolean))];
+ if(count){
+  for(const [i,term] of variants.entries()){
+   const u=url(hosts[i%count],term);
+   queue.push(u);
+   if(term!==r.term)r.alternates.add(u);
+   if(i<3&&count>1&&!economy6)reserve.push(url(hosts[(i+1)%count],term))
+  }
+ }
+ // Keep the requested style and its English terms ahead of artist feeds.
+ // Catalog calls are last so a catalog never displaces a site's own search.
+ const feeds=seed14(r);
+ const front=queue.splice(0,r.info5.download?4:3);
+ const ordered=[...front,...feeds,...queue,...broad,...reserve,...catalogs];
+ r.todo=[...new Set(ordered)].filter(u=>allowedSearch(r,u));
+ r.queued=new Set(r.todo)
+}
 function plan13(r,finglish=[]){
  const hosts=[...r.seeds],forms=phrases13(r);
  r.forms13=forms;
@@ -1093,7 +1296,7 @@ function plan13(r,finglish=[]){
   }
  }
  if(!r.intent&&genreIndex14(r.query)<0&&r.seeds.has(giso)&&!r.plan.extractors['gisomusic.com']?.search&&faScript.test(r.query)&&r.words.length>=2&&r.words.length<=7){
-  const slug=norm(r.query).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+  const slug=norm(r.term||r.query).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
   if(slug&&slug.length<140){
    const url=giso+'/'+enc(slug)+'/';
    early.push(url);r.queued.add(url);r.directPages?.add(url)
@@ -1125,6 +1328,10 @@ function plan13(r,finglish=[]){
  // into spaces for display. Distribute bounded spelling probes across the
  // first sources. All routes still go through searchUrl, allowedSearch,
  // the normal page budget, per-origin serialization and early stopping.
+ if(hosts.length&&r.downloadTerm&&r.downloadTerm.length<=240){
+  const u=hosts[0]+'/?s='+enc(r.downloadTerm);
+  if(!r.queued.has(u)){early.push(u);r.queued.add(u);r.alternates.add(u)}
+ }
  const reserve=[];
  if(hosts.length&&r.info5?.category<0){
   const count=Math.min(hosts.length,economy6?2:3);
@@ -1282,31 +1489,93 @@ async function stages13(r){
  r.max=Math.max(r.pages+ (economy6?4:10),r.max);
  await scan13(r)
 }
-const genres13=[
- [/^(پاپ جدید|persian pop)$/i,/پاپ|\bpop\b/i],
- [/^(ریمیکس|remix)$/i,/ریمیکس|رمیکس|remix/i],
- [/^(موسیقی بی کلام|instrumental)$/i,/بی کلام|instrumental|piano/i],
- [/^(اهنگ محلی|folk)$/i,/محلی|مازندران|گیلکی|کردی|لری|بلوچی|خراسانی|بختیاری|folk/i],
- [/^(موسیقی سنتی|classical)$/i,/سنتی|کلاسیک|classical|traditional/i],
- [/^(مداحی|maddahi)$/i,/مداح|نوحه|مولودی|روضه|محرم|maddah|nohe/i],
- [/^(رپ|rap)$/i,/رپ|\brap\b|هیپ هاپ|hip hop/i],
- [/^(اهنگ جدید|جدیدترین اهنگ ایرانی|اهنگ قدیمی|old songs?|new songs?)$/i,/اهنگ|موزیک|موسیقی|song|music|ایرانی/i],
- [/^(کلاسیک|classical music)$/i,/کلاسیک|classical/i]
+// Canonical Persian label, English discovery term, and extra forms. The
+// first nine IDs are stable because the app already stores per-style scores.
+const musicStyles=[
+ ['پاپ','pop','persian pop','موسیقی پاپ'],
+ ['ریمیکس','remix','رمیکس','ریمکس','میکس','remixes'],
+ ['بی کلام','instrumental','بیکلام','موسیقی بی کلام','instrumental music','بدون کلام','bi kalam','bikalam'],
+ ['محلی','folk','فولکلور','folk music','موسیقی محلی'],
+ ['سنتی','traditional','موسیقی سنتی','persian traditional music','traditional persian music','traditional music','sonnati','sonati'],
+ ['مداحی','maddahi','نوحه','مداحی محرم','نوحه محرم','nohe','madahi'],
+ ['رپ','rap','هیپ هاپ','هیپهاپ','hip hop','hiphop','persian rap'],
+ ['آهنگ','songs','new songs','old songs','آهنگ ایرانی'],
+ ['کلاسیک','classical','classical music','موسیقی کلاسیک'],
+ ['راک','rock'],['جاز','jazz'],['بلوز','blues'],['متال','metal'],['الکترونیک','electronic'],
+ ['تکنو','techno'],['ترنس','trance'],['هاوس','house'],['لو فای','lofi','لوفای','lo fi'],
+ ['پادکست','podcast'],['موسیقی متن','soundtrack','متن فیلم','موسیقی متن فیلم','film score','ost'],
+ ['پیانو','piano'],['گیتار','guitar'],['ویولن','violin','ویولون'],['سنتور','santur','santoor'],
+ ['آرامش بخش','relaxing','آرامبخش','آرام بخش','برای آرامش','ریلکسیشن','relaxation'],['شاد','happy','شاد ایرانی'],
+ ['غمگین','sad','غم انگیز'],['عاشقانه','romantic','love songs'],['ورزشی','workout','برای ورزش','مخصوص ورزش','باشگاهی','برای باشگاه'],
+ ['مخصوص خواب','sleep music','برای خواب'],['مخصوص مطالعه','study music','برای مطالعه','مخصوص تمرکز','برای تمرکز'],
+ ['مخصوص ماشین','driving music','برای ماشین','ماشینی','برای رانندگی'],['رقص','dance','برای رقص','رقصیدنی'],
+ ['مازندرانی','mazandarani','مازنی'],['کردی','kurdish'],['ترکی','turkish'],['عربی','arabic'],
+ ['لری','lori'],['گیلکی','gilaki'],['بلوچی','balochi'],['بندری','bandari'],['افغانی','afghan'],
+ ['بی کلام پیانو','instrumental piano','پیانو بی کلام','piano instrumental'],
+ ['بی کلام گیتار','instrumental guitar','گیتار بی کلام','guitar instrumental'],
+ ['بی کلام آرامش بخش','relaxing instrumental','آرامش بخش بی کلام','بی کلام آرامبخش'],
+ ['خارجی','international','foreign'],['انگلیسی','english'],['هندی','hindi'],
+ ['عروسی','wedding','برای عروسی','مخصوص عروسی'],['تولد','birthday','برای تولد','جشن تولد'],
+ ['کودک','kids','کودکانه','برای کودکان'],['بدنسازی','gym','بدن سازی','برای بدنسازی'],
+ ['با کلام','vocal','باکلام'],['حماسی','epic'],['سینمایی','cinematic'],['بازی','game soundtrack','متن بازی'],
+ ['ساز و آواز','persian vocal'],['آکوستیک','acoustic'],['کارائوکه','karaoke'],['اجرای زنده','live performance','کنسرت','live concert']
 ];
-// Recognise a whole genre request only. An artist or a title keeps song search.
-function genreIndex14(q){
- const raw=musicText(q);
- const direct=genres13.findIndex(([re])=>re.test(raw));
- if(direct>=0)return direct;
- const simple=raw.replace(/^(?:لطفا |دانلود |پخش کن |پخش )+/,'')
-  .replace(/ (?:رو |را )?پخش کن$/,'').split(' ')
-  .filter(w=>!/^(?:اهنگ|اهنگها|اهنگهای|اهنگای|ها|های|موزیک|موسیقی|ترانه|سبک|جدید|جدیدترین|ایرانی|فارسی|بهترین|گلچین|songs?|music|new|iranian)$/.test(w)).join(' ');
- return [/^(پاپ|pop|persian pop)$/, /^(ریمیکس|رمیکس|remix)$/, /^(بی کلام|بیکلام|instrumental)$/,
-  /^(محلی|folk)$/, /^(سنتی|کلاسیک|traditional|classical)$/, /^(مداحی|نوحه|maddahi)( محرم)?$/, /^(رپ|rap)$/].findIndex(re=>re.test(simple))
+const styleByName=new Map();
+for(const [id,names] of musicStyles.entries()){
+ for(const name of names)styleByName.set(musicText(name),id)
 }
+// Parse a complete sequence of descriptors. An unmatched token may be a
+// name or a title, so partial matches never turn into a genre-only query.
+function musicStyle(q){
+ const raw=musicText(q);
+ const direct=styleByName.get(raw);
+ if(direct!==undefined)return [direct];
+ const text=raw.replace(/^(?:(?:لطفا|دانلود کن|دانلود|داونلود|دانلد|پخش کن|پخش|download|play|please) )+/,'')
+  .replace(/ (?:رو |را )?(?:پخش|دانلود|جستجو|پیدا) کن$/,'');
+ if(styleByName.has(text))return [styleByName.get(text)];
+ const generic=/^(?:(?:اهنگ|موزیک|موسیقی|ترانه)(?:های|ها|ای)?|songs?|music)$/;
+ const tokens=text.split(' ');
+ const parts=tokens.filter(w=>!generic.test(w)&&!/^(?:ها|های|سبک|جدید|جدیدترین|قدیمی|محبوب|پرطرفدار|پربازدید|تازه|ایرانی|فارسی|بهترین|گلچین|new|latest|old|popular|best|iranian)$/.test(w));
+ if(!parts.length&&tokens.some(w=>generic.test(w)))return [7];
+ if(!parts.length||parts.length>10)return [];
+ const ids=[];
+ for(let at=0;at<parts.length;){
+  let found=false;
+  for(let n=Math.min(4,parts.length-at);n>0;n--){
+   const id=styleByName.get(parts.slice(at,at+n).join(' '));
+   if(id===undefined||id===7)continue;
+   if(!ids.includes(id))ids.push(id);
+   at+=n;found=true;break
+  }
+  if(!found||ids.length>4)return []
+ }
+ return ids
+}
+function genreIndex14(q){
+ return musicStyle(q)[0]??-1
+}
+const styleAdjectives=new Set(['sad','happy','romantic','relaxing','instrumental','acoustic','traditional','classical']);
+const styleLanguages=new Set(['mazandarani','kurdish','turkish','arabic','lori','gilaki','balochi','bandari','afghan','english','hindi','international']);
+function translateStyle(ids){
+ const words=ids.map(id=>musicStyles[id][1]);
+ const priority=x=>styleLanguages.has(x)?1:styleAdjectives.has(x)?0:x==='remix'?3:2;
+ const english=words.sort((a,b)=>priority(a)-priority(b)).join(' ');
+ if(english==='traditional')return 'persian traditional music';
+ if(/(?:music|songs|remix|maddahi|performance|soundtrack|podcast|karaoke)$/.test(english))return english;
+ return english+' music'
+}
+const stylePatterns=[
+ /پاپ|\bpop\b/,/ریمیکس|ریمکس|رمیکس|\bremix(?:es)?\b/,/بی ?کلام|بدون کلام|\b(?:instrumental|bi ?kalam|piano)\b/,
+ /محلی|مازندران|گیلکی|کردی|لری|بلوچی|خراسانی|بختیاری|\bfolk\b/,/سنتی|\b(?:sonn?ati|traditional)\b/,
+ /مداح|نوحه|مولودی|روضه|محرم|maddah|nohe/,/رپ|هیپ ?هاپ|\b(?:rap|hip ?hop)\b/,
+ /اهنگ|موزیک|موسیقی|song|music|ایرانی/,/کلاسیک|\bclassical\b/
+];
 function genreMatch13(q,text){
- const g=genres13[genreIndex14(q)];
- return !!g&&g[1].test(musicText(text))
+ const ids=musicStyle(q);
+ if(!ids.length)return false;
+ const key=musicText(text),hay=' '+key+' ';
+ return ids.every(id=>stylePatterns[id]?.test(key)||
+  musicStyles[id].some(name=>hay.includes(' '+musicText(name)+' ')))
 }
 
 // Use actual category archives where available. For broad styles, search representative
@@ -1320,25 +1589,20 @@ const feeds14=[
  [['musico.ir','/maddahi/'],['musics-fa.com','/madahi/'],['rozmusic.com','/madahi']]
 ];
 function seed14(r){
- const i=[0,4,1,2,3,5,6,7,8][r.info5?.category??genreIndex14(r.query)];
- if(i===undefined)return;
+ const category=r.info5?.category??genreIndex14(r.query);
+ if(category<0)return [];
+ const i=[0,4,1,2,3,5,6,7,8][category]??category;
  r.genre14=i;r.genreChildren=new Map();r.genreDates=new Map();
  const feeds=new Map();
- for(const [host,path,term] of feeds14[i]||[]){
+ const presets=musicStyle(r.term).length>1?[]:feeds14[i]||[];
+ for(const [host,path,term] of presets){
   if(!r.seeds.has('https://'+host)||r.plan.extractors[host]?.search)continue;
   const url=new URL('https://'+host+path).href;
   feeds.set(url,term||'');r.queued.add(url)
  }
- // Keep dedicated genre feeds ahead of the generic site queue. Otherwise
- // one busy site can exhaust the page budget before the feeds are reached.
+ // Stay inside the source order computed for this query.
  const priority=u=>r.priority.indexOf(new URL(u).hostname);
  const first=[...feeds.keys()].sort((a,b)=>priority(a)-priority(b));
- const term=['پاپ','بی کلام','محلی','سنتی','ریمیکس','مداحی','رپ','آهنگ','کلاسیک'][i];
- const broad=[...r.seeds].map(origin=>origin+'/?s='+enc(term));
- for(const u of broad)r.queued.add(u);
  r.feeds14=feeds;
- // Include current genre listings before the artist feeds fill the batch.
- const recent=[...r.seeds].slice(0,3).map(origin=>origin+'/?s='+enc(term+(r.info5?.mode==='old'?' قدیمی':' جدید')));
- for(const u of recent)r.queued.add(u);
- r.todo=[...new Set([...recent,...first,...broad,...r.todo])];
+ return first
 }

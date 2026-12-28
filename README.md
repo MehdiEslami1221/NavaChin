@@ -27,6 +27,8 @@
 
 **لازم نیست فینگلیش رو حدس بزنی.** مثلاً اگه «امید فردا» رو تایپ کنی یا با میکروفون بگی، نواچین روی گوشی شکل‌هایی مثل `omid farda`، `omid-farda` و `omid_farda` رو می‌سازه و در پس‌زمینه جست‌وجو می‌کنه. اگه فقط یه شباهت تقریبی پیدا کنه، انتخاب آهنگ با خودته.
 
+**می‌تونی اسم خواننده و حال‌وهوای آهنگ رو کنار هم بگی.** «آهنگ‌های شاد معین» رو امتحان کن. برای «موسیقی بی‌کلام» هم نواچین معادل انگلیسی `instrumental music` رو روی گوشی می‌سازه و در منابع فعال جست‌وجو می‌کنه.
+
 برای «پاپ جدید» یا «نوحه جدید محرم»، تاریخ خود اثر و اعتبار منبع اهمیت دارن. صرف اینکه سایتی نوشته «جدید» یا امروز صفحه‌اش رو ویرایش کرده باشه، دلیل تازه بودن آهنگ نیست. وقتی دنبال یه قطعهٔ مشخص می‌گردی، تطابق اسم خواننده و آهنگ اولویت داره.
 
 نواچین روی گوشی یاد می‌گیره کدوم سایت‌ها برای هر سبک بهتر جواب می‌دن. برای این یادگیری لازم نیست گزارش بفرستی.
@@ -144,6 +146,8 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 ### Search, backups and privacy
 
 **Search in Persian even when a title is written in Latin letters.** Type or say «امید فردا» and NavaChin can try `omid farda`, `omid-farda` and `omid_farda`. It generates these Finglish spellings on your phone. A loose match alone won’t start playback after a voice search.
+
+**Search by mood and artist together.** Try «آهنگ‌های شاد معین» for happy songs by Moein. For «موسیقی بی‌کلام», NavaChin can also try `instrumental music` on your enabled sources.
 
 Open **Settings → Search knowledge & learning → Sync knowledge**. A new successful check time with the same knowledge version means your copy was current at that check. The app starts with built-in rules and can still search reachable sites if the knowledge service is down. Without internet access, you can play local files and revisit saved results. Streaming still requires a connection.
 

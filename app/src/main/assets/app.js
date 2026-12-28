@@ -372,7 +372,7 @@ function home(){
  (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  (historyList.length?title(L('جست‌وجوهای اخیر','Recent searches'),multiButton('recent'))+recent():'')+
- '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.9','text')+'</footer></div>'
+ '<footer>'+btn('about','mage.code  ·  NavaChin 6.0.10','text')+'</footer></div>'
 }
 // Backups from build 638 may still reference retired artwork.
 function coverSkin(value){
@@ -1895,7 +1895,7 @@ function settings(){
  rememberPlayer();
  pendingWave=false;
  dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.9</span></div>
+ dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">NavaChin 6.0.10</span></div>
  <div id="prefScroll"><div class="prefInner">
  <div id="heatNotice" aria-live="polite" hidden></div>
  ${section(L('زبان و ظاهر','Language & appearance'),
@@ -1963,7 +1963,7 @@ function bazaarUnavailable(url){
  detailsPanel(rateText(),'<p>'+L('بازار یا مرورگر روی گوشی باز نشد. برای ثبت نظر، نواچین رو در بازار جست‌وجو کن.','Could not open Bazaar or a browser. Search for NavaChin in Cafe Bazaar to leave a review.')+'</p><p dir="ltr" class="marketURL">'+esc(url)+'</p>')
 }
 function aboutBody(show){
- show('NavaChin 6.0.9',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
+ show('NavaChin 6.0.10',`<div class="marketIntro"><svg class="mark603" viewBox="-90 -90 180 180" aria-hidden="true"><use href="#symbol603"/></svg><b>${L('نواچین','NavaChin')}</b><small>${L('مهدی اسلامی','Mehdi Eslami')} · mage.code</small>
  <p>${L('کدوم بخش نواچین برات مفید بود؟ کجا به مشکل خوردی؟ نظرت کمک می‌کنه نسخهٔ بعدی رو بهتر بسازم.','What worked well and what could be better? Your feedback helps me improve NavaChin.')}</p></div>
  ${btn('rateBazaar',icon('star')+rateText(),'marketRate wide')}
  ${btn('share',icon('paper')+L('معرفی نواچین به دوستان','Share NavaChin'),'wide')}
@@ -2148,8 +2148,9 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
   if(!nova.privateMode){historyList=[q,...historyList.filter(s=>s!==q)].slice(0,12);save('history',historyList)}
   intent=info5.intent;
   const term=intent?.text||info5.q;
-  plan=languagePlan(term,intent);
-  if(norm(q)!==norm(term))plan.variants.unshift(q);
+  plan=languagePlan(term,intent,info5);
+  const rawFallback=!plan.focused&&!info5.download&&norm(q)!==norm(term);
+  if(rawFallback)plan.variants.unshift(q);
   const hosts=priority4.filter(h=>sourceOn(sourcePlan,h));
   seeds=hosts.filter(h=>!(h in directories)).map(h=>'https://'+h);
   const primary=intent?.artist&&intent.title?[intent.artist,intent.title].join(' '):term;
@@ -2163,7 +2164,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
   plan.directPages=new Set(paths);
   todo=[...new Set([...jobs.slice(0,4),...hosts.slice(0,4).filter(h=>first.has(h)).map(search),
    ...jobs.slice(4),...paths,...hosts.filter(h=>first.has(h)).map(search),
-   ...seeds.slice(0,3).map(s=>s+'/?s='+enc(q))])]
+   ...(rawFallback?seeds.slice(0,3).map(s=>s+'/?s='+enc(q)):[])])]
  }else{
   if(!site)return siteWarning(L('اول آدرس سایت یا فایل رو وارد کن.','Enter a site or file address first.'));
   const url=/[\u202a-\u202e\u2066-\u2069]/.test(site)?'':cleanURL(site.includes('://')?site:'https://'+site);
@@ -2182,7 +2183,9 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  r.intent=more?result.intent:intent;
  const genreIndex=info5?.category??-1;
  if(genreIndex>=0)r.intent=null;
- r.term=genreIndex>=0?['پاپ','ریمیکس','بی کلام','محلی','سنتی','مداحی','رپ','آهنگ','کلاسیک'][genreIndex]:r.intent?.text||info5?.q||r.query;
+ r.term=more?result.term:plan?.subject||r.intent?.text||info5?.q||r.query;
+ r.english=more?result.english:plan?.english;
+ r.downloadTerm=more?result.downloadTerm:plan?.download;
  r.priority=priority4;
  r.observations=isSearch&&!nova.privateMode?new Map():null;
  r.latest=r.intent?.kind==='artist'&&/جدید|تازه|latest/i.test(r.query);
@@ -2193,7 +2196,9 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  if(isSearch){
   r.local13=more?result.local13:local13(r);
   if(!more){
-   plan13(r,plan.finglish);seed14(r);sort='new';
+   if(plan.focused)focusSearch(r);
+   else plan13(r,plan.finglish);
+   sort='new';
    r.todo=[...new Set(r.todo.map(u=>Knowledge5.searchUrl(r.plan,u)))];
    r.queued=new Set(r.todo);
    if(!economy6)r.max=Math.max(r.max,Math.min(42,r.priority.length+8))
@@ -2630,12 +2635,13 @@ function widgetVoiceResult(raw){
  if(!q||!norm(q)||q.includes('://')){toast(L('فقط اسم آهنگ رو بگو','Say a song title'));return}
  const online=Nava.network()!=='offline';
  readShelf();
- const matches=voiceMatches(q,shelfSource.filter(t=>online||t.id));
+ const broad=genreIndex14(q)>=0||spokenMusic(q)?.kind==='artist';
+ const matches=broad?[]:voiceMatches(q,shelfSource.filter(t=>online||t.id));
  if(matches.length){launchList(matches,0,false,true);return}
  if(!online){toast(L('توی گوشی پیدا نشد. اینترنت رو بررسی کن.','No offline match. Check your connection.'));return}
  if(run)stopSearch();
  query=q;begin(true);
- if(run&&run.query===q)run.autoSong=true
+ if(run&&run.query===q&&run.genre14===undefined&&run.intent?.kind!=='artist')run.autoSong=true
 }
 function widgetHit(r,row){
  if(!r.autoSong||r!==run||musicRank(r.words,row)<94)return;

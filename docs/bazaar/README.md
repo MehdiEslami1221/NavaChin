@@ -4,7 +4,7 @@
 
 # نواچین در کافه‌بازار
 
-نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۹ با کد ۶۴۲، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
+نام برنامه روی گوشی **NavaChin** است. این متن برای نسخهٔ ۶.۰.۱۰ با کد ۶۴۳، شناسهٔ `ir.mehdieslami.navachin` و اندروید ۱۰ به بالا آماده شده است. وضعیت انتشار در کافه‌بازار را از پیشخان بررسی کنید.
 
 [صفحهٔ برنامه در بازار](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [آیکون](NavaChin-Icon-512.png) · [کاور](../screens/cover.webp)
 
@@ -37,12 +37,12 @@
 
 نواچین برای به‌روزرسانی دانش جست‌وجو با سرویس خودش ارتباط می‌گیره. متن جست‌وجوت رو برای اون سرویس نمی‌فرسته. مشارکت اختیاریه و پیش‌فرض خاموشه. اگه فعالش کنی، آمار کلی منابع، خطاهای تکراری و پیشنهاد دامنه ممکنه ارسال بشن. پیشنهاد سایت شخصی، گزارش تغییر قالب و آمار روزانهٔ دسترسی، تشخیص آهنگ و پخش آنلاین هر کدوم اجازهٔ جداگانه می‌خوان. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
 
-### تغییرات نسخهٔ ۶.۰.۹
+### تغییرات نسخهٔ ۶.۰.۱۰
 
-- اسم آهنگ یا خواننده را فارسی بنویسید یا بگویید. نواچین در پس‌زمینه املای فینگلیش آن را هم جست‌وجو می‌کند.
-- اگر عنوان با فاصله، خط تیره یا زیرخط ثبت شده باشد، نواچین می‌تواند شکل‌های مختلف آن را بررسی کند.
-- برای واژه‌های ناآشنا، برنامه تلفظ احتمالی را روی گوشی حدس می‌زند. این قابلیت به تنظیمات یا سرویس تبدیل جداگانه نیاز ندارد.
-- در جست‌وجوی صوتی، شباهت تقریبی فینگلیش به‌تنهایی باعث پخش خودکار نمی‌شود.
+- وقتی «دانلود آهنگ‌های معین» را می‌نویسید یا می‌گویید، نواچین دنبال آثار معین می‌گردد و املاهای moein و moin را هم امتحان می‌کند.
+- برای «پاپ جدید» و «موسیقی بی‌کلام»، برنامه معادل‌های انگلیسی مثل new pop music و instrumental music را هم جست‌وجو می‌کند.
+- می‌توانید نام خواننده را با حال‌وهوای آهنگ ترکیب کنید. مثلاً «آهنگ‌های شاد معین» و «آهنگ معین به نام شاد» دو جست‌وجوی متفاوت‌اند.
+- املای رایج واژه‌هایی مثل «دانلود»، «ریمیکس» و «کاور» در جست‌وجوی لاتین حفظ می‌شود. در ویجت صوتی هم با گفتن یک سبک یا نام خواننده، انتخاب آهنگ با شماست.
 
 ### دسترسی‌ها و راهنمای بررسی
 
@@ -76,12 +76,12 @@ Online availability depends on each source. Only play or download permitted cont
 
 NavaChin checks for search updates without sending your search terms to its knowledge service. Direct search continues if that service is down. Optional participation covers aggregate statistics, recurring issues and domain suggestions. Suggesting personal sites, reporting layout changes and sharing daily access, extraction and streaming counts require separate permission. These options are off by default. Disabling participation or entering private mode clears pending reports.
 
-**What’s new in 6.0.9**
+**What’s new in 6.0.10**
 
-- Type or say a song title or artist name in Persian. NavaChin also searches for Latin spellings (Finglish) in the background.
-- Searches can match titles written with spaces, hyphens or underscores.
-- Your phone estimates pronunciations for unfamiliar words. No setup or separate transliteration service is required.
-- An approximate Finglish match alone will not trigger automatic playback after a voice search.
+- Ask for an artist’s songs in Persian. For «دانلود آهنگ‌های معین», NavaChin searches for the artist and tries both moein and moin.
+- Searches for genres and moods can now include English terms such as new pop music and instrumental music.
+- Combine a mood with an artist, or say «به نام» to specify a track title.
+- Latin searches use standard spellings such as download, remix and cover. When you ask the voice widget for an artist or genre, you choose which track to play.
 
 **Access and permissions**
 
