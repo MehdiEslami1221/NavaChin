@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 360, 'height': 780},has_touch=True,is_mobile=True)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    page.add_init_script("""window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',shared:()=>'',music:(op,v)=>window.action=[op,v]}""")
+    page.add_init_script("""localStorage.setItem('mini15','true');window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',shared:()=>'',music:(op,v)=>window.action=[op,v]}""")
     page.goto((root/'app/src/main/assets/index.html').as_uri())
     page.wait_for_selector('body.rendered21')
     for english in (True,False):

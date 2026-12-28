@@ -62,6 +62,9 @@ with sync_playwright() as pw:
  p.tap('[data-a=allowAccess]')
  assert ev("!rows.length&&events.at(-1)[2].join()==='2'")
  ev("dialog.close();msg='#widget:play:سفر';receive()")
+ # The first item was removed. Never play a different track silently.
+ assert ev("!window.payload && dialog.open")
+ ev("dialog.close();lists[0].keys=['file:3'];publishWidgets();receive()")
  assert ev("payload.songs[0].id==='file:3'")
  ev("msg='#widget:voice';receive()")
  assert p.is_visible('#accessDialog')
@@ -72,7 +75,10 @@ with sync_playwright() as pw:
  p.wait_for_timeout(800)
  assert ev("payload.songs[0].url==='https://example.org/song.mp3'"),(errors,ev("requests"),ev("payload"))
  ev("settings()")
+ assert not p.locator('.preferences .widgetSample').count()
  p.tap('[data-a=pinWidget][data-v=deck]')
+ assert ev("!window.pinKey && $('#accessDialog .widgetSample').getAttribute('src')==='widget-preview/deck.png'")
+ p.tap('#accessDialog [data-a=allowAccess]')
  assert ev('pinKey')=='deck'
  assert not errors,errors
  print('Queue (2,723), filter, selection, cancellation, clearing, playlist, voice local/web and pinning passed')

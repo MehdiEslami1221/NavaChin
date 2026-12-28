@@ -3,13 +3,14 @@ def phase2 = project.hasProperty('v5Phase2')
 def fieldPreview = project.hasProperty('v5Field')
 def finglishPreview = project.hasProperty('finglishPreview')
 def searchPreview = project.hasProperty('musicIntentPreview')
+def uiPreview = project.hasProperty('uiPolishPreview')
 android {
     namespace 'ir.mehdieslami.navachin'
     compileSdk 35
     buildTypes {
         debug {
-            applicationIdSuffix searchPreview ? '.searchpreview' : finglishPreview ? '.finglish' : phase2 ? '.v5phase2' : fieldPreview ? '.v5field' : '.v5preview'
-            manifestPlaceholders = [previewLabel: searchPreview ? 'NavaChin · Search' : finglishPreview ? 'NavaChin · Finglish' : phase2 ? 'NavaChin · V5 P2' : fieldPreview ? 'NavaChin · V5 Test' : 'NavaChin · V5']
+            applicationIdSuffix uiPreview ? '.uipreview' : searchPreview ? '.searchpreview' : finglishPreview ? '.finglish' : phase2 ? '.v5phase2' : fieldPreview ? '.v5field' : '.v5preview'
+            manifestPlaceholders = [previewLabel: uiPreview ? 'NavaChin · UI' : searchPreview ? 'NavaChin · Search' : finglishPreview ? 'NavaChin · Finglish' : phase2 ? 'NavaChin · V5 P2' : fieldPreview ? 'NavaChin · V5 Test' : 'NavaChin · V5']
         }
     }
     defaultConfig {

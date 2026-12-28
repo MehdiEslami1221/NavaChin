@@ -1094,7 +1094,6 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 .start9 small,.pick9 small{color:var(--muted);line-height:1.8}
 .start9 button{justify-self:start;margin-top:8px;grid-column:1/-1}
 .picks9 .pick9{display:flex;align-items:center;width:100%;text-align:start;background:none;border:0;border-radius:0;padding:10px 0;gap:12px}
-.pick9+.pick9{border-top:1px solid var(--stroke)}
 .pick9 bdi,.pick9 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick9>svg{color:var(--cyan);opacity:.75}
 .disc9{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#6558bf,#30245d);color:white}
@@ -1407,16 +1406,16 @@ button.mini.saved17 svg{width:23px;height:23px}
 #lyLines.lyForm bdi:last-child{color:var(--ink);font-size:12px}
 #accessDialog:has(#lyTools) #lyLines{height:min(45dvh,445px)}
 
-/* Keep the lyric action easy to tap while minimizing its visual weight. */
+/* Keep title actions symmetrical without changing the button or title widths. */
 #player .songHeading .lyrics8{background:none;border:0;box-shadow:none;color:var(--cyan)}
-#player .songHeading .lyrics8 svg{width:16px;height:16px;stroke-width:1.55;opacity:.9}
+#player .songHeading :is(.lyrics8,#listPlus button) svg{width:19px;height:19px;flex:none;padding:0;stroke-width:1.6}
 .playerBody .songHeading{min-width:0;max-width:100%;gap:2px}
 .playerBody .songHeading h2{display:block;min-width:0;margin:0}
 .playerBody #songtitle{display:block;max-width:100%;min-height:40px;height:auto;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
 .playerBody #listPlus{flex:none}
 .flag9.textFlag:not([hidden]){font:500 10px/1.35 Arial,sans-serif;letter-spacing:.1px;padding:1px 4px;border-radius:5px;color:var(--purple);background:color-mix(in srgb,currentColor 9%,transparent)}
 /* Player controls retain their original hit areas. */
-#player :is(#listPlus button,#trackBy) svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
+#player #trackBy svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
 .queueEntry .qLine>span{padding:8px 13px}
 .savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
 .house13 .picks9>.pick9:last-child{border-bottom:0}

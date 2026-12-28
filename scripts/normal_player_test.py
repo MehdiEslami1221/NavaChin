@@ -88,13 +88,16 @@ with sync_playwright() as pw:
         page.mouse.down()
         for dy in positions:
             page.mouse.move(x,y-dy,steps=6)
+        # Isolate distance from fling velocity (the last 110 ms).
+        page.wait_for_timeout(145)
         page.mouse.up()
-    for path in [(81,),(478,),(620,15),(640,520)]:
+    threshold = ev("dialog.clientHeight") * .4
+    for path in [(81,), (threshold-8,), (620,15), (640,520)]:
         gesture(*path)
         page.wait_for_selector('dialog[data-pulling]',state='detached',timeout=2000)
         assert ev("dialog.open&&Math.abs(dialog.getBoundingClientRect().top)<1"),path
         assert ev("$('.gripLight').getAnimations().length>0"),path
-    gesture(490)
+    gesture(threshold+8)
     page.wait_for_selector('dialog[open]',state='detached')
     assert ev('tab===1&&now.playing')
     ev("car=false;showPlayer()")
@@ -183,5 +186,5 @@ with sync_playwright() as pw:
         decks.add(tuple(ev("[getComputedStyle($('.deck13')).backgroundImage,getComputedStyle($('.deck13 small svg')).color]")))
     assert len({d[0] for d in decks})==len({d[1] for d in decks})==4
     assert not errors,errors
-    print('Normal player, 24 palette combinations, six layouts, range, 60% gesture, guards and return to search passed')
+    print('Normal player, 24 palette combinations, six layouts, range, 40% gesture, guards and return to search passed')
     browser.close()

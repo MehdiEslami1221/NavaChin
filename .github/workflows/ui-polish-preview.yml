@@ -17,11 +17,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check UI on the existing build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble isolated UI preview
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          font=app/src/main/assets/IRANSansX-Regular.ttf
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
+          echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
+          gradle :app:assembleDebug -PuiPolishPreview
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ir.mehdieslami.navachin.uipreview'" "$RUNNER_TEMP/package.txt"
+          grep -F "NavaChin · UI" "$RUNNER_TEMP/package.txt"
+          grep -F "application-debuggable" "$RUNNER_TEMP/package.txt"
+          unzip -q "$apk" 'assets/*' -d "$RUNNER_TEMP/preview"
+          diff -qr app/src/main/assets "$RUNNER_TEMP/preview/assets"
+          echo "NAVA_ASSETS=$RUNNER_TEMP/preview/assets" >> "$GITHUB_ENV"
+          cp "$apk" NavaChin-UI-Preview.apk
+          sha256sum NavaChin-UI-Preview.apk
+          node scripts/lock8_test.js "$RUNNER_TEMP/preview/assets/"
       - name: Check UI with a simulated Android bridge
         run: |
           set -euo pipefail
@@ -31,7 +55,7 @@ jobs:
           export CHROME="$(command -v google-chrome)"
           export UI_SHOTS_DIR="$RUNNER_TEMP/ui-shots"
           status=0
-          for suite in ui_polish themes player_theme normal_player motion8 settings navigation playlist_scroll queue_widgets
+          for suite in ui_polish themes player_theme normal_player motion8 settings navigation player_return playlist_scroll queue_widgets
           do
             echo "Testing $suite"
             python "scripts/${suite}_test.py" || status=1
@@ -44,3 +68,9 @@ jobs:
           path: ${{ runner.temp }}/ui-shots/*.png
           retention-days: 1
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NavaChin-UI-Preview
+          path: NavaChin-UI-Preview.apk
+          retention-days: 7
+          if-no-files-found: error
