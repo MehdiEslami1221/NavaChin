@@ -4,6 +4,7 @@ on:
     branches: [feature/offline-music-intent]
     paths:
       - app/src/**
+      - app/build.gradle
       - scripts/music_intent_test.js
       - .github/workflows/music-intent-check.yml
 permissions:
@@ -23,20 +24,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Assemble isolated Finglish preview
+      - name: Assemble isolated search preview
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS
           font=app/src/main/assets/IRANSansX-Regular.ttf
           unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > "$font"
           echo "b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  $font" | sha256sum -c -
-          gradle :app:assembleDebug -PfinglishPreview
+          gradle :app:assembleDebug -PmusicIntentPreview
           apk=app/build/outputs/apk/debug/app-debug.apk
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify --verbose "$apk"
           "$tools/zipalign" -c 4 "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
-          grep -F "package: name='ir.mehdieslami.navachin.finglish'" "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ir.mehdieslami.navachin.searchpreview'" "$RUNNER_TEMP/package.txt"
+          grep -F "NavaChin · Search" "$RUNNER_TEMP/package.txt"
           grep -F "application-debuggable" "$RUNNER_TEMP/package.txt"
           unzip -q "$apk" 'assets/*' -d "$RUNNER_TEMP/preview"
           diff -qr app/src/main/assets "$RUNNER_TEMP/preview/assets"

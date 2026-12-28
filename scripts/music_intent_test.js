@@ -98,6 +98,11 @@ async function test(){
   assert(i?.kind==='artist'&&i.artist==='معین'&&!i.title,s)
  }
  for(const [q,expected] of [
+  ['دانلود موسیقی','download music'],['دانلود آهنگای جدید','download new songs'],
+  ['دانلود آهنگ برای آرامش','download relaxing music'],
+  ['دانلود آهنگ های شاد معین','download happy songs by moein'],
+  ['دانلود آهنگ های شاد از معین زد','download happy songs by moein z'],
+  ['دانلود آهنگ عاشقانه جدید معین','download new romantic songs by moein'],
   ['موسیقی برای ورزش','workout music'],['دانلود آهنگ های همایون شجریان','homayoun shajarian'],
   ['دانلود آهنگ های معین زد','moein z'],['دانلود آهنگ های مهدی احمدوند','mehdi ahmadvand'],
   ['پاپ شاد جدید','new happy pop music'],['دانلود آهنگ محلی مازندرانی','mazandarani folk music'],
@@ -105,6 +110,14 @@ async function test(){
   ['دانلود آهنگ نقاب از قمیشی','download siavash ghomayshi neghab'],
   ['دانلود آهنگ شاد برای عروسی','happy wedding music'],['دانلود ریمیکس جدید شاد','new happy remix']
  ])assert((await search(q)).includes(expected),q);
+ const styled=Knowledge5.analyze('دانلود آهنگ های شاد از معین').intent;
+ assert(styled?.kind==='artist'&&styled.artist==='معین'&&styled.styles.length===1);
+ const filtered={intent:styled,words:musicWords(styled.artist)};
+ assert(intentRank(filtered,{artist:'Moein',title:'Happy song'})>intentRank(filtered,{artist:'معین',title:'دیگر'}));
+ assert.equal(intentRank(filtered,{artist:'دیگری',title:'آهنگ شاد'}),0);
+ assert((await search('دانلود آهنگ های شاد معین',{voice:true})).includes('download happy songs by moein'));
+ assert.equal(Knowledge5.analyze('دانلود آهنگ معین به نام شاد').intent.title,'شاد');
+ assert((await search('دانلود آهنگ معین به نام شاد')).includes('download moein shad'));
  assert.equal(Knowledge5.analyze('آهنگ های قدیمی داریوش').mode,'old');
  assert.equal(Knowledge5.analyze('آهنگ های محبوب معین').mode,'popular');
  assert.equal(Knowledge5.analyze('دانلود آهنگ جدید معین به نام شب').intent.title,'شب');
