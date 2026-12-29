@@ -1852,7 +1852,7 @@ html:not(.nccalm):not(.eco6) :is(#qFilters,.filterStrip) button{transition:color
 :is(#qFilters,.filterStrip) button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
 #qRows{scrollbar-width:none;min-height:0;min-width:0}
 #qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent!important}
-#qRows .qItem.marked{background:var(--wash)!important}
+
 #qRows .qItem.current16 .fill>bdi{color:var(--purple)}
 #qRows .qPick{gap:8px;box-shadow:none;border-radius:8px;background:transparent!important;align-items:center;justify-content:flex-start}
 #qRows .qPick>.fill>bdi{line-height:1.65;font-size:14px;font-weight:600}
@@ -1946,8 +1946,8 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
 .picks9{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-block:4px 8px}
 .picks9::-webkit-scrollbar{display:none}
 body .picks9 button.pick9.musicRow17{
- flex:0 0 clamp(104px,37%,168px);flex-direction:column;align-items:stretch;justify-content:flex-start;
- padding:0;gap:7px;border:0;border-radius:16px;text-align:start;scroll-snap-align:start;
+ width:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ padding:0;gap:7px;border:0;border-radius:16px;text-align:start;
  touch-action:manipulation;background:none!important;color:var(--ink)
 }
 .picks9 .pick9:focus-visible{outline-offset:-2px}
@@ -2011,7 +2011,7 @@ body .picks9 button.pick9.musicRow17{
 :is(#qFilters,.filterStrip)>button[aria-pressed=true]:before{inset:5px 0;border-radius:12px}
 .chips.filterStrip button bdi{min-width:0;max-width:100%}
 :is(.chips,.picks9,.bands,.findKinds,.phoneChips,#qFilters){overscroll-behavior-x:contain;scrollbar-width:none}
-.picks9>.pick9{scroll-snap-stop:always}
+.picks9>.pickCard{position:relative;min-width:0;flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start;scroll-snap-stop:normal}
 .recordCover.detailRecord{width:64px;flex:none;border-radius:14px}
 .recordCover.miniRecord{border-radius:inherit}
 .recordCover.plainRecord{display:none;pointer-events:none;position:absolute;inset:0;border-radius:inherit}
@@ -2020,3 +2020,72 @@ dialog.screen .artBox[data-fx=plain] .disc{display:none}
 /* Don't move the snap target under a stationary finger. */
 .picks9 .pick9:active{transform:none}
 .picks9 .pick9:active .pickCover{opacity:.86}
+
+/* Each row has a separate text area, selection surface and action target. */
+body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
+body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){background:none!important}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem)::after{
+ content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:15px;
+ background:var(--purple);opacity:0
+}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem).current16::after{opacity:.055}
+.musicRow17:is(.song.chosen,.qItem.marked,.localLine:has(.picked))::after{opacity:.105}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem):active::after{opacity:.14}
+@media(hover:hover){
+ .musicRow17:is(.song,.localLine,.playEntry,.qItem):not(.marked,.chosen):hover::after{opacity:.07}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) .musicRow17::after{transition:opacity .19s ease-out}
+ html:not(.eco6,.nccalm) .rowArrow svg{transition:transform .18s ease-out}
+ html:not(.eco6,.nccalm) .pickCover{transition:opacity .18s ease-out}
+}
+body .musicRow17 button:is(.track,.qPick,.jumpKey,.localPlay):active{transform:none}
+body .musicRow17 button.rowArrow{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;
+ background:none;border:0;border-radius:14px;color:var(--purple);box-shadow:none
+}
+body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
+body .musicRow17 .rowArrow:active svg{transform:translateY(2px)}
+body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
+#qRows .qItem{padding-inline:6px 0;gap:2px}
+#qRows .qPick{gap:6px}
+#qRows .qPick>.fill,.localLine .localPlay>.fill,.pickCopy,.musicRow17 .track,.musicRow17 .qTitle{padding-inline:4px;min-width:0}
+#qRows .qPick .fill>bdi,.localLine .localPlay bdi,.localLine .localPlay .fill small,.pickCopy b,.pickCopy small,.musicRow17 .track>b,.musicRow17 .track>small{
+ padding-inline:3px;line-height:1.75;min-width:0;max-width:100%
+}
+#results .songs .song{padding-block:10px}
+#results .songs .rowName{display:flex;align-items:center;min-height:26px;white-space:normal;overflow:visible}
+#results .songs .rowName>bdi{
+ min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ overflow:hidden;overflow-wrap:anywhere;padding-inline:3px
+}
+#results .songs .rowName:before,.musicRow17 .nowMark:before{flex:none}
+#results .songs .track>small{margin:0;padding-inline:6px}
+#results .songs .rowArtist{font-size:12px}
+#results .songs .rowStatus{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+#results .rowStatus .availability{margin:0;line-height:inherit}
+#results .rowStatus bdi{direction:ltr}
+#results .song.chosen .track b{color:var(--purple)}
+#results .song.musicRow17 button.markTrack{margin-inline-end:5px}
+#choicePane.qOptions .sheetHead h2{white-space:normal;overflow-wrap:anywhere;line-height:1.8}
+#choicePane .rowSummary{--thumb:46px;display:flex;align-items:center;gap:12px;color:var(--muted);overflow-wrap:anywhere}
+#choicePane .rowFacts summary{display:flex;align-items:center;cursor:pointer;gap:10px;min-height:45px}
+#choicePane .rowFacts p{overflow-wrap:anywhere}
+#choicePane .rowFacts svg{width:19px;color:var(--purple)}
+#choicePane.trackOptions .wide{flex:none;min-height:46px}
+#choicePane.trackOptions [data-a^=drop],#choicePane.trackOptions [data-a=removeFile]{color:var(--rose)}
+.picks9 .pickCopy b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
+@media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
+#choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--stroke)!important}
+#choicePane.trackOptions .wide:active,#choicePane.qOptions .wide:active{border-radius:12px;background:var(--wash)!important}
+#downloads654.choosing #qRows .qItem{padding-inline:10px}
+#qRows .qNumbers{padding-inline:3px}
+#qRows .qNumbers bdi{padding-inline:2px}
+#qRows .qPick>.fill>bdi{line-height:1.75}
+#results .songs .availability{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#results .songs .availability progress{width:48px;max-width:30%}
+.pickCard>.rowArrow{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;touch-action:manipulation}
+.pickCard>.rowArrow svg{width:28px;height:28px;border-radius:50%;background:#10121bbc;color:white;padding:5px}
+.pickCard .pickCover{pointer-events:none}
+.pickCard .pickControl{inset-inline-end:auto;right:8px;bottom:8px}
