@@ -83,6 +83,9 @@ with sync_playwright() as pw:
     p.evaluate('go(1)')
     hold(1)
     p.tap('[data-a=allowAccess]')
+    p.wait_for_function("historyList.length===2")
+    # Queue a read behind the asynchronous profile write before reloading.
+    ev("async () => {if(Store5.has('history'))await (await Store5.openDisk()).load()}")
     p.reload()
     p.wait_for_selector('body.rendered21')
     p.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
@@ -104,6 +107,12 @@ with sync_playwright() as pw:
         p.wait_for_timeout(360)
         assert p.evaluate("jobs.filter(j=>j.state==='waiting').length")==51
         assert p.evaluate("jobs.filter(j=>j.state==='done'||j.state==='failed').length")==34
+    ev("Nava.powerLimits=()=>9;refreshPower6()")
+    assert ev("heatActive && motionEco")
+    ev("skipHeatEffectsLimit=true;refreshPower6()")
+    assert ev("heatActive && !motionEco")
+    ev("Nava.powerLimits=()=>17;refreshPower6()")
+    assert ev("heatActive && motionEco && !skipHeatEffectsLimit")
     assert not errors,errors
     print('Launch handoff, RTL/LTR, quiet mode, long press, scroll, cancellation, reload and 85 queue items passed')
     browser.close()
