@@ -6,7 +6,17 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۱۹ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۲۰ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۲۰ · ساخت ۶۵۳
+
+[یادداشت نسخه](releases/v6.0.20-build653.md) · [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.20-build653) · [ساخت و بررسی کادرها](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52437192174) · [راهنمای متن](LYRICS.fa.md)
+
+- مبنا [ساخت ۶۵۲](https://github.com/MehdiEslami1221/NavaChin/commit/254187f90ffbd9d0824525ec615236119c53fba8) است. درخت `app` با شناسهٔ `8c6e9a3cd3ca0b4dc6c5c644569fc9cfb2f45d2c` در مرحلهٔ انتشار بررسی می‌شود.
+- در `style.css` حاشیهٔ فعال چهار ورودی پنجرهٔ متن در فضای خود فیلد قرار گرفت. عرض و ارتفاع کادر، موقعیت متن، جهت نوشتن، حافظهٔ کاربر و رفتار جست‌وجو حفظ شد. در Gradle و User-Agent نسخه به ۶.۰.۲۰ تغییر کرد.
+- ساخت Release و Debug با JDK 17 و Gradle 8.9، بررسی آفلاین جست‌وجو و رابط در کروم با داده‌های ساختگی، تطبیق گواهی با ساخت ۶۵۲، مقایسهٔ دارایی‌ها و بررسی APK و ZIP انجام شد. تست نصب، ارتقا روی دستگاه و اتصال زنده اجرا نشدند.
+- SHA-256 فایل APK برابر `e5e8f6834e083cda961fdab953952c20eccddf1ccef22f55ade2631dc784d6c9` است.
+- SHA-256 فایل ZIP برابر `41fa8d8aa03aab31e885ce100e7adf3fe5906903916f6ee58fb857b3abb9288f` است.
 
 ## انتشار ۶.۰.۱۹ · ساخت ۶۵۲
 
@@ -283,12 +293,12 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.19-build652](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.19-build652) با کد ۶۵۲ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.19-build652) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.19-build652/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.19-build652.apk` |
+| انتشار گیت‌هاب | [v6.0.20-build653](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.20-build653) با کد ۶۵۳ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.20-build653) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.20-build653/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.20-build653.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
-| بررسی ساخت ۶۵۲ | [ساخت و چیدمان برنامه](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52376453089) و [سناریوهای نمایش حباب](../scripts/lyrics_notice_test.py) با پاسخ ساختگی |
+| بررسی ساخت ۶۵۳ | [ساخت و چیدمان برنامه](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52437192174) و [بررسی کادرها و حباب متن](../scripts/lyrics_notice_test.py) با پاسخ ساختگی |
 
 برای بازتولید ایراد یک نسخهٔ فعال، تگ همان نسخه را جدا بررسی کن. برای توسعهٔ معمول، اول اختلاف آن با شاخهٔ اصلی را ببین تا اصلاحات جدید دیگران از دست نرود. نمونهٔ زیر از ریشهٔ مخزن و با درخت کاری تمیز اجرا می‌شود. در دفعات بعد، تگ و نام شاخه را طبق کار جاری انتخاب کن.
 
@@ -297,8 +307,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.19-build652..origin/main
-git diff --stat v6.0.19-build652 origin/main
+git log --oneline v6.0.20-build653..origin/main
+git diff --stat v6.0.20-build653 origin/main
 git switch -c work/search-update origin/main
 ```
 
@@ -425,7 +435,7 @@ adb shell dumpsys package ir.mehdieslami.navachin | grep -E 'versionCode=|versio
 
 **فقط برای انتشار با اجازهٔ مالک.** در [app/build.gradle](../app/build.gradle) مقدار `versionCode` را از بیشترین کد استفاده‌شده در همهٔ کانال‌ها بالاتر ببر. عدد ۶۲۳ قبلاً استفاده شده است. `versionName` را با متن‌های نمایش نسخه در app.js، یادداشت انتشار و تگ هماهنگ کن. هنگام رفع ایراد ساده نیازی به تغییر SDK یا کتابخانه‌های نامرتبط نیست. الزام فعلی بازار را پیش از ارسال از پیشخان بررسی کن.
 
-برای ساخت ۶.۰.۱۹، نسخهٔ مجاز `IRANSansX-Regular.ttf` را در فضای ساخت طبق [روش کنترل هش فونت](AI-HANDOFF.fa.md) آماده کن. LaunchArt و themes.css آن را با همین نام می‌خوانند. فونت مستقل را به گیت اضافه نکن. ساخت عمومی بدون آن به فونت سیستمی برمی‌گردد.
+برای ساخت ۶.۰.۲۰، نسخهٔ مجاز `IRANSansX-Regular.ttf` را در فضای ساخت طبق [روش کنترل هش فونت](AI-HANDOFF.fa.md) آماده کن. LaunchArt و themes.css آن را با همین نام می‌خوانند. فونت مستقل را به گیت اضافه نکن. ساخت عمومی بدون آن به فونت سیستمی برمی‌گردد.
 
 برای بازسازی ۶.۰.۱ توجه کن که در آماده‌سازی بستهٔ خصوصی، زمان اسپلش و شرط نشست صوتی مستقیماً در DEX هم اعمال شده‌اند. نسخهٔ کنونی جاوا منطق مربوط را دارد. خروجی امضاشدهٔ ریشه را به‌عنوان ورودی ساخت بعدی تغییر نده. نسخهٔ بعدی را از سورس بساز و رفتار هر دو مسیر ورود را روی همان خروجی بررسی کن.
 
@@ -542,6 +552,7 @@ adb shell dumpsys package ir.mehdieslami.navachin | grep -E 'versionCode=|versio
 
 | نسخه و کد | کامیت و تغییرات | تغییر داده و آزمون ارتقا | خروجی گیت‌هاب | وضعیت بازار |
 | --- | --- | --- | --- | --- |
+| ۶.۰.۲۰ / ۶۵۳ | [v6.0.20-build653](releases/v6.0.20-build653.md) · کادرهای متن آهنگ | ساختار داده‌ها ثابت است. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.20-build653/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۱۹ / ۶۵۲ | [v6.0.19-build652](releases/v6.0.19-build652.md) · سربرگ و حباب متن | قالب داده‌ها حفظ شد. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.19-build652/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۱۸ / ۶۵۱ | [v6.0.18-build651](releases/v6.0.18-build651.md) · متن آهنگ | خواندن حافظهٔ قبلی حفظ شده. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.18-build651/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۱۲ / ۶۴۵ | [v6.0.12-build645](releases/v6.0.12-build645.md) · رادار جست‌وجو | قالب داده و مجوزها ثابت‌اند. آزمون ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.12-build645/SHA256SUMS) | متن آماده شد. ارسال انجام نشد. |

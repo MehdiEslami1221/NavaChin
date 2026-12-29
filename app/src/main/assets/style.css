@@ -1395,7 +1395,19 @@ button.mini.saved17 svg{width:23px;height:23px}
 #lyShift bdi{min-width:76px;font-variant-numeric:tabular-nums}
 #lyLines.lyForm{gap:10px;padding-block:6px}
 #lyLines.lyForm>*{flex:none}
-#lyLines.lyForm :is(input,textarea){width:100%;text-align:start;font:inherit;background:var(--card);border:1px solid var(--stroke);border-radius:14px;color:var(--ink);padding:12px}
+#lyLines.lyForm :is(input,textarea){
+ width:100%;text-align:start;font:inherit;background:var(--card);border:1px solid var(--stroke);
+ border-radius:14px;color:var(--ink);caret-color:var(--purple);padding:12px
+}
+/* Keep the focus indicator inside the scrollable lyrics panel. Trade one
+   pixel of padding for the wider border so neither the text nor the field moves. */
+#lyLines.lyForm :is(input,textarea):focus{
+ outline:none!important;border:2px solid var(--purple);padding:11px;
+ background-color:color-mix(in srgb,var(--purple) 5%,var(--card))
+}
+@media(forced-colors:active){
+ #lyLines.lyForm :is(input,textarea):focus{border-color:Highlight}
+}
 #lyLines.lyForm textarea{height:65%;resize:none;line-height:2}
 #lyLines.lyForm .lyTool{width:100%;flex-direction:column;overflow-wrap:anywhere;gap:4px}
 #lyLines.lyForm .row button{flex:1}
