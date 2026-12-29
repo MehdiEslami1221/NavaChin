@@ -105,7 +105,7 @@ function facets(r,all){
  if(!r||all.length<2)return '';
  const names={best:L('بهترین تطابق','Top matches'),artist:L('آثار خواننده','Artist'),latest:L('جدیدترین','Newest'),album:L('آلبوم‌دار','With album'),duet:L('همکاری','Featuring'),...versionNames(),related:L('نتایج نزدیک','Related')};
  const keys=Object.keys(names).filter(k=>k!=='related'&&k!=='best'&&all.some(t=>classOf(t,k,r))&&(k!=='standard'||all.some(t=>edition(t.title)!=='standard')));
- return keys.length?'<div class="chips findKinds">'+['',...keys].map(k=>btn('kind6',names[k]||L('همه نتایج','All results'),(r.kind||'')===k?'active':'',k)).join('')+'</div>':''
+ return keys.length?filterStrip('kind6',[['',L('همهٔ نتایج','All results')],...keys.map(k=>[k,names[k]])],r.kind||'',L('نوع نتیجه','Result type'),'findKinds'):''
 }
 function year6(t){return t.year|| (t.date?new Date(t.date).getFullYear():0)}
 let tagRequest=0;

@@ -26,7 +26,6 @@ public class MainActivity extends Activity {
     private boolean homeDrawn;
     private LaunchArt launch;
     private boolean revealing;
-    private boolean externalTrip;
     private final Runnable releaseLaunch=()->{
         if(launch==null||isDestroyed())return;
         web.evaluateJavascript("window.launchBrand?.(false)",null);
@@ -138,7 +137,6 @@ public class MainActivity extends Activity {
         boolean english=getSharedPreferences("launch",MODE_PRIVATE).getBoolean("english",false);
         launch=new LaunchArt(this,new LaunchMotion(),english,this::showHome);
         root.addView(launch,-1,-1);
-        if(web!=null)web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     }
     private final HeatState heat=new HeatState();
     private int powerFlags(){
@@ -171,7 +169,9 @@ public class MainActivity extends Activity {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
 
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);
-        attachLaunch(root);
+        Intent entry=getIntent();
+        if(entry!=null&&LaunchMotion.shouldPlay(Intent.ACTION_MAIN.equals(entry.getAction()),state!=null,
+                (entry.getFlags()&Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)!=0))attachLaunch(root);
         setContentView(root);
         if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
         getWindow().setStatusBarContrastEnforced(false);
@@ -251,8 +251,8 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(),"Nava");
-        web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        ((android.view.ViewGroup)launch.getParent()).addView(web,0,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        if(launch!=null)web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        root.addView(web,0,new android.widget.FrameLayout.LayoutParams(-1,-1));
         web.postDelayed(launchTimeout,12000);
         KnowledgeSync.get(this).preload();
         web.loadUrl(ORIGIN+"index.html");
@@ -390,7 +390,7 @@ public class MainActivity extends Activity {
     }
     private void requestDeviceEdit(JSONObject song,String name,PendingIntent prompt){
         pendingDevice=song;pendingName=name;
-        try{startIntentSenderForResult(prompt.getIntentSender(),name==null?PHONE_TRASH:PHONE_EDIT,null,0,0,0);externalTrip=true;}
+        try{startIntentSenderForResult(prompt.getIntentSender(),name==null?PHONE_TRASH:PHONE_EDIT,null,0,0,0);}
         catch(Exception e){pendingDevice=null;fileMessage("error");}
     }
     private void changeRingtone(JSONObject song){
@@ -615,22 +615,15 @@ public class MainActivity extends Activity {
                 a.web.evaluateJavascript("window.pollPlayer && pollPlayer()",null);
         });
     }
-    @Override protected void onResume(){super.onResume();externalTrip=false;updates.resume();visible=true;syncSnowSensor();
+    @Override protected void onResume(){super.onResume();updates.resume();visible=true;syncSnowSensor();
         applyScreenPreference();
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess();window.pollPlayer && pollPlayer();window.refreshPower6 && refreshPower6()",null);
     }
     @Override protected void onPause(){updates.pause();if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
-    @Override public void startActivityForResult(Intent intent,int code,Bundle options){
-        super.startActivityForResult(intent,code,options);
-        externalTrip=true;
-    }
-    @Override protected void onRestart(){
-        super.onRestart();
-        // Keep the existing WebView, playback session and navigation stack.
-        if(externalTrip&&launch==null)return;
+    @Override protected void onStop(){
+        // Don't leave an interrupted overlay on top of the player on unlock.
         if(launch!=null)releaseLaunch.run();
-        attachLaunch((android.widget.FrameLayout)web.getParent());
-        applyEdges();
+        super.onStop();
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
@@ -905,9 +898,15 @@ public class MainActivity extends Activity {
             try{return new JSONObject().put("key",saved.getString("key","")).put("ms",saved.getInt("ms",0)).toString();}
             catch(JSONException e){return "";}
         }
-        // A single snapshot for the UI. Keep conserve() for existing callers and network limits.
+        // Keep reporting temperature when the user has turned off our own reductions.
+        @JavascriptInterface public boolean heatLimitEnabled(){
+            return getSharedPreferences("limits6",MODE_PRIVATE).getBoolean("heatLimit",true);
+        }
+        @JavascriptInterface public void setHeatLimitEnabled(boolean enabled){
+            getSharedPreferences("limits6",MODE_PRIVATE).edit().putBoolean("heatLimit",enabled).apply();
+        }
         @JavascriptInterface public int powerLimits(){return powerFlags();}
-        @JavascriptInterface public boolean conserve(){return powerLimits()!=0;}
+        @JavascriptInterface public boolean conserve(){return HeatState.conserve(powerLimits(),heatLimitEnabled());}
 
         @JavascriptInterface public void siteClipboard(int ticket,boolean manual){
             runOnUiThread(()->readSiteClip(ticket,manual));

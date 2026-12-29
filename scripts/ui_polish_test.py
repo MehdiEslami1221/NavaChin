@@ -139,13 +139,13 @@ def run(browser, width, height, english):
     page.wait_for_timeout(310)
     for field, value in [('styleMode', 'ramadan'), ('styleMode', 'muharram'), ('styleMode', 'seasonal'),
                          ('season', 'autumn'), ('season', 'winter'), ('styleMode', 'classic'),
-                         ('styleMode', 'custom'), ('hue', '24'), ('hue', '196')]:
+                         ('styleMode', 'carbon'), ('styleMode', 'custom'), ('hue', '217'), ('hue', '196')]:
         tap(f'[data-field="{field}"][data-value="{value}"]')
         page.wait_for_timeout(38)
         assert ev("""([field,value])=>{
             const selected=$('#themeBody [data-field='+field+'][aria-pressed=true]');
-            return selected.dataset.value===value && !selected.tabMotion &&
-              getComputedStyle(selected,'::before').transform==='none' &&
+            return selected.dataset.value===value && selected.tabMotion?.effect.pseudoElement==='::before' &&
+              selected.tabMotion.effect.getTiming().duration===285 &&
               getComputedStyle(selected).borderWidth==='1px' &&
               $('#themeBody').scrollWidth<=$('#themeBody').clientWidth+1
         }""", [field, value]), (field, value, errors)

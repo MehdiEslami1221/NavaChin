@@ -6,7 +6,27 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۲۵ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۲۶ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۲۶ · ساخت ۶۵۹
+
+[یادداشت نسخه](releases/v6.0.26-build659.md) · [تغییرات نسبت به ۶۵۸](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.25-build658...v6.0.26-build659) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.26-build659)
+
+- مبنای انتشار `main` در `2736d8b45512afbf0ee9fbac72e7785e900aa610` و شناسهٔ درخت `app` در این ساخت `5beaa922adb50ff484562924ec6f219e0d63a1c9` است. نگارش پایگاه، اطلاعات دانلود، مجوزها و قرارداد سرور تغییر نکرده‌اند.
+- لایهٔ ورود در `MainActivity.onCreate` با تصمیم `LaunchMotion.shouldPlay` فقط برای شروع تازهٔ لانچر ساخته می‌شود. `onStop` لایهٔ نیمه‌کاره را آزاد می‌کند. در بازگشت، صفحه و پلیر موجود در WebView می‌مانند. بازسازی دقیق رابط پس از مرگ فرایند خارج از این تغییر است.
+- `HeatState.conserve` و `refreshPower6` شمارهٔ دوره را از بیت‌های محدودیت جدا می‌کنند. با خاموش شدن کلید، گرما بودجهٔ جست‌وجو، رادار، جلوه‌ها و واکشی اطلاعات کاور را محدود نمی‌کند. ترجیح در `limits6/heatLimit` ثبت می‌شود. پنل هنگام گرما یا در صورت غیرفعال بودن گزینه برای روشن کردن دوباره در دسترس است. حافظهٔ کم، ذخیرهٔ باتری و کاهش حرکت مستقل‌اند.
+- در `themes.js` تم `carbon` برای انتخاب خالی پیش‌فرض است. `Themes.clean` انتخاب صریح قبلی و بازیابی تم از پشتیبان را حفظ می‌کند. `selectTheme` پیش‌نمایش و گزینه‌های مرتبط را به‌روز می‌کند. `tabOrigin` و `slideTab` در `app.js` نشانگر را از موقعیت فعلی حرکت می‌دهند. نوارهای `filterStrip`، مرتب‌سازی پیشنهادها در `options13`، مهر محو پوشه و عنوان خانه در این ساخت تغییر کردند.
+- در `reader.js` نشانگر محلی `lyricGuideSeen` اولین نمایش حباب روی آیکن را ثبت می‌کند. جست‌وجوی خودکار همچنان اختیاری است. [راهنمای متن](LYRICS.fa.md) و [آزمون جدید](../scripts/graphite_test.py) را ببین.
+- ساخت تمیز Debug و Release با JDK 17 و Gradle 8.9 انجام شد. گواهی با ۶۵۸، تراز، محتوای ZIP، ۲۷ دارایی APK و فونت مقایسه شدند. آزمون جاوا، آزمون‌های جست‌وجو با دادهٔ ساختگی و آزمون‌های مرورگر برای چیدمان فارسی و انگلیسی، گرما، انتخاب تم، راهنمای متن و بازگشت از پلیر اجرا شدند. نصب، ارتقا، قفل و دمای فیزیکی روی گوشی یا شبیه‌ساز بررسی نشدند.
+
+</div>
+
+```text
+5b2864762b3817548f7ae9e2a7f333572335b6835104e7f6f11afe3d58a4ed98  NavaChin.apk
+03fa5ddfcc7e68b43822998c7697d65a0d1628c98de01d96f4e3ac823485e0f3  NavaChin.zip
+```
+
+<div dir="rtl">
 
 ## انتشار ۶.۰.۲۵ · ساخت ۶۵۸
 
@@ -346,12 +366,12 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.25-build658](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.25-build658) با کد ۶۵۸ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.25-build658) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.25-build658/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.25-build658.apk` |
+| انتشار گیت‌هاب | [v6.0.26-build659](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.26-build659) با کد ۶۵۹ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.26-build659) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.26-build659/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.26-build659.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
-| محیط ساخت | Java، ساخت رسمی با JDK 21 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
+| محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
-| بررسی ساخت ۶۵۸ | [آزمون زمان‌بندی](../scripts/LaunchMotionTest.java) و [انتقال به لوگوی خانه](../scripts/launch_test.py) |
+| بررسی ساخت ۶۵۹ | [آزمون زمان‌بندی](../scripts/LaunchMotionTest.java) و [انتقال به لوگوی خانه](../scripts/launch_test.py) و [تم، گرما، فیلترها و متن](../scripts/graphite_test.py) |
 | بررسی ساخت ۶۵۳ | [ساخت و چیدمان برنامه](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52437192174) و [بررسی کادرها و حباب متن](../scripts/lyrics_notice_test.py) با پاسخ ساختگی |
 
 برای بازتولید ایراد یک نسخهٔ فعال، تگ همان نسخه را جدا بررسی کن. برای توسعهٔ معمول، اول اختلاف آن با شاخهٔ اصلی را ببین تا اصلاحات جدید دیگران از دست نرود. نمونهٔ زیر از ریشهٔ مخزن و با درخت کاری تمیز اجرا می‌شود. در دفعات بعد، تگ و نام شاخه را طبق کار جاری انتخاب کن.
@@ -361,8 +381,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.25-build658..origin/main
-git diff --stat v6.0.25-build658 origin/main
+git log --oneline v6.0.26-build659..origin/main
+git diff --stat v6.0.26-build659 origin/main
 git switch -c work/search-update origin/main
 ```
 
@@ -606,6 +626,7 @@ adb shell dumpsys package ir.mehdieslami.navachin | grep -E 'versionCode=|versio
 
 | نسخه و کد | کامیت و تغییرات | تغییر داده و آزمون ارتقا | خروجی گیت‌هاب | وضعیت بازار |
 | --- | --- | --- | --- | --- |
+| ۶.۰.۲۶ / ۶۵۹ | [v6.0.26-build659](releases/v6.0.26-build659.md) · [کامیت](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.26-build659) · ادامهٔ صفحه، گرما و گرافیت | دو ترجیح محلی جدید، حفظ پایگاه و تم انتخابی. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.26-build659/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۲۵ / ۶۵۸ | [v6.0.25-build658](releases/v6.0.25-build658.md) · نمایش کامل صفحهٔ شروع | بازگشت به برنامه و کنترل گرما، با حفظ داده‌ها. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.25-build658/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۲۴ / ۶۵۷ | [v6.0.24-build657](releases/v6.0.24-build657.md) · نمایش کامل صفحهٔ شروع | حذف وابستگی به سابقهٔ اجرا، با حفظ داده‌ها. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.24-build657/SHA256SUMS) | ارسال نشده |
 | ۶.۰.۲۳ / ۶۵۶ | [v6.0.23-build656](releases/v6.0.23-build656.md) · ورود متحرک | ثبت محلی نمایش نخست و ترجیحات ورود. ارتقا روی دستگاه اجرا نشد. | APK امضاشده، ZIP و [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.23-build656/SHA256SUMS) | ارسال نشده |

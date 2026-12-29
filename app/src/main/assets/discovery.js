@@ -1472,9 +1472,15 @@ function options13(r){
  if(r.offline13)html+='<p>'+L('جست‌وجو فقط در آهنگ‌های ذخیره‌شده','Searching saved songs only')+'</p>';
  if(r.local13?.length)html+='<h3 class="sub13">'+L('روی گوشی','On this device')+'</h3><div class="picks9">'+r.local13.slice(0,6).map(t=>row13(t)).join('')+'</div>';
  if(!run&&!r.strong&&!r.offline13){
-  const hints=[...r.meta.values()].map(t=>[t.artist,t.title].join(' ')).concat(r.forms13||[]);
-  const unique=[...new Set(hints)].filter(x=>musicText(x)!==musicText(r.query)).slice(0,4);
-  if(unique.length)html+='<h3 class="sub13">'+L('جست‌وجوی پیشنهادی','Try another search')+'</h3><div class="suggest13">'+unique.map(x=>btn('discover11',icon('search')+esc(x),'',x)).join('')+'</div>'
+  const seen=new Set([musicText(r.query)]),unique=[];
+  for(const raw of [...r.meta.values()].map(t=>[t.artist,t.title].join(' ')).concat(r.forms13||[])){
+   const value=String(raw||'').trim().replace(/\s+/g,' '),key=musicText(value);
+   if(!key||seen.has(key))continue;
+   seen.add(key);unique.push(value);
+   if(unique.length===4)break
+  }
+  if(unique.length)html+='<h3 class="sub13">'+L('جست‌وجوهای پیشنهادی','Suggested searches')+'</h3><div class="suggest13">'+
+   unique.map(x=>btn('discover11','<span>'+icon('search')+'</span><bdi dir="auto">'+esc(x)+'</bdi>'+icon('arrow'),'',x,x)).join('')+'</div>'
  }
  return html
 }

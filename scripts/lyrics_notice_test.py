@@ -66,12 +66,14 @@ def scenario(browser, width, height, english, theme):
             syncedLyrics:rows.map((s,i)=>'[0'+(i>>1)+':'+(i%2?'30':'00')+'.00]'+s).join('\\n')};
           mount(item);showPlayer()
         }""", [english, theme])
+        assert ev("!!$('#lyGuide') && get('lyricGuideSeen',false) && !$('#lyFound')")
         wait_count(1)
         assert ev("!$('#lyFound') && requests[0].kind==='lyrics'")
         ev("answer(requests[0].id,JSON.stringify(matchFixture),'')")
         p.wait_for_selector('#lyFound')
         p.wait_for_timeout(410)
         shot('found')
+        assert ev("!$('#lyGuide') && document.querySelectorAll('.lyricNotice').length===1")
         assert ev("""()=>{
           const a=$('.lyrics8').getBoundingClientRect(),b=$('#lyFound').getBoundingClientRect();
           return b.left>=0 && b.top>=0 && b.right<=innerWidth && b.bottom<=innerHeight &&

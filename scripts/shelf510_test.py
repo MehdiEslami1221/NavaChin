@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  if os.getenv('PREVIEW'):p.screenshot(path='page510.jpg')
  p.click('[data-a=mixShelf]')
  assert ev("new Set(JSON.parse(cmd[1]).songs.map(t=>t.key)).size===60")
- ev("dialog.close();mount({key:'s',title:'آهنگ',ms:45000,duration:80000,playing:true,ready:true})")
+ ev("dialog.close();save('mini15',true);mount({key:'s',title:'آهنگ',ms:45000,duration:80000,playing:true,ready:true})")
  p.wait_for_timeout(300)
  ev("switchDock(true)")
  p.wait_for_timeout(450)

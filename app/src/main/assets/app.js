@@ -40,7 +40,7 @@ for(const t of get('tracks')){
  if(!t.links||!Object.values(t.links).some(x=>cleanURL(x)))continue;
  tracks.set(key,{...t,key,sizes:t.sizes||{},cat:typeof t.cat==='number'?t.cat:genre(t.cat),source:t.source||''})
 }
-const opt=get('options',{parallel:0,wifi:get('wifi',false),quality:get('quality','128'),numbered:get('numbered',false),folder:get('folder',''),depth:100,theme:'dark',group:'cat'});
+const opt=get('options',{parallel:0,wifi:get('wifi',false),quality:get('quality','128'),numbered:get('numbered',false),folder:get('folder',''),depth:100,theme:'dark',styleMode:'carbon',group:'cat'});
 if(![0,1,2,3,4,5].includes(opt.parallel))opt.parallel=3;
 const L=(fa,eng)=>en?eng:fa;
 const formats=['fa-IR','en-US'].map(lang=>new Intl.NumberFormat(lang,{maximumFractionDigits:1}));
@@ -412,7 +412,7 @@ function home(){
  const shortcuts=[['phoneMusic','phoneNote',L('موسیقی گوشی','Phone music'),''],['lists','list',L('پلی‌لیست','Playlists'),''],['topShelf','star',L('پُرپخش‌ها','Top plays'),''],['go','chain',L('از لینک','By URL'),'2']];
  const genres=[['پاپ ایرانی','Persian pop','پاپ جدید'],['بی‌کلام','Instrumental','موسیقی بی کلام'],['محلی','Folk','آهنگ محلی'],['سنتی','Classical','موسیقی سنتی'],['ریمیکس','Remix','ریمیکس'],['مداحی','Maddahi','مداحی']];
  return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
- (rows.length?'<div class="row"><h2 class="fill">'+L('از کتابخانه‌ات','Your library')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
+ (rows.length?'<div class="row"><h2 class="fill">'+L('منتخب آهنگ‌های من','My music picks')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"><i></i></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+
  '<footer>'+btn('about','mage.code  ·  '+appVersionLabel,'text')+'</footer></div>'
@@ -1673,7 +1673,7 @@ function phonePage(raw){
  phoneIntent='';
  phoneTools();filterPhone()
 }
-// Slide only inside a single row. Grids and wrapping chips paint in place.
+// Move only the indicator. Use its visible position when a second press interrupts a slide.
 const tabEase='cubic-bezier(.22,.78,.26,1)';
 function canSlide(){return !nova.calm&&!reduced.matches&&!motionEco}
 function tabOrigin(button){
@@ -1682,16 +1682,18 @@ function tabOrigin(button){
  const transform=getComputedStyle(button,'::before').transform;
  const matrix=transform==='none'?null:new DOMMatrixReadOnly(transform);
  button.tabMotion?.cancel();
- return {x:r.left+r.width/2+(matrix?.m41||0),w:r.width*(matrix?.m11||1)}
+ return {x:r.left+r.width/2+(matrix?.m41||0),w:r.width*(matrix?.m11||1),
+  y:r.top+r.height/2+(matrix?.m42||0),h:r.height*(matrix?.m22||1)}
 }
-function slideTab(from,to){
+function slideTab(from,to,grid=false){
  if(!from||!to||!canSlide()||!window.KeyframeEffect||!('pseudoElement' in KeyframeEffect.prototype))return;
  to.tabMotion?.cancel();
  const r=to.getBoundingClientRect(),dx=from.x-r.left-r.width/2;
- if(!r.width||Math.abs(dx)<1)return;
+ const dy=grid?from.y-r.top-r.height/2:0;
+ if(!r.width||!r.height||Math.abs(dx)+Math.abs(dy)<1)return;
  to.tabMotion=to.animate([
-  {transform:'translateX('+dx+'px) scaleX('+from.w/r.width+')'},
-  {transform:'translateX(0) scaleX(1)'}
+  {transform:'translate('+dx+'px,'+dy+'px) scale('+from.w/r.width+','+(grid?from.h/r.height:1)+')'},
+  {transform:'translate(0,0) scale(1)'}
  ],{pseudoElement:'::before',duration:285,easing:tabEase})
 }
 function revealPanel(panel){
@@ -1699,6 +1701,32 @@ function revealPanel(panel){
  panel.reveal?.cancel();
  panel.reveal=panel.animate([{opacity:.64,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
   {duration:210,easing:tabEase})
+}
+function filterStrip(action,items,current,label,classes=''){
+ const buttons=items.map(([value,name,symbol])=>{
+  const active=current===value;
+  return `<button type="button" class="${active?'active':''}" data-a="${action}" data-v="${esc(value)}" aria-pressed="${active}">${symbol?icon(symbol):''}<bdi>${esc(name)}</bdi></button>`
+ }).join('');
+ return `<div class="chips filterStrip ${classes}" role="group" aria-label="${esc(label)}">${buttons}</div>`
+}
+function scrollFilter(target){
+ target.scrollIntoView({inline:'nearest',block:'nearest',behavior:canSlide()?'smooth':'auto'})
+}
+function switchFilter(button,repaint,panel){
+ const strip=button.parentElement,current=strip.querySelector('[aria-pressed=true]');
+ if(current===button){scrollFilter(button);return}
+ const from=tabOrigin(current),action=button.dataset.a;
+ for(const b of strip.children){
+  b.classList.toggle('active',b===button);
+  b.setAttribute('aria-pressed',String(b===button))
+ }
+ // Search results rebuild their rows, while the shelf and device keep the strip.
+ repaint();
+ const target=button.isConnected?button:document.querySelector('#results .filterStrip [data-a="'+action+'"][aria-pressed=true]');
+ if(!target)return;
+ slideTab(from,target);
+ revealPanel($(panel));
+ scrollFilter(target)
 }
 function phoneTools(){
  const folders=phoneCfg.view==='folders';
@@ -1714,7 +1742,7 @@ function phoneTools(){
  const crumb=phoneFolder?btn('deviceBack',icon('arrow')+'<bdi>'+esc(phoneCfg.group==='folder'?phoneLabel(phoneFolder):phoneFolder)+'</bdi>','deviceBack'):'';
  const groupBtn=$('[data-a=deviceView][data-v=folders]');
  groupBtn.innerHTML=icon('folderPhone')+({folder:L('پوشه‌ها','Folders'),artist:L('خوانندگان','Artists'),album:L('آلبوم‌ها','Albums')})[phoneCfg.group];
- $('#phoneTools').innerHTML=crumb+(!folders||phoneFolder?'<div class="chips phoneChips">'+filters.map(([k,t])=>btn('phoneMode',t,phoneMode===k?'active':'',k)).join('')+'</div>':'');
+ $('#phoneTools').innerHTML=crumb+(!folders||phoneFolder?filterStrip('phoneMode',filters,phoneMode,L('فیلتر آهنگ‌های گوشی','Filter device music'),'phoneChips'):'');
  $('#phoneTools').hidden=folders&&!phoneFolder
 }
 function phoneGroup(t){
@@ -2121,7 +2149,8 @@ function results(){
  const queued=new Map(jobs.map(j=>[j.key,j]));
  const fold14=search&&all.length>1;
  const open14=fold14&&($('#filters14')?.open||mode||album||artistFilter||search.kind);
- queueMicrotask(updateJump);$('#results').innerHTML=`${options13(search)}${fold14?'<details id="filters14" '+(open14?'open':'')+'><summary>'+L('سبک، خواننده و آلبوم','Genre, artist and album')+'</summary>':''}${facets(search,all)}<div class="chips" ${compact&&!mode?'hidden':''}>${['','★',...cats].map(c=>btn('mode',c==='★'?icon('heart'):esc(c||L('همه','All')),mode===c?'active':'',c,c==='★'?L('محبوب‌ها','Favorites'):'')).join('')}</div>
+ const offsets=Array.from(document.querySelectorAll('#results .filterStrip'),el=>[el.firstElementChild.dataset.a,el.scrollLeft]);
+ queueMicrotask(updateJump);$('#results').innerHTML=`${options13(search)}${fold14?'<details id="filters14" '+(open14?'open':'')+'><summary>'+icon('settings')+'<span>'+L('سبک، خواننده و آلبوم','Genre, artist and album')+'</span></summary>':''}${facets(search,all)}${compact&&!mode?'':filterStrip('mode',[['',L('همه','All')],['★',L('محبوب‌ها','Favorites'),'heart'],...cats.map(c=>[c,c])],mode,L('سبک','Genre'),'genreStrip')}
  ${related&&search.strong&&!search.kind?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتایج نزدیک هم','Include related results'),'wide'):''}
  ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
  ${mode==='★'&&tab===4&&fav.size?btn('clearFav',icon('bins')+(selected.size?L('حذف انتخاب‌ها','Remove selected'):L('حذف همهٔ محبوب‌ها','Clear all favorites')),'bulkKey'):''}
@@ -2136,7 +2165,11 @@ function results(){
  <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b dir="auto">${badge9(t,!!search)}${esc(clean15(t.title))}</b><small dir="auto">${esc(clean15(t.artist||t.album)||cat(t))}</small>${metaLine(t)?`<small class="recordInfo" dir="auto">${metaLine(t)}</small>`:''}${searchSite(t,j)}<small class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</small><small class="meta" dir="ltr">${[quality(t),bytes(t.sizes[q]),t.date?new Date(t.date).toLocaleDateString(en?'en-GB':'fa-IR'):''].filter(Boolean).join(' · ')}</small></button>
  ${mode==='★'?mini('unfav','close',L('حذف از محبوب‌ها','Remove favorite'),t.key):addSong(t.key)}${j?.state==='done'?'':mini('listen','play',L('پخش آنلاین','Stream'),t.key,'ghost')}
  ${j?mini(j.state==='done'?'play':'go',j.state==='done'?'play':'clock',j.state==='done'?L('پخش','Play'):L('دانلودها','Downloads'),j.state==='done'?j.id:3,'accent'):mini('one','down',L('دانلود','Download'),t.key,'accent')}</div>`
- }).join('')}</div>${pager(list.length)}`
+ }).join('')}</div>${pager(list.length)}`;
+ for(const [action,left] of offsets){
+  const button=document.querySelector('#results .filterStrip [data-a="'+action+'"]');
+  if(button)button.parentElement.scrollLeft=left
+ }
 }
 
 function select(id,pairs,val){
@@ -2262,29 +2295,30 @@ function previewWidget(button){
 function updateHeatNotice(){
  const panel=$('#heatNotice');
  if(!panel)return;
- if(!heatActive){
+ if(!heatActive&&heatLimitEnabled){
   if(!panel.hidden){panel.hidden=true;panel.replaceChildren()}
   return
  }
  if(panel.hidden){
-  panel.innerHTML=section(L('دمای گوشی بالا رفته','Phone is getting warm'),
-   check('heatLimit','heat',L('کاهش جلوه‌ها هنگام گرما','Reduce effects while warm'),!skipHeatEffectsLimit)+
+  panel.innerHTML=section(L('مدیریت گرما','Heat management'),
+   check('heatLimit','heat',L('کاهش مصرف هنگام گرما','Reduce activity when warm'),heatLimitEnabled)+
    '<p id="heatHint"></p>','gold');
   const toggle=$('#heatLimit');
   toggle.setAttribute('aria-describedby','heatHint');
   toggle.onchange=()=>{
-   skipHeatEffectsLimit=!toggle.checked;
-   refreshPower6();
-   Themes.weather()
+   heatLimitEnabled=toggle.checked;
+   if(window.Nava?.setHeatLimitEnabled)Nava.setHeatLimitEnabled(heatLimitEnabled);
+   else save('nova6.heatLimit',heatLimitEnabled);
+   refreshPower6()
   };
   panel.hidden=false
  }
- $('#heatLimit').checked=!skipHeatEffectsLimit;
- const hint=skipHeatEffectsLimit?
-  L('محدودیت گرمای نواچین رو برای این بار برداشتی. دفعهٔ بعد که گوشی داغ بشه، دوباره فعال می‌شه.',
-    'You turned this off for now. It will turn on again the next time the phone heats up.'):
-  L('اندروید افزایش دما رو گزارش کرده. نواچین برای کاهش فشار روی گوشی، بعضی حرکت‌ها رو کم می‌کنه. می‌تونی برای این بار خاموشش کنی.',
-    'Android reported heat. NavaChin reduces animations to ease the load. You can turn this off for now.');
+ $('#heatLimit').checked=heatLimitEnabled;
+ const hint=heatLimitEnabled?
+  L('دمای گوشی بالا رفته. نواچین موقتاً جلوه‌ها و تعداد درخواست‌های جست‌وجو رو کم می‌کنه.',
+    'Your phone is warm. NavaChin temporarily reduces effects and search requests.'):
+  L('محدودیت گرمای نواچین خاموشه و تا وقتی دوباره روشنش نکنی، خاموش می‌مونه.',
+    'NavaChin’s heat limits stay off until you turn them on.');
  const extra=otherLimits&2?L('حالت ذخیرهٔ باتری گوشی همچنان فعاله.','Battery saver is still on.'):
   otherLimits&4?L('محدودیت دستگاه‌های کم‌حافظه همچنان فعاله.','Low-memory limits still apply.'):
   nova.calm||reduced.matches?L('تنظیم کاهش حرکت همچنان فعاله.','Reduced motion is still on.'):'';
@@ -2454,7 +2488,7 @@ function switchDownloadFilter(button){
   slideTab(from,button);
   revealPanel($('#qRows'))
  }
- button.scrollIntoView({inline:'nearest',block:'nearest',behavior:canSlide()?'smooth':'auto'})
+ scrollFilter(button)
 }
 function toggleSearch(){
  queueSearch=!queueSearch;
@@ -2931,7 +2965,10 @@ document.addEventListener('click',e=>{
   break
  }
 
- case 'phoneMode':if(v!=='chosen'&&phoneMode!==v){chosenPhone.clear();selectPhone=false}phoneMode=v;dialog.querySelectorAll('.phoneChips button').forEach(b=>b.classList.toggle('active',b===el));filterPhone();break;
+ case 'phoneMode':switchFilter(el,()=>{
+  if(v!=='chosen'){chosenPhone.clear();selectPhone=false}
+  phoneMode=v;filterPhone()
+ },'#phoneRows');break;
  case 'phonePlay':phonePlay(null,false);break;
  case 'phoneNow':if(selectPhone)changeSelection(i);else phonePlay(i,false);break;
  case 'phoneMix':phonePlay(null,true);break;
@@ -2965,9 +3002,7 @@ document.addEventListener('click',e=>{
  case 'allowAccess':{const action=acceptAction;closeAccess();action?.();break}
  case 'permission':if(v==='audio')phoneAccess(true);else askAccess(v);break;
  case 'removeFile':Nava.forgetFile(v);readShelf();showShelf();break;
- case 'shelfMode':shelfMode=v;
- dialog.querySelectorAll('[data-a=shelfMode]').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
- showShelf();break;
+ case 'shelfMode':switchFilter(el,()=>{shelfMode=v;showShelf()},'#shelfRows');break;
  case 'listShelf':listMenu(shelf.map(t=>t.key));break;
  case 'mixShelf':{
   const a=shelf.slice();
@@ -3092,7 +3127,7 @@ document.addEventListener('click',e=>{
  case 'continue':if(!run&&result&&(result.todo.length||result.probes.length))begin(result.tab===1,true);break;
  case 'favorites':go(4);mode='★';results();break;
  case 'fav':fav.has(v)?fav.delete(v):fav.add(v);save('fav',[...fav]);results();break;
- case 'mode':mode=v;selected.clear();limit=40;results();break;
+ case 'mode':switchFilter(el,()=>{mode=v;selected.clear();limit=40;results()},'#results .songs');break;
  case 'related':{const r=run||result;r.showRelated=!r.showRelated;reset();results();break}
  case 'syncKnowledge':Knowledge5.sync();break;
  case 'sort':limit=40;sort=sort==='new'?'name':sort==='name'?'size':'new';results();break;
@@ -3111,7 +3146,7 @@ document.addEventListener('click',e=>{
   break
  }
  case 'removeHits':removeFromResults(v);break;
- case 'kind6':{const r=run||result;if(r){r.kind=v;limit=40;selected.clear();results()}break}
+ case 'kind6':{const r=run||result;if(r)switchFilter(el,()=>{r.kind=v;limit=40;selected.clear();results()},'#results .songs');break}
  case 'appendLocal16':{
   const local=resolveKeys([v])[0];if(local&&now.title){Nava.music('append',JSON.stringify(local));dialog.close()}break
  }
@@ -3303,7 +3338,7 @@ let car=get('car',false),voiceLang=get('voiceLang',en?'en-US':'fa-IR'),artistRow
 const historyStats=()=>JSON.parse(Nava.stats?Nava.stats():'{}');
 function artistButton(artists){
  if(!artists.length)return '';
- const name=artistFilter||L('همه خواننده‌ها','All artists');
+ const name=artistFilter||L('همهٔ خواننده‌ها','All artists');
  return `<div class="artistBar">${btn('artists',icon('artist')+'<bdi>'+esc(name)+'</bdi><small>'+num(artists.length)+'</small>'+icon('chevron'),'fill')}${mini('artistSearch','search',L('جستجوی خواننده','Find artist'))}</div>`
 }
 function artistPicker(focus){
@@ -3343,7 +3378,7 @@ function musicShelf(){
  readShelf();
  pop(L('پخش‌کننده','Player'),`<div class="row shelfActions">${mini("lists","list",L("پلی‌لیست‌ها","Playlists"))}${btn('files',icon('plus')+L('از گوشی','Add files'),'fill')}${btn('drive',icon('car')+L('ماشین','Car mode'),'fill')}</div>
  <div class="bar">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','accent')}</div>
- <div class="chips">${[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پرپخش‌ها','Top plays')]].map(([k,t])=>btn('shelfMode',t,k===shelfMode?'active':'',k)).join('')}</div>
+ ${filterStrip('shelfMode',[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],['fav',L('محبوب‌ها','Favorites')],['hits',L('پرپخش‌ها','Top plays')]],shelfMode,L('فیلتر کتابخانه','Filter library'))}
  <div class="shelfSort"><b id="shelfCount" aria-live="polite"></b><label>${L('ترتیب','Sort')}${select('shelfOrder',[['plays',L('بیشترین پخش','Most played')],['title',L('نام آهنگ','Title')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],get('shelfOrder','plays'))}</label></div>
  <div id="shelfRows"></div>`);
  $('#shelfOrder').onchange=e=>{save('shelfOrder',e.target.value);showShelf()};

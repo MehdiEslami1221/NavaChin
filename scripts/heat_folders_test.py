@@ -39,7 +39,8 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
 
         for value in (1, 2, 4):
             flags(value)
-            assert ev("launchBrand(true)") is None
+            assert ev("launchBrand(true)")
+            ev("launchBrand(false)")
         flags(0)
         assert ev("launchBrand(true)")
         ev("launchBrand(false)")
@@ -52,7 +53,7 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         assert page.is_visible("#heatNotice") and page.is_checked("#heatLimit") and ev("economy6&&!canSlide()")
         shot("hot")
         page.click("#heatLimit")
-        assert ev("!motionEco && canSlide() && economy6 && searchBudget()===14")
+        assert ev("!motionEco && canSlide() && !economy6 && searchBudget()===28")
         flags(3)
         assert ev("!$('#heatLimit').checked && motionEco && economy6")
         flags(1)
@@ -60,9 +61,11 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         ev("settings()")
         assert not page.is_checked("#heatLimit")
         flags(0)
-        assert not page.is_visible("#heatNotice") and ev("!economy6 && !motionEco")
-        flags(1)
-        assert page.is_checked("#heatLimit")
+        assert not page.is_checked("#heatLimit") and ev("!economy6 && !motionEco")
+        flags(17)
+        assert not page.is_checked("#heatLimit") and ev("canSlide() && searchBudget()===28")
+        page.click("#heatLimit")
+        assert page.is_checked("#heatLimit") and ev("!canSlide() && searchBudget()===14")
         ev("$('#quality').value='320'")
         flags(0)
         assert page.input_value("#quality")=="320"
@@ -81,6 +84,20 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         assert ev("pinned.join(',')==='voice,deck,lists'")
         ev("dialog.close()")
         page.locator("[data-a=phoneMusic]").first.click()
+        assert ev("""()=>{
+          const key=v=>document.querySelector('.phoneChips [data-v='+v+']');
+          key('long').click();
+          const first=key('long').tabMotion;
+          if(first?.effect.pseudoElement!=='::before'||!$('#phoneRows').reveal)return false;
+          first.pause();first.currentTime=85;
+          key('liked').click();
+          return first.playState==='idle'&&key('liked').tabMotion?.playState==='running'&&
+           $('.phoneChips [aria-pressed=true]')===key('liked')&&!deviceFiltered.length
+        }""")
+        page.emulate_media(reduced_motion="reduce")
+        ev("$('.phoneChips [data-v=all]').click()")
+        assert ev("!$('.phoneChips [data-v=all]').tabMotion && deviceFiltered.length===9")
+        page.emulate_media(reduced_motion="no-preference")
         page.click("[data-a=deviceView][data-v=folders]")
         page.wait_for_selector(".phoneTile")
         shot("grid")

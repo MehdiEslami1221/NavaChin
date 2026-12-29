@@ -1134,17 +1134,41 @@ html[dir=ltr] .tape13{right:4%;left:auto}
 .g4 i{inset:8% 8% 25%;background:repeating-linear-gradient(90deg,#ffd5ee 0 4%,transparent 4% 8%);clip-path:polygon(0 36%,20% 20%,38% 59%,57% 0,74% 39%,85% 18%,100% 38%,100% 70%,80% 88%,60% 66%,40% 100%,18% 68%,0 80%)}
 .g5{--art:linear-gradient(130deg,#25857d,#0a3744)}
 .g5 i{width:52%;aspect-ratio:1;left:23%;top:3%;border-radius:50%;box-shadow:-10px 8px #f4d893}
-.suggest13{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px 15px}
-.suggest13 button{font-size:12px;max-width:100%;text-align:start}
-.suggest13 svg{width:16px;color:var(--cyan)}
+/* Stable start/end columns keep mixed Persian and Latin suggestions aligned. */
+.suggest13{background:var(--card);border:1px solid var(--stroke);border-radius:18px;overflow:hidden;margin:0 0 16px}
+.suggest13 button{width:100%;min-height:54px;padding:9px 12px;display:grid;grid-template-columns:32px minmax(0,1fr) 18px;gap:10px;
+ background:none;color:var(--ink);border:0;border-radius:0;text-align:start;font-size:13px;outline-offset:-3px}
+.suggest13 button+button{border-top:1px solid var(--stroke)}
+.suggest13 button:active{background:var(--wash);transform:none}
+.suggest13 span{width:32px;height:32px;display:grid;place-items:center;background:var(--wash);color:var(--purple);border-radius:11px}
+.suggest13 bdi{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.75}
+.suggest13 svg{width:17px;height:17px}
+.suggest13 button>svg{color:var(--muted);transform:rotate(45deg)}
+[dir=ltr] .suggest13 button>svg{transform:rotate(135deg)}
+[dir=rtl] .suggest13 bdi{text-align:right}
+[dir=ltr] .suggest13 bdi{text-align:left}
 @media(max-width:355px){.deck13{padding:14px}.deck13 .action13{padding-inline:10px}.genre13{padding:7px}.genre13 b,.tools13 button{font-size:11px}.paper13 em{font-size:7px}}
 .house13 footer{margin:8px 0 0;display:flex;justify-content:center}
 .house13 footer button{font-size:11px;color:var(--muted)}
 @media(max-height:820px){.house13 footer{margin-top:22px}}
 html[dir=ltr] .genre13 b{font-size:11px;overflow-wrap:anywhere}
 #filters14{border:1px solid var(--stroke);border-radius:16px;background:var(--card);padding:0 12px;margin:12px 0}
-#filters14 summary{cursor:pointer;min-height:46px;line-height:46px;font-size:13px;color:var(--purple)}
-#filters14[open]{padding-bottom:10px}
+#filters14 summary{cursor:pointer;min-height:50px;line-height:1.7;font-size:14px;color:var(--purple)}
+#filters14 summary svg{width:19px;height:19px}
+#filters14 summary span{flex:1;color:var(--ink)}
+#filters14[open]{padding-bottom:12px}
+#filters14[open] summary{border-bottom:1px solid var(--stroke);margin-bottom:10px}
+#filters14 .filterStrip{background:var(--bg);border-radius:16px;padding:0 4px;gap:3px;margin-top:8px}
+#filters14 .artistBar{margin:8px 0 0}
+#filters14 .artistBar button,#filters14 #album,#filters14 [data-a=albums]{min-height:48px;height:48px;font-size:13px;border-radius:15px}
+#filters14 .artistBar .fill,#filters14 #album,#filters14 [data-a=albums]{background-color:var(--bg);border:1px solid var(--stroke)}
+#filters14 .artistBar .mini{width:48px}
+#filters14 .artistBar svg{width:19px;height:19px}
+#filters14 #album,#filters14 [data-a=albums]{margin:8px 0 0;text-overflow:ellipsis}
+#filters14 [data-a=albums]{height:auto;text-align:start;justify-content:flex-start}
+#filters14 .artistBar .fill{min-width:0;padding-inline:12px}
+#filters14 .artistBar bdi{min-width:0}
+#filters14 .artistBar small{flex:none}
 dialog.full15,dialog.studioPanel{position:fixed;inset:0;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0;border-radius:0;margin:0;padding:0 16px 32px;overflow:auto;background:var(--bg)}
 dialog:is(.full15,.studioPanel)>.row:first-child{position:sticky;top:0;z-index:6;margin:0 -16px 16px;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--stroke);gap:12px}
 dialog:is(.full15,.studioPanel)>.row:first-child h2{flex:1;margin:0;font-size:18px;text-align:start}
@@ -1748,29 +1772,30 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
 /* A floating callout, anchored to the lyrics target, using the same two
    active palette colours and foreground as the player play button. */
 #player .songHeading{position:relative;overflow:visible}
-#lyFound{
+.lyricNotice{
  position:absolute;z-index:5;right:0;bottom:calc(100% - 1px);width:max-content;max-width:100%;
  transform-origin:calc(100% - 24px) 100%;animation:lyricsArrive .32s cubic-bezier(.2,.8,.25,1.18) both,lyricsLeave .24s ease 3.94s forwards
 }
-#lyFound.below{top:calc(100% - 2px);bottom:auto;transform-origin:calc(100% - 24px) 0}
-#player #lyFound .lyFoundAction{
+.lyricNotice.below{top:calc(100% - 2px);bottom:auto;transform-origin:calc(100% - 24px) 0}
+#player .lyricNotice .lyFoundAction{
  position:relative;isolation:isolate;min-height:38px;max-width:100%;padding:8px 13px;
  border:0;border-radius:16px;gap:7px;font-size:13px;font-weight:600;line-height:1.55;
  background:linear-gradient(105deg,var(--pB),var(--pA) 75%);color:var(--pOn);
  box-shadow:0 6px 22px #09071e30,inset 0 1px #ffffff38
 }
-#lyFound .lyFoundAction::after{
+.lyricNotice .lyFoundAction::after{
  content:'';position:absolute;z-index:-1;right:18px;bottom:-4px;width:12px;height:12px;
  background:var(--pA);transform:rotate(45deg);border-radius:0 0 3px 0
 }
-#lyFound.below .lyFoundAction::after{top:-4px;bottom:auto;border-radius:3px 0 0}
-#lyFound .lyFoundCheck{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid currentColor}
-#lyFound .lyFoundCheck svg{width:12px;height:12px;stroke-width:2.6}
-dialog[data-guard] #lyFound{display:none}
+.lyricNotice.below .lyFoundAction::after{top:-4px;bottom:auto;border-radius:3px 0 0}
+#lyGuide .lyFoundCheck{border:0}
+.lyricNotice .lyFoundCheck{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid currentColor}
+.lyricNotice .lyFoundCheck svg{width:12px;height:12px;stroke-width:2.6}
+dialog[data-guard] .lyricNotice{display:none}
 @keyframes lyricsArrive{from{opacity:0;transform:translateY(5px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes lyricsLeave{from{opacity:1}to{opacity:0}}
-html:is(.nccalm,.eco6) #lyFound{animation:none}
-@media(prefers-reduced-motion:reduce){#lyFound{animation:none}}
+html:is(.nccalm,.eco6) .lyricNotice{animation:none}
+@media(prefers-reduced-motion:reduce){.lyricNotice{animation:none}}
 
 #lyLines.lyForm :is([data-v="go:"],[data-v="load:"]){background:var(--teal);color:var(--cyan);font-weight:700}
 #lyLines.lyForm [data-v^="select:"]{align-items:stretch;text-align:start;white-space:normal;line-height:1.75;padding:12px 14px}
@@ -1819,15 +1844,18 @@ html:not(.nccalm):not(.eco6) #qBars i{transition:background-color .25s}
 #qTools input{outline:none;padding-inline:0;border:none}
 #qSort{max-width:39%}
 #qSelectLine .text{min-height:44px;padding-inline:5px}
-#qFilters{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
-#qFilters::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
-#qFilters button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:18px;border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
-#qFilters button:active{transform:none}
-html:not(.nccalm):not(.eco6) #qFilters button{transition:color .18s ease}
+:is(#qFilters,.filterStrip){display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
+:is(#qFilters,.filterStrip)::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
+:is(#qFilters,.filterStrip) button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:18px;border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
+:is(#qFilters,.filterStrip) button:active{transform:none}
+html:not(.nccalm):not(.eco6) :is(#qFilters,.filterStrip) button{transition:color .18s ease}
+.chips.filterStrip{margin:7px 0;padding:0;overscroll-behavior-inline:contain}
+.filterStrip button svg{width:16px;height:16px;flex:none}
+.chips.filterStrip button bdi{max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 #qFilters button span{font-size:12px}
 #qFilters button span:empty{display:none}
-#qFilters button[aria-pressed=true]{color:var(--purple);font-weight:600}
-#qFilters button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
+:is(#qFilters,.filterStrip) button[aria-pressed=true]{color:var(--purple);font-weight:600}
+:is(#qFilters,.filterStrip) button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
 #qRows{scrollbar-width:none;min-height:0;min-width:0}
 #qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent!important}
 #qRows .qItem.marked{background:var(--wash)!important}

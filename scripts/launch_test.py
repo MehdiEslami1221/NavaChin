@@ -109,10 +109,10 @@ with sync_playwright() as pw:
         assert p.evaluate("jobs.filter(j=>j.state==='done'||j.state==='failed').length")==34
     ev("Nava.powerLimits=()=>9;refreshPower6()")
     assert ev("heatActive && motionEco")
-    ev("skipHeatEffectsLimit=true;refreshPower6()")
+    ev("heatLimitEnabled=false;refreshPower6()")
     assert ev("heatActive && !motionEco")
     ev("Nava.powerLimits=()=>17;refreshPower6()")
-    assert ev("heatActive && motionEco && !skipHeatEffectsLimit")
+    assert ev("heatActive && !motionEco && !heatLimitEnabled && searchBudget()===28")
     assert not errors,errors
     print('Launch handoff, RTL/LTR, quiet mode, long press, scroll, cancellation, reload and 85 queue items passed')
     browser.close()

@@ -50,6 +50,13 @@ public class LaunchMotionTest {
 
     public static void main(String[] args) {
         assert BODY_MS==4500&&REVEAL_MS==500;
+        assert shouldPlay(true,false,false);
+        assert !shouldPlay(true,true,false);
+        assert !shouldPlay(true,false,true);
+        assert !shouldPlay(false,false,false);
+        assert !HeatState.conserve(9,false)&&HeatState.conserve(9,true);
+        assert !HeatState.conserve(8,true)&&!HeatState.conserve(0,false);
+        assert HeatState.conserve(11,false)&&HeatState.conserve(13,false);
         for(int fps:new int[]{30,60,90,120}){
             normalStart(fps,0);
             normalStart(fps,78123456);

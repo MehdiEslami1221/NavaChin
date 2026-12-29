@@ -3,17 +3,17 @@ const Themes=(()=>{
  const root=document.documentElement;
  const light=matchMedia('(prefers-color-scheme:light)');
  const ritual=m=>m==='muharram'||m==='ramadan';
- const names={muharram:['محرم','Muharram'],ramadan:['رمضان','Ramadan'],
+ const names={carbon:['گرافیت','Graphite'],muharram:['محرم','Muharram'],ramadan:['رمضان','Ramadan'],
   classic:['کلاسیک','Classic'],seasonal:['فصلی','Seasonal'],cover:['رنگ کاور','Art colour'],custom:['رنگ‌ها','Colours'],
   dark:['تیره','Dark'],light:['روشن','Light'],system:['مثل گوشی','System'],
   spring:['بهار','Spring'],summer:['تابستان','Summer'],autumn:['پاییز','Autumn'],winter:['زمستان','Winter'],
   auto:['خودکار با تقویم شمسی','Auto · Persian calendar']
  };
- const modes=['classic','seasonal','cover','custom','muharram','ramadan'],seasons=['spring','summer','autumn','winter'];
+ const modes=['carbon','classic','seasonal','cover','custom','muharram','ramadan'],seasons=['spring','summer','autumn','winter'];
  const hues={spring:138,summer:49,autumn:28,winter:205};
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
-  styleMode:modes.includes(o.styleMode)?o.styleMode:'classic',
+  styleMode:modes.includes(o.styleMode)?o.styleMode:(o.styleMode==null?'carbon':'classic'),
   season:seasons.includes(o.season)?o.season:'auto',
   hue:Number.isInteger(o.hue)&&o.hue>=0&&o.hue<=359?o.hue:260,
   intensity:[0,1,2].includes(o.intensity)?o.intensity:1
@@ -61,7 +61,7 @@ const Themes=(()=>{
   };
   image.src='cover/'+key
  }
- const hue=o=>o.styleMode==='muharram'?352:o.styleMode==='ramadan'?164:o.styleMode==='seasonal'?hues[season(o)]:o.styleMode==='cover'?(coverHue??260):o.hue;
+ const hue=o=>o.styleMode==='carbon'?209:o.styleMode==='muharram'?352:o.styleMode==='ramadan'?164:o.styleMode==='seasonal'?hues[season(o)]:o.styleMode==='cover'?(coverHue??260):o.hue;
  const bright=o=>o.theme==='system'?light.matches:o.theme==='light';
  let lastNotice='',lastScheme='';
  function syncNotice(){
@@ -105,6 +105,7 @@ const Themes=(()=>{
   const useArt=draft.styleMode==='cover'&&artReady&&token;
   disc.style.backgroundImage=useArt?'url("cover/'+token+'")':'';
   disc.classList.toggle('hasArt',!!useArt);
+  box.dataset.mode=draft.styleMode;
   box.dataset.occasion=ritual(draft.styleMode)?draft.styleMode:'';
   disc.innerHTML=icon(ritual(draft.styleMode)?draft.styleMode:'note');
   box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!motionEco&&!car&&!document.hidden);
@@ -119,11 +120,11 @@ const Themes=(()=>{
  }
  function choices(key,ids){
   return ids.map(id=>'<button type="button" data-field="'+key+'" data-value="'+id+'" aria-pressed="'+(draft[key]===id)+'">'+
-   (id in hues?'<i style="--swatch:'+hues[id]+'"></i>':'')+title(id)+'</button>').join('')
+   (key==='styleMode'?'<i aria-hidden="true"></i>':id in hues?'<i style="--swatch:'+hues[id]+'"></i>':'')+
+   title(id)+(id==='carbon'?'<small>'+L('پیش‌فرض','Default')+'</small>':'')+'</button>').join('')
  }
- function render(){
+ function themeOptions(){
   const mode=draft.styleMode;
-  const content=$('#themeBody');
   let extra='';
   if(mode==='seasonal'||ritual(mode)){
    extra=(ritual(mode)?'':'<div class="seasonChoices">'+choices('season',['auto',...seasons])+'</div>')+
@@ -133,13 +134,55 @@ const Themes=(()=>{
   }else if(mode==='custom'){
    const tones=[[260,'زنبقی','Iris'],[217,'آبی','Blue'],[196,'دریایی','Ocean'],[342,'رز','Rose'],[24,'سفالی','Clay'],[284,'یاسی','Lilac']];
    extra='<div class="toneRow swatches">'+tones.map(([h,fa,en])=>'<button data-field="hue" data-value="'+h+'" aria-pressed="'+(draft.hue===h)+'"><i style="--h:'+h+'"></i>'+L(fa,en)+'</button>').join('')+'</div>';
-  }else extra='<p>'+(mode==='cover'?L('رنگ برنامه از تصویر آهنگ در حال پخش روی همین گوشی انتخاب می‌شه.','Colours follow the current artwork, processed on this device.'):L('رنگ‌های اصلی نواچین','Original NavaChin colours'))+'</p>';
+  }else extra='<p>'+(mode==='cover'?L('رنگ برنامه از تصویر آهنگ در حال پخش روی همین گوشی انتخاب می‌شه.','Colours follow the current artwork, processed on this device.'):mode==='carbon'?L('خاکستری زغالی با جزئیات آبی یخی','Charcoal surfaces with ice-blue accents'):L('رنگ‌های اصلی نواچین','Original NavaChin colours'))+'</p>';
+  return extra
+ }
+ function render(){
+  const content=$('#themeBody');
   content.innerHTML='<div class="toneRow modes" role="group" aria-label="'+L('نوع تم','Theme type')+'">'+choices('styleMode',modes)+'</div>'+
    '<div id="paletteDemo"><span>'+icon('note')+'</span><div><b></b><small></small></div>'+icon('play')+'</div>'+
-   extra+'<h3>'+L('حالت نمایش','Appearance')+'</h3><div class="toneRow">'+choices('theme',['system','dark','light'])+'</div>'+
+   '<div id="themeOptions">'+themeOptions()+'</div><h3>'+L('حالت نمایش','Appearance')+'</h3><div class="toneRow">'+choices('theme',['system','dark','light'])+'</div>'+
    (nova.contrast?'<p>'+L('کنتراست بالا فعاله و به رنگ‌های تم اولویت داره.','High contrast overrides theme colours.')+'</p>':'');
-  if(mode==='cover')sample();
+  if(draft.styleMode==='cover')sample();
   preview()
+ }
+ // Keep the grid, scroll position and keyboard focus stable while the preview changes.
+ function selectTheme(button){
+  const {field,value}=button.dataset;
+  if(button.getAttribute('aria-pressed')==='true')return;
+  const previous=button.parentElement.querySelector('[aria-pressed=true]');
+  const from=tabOrigin(previous),box=$('#paletteDemo'),extra=$('#themeOptions');
+  const animate=canSlide()&&!nova.contrast;
+  const background=animate?getComputedStyle(box).background:'';
+  const height=extra.getBoundingClientRect().height;
+  draft[field]=field==='intensity'||field==='hue'?+value:value;
+  if(value==='custom'&&![260,217,196,342,24,284].includes(draft.hue))draft.hue=260;
+  previous?.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-pressed','true');
+  if(field==='styleMode'){
+   extra.resizeMotion?.cancel();
+   extra.innerHTML=themeOptions();
+   const target=extra.offsetHeight;
+   if(animate&&height!==target){
+    extra.resizeMotion=extra.animate([{height:height+'px',opacity:.36},{height:target+'px',opacity:1}],
+     {duration:285,easing:tabEase})
+   }
+  }
+  if(draft.styleMode==='cover')sample();
+  preview();
+  if(animate){
+   slideTab(from,button,true);
+   const fade=box.querySelector('.paletteFade')||document.createElement('i');
+   fade.className='paletteFade';
+   fade.setAttribute('aria-hidden','true');
+   fade.style.background=background;
+   fade.motion?.cancel();
+   box.prepend(fade);
+   fade.motion=fade.animate([{opacity:1},{opacity:0}],{duration:270,easing:tabEase});
+   fade.motion.onfinish=()=>fade.remove();
+   revealPanel(box.querySelector('div'))
+  }
+  button.focus({preventScroll:true})
  }
  function wallURL(key){
   if(/^[67]$/.test(key))return 'url("wall'+key+'.webp")';
@@ -230,13 +273,7 @@ const Themes=(()=>{
   $('#appTab').onclick=()=>switchTab(false);
   body.onclick=e=>{
    const b=e.target.closest('[data-field]');
-   if(!b)return;
-   const {field,value}=b.dataset;
-   draft[field]=field==='intensity'||field==='hue'?+value:value;
-   render();
-   if(value==='custom'&&![260,217,196,342,24,284].includes(draft.hue)){draft.hue=260;render()}
-   if(field==='styleMode'||field==='season')body.scrollTop=0;
-   body.querySelector('[data-field="'+field+'"][aria-pressed=true]').focus({preventScroll:true})
+   if(b)selectTheme(b)
   };
 
   $('#themeApply').onclick=()=>{
@@ -281,7 +318,7 @@ const Themes=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{nextDate=0;if(typeof opt!=='undefined')tick()});
  function accent(offset=0){
-  if(ritual(root.dataset.palette)||root.dataset.theme==='light')return getComputedStyle(root).getPropertyValue(offset?'--cyan':'--purple').trim();
+  if(root.dataset.palette==='carbon'||ritual(root.dataset.palette)||root.dataset.theme==='light')return getComputedStyle(root).getPropertyValue(offset?'--cyan':'--purple').trim();
   if(!root.dataset.palette)return '';
   if(root.dataset.palette==='spring')return offset?'#b4e8ac':'#69c88d';
   if(root.dataset.palette==='summer')return offset?'#afe49b':'#ffd85d';

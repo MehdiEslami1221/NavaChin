@@ -3,6 +3,10 @@ package ir.mehdieslami.navachin;
 /** One clock per launch. Only frames drawn by the intro advance its timeline. */
 final class LaunchMotion {
     static final int BODY_MS=4500, REVEAL_MS=500;
+    // A resumed Activity still owns its WebView. Only a new launcher task gets an intro.
+    static boolean shouldPlay(boolean main,boolean restoring,boolean fromHistory){
+        return main&&!restoring&&!fromHistory;
+    }
     private static final int MAX_STEP_MS=100;
     private long lastFrame=-1;
     private int elapsed;

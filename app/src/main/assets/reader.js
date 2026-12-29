@@ -31,10 +31,10 @@ function lyricsButton(){
 }
 // One notification per playing item, even if tags, panels or timers change.
 // Keep an unseen result until the normal player (and its anchor) is visible.
-let lyricNotice={track:'',ready:false,shown:false},lyricNoticeTimer=0;
+let lyricGuideSeen,lyricNotice={track:'',ready:false,shown:false},lyricNoticeTimer=0;
 function dismissLyricNotice(){
  clearTimeout(lyricNoticeTimer);lyricNoticeTimer=0;
- $('#lyFound')?.remove()
+ $('#player .lyricNotice')?.remove()
 }
 function resetLyricNotice(){
  dismissLyricNotice();
@@ -42,20 +42,26 @@ function resetLyricNotice(){
 }
 function presentLyricNotice(){
  const n=lyricNotice;
- if(!n.ready||n.shown||n.track!==now.key||!now.key||!lyricAuto()||document.hidden||
-    car||guardMode||!dialog.open||accessDialog.open||$('#guardPick'))return;
+ if(document.hidden||car||guardMode||nova.privateMode||!dialog.open||accessDialog.open||
+    pane.open||$('#guardPick')||!now.title)return;
  const anchor=$('#player .songHeading .lyrics8');
  if(!anchor||!anchor.isConnected||!anchor.offsetWidth)return;
+ const found=n.ready&&!n.shown&&n.track===now.key&&now.key&&lyricAuto();
+ // A real match immediately takes priority. The guide grants no lookup permission.
+ if(lyricGuideSeen===undefined)lyricGuideSeen=get('lyricGuideSeen',false);
+ if(!found&&(lyricGuideSeen||$('#player .lyricNotice')))return;
  dismissLyricNotice();
- n.shown=true;
  const bubble=document.createElement('span');
- bubble.id='lyFound';bubble.dir=en?'ltr':'rtl';bubble.setAttribute('role','status');
- const label=L('متن آهنگ پیدا شد','Lyrics found');
- const action=btn('lyrics8','<span class="lyFoundCheck">'+icon('check')+'</span><bdi>'+label+'</bdi>','lyFoundAction','',label);
+ bubble.id=found?'lyFound':'lyGuide';bubble.className='lyricNotice';
+ bubble.dir=en?'ltr':'rtl';bubble.setAttribute('role','status');
+ const label=found?L('متن آهنگ پیدا شد','Lyrics found'):L('برای دیدن متن آهنگ اینجا بزن','Tap here for lyrics');
+ const action=btn('lyrics8','<span class="lyFoundCheck">'+icon(found?'check':'note')+'</span><bdi>'+label+'</bdi>','lyFoundAction','',label);
  // The song heading puts the 48px lyrics target in the right column in both languages.
- if(anchor.getBoundingClientRect().top<60)bubble.className='below';
+ if(anchor.getBoundingClientRect().top<60)bubble.classList.add('below');
  anchor.after(bubble);
  bubble.innerHTML=action;
+ if(found)n.shown=true;
+ if(!lyricGuideSeen){lyricGuideSeen=true;save('lyricGuideSeen',true)}
  lyricNoticeTimer=setTimeout(dismissLyricNotice,4200)
 }
 function lyricsAvailable(){

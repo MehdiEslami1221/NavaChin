@@ -80,7 +80,8 @@ with sync_playwright() as pw:
             }"""), (lang, width)
         ev("$('[data-a=themes]').click()")
         transition("#wallTab","#wallTab")
-        page.wait_for_timeout(110)
+        # Reverse an in-flight transition at a reproducible point, even when painting images takes a frame.
+        ev("const m=$('#wallTab').tabMotion;m.pause();m.currentTime=110")
         transition("#appTab","#appTab")
         ev("hidePane();dialog.close()")
         assert ev("""()=>{

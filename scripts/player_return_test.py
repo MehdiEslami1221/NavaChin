@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -18,12 +19,22 @@ with sync_playwright() as pw:
  def drag(dy,slow=False,reverse=0):
   box=p.locator('.homeGrip').bounding_box()
   x,y=box['x']+box['width']/2,box['y']+box['height']/2
+  if not slow:
+   # The flick recognizer uses a 110 ms sample window. Simulate a 50 ms
+   # swipe independently of the time the test host takes to paint each frame.
+   session=p.context.new_cdp_session(p)
+   start=time.time()
+   for kind,step,ms in [('mousePressed',0,0),('mouseMoved',.5,20),('mouseMoved',1,40),('mouseReleased',1,50)]:
+    session.send('Input.dispatchMouseEvent',dict(type=kind,x=x,y=y-dy*step,button='left',
+        buttons=0 if kind=='mouseReleased' else 1,clickCount=1,timestamp=start+ms/1000))
+   session.detach()
+   settle()
+   return
   p.mouse.move(x,y);p.mouse.down()
-  p.mouse.move(x,y-dy,steps=6 if slow else 2)
+  p.mouse.move(x,y-dy,steps=6)
   if reverse:p.mouse.move(x,y-dy+reverse,steps=3)
-  if slow:
-   p.wait_for_timeout(165)
-   assert ev("getComputedStyle(dialog,'::backdrop').backdropFilter==='none'&&!!$('dialog.glassPhone[open]')")
+  p.wait_for_timeout(165)
+  assert ev("getComputedStyle(dialog,'::backdrop').backdropFilter==='none'&&!!$('dialog.glassPhone[open]')")
   p.mouse.up()
   settle()
  click('phoneMusic')
