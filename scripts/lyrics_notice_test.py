@@ -35,6 +35,23 @@ def scenario(browser, width, height, english, theme):
         if shots:
             p.screenshot(path=str(Path(shots) / (name + '-' + str(width) + '.png')))
 
+    def check_field(selector):
+        field = p.locator(selector)
+        size = field.evaluate('el => [el.offsetWidth, el.offsetHeight]')
+        field.tap()
+        if selector == '#lyTitle':
+            field.fill('')
+            shot('search')
+        # A separate outline gets clipped by the scroll container on both sides.
+        assert field.evaluate("""(el, size) => {
+          const s = getComputedStyle(el), r = el.getBoundingClientRect();
+          const box = document.querySelector('#lyLines').getBoundingClientRect();
+          return document.activeElement === el && s.outlineStyle === 'none' &&
+            s.borderTopWidth === '2px' && s.borderTopStyle === 'solid' &&
+            r.left >= box.left && r.right <= box.right &&
+            el.offsetWidth === size[0] && el.offsetHeight === size[1];
+        }""", size), selector
+
     try:
         p.goto((assets / 'index.html').as_uri())
         p.wait_for_selector('body.rendered21')
@@ -76,6 +93,13 @@ def scenario(browser, width, height, english, theme):
         }""")
         ev("$('#lyName').textContent='عنوان طولانی برای بررسی عرض پنجره '.repeat(5)")
         assert ev("$('#lyHead').scrollWidth<=$('#lyHead').clientWidth+1")
+        p.tap('#lyTools [data-v="search:"]')
+        check_field('#lyTitle')
+        check_field('#lyArtist')
+        p.tap('#lyTools [data-v="link:"]')
+        check_field('#lyLink')
+        p.tap('#lyTools [data-v="edit:"]')
+        check_field('#lyEdit')
         p.tap('#lyHead [data-a=later]')
         ev("paint(true);presentLyricNotice()")
         assert ev("!$('#lyFound')")
