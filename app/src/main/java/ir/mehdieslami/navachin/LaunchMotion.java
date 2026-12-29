@@ -6,15 +6,7 @@ final class LaunchMotion {
     private static final int MAX_STEP_MS=100;
     private long lastFrame=-1;
     private int elapsed;
-    private boolean animated;
-
-    LaunchMotion(boolean normal,boolean quiet){
-        animated=normal&&!quiet;
-    }
-
-    boolean animated(){return animated;}
-    void skip(){animated=false;elapsed=0;}
-    boolean finished(){return !animated||elapsed==BODY_MS;}
+    boolean finished(){return elapsed==BODY_MS;}
     int elapsedMs(){return elapsed;}
 
     // A busy UI thread must not consume a whole phase between two frames.
@@ -34,11 +26,11 @@ final class LaunchMotion {
         return t*t*(3-2*t);
     }
 
-    float shape(){return animated?ease(500,1500,elapsed):1;}
-    float ring(){return animated?ease(1500,2400,elapsed):0;}
-    float title(){return animated?ease(2200,2700,elapsed):0;}
-    float tagline(){return animated?ease(2450,2950,elapsed):0;}
-    float credit(){return animated?ease(2600,3000,elapsed):0;}
+    float shape(){return ease(500,1500,elapsed);}
+    float ring(){return ease(1500,2400,elapsed);}
+    float title(){return ease(2200,2700,elapsed);}
+    float tagline(){return ease(2450,2950,elapsed);}
+    float credit(){return ease(2600,3000,elapsed);}
     float beat(){return ease(3550,3720,elapsed)*(1-ease(3720,4080,elapsed));}
     float ripple(){return ease(3650,4490,elapsed);}
 }

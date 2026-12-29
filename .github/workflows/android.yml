@@ -1,51 +1,16 @@
-name: Android
+name: Build 658 for offline signing
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [build/navachin-658]
 permissions:
   contents: read
 jobs:
-  # Only the push from the previous main tip publishes the verified 657 APK.
-  # Normal pushes and manual runs retain the existing build and device checks.
-  device:
-    if: github.event_name != 'push' || github.event.before != '6ec393ccc30e14c33f0ee5ae35ee39d790875ca7'
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Prepare signed 6.0.5 build 638 for the upgrade check
-        if: github.event.before == '92835b078ee99d6672d92699cf172d20c6d79b43'
-        run: |
-          git show HEAD^:NavaChin.apk > previous.apk
-          echo 'c5bf0b66acd6cf0bd895c6e4fee891a32a11328122bf7677fca23c6caf36c779  previous.apk' | sha256sum -c -
-      - name: Enable hardware acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
-          script: |
-            if [ -f previous.apk ]; then adb install previous.apk && adb shell am start -W -n ir.mehdieslami.navachin/.MainActivity && sleep 5 && adb shell am force-stop ir.mehdieslami.navachin; fi
-            bash scripts/smoke.sh
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Android-14-home
-          path: '*-device.png'
-  build:
-    if: github.event_name != 'push' || github.event.before != '6ec393ccc30e14c33f0ee5ae35ee39d790875ca7'
+  assemble:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -53,51 +18,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle :app:assembleDebug
+      - run: |
+          set -eo pipefail
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          sha256sum app/src/main/assets/IRANSansX-Regular.ttf | grep b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144
+          javac -d /tmp/tests app/src/main/java/ir/mehdieslami/navachin/{HeatState,LaunchMotion}.java scripts/LaunchMotionTest.java
+          java -ea -cp /tmp/tests ir.mehdieslami.navachin.LaunchMotionTest
+          gradle :app:assembleRelease
+          mkdir out
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" out/
+          git rev-parse HEAD:app
+          sha256sum out/*
       - uses: actions/upload-artifact@v4
         with:
-          name: NavaChin-debug
-          path: app/build/outputs/apk/debug/*.apk
-  publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '6ec393ccc30e14c33f0ee5ae35ee39d790875ca7'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verify release tree, signature and checksums, then publish build 657 once
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD:app)" = '2a1d2f6aa4bcdcb63777adcb6d2b3698d6518b6a'
-          test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
-          echo '84579f643d88f96dfb8910747e996ce0e9fac1be9dd12fb015be2fc645b936d8  NavaChin.apk' | sha256sum -c -
-          echo '9c9cc16970857c483ac9a6486a47f2b9cbffbc6710b71048d3f3f079d224663d  NavaChin.zip' | sha256sum -c -
-          sha256sum -c SHA256SUMS
-          javac -d "$RUNNER_TEMP/intro-test" app/src/main/java/ir/mehdieslami/navachin/LaunchMotion.java scripts/LaunchMotionTest.java
-          java -ea -cp "$RUNNER_TEMP/intro-test" ir.mehdieslami.navachin.LaunchMotionTest
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/zipalign" -c -P 16 4 NavaChin.apk
-          "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
-          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
-          "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='ir.mehdieslami.navachin' versionCode='657' versionName='6.0.24'" "$RUNNER_TEMP/badging.txt"
-          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
-          test "$(unzip -Z1 NavaChin.zip)" = 'NavaChin-6.0.24-build657.apk'
-          unzip -p NavaChin.zip NavaChin-6.0.24-build657.apk | cmp - NavaChin.apk
-          for script in app.js backup.js reader.js nova.js discovery.js finder.js finglish.js finglish-data.js style.css themes.css index.html; do
-            unzip -p NavaChin.apk "assets/$script" | cmp - "app/src/main/assets/$script"
-          done
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf | sha256sum | grep -F 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144'
-          if ! gh release view v6.0.24-build657 >/dev/null 2>&1; then
-            gh release create v6.0.24-build657 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.0.24 (build 657)" --latest --notes-file docs/releases/v6.0.24-build657.md
-          fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v6.0.24-build657" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release view v6.0.24-build657 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
-          gh release download v6.0.24-build657 --dir "$RUNNER_TEMP/release657"
-          cd "$RUNNER_TEMP/release657"
-          cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
-          sha256sum -c SHA256SUMS
+          name: unsigned-658
+          path: out/
+          retention-days: 1
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          python scripts/launch_test.py
