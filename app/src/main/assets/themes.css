@@ -662,7 +662,7 @@ html[data-palette=carbon][data-theme=light]:not(.nccontrast){--purple:#23527e;--
 html[data-palette=carbon][data-theme=dark]:not(.hasWall) dialog.screen:not(.driving){
  background:radial-gradient(ellipse at 50% 24%,#26323f,transparent 58%),var(--bg)!important
 }
-html[data-palette=carbon][data-theme=dark] :is(.start9,.picks9){
+html[data-palette=carbon][data-theme=dark] .start9{
  background:radial-gradient(ellipse at 0 0,#a4d3ff0e,transparent 76%),var(--card)
 }
 html[data-palette=carbon][data-theme=dark] .deck13{

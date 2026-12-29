@@ -21,6 +21,38 @@ public class MainActivity extends Activity {
     private static final String ORIGIN="https://navachin.invalid/";
 
     private volatile Artwork resultCover;
+    // Only IDs already saved in the library can resolve to a local cover.
+    private final android.util.LruCache<String,byte[]> pickCovers=new android.util.LruCache<>(8);
+    private WebResourceResponse pickCover(String id){
+        try{
+            String ref;
+            if(id.startsWith("file:")){
+                JSONObject item=new JSONObject(getSharedPreferences(FILES,MODE_PRIVATE).getString(id,"{}"));
+                ref=item.optString("uri");
+            }else ref=Transfers.uri(this,id);
+            if(ref.startsWith("content:")){
+                byte[] data=pickCovers.get(ref);
+                if(data==null){
+                    try(ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                        android.graphics.Bitmap thumb=getContentResolver().loadThumbnail(Uri.parse(ref),new android.util.Size(384,384),null);
+                        thumb.compress(android.graphics.Bitmap.CompressFormat.JPEG,90,out);
+                        data=out.toByteArray();
+                    }catch(Exception unavailable){
+                        Artwork art=Artwork.read(this,ref,true,new JSONObject());
+                        data=art==null?new byte[0]:art.jpeg;
+                    }
+                    if(data.length<=512*1024)pickCovers.put(ref,data);
+                }
+                if(data.length>0){
+                    WebResourceResponse image=new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(data));
+                    image.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
+                    return image;
+                }
+            }
+        }catch(Exception ignored){}
+        return new WebResourceResponse("image/jpeg",null,404,"No cover",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+    }
+
     private volatile int coverRequest;
     private AppUpdate updates;
     private boolean homeDrawn;
@@ -227,6 +259,7 @@ public class MainActivity extends Activity {
                         image.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
                         return image;
                     }catch(IOException ignored){}
+                    if(name.startsWith("pick-art/"))return pickCover(r.getUrl().getLastPathSegment());
                     if(name.startsWith("phone-art/")){
                         String key=r.getUrl().getLastPathSegment();
                         WebResourceResponse art=PhoneIndex.thumbnail(MainActivity.this,scanned.get(key));

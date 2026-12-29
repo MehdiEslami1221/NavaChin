@@ -1057,16 +1057,11 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 #lyLines .lyLine[aria-current]{background:var(--teal);color:var(--cyan);border-color:var(--cyan);font-weight:800;transform:none;box-shadow:0 6px 26px #456ed60c}
 #lyTime{display:block;margin-top:8px;font-variant-numeric:tabular-nums;color:var(--muted)}
 @media(max-height:460px){#lyLines{height:42dvh}#lyName{margin:3px}#accessDialog:has(#lyLines){padding:10px}}
-.start9,.picks9{border:1px solid var(--stroke);border-radius:24px;padding:12px 16px;background:radial-gradient(ellipse at 0 0,#715ff325,transparent 76%),var(--card)}
+.start9{border:1px solid var(--stroke);border-radius:24px;padding:12px 16px;background:radial-gradient(ellipse at 0 0,#715ff325,transparent 76%),var(--card)}
 .start9{display:grid;grid-template-columns:1fr auto;gap:6px;padding:20px;align-items:center}
 .start9>svg{grid-column:2;grid-row:1/3;width:54px;height:54px;color:var(--cyan);transform:rotate(-12deg)}
 .start9 small,.pick9 small{color:var(--muted);line-height:1.8}
 .start9 button{justify-self:start;margin-top:8px;grid-column:1/-1}
-.picks9 .pick9{display:flex;align-items:center;width:100%;text-align:start;background:none;border:0;border-radius:0;padding:10px 0;gap:12px}
-.pick9 bdi,.pick9 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick9>svg{color:var(--cyan);opacity:.75}
-.disc9{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#6558bf,#30245d);color:white}
-.pick9:nth-child(even) .disc9{background:linear-gradient(135deg,#238e8e,#123951)}
 .probe9{display:inline-block;width:1px;height:1px}
 .flag9:not([hidden]){display:inline-block;direction:ltr;vertical-align:middle;line-height:1.55;font: bold 13px Arial;color:var(--cyan);background:var(--teal);border-radius:7px;padding:3px 5px;margin-inline:4px}
 #lyCredit{display:block;color:var(--cyan);font-size:12px}
@@ -1421,7 +1416,6 @@ button.mini.saved17 svg{width:23px;height:23px}
 /* Player controls retain their original hit areas. */
 #player #trackBy svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
 .savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
-.house13 .picks9>.pick9:last-child{border-bottom:0}
 body .musicRow17 .searchSite,#results .searchSite,.pick9 .searchSite{
  display:block;min-width:0;max-width:100%;margin:1px 0 0;color:var(--purple);
  font:normal 11px/15px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
@@ -1945,4 +1939,45 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
  #qFilters button{font-size:12px}
  #qFoot .qOps{flex-wrap:nowrap;overflow:auto}
  #qRows{grid-row:2;grid-column:1}
+}
+
+/* Home picks. Native scrolling keeps the same reading order in both directions. */
+.house13 #picksHeading{margin:0}
+.picks9{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-block:4px 8px}
+.picks9::-webkit-scrollbar{display:none}
+body .picks9 button.pick9.musicRow17{
+ flex:0 0 clamp(104px,37%,168px);flex-direction:column;align-items:stretch;justify-content:flex-start;
+ padding:0;gap:7px;border:0;border-radius:16px;text-align:start;scroll-snap-align:start;
+ touch-action:manipulation;background:none!important;color:var(--ink)
+}
+.picks9 .pick9:focus-visible{outline-offset:-2px}
+.pickCover{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16px;
+ --a:var(--purple);--b:var(--cyan);background:linear-gradient(var(--tilt),var(--a),var(--b))}
+.pickCover:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 0%,transparent,var(--card) 115%),linear-gradient(125deg,#fff3,transparent 45%,#0004)}
+.pickVinyl{position:absolute;inset:7%;display:grid;place-items:center;border-radius:50%;
+ background:repeating-radial-gradient(circle,#ffffff10 0 1px,transparent 1px 3px),conic-gradient(from var(--tilt),#11131e,#474955 12%,#161622 23%,#080913 43%,#474955 62%,#11131e 75%,#11131e);
+ box-shadow:0 6px 12px #0005,inset 0 0 0 2px #121421}
+.pickVinyl:before{content:'';position:absolute;inset:23%;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px #0007,0 0 0 3px #ffffff38}
+.pickVinyl svg{position:relative;width:39%;height:auto}
+.pickCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pickCover:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24}
+.pickControl{position:absolute;bottom:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#10121bd9;color:white;box-shadow:0 1px 5px #0003;border:1px solid #ffffff45}
+.pickControl svg{width:16px;height:16px;fill:currentColor;stroke-width:1}
+.pickCopy{min-width:0;padding-inline:2px}
+.pickCopy b,.pickCopy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.65}
+.pickCopy b{font-size:14px;font-weight:600}
+.pickCopy small{font-size:12px;color:var(--muted)}
+.current16 .pickCopy b{color:var(--purple)}
+.current16 .pickCover:after{box-shadow:inset 0 0 0 2px var(--purple)}
+.pickBars,.current16:not(.paused16) .pickControl svg{display:none}
+.current16:not(.paused16) .pickControl{background:var(--card);color:var(--purple)}
+.current16:not(.paused16) .pickBars{display:flex;align-items:center;gap:2px;height:16px}
+.pickBars i{width:2px;border-radius:2px;background:currentColor;height:45%}
+.pickBars i:nth-child(even){height:80%}
+.pickBars i:nth-child(3){height:100%}
+@keyframes pickBeat{to{transform:scaleY(.28)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm,.nccontrast) .current16:not(.paused16) .pickBars i{animation:pickBeat .55s ease-in-out infinite alternate}
+ .picks9 .pick9.current16 .pickBars i:nth-child(even){animation-delay:-.4s!important}
+ .picks9 .pick9.current16 .pickBars i:nth-child(3){animation-delay:-.75s!important}
 }

@@ -389,7 +389,14 @@ function searchSite(t,j){
  return ''
 }
 function row13(t){
- return btn('pick9','<span class="fill"><bdi>'+badge9(t,tab===1)+esc(clean15(t.title))+'</bdi><small>'+esc(clean15(t.artist)||L('روی گوشی','On device'))+'</small>'+searchSite(t)+'</span><span class="disc9">'+icon('play')+'</span>','pick9 musicRow17',t.key)
+ const artist=clean15(t.artist||tracks.get(t.key)?.artist)||L('روی گوشی','On device');
+ let angle=0;
+ for(const c of String(t.key))angle=(angle*31+c.charCodeAt(0))%360;
+ const art='<span class="pickCover" style="--tilt:'+angle+'deg" aria-hidden="true">'+
+  '<span class="pickVinyl"><svg viewBox="-83 -47 166 94"><use href="#brandPath" stroke="url(#logo603)"/></svg></span>'+
+  (t.id?'<img decoding="async" alt="" src="pick-art/'+encodeURIComponent(t.id)+'">':'')+
+  '<span class="pickControl">'+icon('play')+'<span class="pickBars"><i></i><i></i><i></i><i></i><i></i></span></span></span>';
+ return btn('pick9',art+'<span class="pickCopy"><b>'+badge9(t,tab===1)+'<bdi>'+esc(clean15(t.title))+'</bdi></b><small><bdi>'+esc(artist)+'</bdi></small>'+searchSite(t)+'</span>','pick9 musicRow17',t.key)
 }
 function resumeCandidate(){
  if(!resumePoint||nova.privateMode||now.title)return null;
@@ -412,7 +419,7 @@ function home(){
  const shortcuts=[['phoneMusic','phoneNote',L('موسیقی گوشی','Phone music'),''],['lists','list',L('پلی‌لیست','Playlists'),''],['topShelf','star',L('پُرپخش‌ها','Top plays'),''],['go','chain',L('از لینک','By URL'),'2']];
  const genres=[['پاپ ایرانی','Persian pop','پاپ جدید'],['بی‌کلام','Instrumental','موسیقی بی کلام'],['محلی','Folk','آهنگ محلی'],['سنتی','Classical','موسیقی سنتی'],['ریمیکس','Remix','ریمیکس'],['مداحی','Maddahi','مداحی']];
  return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
- (rows.length?'<div class="row"><h2 class="fill">'+L('منتخب آهنگ‌های من','My music picks')+'</h2>'+btn('shelf',L('همه','See all'),'text')+'</div><div class="picks9">'+rows.map(row13).join('')+'</div>':'')+
+ (rows.length?'<div class="row"><h2 class="fill" id="picksHeading">'+L('منتخب من','My music picks')+'</h2>'+btn('shelf',L('مشاهده همه','See all'),'text')+'</div><div class="picks9" role="group" aria-labelledby="picksHeading">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+
  '<footer>'+btn('about','mage.code  ·  '+appVersionLabel,'text')+'</footer></div>'
@@ -1759,7 +1766,7 @@ function sleeve(t,i){
  const hue=0;
  return '<span class="phoneSleeve art'+i+'" style="--h:'+hue+'">'+icon('note')+(Nava.deviceFile?'<img loading="lazy" decoding="async" alt="" src="phone-art/'+encodeURIComponent(t.key)+'?m='+(+t.modified||0)+'">':'')+'</span>'
 }
-document.addEventListener('error',e=>{if(e.target.matches?.('.phoneSleeve img'))e.target.hidden=true},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.phoneSleeve img,.pickCover img'))e.target.hidden=true},true);
 function folderTile(g,i){
  const n=g.rows.length,count=num(n)+L(' آهنگ',n===1?' track':' tracks');
  const pin=g.pin?'<span class="phonePin">'+icon('star')+'</span>':'';
