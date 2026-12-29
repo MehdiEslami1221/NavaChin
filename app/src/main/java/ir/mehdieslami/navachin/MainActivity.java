@@ -1253,7 +1253,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void music(String command,String value){
-            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|rewind|single|sleep|loopMark|sound|dropQueue|append|jump"))return;
+            if(!command.matches("start|toggle|next|prev|seek|shuffle|repeat|stop|play|pause|resumeCurrent|restartCurrent|rewind|single|sleep|loopMark|sound|dropQueue|append|jump"))return;
             runOnUiThread(()->{
                 try{
                     Intent i=new Intent(MainActivity.this,Player.class).setAction(command);
@@ -1309,8 +1309,16 @@ public class MainActivity extends Activity {
             pool.execute(()->{
                 if(request!=coverRequest)return;
                 try{
-                    String uri=id.isEmpty()?"":Transfers.uri(MainActivity.this,id);
-                    boolean local=uri!=null&&!uri.isEmpty();
+                    // Resolve only Android IDs already scanned or granted to this app.
+                    // A missing device file should never turn into a network lookup.
+                    String uri="";
+                    if(id.startsWith("file:")){
+                        JSONObject item=scanned.get(id);
+                        if(item==null)item=new JSONObject(getSharedPreferences(FILES,MODE_PRIVATE).getString(id,"{}"));
+                        uri=item.optString("uri");
+                    }else if(!id.isEmpty())uri=Transfers.uri(MainActivity.this,id);
+                    boolean local=uri!=null&&uri.startsWith("content:");
+                    if(!local&&(!id.isEmpty()||url.isEmpty()))return;
                     if(!local&&(conserve()||getSystemService(ConnectivityManager.class).isActiveNetworkMetered()))return;
                     JSONObject tags=new JSONObject();
                     Artwork art=Artwork.read(MainActivity.this,local?uri:url,local,tags);

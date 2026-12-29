@@ -470,6 +470,21 @@ public final class Player extends Service {
         if(intent==null){stopSelf();return START_NOT_STICKY;}
         String op=intent.getAction();
         try{
+            // A notification or natural advance can race a choice in the UI.
+            // Recheck identity on the playback thread before touching the player.
+            if("resumeCurrent".equals(op)||"restartCurrent".equals(op)){
+                if(building||closed)return START_NOT_STICKY;
+                if(song()==null){stopSelf(id);return START_NOT_STICKY;}
+                JSONObject target=new JSONObject(intent.getStringExtra("value"));
+                if(index!=target.optInt("index",-1)||!song().optString("key").equals(target.optString("key")))
+                    return START_NOT_STICKY;
+                if("restartCurrent".equals(op)){
+                    if(ready)seek(0);
+                    else song().put("resumeMs",-1);
+                }
+                if(ready&&!mp.isPlaying())play();
+                return START_NOT_STICKY;
+            }
             if(!"play".equals(op))unstage();
             if("start".equals(op)){
                 startForeground(217,notification(false));
