@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
             if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
             if("lrclib.net".equalsIgnoreCase(url.getHost())){
                 c.setConnectTimeout(5000);c.setReadTimeout(7000);
-                c.setRequestProperty("User-Agent","NavaChin/6.0.21 (https://github.com/MehdiEslami1221/NavaChin)");
+                c.setRequestProperty("User-Agent","NavaChin/6.0.22 (https://github.com/MehdiEslami1221/NavaChin)");
             }else c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){

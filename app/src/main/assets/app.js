@@ -1651,8 +1651,7 @@ function phonePage(raw){
  phoneIntent='';
  phoneTools();filterPhone()
 }
-// Only slide inside a fixed, single-row switch. Grids and filter chips
-// paint their own selection without crossing other buttons or scroll areas.
+// Slide only inside a single row. Grids and wrapping chips paint in place.
 const tabEase='cubic-bezier(.22,.78,.26,1)';
 function canSlide(){return !nova.calm&&!reduced.matches&&!motionEco}
 function tabOrigin(button){
@@ -2424,6 +2423,18 @@ function queueTools(){
  $('#downloads654').classList.toggle('choosing',selectingDownloads);
 }
 function managerReset(){managerPicked.clear();paintManager(true)}
+function switchDownloadFilter(button){
+ const current=$('#qFilters [aria-pressed=true]');
+ if(current!==button){
+  const from=tabOrigin(current);
+  managerFilter=button.dataset.v;
+  managerReset();
+  // Measure both ends before scrolling the strip, including in RTL.
+  slideTab(from,button);
+  revealPanel($('#qRows'))
+ }
+ button.scrollIntoView({inline:'nearest',block:'nearest',behavior:canSlide()?'smooth':'auto'})
+}
 function toggleSearch(){
  queueSearch=!queueSearch;
  if(!queueSearch){queueTerm='';$('#qSearch').value='';managerReset()}
@@ -3142,8 +3153,7 @@ document.addEventListener('click',e=>{
  case 'qStats':downloadStats(el);break;
  case 'qSelect':case 'qNone':selectDownloads();break;
  case 'qMore':downloadMenu(el);break;
- case 'qFilter':
-  managerFilter=v;managerReset();el.scrollIntoView({inline:'nearest',block:'nearest'});break;
+ case 'qFilter':switchDownloadFilter(el);break;
  case 'qAll':
   managerPicked=managerPicked.size===managerRows.length?new Set():new Set(managerRows.map(j=>j.id));
   paintManager();break;

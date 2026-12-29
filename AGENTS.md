@@ -2,9 +2,9 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۲۱ با کد ساخت ۶۵۴
+## نسخهٔ اصلی ۶.۰.۲۲ با کد ساخت ۶۵۵
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.21-build654)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.21-build654) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.21-build654/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.22-build655)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.22-build655) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.22-build655/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
 
 برای تغییرات متن آهنگ [مسیر جست‌وجو و ذخیره](docs/LYRICS.fa.md)، [بررسی محلی](scripts/lyrics_lookup_test.js) و [کادرهای ورودی و حباب متن](scripts/lyrics_notice_test.py) را ببین. اجازهٔ جست‌وجوی خودکار، حالت خصوصی و لغو مستقل درخواست متن را حفظ کن.
 

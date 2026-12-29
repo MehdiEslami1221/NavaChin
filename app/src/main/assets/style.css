@@ -1819,12 +1819,15 @@ html:not(.nccalm):not(.eco6) #qBars i{transition:background-color .25s}
 #qTools input{outline:none;padding-inline:0;border:none}
 #qSort{max-width:39%}
 #qSelectLine .text{min-height:44px;padding-inline:5px}
-#qFilters{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--stroke)}
+#qFilters{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
 #qFilters::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
-#qFilters button{min-width:38px;flex:none;min-height:46px;border-radius:0;border:0;padding:0 3px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px}
+#qFilters button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:18px;border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
+#qFilters button:active{transform:none}
+html:not(.nccalm):not(.eco6) #qFilters button{transition:color .18s ease}
 #qFilters button span{font-size:12px}
 #qFilters button span:empty{display:none}
-#qFilters button[aria-pressed=true]{color:var(--purple);box-shadow:inset 0 -3px var(--purple);font-weight:600}
+#qFilters button[aria-pressed=true]{color:var(--purple);font-weight:600}
+#qFilters button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
 #qRows{scrollbar-width:none;min-height:0;min-width:0}
 #qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent!important}
 #qRows .qItem.marked{background:var(--wash)!important}
@@ -1886,8 +1889,8 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
  #qHero{padding:11px 12px 8px}
  #qBars{gap:1.5px}
  #qMain .qPrimary{font-size:12px;padding:6px 12px}
- #qFilters{gap:5px}
- #qFilters button{font-size:12px;min-width:33px;padding-inline:1px;gap:3px}
+ #qFilters{gap:2px}
+ #qFilters button{font-size:12px;min-width:33px;padding-inline:3px;gap:3px}
  #qFilters button span{font-size:11px}
  #qRate{font-size:25px}
  .qVolume{font-size:11px}
