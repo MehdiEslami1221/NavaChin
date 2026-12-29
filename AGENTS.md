@@ -2,9 +2,9 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۲۶ با کد ساخت ۶۵۹
+## نسخهٔ اصلی ۶.۰.۲۷ با کد ساخت ۶۶۰
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.26-build659)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.26-build659) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.26-build659/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.27-build660)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.27-build660) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.27-build660/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
 
 برای صفحهٔ آغازین، [زمان‌بندی](app/src/main/java/ir/mehdieslami/navachin/LaunchMotion.java)، [ترسیم](app/src/main/java/ir/mehdieslami/navachin/LaunchArt.java)، `MainActivity.showHome` و `launchBrand` در app.js را با هم ببین. [آزمون زمان‌بندی](scripts/LaunchMotionTest.java) و [آزمون تحویل لوگو به سربرگ](scripts/launch_test.py) را اجرا کن. در ساخت ۶۵۹ فقط اجرای تازه از آیکن در `onCreate` انیمیشن اختصاصی دارد. هنگام بازیابی وضعیت، بازگشت از برنامه‌های اخیر، قفل و تغییر برنامه نباید دوباره `attachLaunch` را فراخوانی کرد. در `onStop` لایهٔ ناتمام آزاد می‌شود. تا وقتی فعالیت زنده است همان WebView و مسیر فعلی کاربر حفظ می‌شود. بازیابی کامل رابط پس از بسته شدن فرایند توسط سیستم تضمین نشده است.
 

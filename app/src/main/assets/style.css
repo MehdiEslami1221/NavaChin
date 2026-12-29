@@ -1116,24 +1116,23 @@ html[dir=ltr] .tape13{right:4%;left:auto}
 .tools13 svg{color:var(--cyan);width:23px;height:23px}
 .tools13 button:nth-child(even) svg{color:var(--purple)}
 .house13 h2,.sub13{font-size:16px;margin:18px 0 12px;text-align:start}
-.covers13{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.genre13{position:relative;isolation:isolate;aspect-ratio:1.07;overflow:hidden;border-radius:18px;align-items:end;justify-content:start;padding:9px 12px;color:white;border:none;background:var(--art);box-shadow:inset 0 0 0 1px #ffffff18}
-.genre13 span{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.genre13 b{font-size:13px;text-shadow:0 1px 3px #15102a}
-.genre13 span:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#0a0a22bd)}
-.genre13 i{display:block;position:absolute}
-.g0{--art:linear-gradient(145deg,#fa9c91,#9f266e)}
-.g0 i{width:83%;aspect-ratio:1;left:-9%;top:10%;border-radius:50%;background:radial-gradient(circle,#271932 3%,#ffca73 4% 24%,transparent 25%),repeating-radial-gradient(#261634 0 2px,#4c3449 3px 4px)}
-.g1{--art:linear-gradient(140deg,#4971d7,#155267)}
-.g1 i{width:110%;height:64%;top:8%;left:10%;border-radius:6px;transform:rotate(-25deg);background:repeating-linear-gradient(90deg,transparent 0 10%,#142438 10% 16%,transparent 16% 20%) top/100% 58% no-repeat,repeating-linear-gradient(90deg,#f9ebce 0 12%,#153946 12% 13%)}
-.g2{--art:radial-gradient(circle at 35% 33%,#ffe499 17%,transparent 18%),linear-gradient(#fa9764,#963e47)}
-.g2 i{inset:27% 0 0;background:linear-gradient(135deg,#732c49,#321e43);clip-path:polygon(0 42%,21% 23%,45% 49%,80% 8%,100% 31%,100% 100%,0 100%)}
-.g3{--art:linear-gradient(125deg,#4580ae,#37317a)}
-.g3 i{inset:15% 17% -32%;border-radius:50% 50% 0 0;background:repeating-radial-gradient(ellipse at bottom,#fad998 0 2px,transparent 3px 8px);border:2px solid #f5d399}
-.g4{--art:linear-gradient(130deg,#bb86f9,#532079)}
-.g4 i{inset:8% 8% 25%;background:repeating-linear-gradient(90deg,#ffd5ee 0 4%,transparent 4% 8%);clip-path:polygon(0 36%,20% 20%,38% 59%,57% 0,74% 39%,85% 18%,100% 38%,100% 70%,80% 88%,60% 66%,40% 100%,18% 68%,0 80%)}
-.g5{--art:linear-gradient(130deg,#25857d,#0a3744)}
-.g5 i{width:52%;aspect-ratio:1;left:23%;top:3%;border-radius:50%;box-shadow:-10px 8px #f4d893}
+.covers13{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.5vw,12px)}
+.genre13{position:relative;isolation:isolate;overflow:hidden;padding:0;border:0;border-radius:16px;background:var(--card);color:white;display:grid;grid-template-columns:minmax(0,1fr)}
+/* Keep each illustration square, even if the caption needs an extra line. */
+.genre13 span,.genre13 b{grid-area:1/1}
+.genre13 span{position:relative;width:100%;aspect-ratio:1;align-self:start;overflow:hidden}
+.genre13 span:before{content:'';position:absolute;inset:-1%;background:url(genres.webp) var(--tile) / 300% 200% no-repeat}
+.genre13.g0{--tile:0% 0%}
+.genre13.g1{--tile:50% 0%}
+.genre13.g2{--tile:100% 0%}
+.genre13.g3{--tile:0% 100%}
+.genre13.g4{--tile:50% 100%}
+.genre13.g5{--tile:100% 100%}
+.genre13 b{position:relative;align-self:end;text-align:center;padding:18% 3px 7%;background:linear-gradient(transparent,rgba(5,9,23,.68) 53%,rgba(5,9,23,.93));font-size:clamp(13px,3.55vw,15px);line-height:1.55;font-weight:700;text-shadow:0 1px 3px #000}
+.genre13:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24;pointer-events:none}
+.genre13:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.genre13:active:after{box-shadow:inset 0 0 0 2px var(--accent)}
+@media(max-width:309px){.covers13{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Stable start/end columns keep mixed Persian and Latin suggestions aligned. */
 .suggest13{background:var(--card);border:1px solid var(--stroke);border-radius:18px;overflow:hidden;margin:0 0 16px}
 .suggest13 button{width:100%;min-height:54px;padding:9px 12px;display:grid;grid-template-columns:32px minmax(0,1fr) 18px;gap:10px;
@@ -1147,11 +1146,12 @@ html[dir=ltr] .tape13{right:4%;left:auto}
 [dir=ltr] .suggest13 button>svg{transform:rotate(135deg)}
 [dir=rtl] .suggest13 bdi{text-align:right}
 [dir=ltr] .suggest13 bdi{text-align:left}
-@media(max-width:355px){.deck13{padding:14px}.deck13 .action13{padding-inline:10px}.genre13{padding:7px}.genre13 b,.tools13 button{font-size:11px}.paper13 em{font-size:7px}}
+@media(max-width:355px){.deck13{padding:14px}.deck13 .action13{padding-inline:10px}.tools13 button{font-size:11px}.paper13 em{font-size:7px}}
 .house13 footer{margin:8px 0 0;display:flex;justify-content:center}
 .house13 footer button{font-size:11px;color:var(--muted)}
 @media(max-height:820px){.house13 footer{margin-top:22px}}
-html[dir=ltr] .genre13 b{font-size:11px;overflow-wrap:anywhere}
+html[dir=ltr] .genre13 b{font-size:clamp(12px,3.25vw,15px);overflow-wrap:anywhere}
+@media(max-width:359px){html[dir=ltr] .covers13{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #filters14{border:1px solid var(--stroke);border-radius:16px;background:var(--card);padding:0 12px;margin:12px 0}
 #filters14 summary{cursor:pointer;min-height:50px;line-height:1.7;font-size:14px;color:var(--purple)}
 #filters14 summary svg{width:19px;height:19px}
