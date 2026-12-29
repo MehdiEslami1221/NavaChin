@@ -47,7 +47,8 @@ with sync_playwright() as pw:
  click('infoTrack')
  assert 'داریوش' in p.inner_text('.trackFacts') and '۳۲۰' in p.inner_text('.trackFacts')
  shot('facts')
- click('later')
+ ev('back()')
+ p.wait_for_selector('#choicePane[open]',state='detached')
  for mode in [True,False]:
   ev('car='+str(mode).lower()+';showPlayer()')
   for width,height in [(320,550),(360,640),(378,790),(412,840),(640,320),(800,360),(844,390),(568,280),(480,480),(720,500)]:

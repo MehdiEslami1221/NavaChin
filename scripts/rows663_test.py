@@ -23,8 +23,8 @@ with sync_playwright() as pw:
         for action in ('one','addSong','rowDetails'):
             assert page.locator('#choicePane [data-a='+action+']').is_visible(), action
         page.tap('#choicePane [data-a=rowDetails]')
-        assert ev("dialog.open&&dialog.dataset.key") == key
-        ev("dialog.close();toggleResult(visible()[0].key)")
+        assert ev("pane.open&&pane.dataset.key") == key
+        ev("hidePane();toggleResult(visible()[0].key)")
         assert ev("rowsBefore===$('.songs')&&$('.songs .chosen .markTrack').ariaChecked==='true'")
         assert not errors, errors
         print('Rows and actions passed', width)

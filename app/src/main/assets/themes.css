@@ -600,7 +600,8 @@ html.nccontrast body #dock #miniSeek{--rest:#aaa}
 #backupChoices label+label{border-top:1px solid var(--stroke)}
 #backupChoices small{display:block;overflow-wrap:anywhere;color:var(--muted)}
 
-#themeBody .toneRow.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#themeBody .toneRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+#themeBody .toneRow:not(.modes) button{padding-inline:3px;min-height:46px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:335px){#themeBody .toneRow.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Keep light surfaces, text and borders stable. Only accents follow the theme. */
 :root{--dayBg:#edf0f5}
@@ -671,7 +672,7 @@ html[data-palette=carbon][data-theme=dark] .deck13{
 }
 #themeBody{overflow-anchor:none;overscroll-behavior:contain}
 #themeOptions{display:flow-root;overflow:hidden;overflow:clip}
-#themeBody :is(.toneRow,.seasonChoices){gap:6px;isolation:isolate;border-radius:16px;overflow:clip}
+#themeBody :is(.toneRow,.seasonChoices){gap:6px;isolation:isolate;border-radius:0;overflow:clip}
 #themeBody :is(.toneRow,.seasonChoices) button{
  color:var(--muted);background:transparent;border:1px solid var(--stroke);border-radius:14px;box-shadow:none;
  min-width:0;font-weight:400;line-height:1.55;outline-offset:-3px

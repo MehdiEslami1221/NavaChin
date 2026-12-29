@@ -66,14 +66,15 @@ def scenario(browser, width, english):
           return a.playState==='idle'&&button('ramadan').tabMotion?.playState==='running'&&
            demo===$('#paletteDemo')&&!demo.querySelector('canvas')&&!!$('#themeOptions').resizeMotion
         }""")
-        p.wait_for_timeout(330)
+        p.wait_for_selector('.paletteFade',state='detached')
         assert ev("!$('.paletteFade')&&$('#themeBody').scrollWidth<=$('#themeBody').clientWidth+1")
         p.tap('[data-value=seasonal]')
         shot('season')
         p.tap('[data-value=classic]')
         p.wait_for_selector('[data-value=classic][aria-pressed=true]')
         p.tap('#themeApply')
-        p.wait_for_function("!pane.open && get('options',{}).styleMode==='classic'")
+        p.wait_for_selector('#choicePane[open]',state='detached')
+        assert ev("!pane.open && get('options',{}).styleMode==='classic'")
         boot()
         assert ev("opt.styleMode==='classic' && !document.documentElement.dataset.palette"), ev("[opt,localStorage.options,document.documentElement.dataset.palette]")
         ev("opt.styleMode='carbon';draw();flags=9;settings()")

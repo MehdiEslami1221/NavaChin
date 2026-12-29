@@ -6,6 +6,8 @@
 
 [مخزن اصلی](https://github.com/MehdiEslami1221/NavaChin) · [دستورهای مخزن](../AGENTS.md) · [راهنمای نگهداری](MAINTENANCE.fa.md) · [جست‌وجو و ارتباط V5](ANDROID-V5-641.fa.md) · [موسیقی گوشی](OFFLINE-605.fa.md)
 
+**در ساخت ۶۶۴** منوها و مشخصات آهنگ در `#choicePane` قرار می‌گیرند. برای اطلاعات فایل از `details`، `updateTrackFacts`، `Nava.resultTags` و `renderTags` استفاده کن. پاسخ دیررس باید متعلق به همان درخواست باشد. فهرست نتایج، ردیف‌های دانلود و نشان آهنگ در صف پخش مستقل به‌روز می‌شوند. [آزمون حفظ ردیف‌ها و فرمان پخش](../scripts/sheets664_test.py) مسیرهای مهم را با پل ساختگی پوشش می‌دهد.
+
 **نسخهٔ ۶.۰.۱۱ تغییرهای پلیر، انتخاب تم، پیش‌نمایش ویجت و فهرست‌های اخیر را دارد.** [جزئیات رابط](UI-PREVIEW-643.fa.md) و [آزمون رابط](../scripts/ui_polish_test.py) را ببین.
 
 **نسخهٔ ۶.۰.۱۲ کارت وضعیت و رادار جست‌وجوی زنده را دارد.** [حرکت پنل، تعریف شمارنده‌ها و مسیر رویدادها](SEARCH-RADAR.fa.md) را برای ادامهٔ کار بخوان.
@@ -34,9 +36,9 @@
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۳۰ با کد ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.30-build663) و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.30-build663) |
-| مبنای ادغام | [ساخت ۶۶۲](https://github.com/MehdiEslami1221/NavaChin/commit/eca6603160a61b31488f560deeca4a49faf0521b)، درخت app در ساخت ۶۶۳ برابر `60f037f77627762e3279c5094df6be40e4b96749` است. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.30-build663.md) · [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.30-build663/SHA256SUMS) · [اجرای آزمون‌ها و انتشار](https://github.com/MehdiEslami1221/NavaChin/actions) |
+| نسخهٔ رسمی GitHub | [۶.۰.۳۱ با کد ساخت ۶۶۴](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.31-build664) و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.31-build664) |
+| مبنای ادغام | [ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/commit/0638517c087f386e270577507363ff5a83545c0b)، درخت app در ساخت ۶۶۴ برابر `4938fa484257fd85e2dcd963f32ca24f261a0887` است. |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.31-build664.md) · [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.31-build664/SHA256SUMS) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52604670066) · [گردش‌کار انتشار](https://github.com/MehdiEslami1221/NavaChin/actions) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
 | کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۱۲ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
@@ -54,8 +56,8 @@ git diff --stat
 git diff --cached --stat
 git fetch origin --tags
 git tag --list 'v*' --sort=-version:refname | head
-git diff --stat v6.0.30-build663 origin/main
-git log --oneline v6.0.30-build663..origin/main
+git diff --stat v6.0.31-build664 origin/main
+git log --oneline v6.0.31-build664..origin/main
 git ls-remote origin refs/heads/main refs/heads/experimental/navachin-cloud-sync
 cat app/build.gradle
 sha256sum -c SHA256SUMS
@@ -69,15 +71,15 @@ sha256sum -c SHA256SUMS
 
 | خروجی | مرجع و کاربرد |
 | --- | --- |
-| اصلی قبلی | [۶.۰.۲۵، ساخت ۶۵۸](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.25-build658)، [تفاوت دو تگ](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.25-build658...v6.0.26-build659) |
+| اصلی قبلی | [۶.۰.۳۰، ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.30-build663)، [تفاوت دو تگ](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.30-build663...v6.0.31-build664) |
 | پیش‌نمایش نخست و دوم | شاخهٔ [experimental/android-v5-local-search](https://github.com/MehdiEslami1221/NavaChin/tree/experimental/android-v5-local-search) تا `1952936` شامل [اتصال نخست](ANDROID-V5.fa.md) و [آزمون منابع در ساخت دوم](ANDROID-V5-FIELD.fa.md) است. نسخهٔ دانش ۶ و ۳۵ میزبان در گزارش دوم، مشاهدهٔ همان آزمون‌اند. |
 | پیش‌نمایش فاز دوم | [گزارش P2](ANDROID-V5-PHASE2.fa.md) دربارهٔ فایل debug با نام NavaChin · V5 P2 است. `experimental/android-v5-page-health` نام شاخهٔ محلی بود. [کد d33bf59](https://github.com/MehdiEslami1221/NavaChin/commit/d33bf59aa716199859236eb535de9a9bddc7b85a) و [سند 71217aa](https://github.com/MehdiEslami1221/NavaChin/commit/71217aa2b7b26b660bbb70c0bdd161651ade4684) در GitHub همان محتوای کامیت‌های محلی `d498b87` و `f014af1` را دارند. |
 | پیش‌نمایش فینگلیش | `feature/finglish-search` شاخهٔ محلی بود. APK آزمایشی ۶.۰.۸ با پسوند `.finglish` و برچسب NavaChin · Finglish دادهٔ مستقل دارد. نصب نسخهٔ رسمی آن را جایگزین نمی‌کند. |
 | پیش‌نمایش Search | [شاخهٔ جست‌وجو](https://github.com/MehdiEslami1221/NavaChin/tree/feature/offline-music-intent) با برچسب NavaChin · Search و پسوند `.searchpreview` برای آزمایش مستقل ساخته شد. بستهٔ رسمی داده‌های آن را وارد نمی‌کند. |
 | پیش‌نمایش رابط | [NavaChin · UI](UI-PREVIEW-643.fa.md) با پسوند `.uipreview` نصب مجزایی است. |
-| نسخهٔ جاری | [۶.۰.۳۰، ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.30-build663) با [منوی آهنگ‌ها و چیدمان فهرست‌ها](releases/v6.0.30-build663.md) |
+| نسخهٔ جاری | [۶.۰.۳۱، ساخت ۶۶۴](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.31-build664) با [پایداری ردیف‌ها، پنل مشترک و ادامهٔ پخش](releases/v6.0.31-build664.md) |
 
-با `git diff v6.0.30-build663..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
+با `git diff v6.0.31-build664..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
 
 برای جزئیات قدیمی‌تر، [سابقهٔ ۶.۰.۷ و پیش‌نمایش‌های رابط ۸ و ۹](https://github.com/MehdiEslami1221/NavaChin/blob/b777562dfe5973fbe6d42be5a1b09a9f8ad708ff/docs/AI-HANDOFF.fa.md) و بخش‌های تاریخی راهنمای نگهداری را ببین.
 
@@ -145,7 +147,7 @@ sha256sum -c SHA256SUMS
 
 ## ۶. ساخت و آزمون بدون گوشی
 
-ساخت رسمی ۶۵۹ با JDK 17، Gradle 8.9، Android Gradle Plugin 8.7.3 و Android SDK 35 انجام شد. دستورات زیر برای ریشهٔ کلون سالم با فایل‌های تأییدشدهٔ همان انتشار است. در صورت داشتن مجوز فونت و نبود نسخهٔ محلی، آن را فقط در محیط ساخت از APK تأییدشده استخراج کن. فونت مستقل را به Git اضافه نکن.
+ساخت رسمی ۶۶۴ با JDK 17، Gradle 8.9، Android Gradle Plugin 8.7.3 و Android SDK 35 انجام شد. دستورات زیر برای ریشهٔ کلون سالم با فایل‌های تأییدشدهٔ همان انتشار است. در صورت داشتن مجوز فونت و نبود نسخهٔ محلی، آن را فقط در محیط ساخت از APK تأییدشده استخراج کن. فونت مستقل را به Git اضافه نکن.
 
 </div>
 
@@ -205,6 +207,7 @@ python scripts/v5_native_test.py "$JSON_JAR" "$GSON_JAR" "$SQLITE_JAR"
 
 | محدوده | شواهد | باقی‌مانده |
 | --- | --- | --- |
+| فایل رسمی ۶۶۴ | ساخت Debug و Release، امضای سازگار با ۶۶۳، هم‌ترازی، محتویات ZIP و دارایی‌های برنامه، حفظ ۳۹ ردیف قبلی از ۴۲ نتیجه، جزئیات و فرمان‌های پخش | آزمون رابط در Chromium با داده و پل شبیه‌سازی‌شده انجام شد. نصب و سنجش عملکرد روی گوشی انجام نشد. |
 | فایل رسمی ۶۵۹ | ساخت Debug و Release، تطبیق گواهی با ۶۵۸، تراز، فونت و همهٔ دارایی‌ها، ZIP، تصمیم شروع و زمان‌بندی، گرما، تم، حباب متن، فیلترها و بازگشت از پلیر | آزمون‌ها روی JVM و مرورگر با پل ساختگی اجرا شدند. نصب، ارتقا، قفل و گرمای واقعی گوشی بررسی نشدند. |
 | فایل رسمی ۶۵۶ | ساخت تمیز Debug و Release، امضای v3، مقایسهٔ مجوزها و گواهی با ۶۵۵، کنترل فونت، دارایی‌ها، تراز و ZIP، آزمون زمان‌بندی و انتقال لوگو در چهار اندازه و هر دو زبان | نمایش واقعی شروع اندروید، نصب و ارتقا روی دستگاه بررسی نشدند. |
 | فایل رسمی ۶۵۵ | ساخت Debug و Release، امضای v3، تأیید فونت و مجوزها، [آزمون تب‌ها](DOWNLOADS.fa.md) و بررسی محتوای APK و ZIP | نصب، ارتقا و مشاهدهٔ حرکت روی گوشی انجام نشدند. |
@@ -224,7 +227,7 @@ python scripts/v5_native_test.py "$JSON_JAR" "$GSON_JAR" "$SQLITE_JAR"
 
 تفاوت فایل‌ها و نتیجهٔ `git diff --check` و `git diff --cached --check` را بررسی کن. اگر فقط متن عوض شد، پیوندها، نمایش فارسی، درستی نام توابع و تطابق نسخه و هش‌ها را بررسی کن. برای تغییرات برنامه، آزمون مرتبط و ساخت را انجام بده. طبق ترجیح مالک، تست روی گوشی و شبیه‌ساز را به او بسپار، مگر درخواست همان نوبت تغییر کند. نتیجهٔ انجام‌نشده را موفق گزارش نکن.
 
-فقط در صورت درخواست انتشار، [مراحل ساخت رسمی](MAINTENANCE.fa.md) را اجرا کن. گردش‌کار فعلی برای push عادی روی `main` کارهای ساخت و شبیه‌ساز دارد. اگر فقط فایل‌های راهنما را منتشر می‌کنی و آزمون دستگاه درخواست نشده، مانند کامیت مستندات `b777562` می‌توانی از `[skip ci]` در پیام همان کامیت استفاده کنی. در گردش‌کار ۶۵۹ شرط `github.event.before` روی سر قبلی main یعنی `2736d8b` تنظیم شده بود. این شناسه لزوماً والد مستقیم کامیت انتشار نیست. اجرای دستی این گردش‌کار ریلیز نمی‌سازد. هیچ‌وقت کلید، رمز، فایل پشتیبان کاربر یا متن گزارش واقعی را به Git، Actions یا مدارک عمومی وارد نکن.
+فقط در صورت درخواست انتشار، [مراحل ساخت رسمی](MAINTENANCE.fa.md) را اجرا کن. گردش‌کار فعلی برای push عادی روی `main` کارهای ساخت و شبیه‌ساز دارد. اگر فقط فایل‌های راهنما را منتشر می‌کنی و آزمون دستگاه درخواست نشده، مانند کامیت مستندات `b777562` می‌توانی از `[skip ci]` در پیام همان کامیت استفاده کنی. در گردش‌کار ۶۶۴ شرط `github.event.before` روی سر قبلی main یعنی `0638517` تنظیم شده است. این شناسه لزوماً والد مستقیم کامیت انتشار نیست. اجرای دستی این گردش‌کار ریلیز نمی‌سازد. هیچ‌وقت کلید، رمز، فایل پشتیبان کاربر یا متن گزارش واقعی را به Git، Actions یا مدارک عمومی وارد نکن.
 
 ## متن آماده برای گفت‌وگوی بعدی
 

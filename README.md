@@ -92,7 +92,9 @@
 
 ### سه میان‌بر برای شروع
 
-۱. روی ردیف آهنگ بزن تا پخش بشه. برای افزودن به صف، پلی‌لیست یا دیدن گزینه‌های بیشتر، همون ردیف رو نگه دار.
+۱. روی ردیف آهنگ بزن تا پخش بشه. اگه دوباره روی همون آهنگ بزنی، می‌تونی پخش رو از همون لحظه ادامه بدی یا «از ابتدا» رو انتخاب کنی.
+
+برای دیدن جزئیات، فلش کنار آهنگ رو بزن. برای آهنگ گوشی و آنلاین، اطلاعات موجود مثل آلبوم، خواننده، مدت و کیفیت رو کنار کاور می‌بینی. برای بستن پنل، بالای اون بزن، سربرگ رو پایین بکش یا از دکمهٔ برگشت استفاده کن. برای انتخاب چند نتیجه، یکی از ردیف‌ها رو نگه دار.
 
 ۲. کارت پخش صفحهٔ خانه رو نگه دار تا طرحش رو تغییر بدی.
 
@@ -144,7 +146,7 @@
 
 [Install NavaChin from Cafe Bazaar](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [Download the official APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk) · Free for Android 10 and above · Persian and English
 
-Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it or hold it for more options.
+Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it. Tap the current track again to continue or start over without changing the queue. Use the arrow for options and details, or hold a result to select multiple tracks.
 
 Try a Persian title, a common spelling variant or a familiar English spelling of the artist’s name. NavaChin checks sources in stages and groups matching versions when it can. For new releases, it looks for evidence of when the recording came out. A page edit or the word “new” alone cannot establish that date.
 

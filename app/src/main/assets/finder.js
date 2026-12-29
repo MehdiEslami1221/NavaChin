@@ -110,11 +110,10 @@ function facets(r,all){
 function year6(t){return t.year|| (t.date?new Date(t.date).getFullYear():0)}
 let tagRequest=0;
 function renderTags(raw){
- const box=$('#tagSummary');if(!box||!dialog.open)return;
- const t=JSON.parse(raw);if(t.request!==tagRequest)return;
- const text=[t.genre,t.year,t.duration?clock(Number(t.duration)):null].filter(Boolean).map(esc).join(' · ');
- box.innerHTML=(/^[a-f0-9-]{36}$/.test(t.cover)?'<img width="100" height="100" alt="" src="cover/'+t.cover+'">':'')+'<small>'+text+'</small>';
- box.hidden=!text&&!t.cover
+ if(!activeDetail||!pane.open||activeDetail.playing)return;
+ let tags;
+ try{tags=JSON.parse(raw)}catch{return}
+ if(tags?.request===activeDetail.request)updateTrackFacts(tags)
 }
 function metaLine(t){
  return [t.album,edition(t.title)!=='standard'?versionNames()[edition(t.title)]:'',t.year?num(t.year):'',t.seconds?clock(t.seconds*1000):''].filter(Boolean).map(esc).join(' · ')
