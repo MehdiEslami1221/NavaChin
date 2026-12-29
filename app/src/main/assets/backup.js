@@ -124,7 +124,7 @@ const SettingsArchive=(()=>{
     case 'downloads':
      check(validFolder(v.folder));
      Object.assign(options,{folder:v.folder,quality:one(v.quality,['128','256','320']),group:one(v.group,['cat','artist','album']),
-      parallel:one(v.parallel,[1,2,3,4,5]),wifi:bool(v.wifi),numbered:bool(v.numbered)});break;
+      parallel:one(v.parallel,[0,1,2,3,4,5]),wifi:bool(v.wifi),numbered:bool(v.numbered)});break;
     case 'general':
      if(v.showSources!==undefined)options.showSources=bool(v.showSources);
      Object.assign(options,{depth:one(v.depth,[30,100,300,1000]),exitMode:one(v.exitMode,['background','quit','ask']),vpnWarning:bool(v.vpnWarning)});
@@ -266,7 +266,9 @@ const SettingsArchive=(()=>{
    catch{return detailsPanel(L('تنظیمات بازیابی شد ولی دانش عمومی ذخیره نشد.','Preferences restored. Could not save public knowledge.'),'')}
   }
   if(token&&!out.myWall4)Nava.finishPhoto?.(token,false);
-  Object.assign(opt,out.options);if(typeof syncLong2==='function')syncLong2();Object.assign(nova,out['nova6.options']);Object.assign(fxPrefs,out.fxPrefs);
+  Object.assign(opt,out.options);
+  if(parts.downloads)Nava.downloadMode?.(opt.parallel);
+  if(typeof syncLong2==='function')syncLong2();Object.assign(nova,out['nova6.options']);Object.assign(fxPrefs,out.fxPrefs);
   if(parts.privacy){Nava.privateHistory?.(nova.privateMode);if(nova.privateMode){cache6.clear();resumePoint=null}}
   if(out.sources)sources=out.sources;
   if(out.sourcePlan8)Knowledge5.updateOffers(null);

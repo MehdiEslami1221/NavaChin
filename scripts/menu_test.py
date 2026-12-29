@@ -15,6 +15,7 @@ with sync_playwright() as pw:
       permissionState:k=>perms[k],managePermission:k=>calls.push(k),
       pick:()=>calls.push('pick'),findSong:()=>calls.push('speech')}""")
     p.goto((root/'app/src/main/assets/index.html').as_uri())
+    p.wait_for_selector('body.rendered21')
     ev=p.evaluate
     for rtl in [True,False]:
         ev("rtl=>{en=!rtl;draw();settings()}",rtl)

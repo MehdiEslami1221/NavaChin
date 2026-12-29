@@ -54,7 +54,8 @@
 | کاری که می‌خوای انجام بدی | امکانات نواچین |
 | --- | --- |
 | بدون اینترنت گوش بدی | دانلود تکی و گروهی، انتخاب کیفیت موجود، صف دانلود، مکث و ادامه در منابع سازگار، نمایش پیشرفت در اعلان |
-| مصرف اینترنت رو مدیریت کنی | دانلود فقط با وای‌فای، تنظیم تعداد دانلودهای هم‌زمان و تعیین تعداد صفحه‌های جست‌وجو |
+| مصرف اینترنت رو مدیریت کنی | دانلود فقط با وای‌فای، تنظیم هوشمند یا دستی تعداد دانلودهای هم‌زمان و تعیین تعداد صفحه‌های جست‌وجو |
+| وضعیت دانلودها رو ببینی | روی موج بزن تا نمودار سرعت و زمان تقریبی رو ببینی. برای مدیریت چند آهنگ، یک ردیف رو نگه دار. |
 | آهنگ‌ها رو برای فلش ماشین مرتب کنی | شماره‌گذاری فایل‌ها، پوشه‌بندی بر اساس خواننده، آلبوم یا سبک و انتخاب نام دلخواه پوشه |
 | توی ماشین موسیقی پخش کنی | حالت ماشین با دکمه‌های بزرگ، نمایش زمان باقی‌مونده و کنترل پخش از طریق بلوتوث روی دستگاه‌های سازگار |
 | وسط کار آهنگ عوض کنی | پخش در پس‌زمینه، کنترل از اعلان، مینی‌پلیر شناور و قابل جابه‌جایی، ویجت پخش، پلی‌لیست و جست‌وجوی صوتی |
@@ -148,6 +149,7 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 - **Live search radar** — Tap the search card, then choose a dot or pick a source from the list to see its status, response time and matching tracks. Swipe the panel down to keep searching while you browse the app.
 - **Recent searches** — See your last three searches on Home and four on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
 - **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
+- **Download queue** — Tap the wave to see live speed, peak throughput and the estimated time left. Hold a track to manage several downloads. Choose automatic or manual concurrency.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
 - **Lyrics** — Search by title, artist or Finglish spelling, or paste a direct LRCLIB link. Choose a recording and read plain text if the timing differs. Automatic lookup in Playback & sound is off by default and pauses in private mode. Tap the “Lyrics found” bubble in the normal player to open the result. Lyrics sources receive the title and artist. LRCLIB may also receive the album and duration.
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.

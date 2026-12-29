@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
             if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
             if("lrclib.net".equalsIgnoreCase(url.getHost())){
                 c.setConnectTimeout(5000);c.setReadTimeout(7000);
-                c.setRequestProperty("User-Agent","NavaChin/6.0.20 (https://github.com/MehdiEslami1221/NavaChin)");
+                c.setRequestProperty("User-Agent","NavaChin/6.0.21 (https://github.com/MehdiEslami1221/NavaChin)");
             }else c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){
@@ -820,6 +820,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void privateHistory(boolean pause){
             getSharedPreferences("limits6",0).edit().putBoolean("private",pause).apply();
             KnowledgeSync.get(MainActivity.this).privacy();
+            if(pause)Transfers.forgetSources();
             if(pause)getSharedPreferences("continue600",MODE_PRIVATE).edit().clear().apply();
         }
         @JavascriptInterface public String resumeHint(){
@@ -1096,6 +1097,8 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public int api(){return Build.VERSION.SDK_INT;}
+        @JavascriptInterface public void downloadMode(int mode){Transfers.setParallel(MainActivity.this,mode);}
+        @JavascriptInterface public String downloadStats(boolean sources){return Transfers.stats(sources);}
         @JavascriptInterface public String changes(long revision){return Transfers.changes(MainActivity.this,revision);}
         @JavascriptInterface public void addBatch(String batch){
             pool.execute(()->{

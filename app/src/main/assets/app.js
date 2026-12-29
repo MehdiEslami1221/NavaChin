@@ -40,7 +40,8 @@ for(const t of get('tracks')){
  if(!t.links||!Object.values(t.links).some(x=>cleanURL(x)))continue;
  tracks.set(key,{...t,key,sizes:t.sizes||{},cat:typeof t.cat==='number'?t.cat:genre(t.cat),source:t.source||''})
 }
-const opt=get('options',{parallel:3,wifi:get('wifi',false),quality:get('quality','128'),numbered:get('numbered',false),folder:get('folder',''),depth:100,theme:'dark',group:'cat'});
+const opt=get('options',{parallel:0,wifi:get('wifi',false),quality:get('quality','128'),numbered:get('numbered',false),folder:get('folder',''),depth:100,theme:'dark',group:'cat'});
+if(![0,1,2,3,4,5].includes(opt.parallel))opt.parallel=3;
 const L=(fa,eng)=>en?eng:fa;
 const formats=['fa-IR','en-US'].map(lang=>new Intl.NumberFormat(lang,{maximumFractionDigits:1}));
 const num=n=>formats[+en].format(+n);
@@ -192,7 +193,7 @@ function restoreRoute(){
   dialog.replaceChildren(...view.childNodes);
   if(!dialog.open){if(modal)dialog.showModal();else dialog.show()}
   if($('#phoneRows'))phoneCount();
-  if($('#qRows'))paintManager();
+  if(tab===3&&$('#qRows'))paintManager();
   refreshRows16(dialog);updateJump();dialog.scrollTop=route.top
  }
  lockPage();
@@ -241,6 +242,7 @@ function go(i,offerLink=true){if(guardMode)return;
  playerOrigin=null;
  if(run&&i!==1)run.autoSong=false;
  const prev=tab;
+ if(i!==prev&&(i===3||prev===3))resetDownloads();
  recentExpanded=false;
  tab=i;reset();document.body.scrollTop=0;window.scrollTo(0,0);draw();
  clipRequest=null;
@@ -252,6 +254,10 @@ function go(i,offerLink=true){if(guardMode)return;
 }
 function back(){
  if(liveRadar.sheet.open){liveRadar.dismiss();return true}
+ if(tab===3&&!dialog.open&&!pane.open&&!accessDialog.open){
+  if(selectingDownloads){selectDownloads();return true}
+  if(queueSearch){toggleSearch();return true}
+ }
  if(dialog.open&&!accessDialog.open&&dialog.querySelector('#phoneRows')){if(selectPhone){exitSelect();return true}if(phoneFolder){phoneUp();return true}}if(guardMode){guardHint();return true}if($("#guardPick")){releaseGuard();return true}if(pane.open&&!(accessDialog.open&&$('#syncCover')))hidePane();else if(accessDialog.open)closeAccess();else if(dialog.open&&$('.homeGrip'))dismissPlayer();else if(dialog.open)closeTool();else if(tab)go(0);else exitPrompt();return true}
 let jobsRevision=0,progressOnly=false;
 function syncJobs(){
@@ -259,7 +265,7 @@ function syncJobs(){
  if(!Nava.changes){
   const next=Nava.jobs();
   if(next===JSON.stringify(jobs))return false;
-  jobs=JSON.parse(next);return true
+  jobs=JSON.parse(next);queueDirty=true;return true
  }
  const raw=Nava.changes(jobsRevision);
  if(!raw)return false;
@@ -269,10 +275,11 @@ function syncJobs(){
  else{
   progressOnly=changed.every(row=>{
    const j=jobs[row.position];
-   return j&&j.id===row.id&&j.state===row.state&&j.size===row.size&&j.error===row.error
+   return j&&j.id===row.id&&j.state===row.state&&j.size===row.size&&j.error===row.error&&j.downloadHost===row.downloadHost
   });
   for(const row of changed)Object.assign(jobs[row.position],row)
  }
+ if(full||!progressOnly)queueDirty=true;
  return full||changed.length>0
 }
 function currentJobs(){syncJobs();return jobs}
@@ -302,7 +309,9 @@ function draw(){novaAppearance();refreshPower6();
   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
  }
  syncJobs();
+ document.body.classList.toggle('downloadsOpen',tab===3);
  main.innerHTML=[home,search,sites,downloads,library][tab]();
+ if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()
 }
@@ -2297,7 +2306,7 @@ function settings(){
  check('showSources','globe',L('نمایش منبع آهنگ‌ها','Show track sources'),opt.showSources===true,L('نام سایت زیر آهنگ‌ها نمایش داده می‌شود. این گزینه روی جست‌وجو اثری ندارد.','Show the website below each track without changing search.'))+
  check('vpnWarning','globe',L('هشدار اتصال VPN','VPN alert'),opt.vpnWarning!==false,L('هر بار که VPN وصل می‌شه، یک بار هشدار بده.','Warn once per VPN connection.'))+
  setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+
- setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),[1,2,3,4,5].map(i=>[i,num(i)]),opt.parallel)+
+ setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),downloadModes(),opt.parallel)+
  setting('depth','stack',L('حداکثر تعداد صفحات','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)+
  check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('جست‌وجو با اینترنت موبایل هم امکان‌پذیره.','For new downloads. Search uses any connection.')))}
  ${section(L('ذخیره‌سازی','Storage'),
@@ -2345,93 +2354,298 @@ function aboutBody(show){
  <small>${L('فقط آهنگ‌هایی رو پخش یا دانلود کن که اجازهٔ استفاده ازشون رو داری.','Only play or download music you have permission to use.')}</small>`)
 }
 const jobError=j=>({no_audio:L('فایل صدای AAC قابل ذخیره نداره','No supported AAC track'),space:L('فضای خالی برای ذخیره کافی نیست','Insufficient storage'),storage:L('ذخیره در پوشه موسیقی انجام نشد','Could not save to Music'),format:L('فایل صوتی معتبر نیست','Invalid audio'),network:L('اتصال به منبع برقرار نشد','Connection failed'),incomplete:L('فایل ناقص دریافت شد','Incomplete transfer'),unknown_size:L('حجم فایل بدون مشخصات از ۴ گیگ بیشتر شد','Unknown-size stream exceeded 4 GiB')})[j.error]||j.error;
+// Downloads share one scrollable list. The network service owns scheduling and byte counters.
 let managerFilter='all',managerRows=[],managerPicked=new Set(),pendingBatch=null;
+let selectingDownloads=false,queueDirty=true,queueOrder='status',queueTerm='',queueSearch=false;
 const stateNames=()=>({all:L('همه','All'),running:L('فعال','Active'),waiting:L('در صف','Queued'),paused:L('متوقف','Paused'),failed:L('ناموفق','Failed'),done:L('ذخیره‌شده','Saved')});
-document.addEventListener('keydown',e=>{
- if(e.target.matches('.queueEntry')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openManager()}
+const downloadModes=()=>[[0,L('هوشمند','Smart')],...[1,2,3,4,5].map(i=>[i,num(i)])];
+const downloadRate=n=>(bytes(n)||num(0)+' KB')+'/s';
+const downloadPercent=j=>j.size>0?Math.max(0,Math.min(100,j.bytes*100/j.size)):null;
+const pctLabel=p=>num(Math.floor(p))+(en?'%':'٪');
+const waveBars=[8,17,28,21,12,15,30,40,28,23,11,7,13,22,19,10,9,16,24,33,42,30,21,15,6,9,18,24,15,9,19,29,25,11,15,24,38,33,22,13,9,7,16,27,19,12,15,23,34,40,31,16,11,18,13,9,15,23,20,10,6];
+Object.assign(paths,{
+ qMore:'M5 12h.2M12 12h.2M19 12h.2',
+ qChoose:'M3 6l1.5 1.5L8 4M3 13l1.5 1.5L8 11M3 20l1.5 1.5L8 18M12 6h9M12 13h9M12 20h9',
+ qResume:'M12 3v15m-6-6 6 6 6-6M5 21h14',
+ qFirst:'M12 21V8m-6 6 6-6 6 6M5 3h14',
+ qSpeed:'M12 3v17m-7-7 7 7 7-7',
+ qChevron:'M6 9l6 6 6-6'
 });
-function openManager(){
- syncJobs();managerFilter='all';managerPicked.clear();
- dialog.className='queueView';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('برگشت','Back'))}<h1>${L('مدیریت دانلودها','Manage downloads')}</h1>
- ${btn('wipe',icon('bins')+L('پاک کردن همه','Clear all'),'erase')}</div>
- <div class="qTools">
- <div class="qLine"><div class="bar">${icon('search')}${field('qSearch',L('جست‌وجوی آهنگ یا پوشه','Search tracks or folders'))}</div>
- ${select('qSort',[['queue',L('ترتیب صف','Queue order')],['name',L('نام آهنگ','Title')],['big',L('حجم بیشتر','Largest')],['small',L('حجم کمتر','Smallest')],['left',L('نزدیک به پایان','Progress')]],'queue')}</div>
- <div class="chips" id="qFilters">${Object.entries(stateNames()).map(([k,t])=>btn('qFilter',t+' <span></span>','',k)).join('')}</div>
- <div class="qLine">${btn('qAll','','text')}<small id="qTotal"></small></div></div>
- <div id="qRows"></div><footer id="qFoot"></footer>`;
- if(!dialog.open)dialog.showModal();
- lockPage();
- $('#qSort').onchange=()=>paintManager(true);
- $('#qSearch').oninput=managerReset;
- paintManager(true)
+function resetDownloads(){
+ managerPicked.clear();managerRows=[];managerFilter='all';queueTerm='';queueSearch=selectingDownloads=false;queueOrder='status'
 }
-function managerReset(){
- managerPicked.clear();paintManager(true)
+function downloads(){
+ const old=get('queue').filter(t=>t.id&&!t.err);
+ const states=old.length?JSON.parse(Nava.statuses()):{};
+ const previous=old.filter(t=>states[t.id]?.[0]===8);
+ return `<section id="downloads654" aria-label="${L('دانلودها','Downloads')}">
+ <div class="qOverview">
+ <div class="qTop"><h1>${L('دانلودها','Downloads')}</h1>
+ ${mini('qFind','search',L('جست‌وجو و مرتب‌سازی','Search and sort'))}
+ ${mini('qSelect','qChoose',L('انتخاب چند آهنگ','Select tracks'))}
+ ${mini('qMore','qMore',L('گزینه‌های دانلود','Download options'))}</div>
+ <div id="qHero">
+ <div class="qSummary"><div><div class="qSpeed">${icon('qSpeed')}<bdi dir="ltr"><b id="qRate"></b> <span id="qUnit"></span></bdi></div><small id="qSaved"></small></div>
+ <div id="qMain"></div></div>
+ <button type="button" class="qWave" data-a="qStats" aria-haspopup="dialog" aria-label="${L('نمایش نمودار و جزئیات سرعت دانلود','Show speed graph and details')}">
+ <span id="qBars" role="progressbar" aria-label="${L('حجم دریافت‌شده','Bytes downloaded')}" aria-valuemin="0" aria-valuemax="100">
+ ${waveBars.map(x=>'<i style="height:'+x+'px"></i>').join('')}</span>
+ <span class="qVolume"><span><b id="qPercent"></b> <bdi dir="ltr" id="qSize"></bdi></span><span id="qTime">${icon('clock')}<span></span></span></span></button>
+ </div>
+ <div class="qLine" id="qTools" hidden><div class="bar">${icon('search')}${field('qSearch',L('آهنگ، خواننده یا پوشه','Track, artist or folder'),queueTerm)}</div>
+ ${select('qSort',[['status',L('فعال‌ها اول','Active first')],['queue',L('ترتیب صف','Queue order')],['name',L('نام آهنگ','Title')],['big',L('حجم بیشتر','Largest')],['small',L('حجم کمتر','Smallest')],['left',L('نزدیک به پایان','Progress')]],queueOrder)}</div>
+ <div class="qLine" id="qSelectLine" hidden>${btn('qAll','','text')}<small id="qTotal"></small>${btn('qNone',L('لغو','Cancel'),'text')}</div>
+ </div>
+ <div class="qContents">
+ <div id="qFilters" role="group" aria-label="${L('وضعیت دانلود','Download status')}">${Object.entries(stateNames()).map(([k,t])=>btn('qFilter',t+' <span></span>','',k)).join('')}</div>
+ <div id="qRows"></div>
+ <footer id="qFoot" hidden></footer>
+ <label id="qMode">${icon('settings')}${L('دانلود هم‌زمان','Parallel downloads')}<span class="fill"></span>${select('queueMode',downloadModes(),opt.parallel)}${icon('qChevron')}</label>
+ </div></section>
+ ${previous.length?title(L('دانلودهای نسخه قبل','Previous version'))+previous.map(t=>btn('old',esc(t.title)+' ▶','wide',t.id)).join(''):''}`
+}
+function bindDownloads(){
+ $('#qSort').onchange=e=>{queueOrder=e.target.value;paintManager(true)};
+ $('#qSearch').oninput=e=>{queueTerm=e.target.value;managerReset()};
+ $('#queueMode').onchange=e=>{
+  const mode=+e.target.value;
+  if(!save('options',{...opt,parallel:mode})){e.target.value=opt.parallel;return}
+  opt.parallel=mode;Nava.downloadMode?.(mode);
+  toast(mode?L('سقف دانلود هم‌زمان','Parallel limit')+' · '+num(mode):L('تعداد دانلودها با سرعت و خطای اتصال تنظیم می‌شه.','Concurrency adapts to speed and connection errors.'))
+ };
+ paintManager()
+}
+function queueTools(){
+ $('#qTools').hidden=!queueSearch;$('#qSelectLine').hidden=!selectingDownloads;
+ $('#qHero').hidden=selectingDownloads||queueSearch;
+ $('#qMode').hidden=selectingDownloads;
+ $('[data-a=qSelect]').setAttribute('aria-pressed',selectingDownloads);
+ $('[data-a=qFind]').setAttribute('aria-expanded',queueSearch);
+ $('#downloads654').classList.toggle('choosing',selectingDownloads);
+}
+function managerReset(){managerPicked.clear();paintManager(true)}
+function toggleSearch(){
+ queueSearch=!queueSearch;
+ if(!queueSearch){queueTerm='';$('#qSearch').value='';managerReset()}
+ else{queueTools();$('#qSearch').focus()}
+}
+function selectDownloads(id){
+ if(!id){selectingDownloads=!selectingDownloads;managerPicked.clear()}
+ else{
+  selectingDownloads=true;
+  if(managerPicked.has(id))managerPicked.delete(id);else managerPicked.add(id)
+ }
+ queueTools();
+ for(const button of document.querySelectorAll('#qRows .qPick')){
+  const selected=managerPicked.has(button.dataset.v);
+  button.closest('.qItem').classList.toggle('marked',selected);
+  if(selectingDownloads)button.setAttribute('aria-pressed',selected);else button.removeAttribute('aria-pressed')
+ }
+ managerFooter()
+}
+function downloadMenu(owner){
+ const states=new Set(jobs.map(j=>j.state));
+ const choice=(a,i,t)=>btn(a,icon(i)+t,'wide');
+ openPane(L('گزینه‌های دانلود','Download options'),'down',
+  choice('similarFiles','folderPhone',L('مشابه‌ها در گوشی','Similar files on device'))+
+  choice('profile','settings',L('تنظیمات دانلود','Download settings'))+
+  (states.has('paused')?choice('resumeAll','qResume',L('ادامهٔ همهٔ متوقف‌ها','Resume paused')):'')+
+  (states.has('failed')?choice('retry','refresh',L('تلاش دوباره برای ناموفق‌ها','Retry failed')):'')+
+  (states.has('done')?choice('clear','bins',L('پاک‌کردن سابقهٔ موفق‌ها','Clear completed history')):'')+
+  (jobs.length?choice('wipe','bins',L('پاک‌کردن کل فهرست','Clear entire list')):'')+
+  '<p class="qHint">'+L('برای انتخاب چند مورد، انگشتت رو روی یک آهنگ نگه دار.','Hold a track to select several items.')+'</p>',owner);
+ pane.classList.add('qOptions')
+}
+function itemDetails(id,owner){
+ const j=jobs.find(j=>j.id===id);if(!j)return;
+ const info=[stateNames()[j.state],j.folder,+j.quality>0?num(j.quality)+' kbps':'',j.state==='failed'?jobError(j):''].filter(Boolean).join(' · ');
+ openPane(clean15(j.title),'note','<p>'+esc(info)+'</p>'+searchSite(j,j)+
+  '<bdi dir="ltr">'+esc(managerProgress(j))+'</bdi>'+
+  (j.state==='waiting'?btn('first',icon('qFirst')+L('انتقال به اول صف','Move to front'),'wide',id)+btn('pause',icon('pause')+L('توقف','Pause'),'wide',id):'')+
+  (j.state==='done'?btn('addSong',icon('plus')+L('افزودن به پلی‌لیست','Add to playlist'),'wide',j.key):'')+
+  btn('cancel',icon('bins')+(j.state==='done'?L('حذف سابقه','Remove record'):L('لغو دانلود','Cancel download')),'wide',id),owner);
+ pane.classList.add('qOptions')
 }
 function managerProgress(j){
- const pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
- const label=j.state==='done'?bytes(j.size):[bytes(j.bytes),bytes(j.size)].filter(Boolean).join(' / ')+(j.size>0?' · '+num(pct)+'%':'');
- return label+(j.speed?' · '+bytes(j.speed)+'/s':'')
+ const pct=downloadPercent(j);
+ return j.state==='done'?bytes(j.size):[bytes(j.bytes)||'0 KB',bytes(j.size)].filter(Boolean).join(' / ')+(pct!=null?' · '+pctLabel(pct):'')+(j.speed?' · '+downloadRate(j.speed):'')
 }
 function managerRow(j){
- const state=j.state,marked=managerPicked.has(j.id),pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
- const action={waiting:'pause',running:'pause',paused:'resume',failed:'retry',done:'play'}[state];
- const hint={pause:L('توقف','Pause'),resume:L('ادامه','Resume'),retry:L('تلاش مجدد','Retry'),play:L('پخش','Play')};
- const meta=[stateNames()[state],j.folder,+j.quality>0?num(j.quality)+' kbps':'',state==='failed'?jobError(j):''].filter(Boolean).join(' · ');
- return `<div data-song16="${esc(j.key)}" class="qItem ${state}${marked?' marked':''}"><button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" aria-pressed="${marked}">
- <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${badge9(j)}${esc(clean15(j.title))}</bdi><small>${esc(meta)}</small>${searchSite(j,j)}
- <span class="qMeta" dir="ltr">${esc(managerProgress(j))}</span></span></button>
- ${mini(action,action==='pause'?'pause':action==='retry'?'down':'play',hint[action],j.id,'accent')}
- ${state==='running'||state==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress>`:''}</div>`
+ const state=j.state,marked=managerPicked.has(j.id),pct=downloadPercent(j),live=state==='running'||state==='paused';
+ const action={waiting:'first',running:'pause',paused:'resume',failed:'retry',done:'play'}[state];
+ const hint={pause:L('توقف','Pause'),resume:L('ادامه','Resume'),retry:L('تلاش دوباره','Retry'),play:L('پخش','Play'),first:L('اول صف','Move to front')};
+ const symbol={pause:'pause',resume:'qResume',retry:'refresh',play:'play',first:'qFirst'}[action];
+ const title=clean15(j.title),track=tracks.get(j.key),artist=track?.artist||'';
+ const label=artist&&title.startsWith(artist+' - ')?title.slice(artist.length+3):title;
+ const note=state==='failed'?jobError(j):artist||j.folder;
+ const meta=[note?'<bdi>'+esc(note)+'</bdi>':'',+j.quality>0?'<bdi dir="ltr">'+num(j.quality)+' kbps</bdi>':''].filter(Boolean).join(' · ');
+ const side=live&&pct!=null?pctLabel(pct):stateNames()[state];
+ const info=state==='running'&&j.speed?downloadRate(j.speed):bytes(live?j.bytes||j.size:j.size);
+ return `<div data-song16="${esc(j.key)}" data-id="${esc(j.id)}" class="qItem ${state}${marked?' marked':''}">
+ <button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" ${selectingDownloads?'aria-pressed="'+marked+'"':''}>
+ <span class="deviceTick">${icon('check')}</span><span class="fill"><bdi>${badge9(j)}${esc(label)}</bdi><small>${meta}</small>${searchSite(j,j)}</span>
+ <span class="qNumbers"><b class="qPct">${side}</b><bdi class="qMeta" dir="ltr">${esc(info)}</bdi></span></button>
+ ${state==='done'?addSong(j.key):''}
+ ${live?btn(action,'<span class="qRing" style="--pct:'+ (pct||0)+'%"><span>'+icon(symbol)+'</span></span>','qControl',j.id,hint[action]+' '+title):mini(action,symbol,hint[action]+' '+title,j.id,'accent')}
+ </div>`
 }
 function paintManager(reset=false){
- const box=$('#qRows');if(!box||!dialog.open)return;
- const term=$('#qSearch').value.trim(),test=searchTest(term),sort=$('#qSort').value;
+ const box=$('#qRows');if(!box)return;
+ queueDirty=false;queueTools();
+ const test=searchTest(queueTerm.trim()),sort=queueOrder;
  const counts={all:0,running:0,waiting:0,paused:0,failed:0,done:0};
  managerRows=[];
- let total=0;
  for(const j of jobs){
-  if(term&&!test({title:j.title,artist:j.folder,album:tracks.get(j.key)?.artist}))continue;
+  if(queueTerm&&!test({title:j.title,artist:j.folder,album:tracks.get(j.key)?.artist}))continue;
   counts.all++;counts[j.state]++;
   if(managerFilter!=='all'&&j.state!==managerFilter)continue;
-  managerRows.push(j);if(j.size>0)total+=j.size
+  managerRows.push(j)
  }
  for(const b of document.querySelectorAll('#qFilters button')){
-  b.classList.toggle('active',b.dataset.v===managerFilter);
-  b.querySelector('span').textContent=num(counts[b.dataset.v])
+  const state=b.dataset.v,active=state===managerFilter;
+  b.hidden=state==='failed'&&!counts.failed&&!active;
+  b.setAttribute('aria-pressed',active);
+  b.querySelector('span').textContent=state==='all'?'':num(counts[state])
+ }
+ if(sort==='status'&&managerFilter==='all'){
+  const rank={running:0,waiting:1,paused:2,failed:3,done:4};
+  managerRows.sort((a,b)=>rank[a.state]-rank[b.state])
  }
  if(sort==='name'){const cmp=new Intl.Collator(en?'en':'fa',{numeric:true}).compare;managerRows.sort((a,b)=>cmp(a.title,b.title))}
  if(sort==='big')managerRows.sort((a,b)=>b.size-a.size);
  if(sort==='small')managerRows.sort((a,b)=>(a.size>0?a.size:Infinity)-(b.size>0?b.size:Infinity));
- if(sort==='left')managerRows.sort((a,b)=>(b.state==='done'?1:b.bytes/b.size||0)-(a.state==='done'?1:a.bytes/a.size||0));
+ if(sort==='left')managerRows.sort((a,b)=>(downloadPercent(b)??-1)-(downloadPercent(a)??-1));
  const y=reset?0:box.scrollTop;
  managerPicked=new Set(managerRows.filter(j=>managerPicked.has(j.id)).map(j=>j.id));
- windowRows(box,managerRows,96,managerRow,Math.floor(y/96)+2);box.scrollTop=y;
- if(!managerRows.length)box.innerHTML=empty('down',jobs.length?L('موردی پیدا نشد','No matches'):L('فهرست خالیه','Nothing queued'));
- $('#qTotal').textContent=num(managerRows.length)+L(' مورد',' items')+(total?' · '+bytes(total):'');
- managerFooter()
+ windowRows(box,managerRows,80,managerRow,Math.floor(y/80)+2);box.scrollTop=y;
+ if(!managerRows.length)box.innerHTML=empty('down',jobs.length?L('موردی پیدا نشد','No matches'):L('صف خالیه','Nothing queued'),jobs.length?'':L('از جست‌وجو آهنگ انتخاب کن.','Choose a song from Search.'));
+ managerFooter();updateDownloadSummary()
 }
 function managerFooter(){
- const picked=managerPicked.size?managerRows.filter(j=>managerPicked.has(j.id)):[],n=picked.length;
- const target=n?picked:managerRows;
- const ops=new Set(target.map(j=>j.state));
+ const picked=managerPicked.size?managerRows.filter(j=>managerPicked.has(j.id)):[],n=picked.length,ops=new Set(picked.map(j=>j.state));
+ const total=(n?picked:managerRows).reduce((sum,j)=>sum+Math.max(0,j.size),0);
  const all=$('[data-a=qAll]');
  all.textContent=n&&n===managerRows.length?L('لغو انتخاب','Deselect all'):L('انتخاب همه','Select all');
  all.disabled=!managerRows.length;
- $('dialog [data-a=wipe]').disabled=!jobs.length||!!pendingBatch;
- const foot=$('#qFoot');
- foot.hidden=!target.length;
+ const foot=$('#qFoot');foot.hidden=!selectingDownloads||!n;
+ $('#qTotal').textContent=(n?num(n)+L(' انتخاب شده',' selected'):num(managerRows.length)+L(' مورد',' items'))+(total?' · '+bytes(total):'');
+ if(foot.hidden){foot.replaceChildren();return}
  const button=(op,i,t)=>btn('qBatch',icon(i)+t,'qOp '+op,op);
- foot.innerHTML=`<div class="qLine"><b>${pendingBatch?L('در حال اعمال تغییرات…','Updating…'):num(target.length)+(n?L(' انتخاب شده',' selected'):L(' مورد در این فهرست',' matching items'))}</b>
- ${n?btn('qNone',L('لغو انتخاب','Deselect'),'text'):''}</div><div class="qOps">
+ foot.innerHTML=`<div class="qOps">
  ${ops.has('running')||ops.has('waiting')?button('pause','pause',L('توقف','Pause')):''}
- ${ops.has('paused')?button('resume','play',L('ادامه','Resume')):''}
- ${ops.has('failed')?button('retry','down',L('تلاش مجدد','Retry')):''}
- ${ops.has('waiting')&&n?button('front','up',L('اول صف','Move up')):''}
- ${button('remove','bins',n?L('حذف انتخاب‌ها','Remove selected'):L('پاک کردن فهرست','Clear results'))}</div>`;
+ ${ops.has('paused')?button('resume','qResume',L('ادامه','Resume')):''}
+ ${ops.has('failed')?button('retry','refresh',L('تلاش دوباره','Retry')):''}
+ ${ops.has('waiting')?button('front','qFirst',L('اول صف','Move up')):''}
+ ${button('remove','bins',L('حذف','Remove'))}</div>`;
  if(pendingBatch)for(const b of foot.querySelectorAll('button'))b.disabled=true
+}
+function qText(node,t){if(node&&node.textContent!==t)node.textContent=t}
+function eta654(seconds){
+ const t=Math.max(1,Math.ceil(seconds));
+ if(t<60)return L('حدود ','~')+num(t)+L(' ثانیه',' s');
+ if(t<3600)return L('حدود ','~')+num(Math.ceil(t/60))+L(' دقیقه',' min');
+ return L('حدود ','~')+num(t/3600)+L(' ساعت',' h')
+}
+function downloadSnapshot(){
+ let size=0,got=0,remaining=0,known=true,leftKnown=true,running=0,waiting=0,paused=0,failed=0,saved=0,rate=0;
+ for(const j of jobs){
+  if(j.size>0)size+=j.size;else known=false;
+  got+=j.state==='done'&&j.size>0?j.size:Math.max(0,+j.bytes||0);
+  if(j.state==='running'||j.state==='waiting'){
+   if(j.state==='running'){running++;rate+=j.speed||0}else waiting++;
+   if(j.size>0)remaining+=Math.max(0,j.size-j.bytes);else leftKnown=false
+  }else if(j.state==='paused')paused++;else if(j.state==='failed')failed++;else saved++
+ }
+ let stats={};
+ try{if(Nava.downloadStats)stats=JSON.parse(Nava.downloadStats(opt.showSources===true))}catch{}
+ if(Number.isFinite(stats.speed))rate=stats.speed;
+ if(!running)rate=0;
+ const pct=known&&size?Math.min(100,100*got/size):null;
+ const eta=running&&leftKnown&&remaining&&rate>0?eta654(remaining/rate):
+ running?(leftKnown&&remaining===0?L('در حال ذخیره','Saving'):L('در حال دریافت','Downloading')):
+ waiting?L('در انتظار','Waiting'):paused?L('متوقف','Paused'):failed?L('نیاز به بررسی','Check failed items'):saved?L('تکمیل شد','Completed'):'';
+ return {size,got,known,remaining,leftKnown,running,waiting,paused,failed,saved,rate,pct,eta,stats}
+}
+function updateDownloadSummary(){
+ if(!$('#qHero'))return;
+ const d=downloadSnapshot(),parts=downloadRate(d.rate).split(' ');
+ $('#qHero').classList.toggle('qEmpty',!jobs.length);
+ qText($('#qRate'),parts[0]);qText($('#qUnit'),parts[1]);
+ qText($('#qSaved'),num(d.saved)+L(' از ',' of ')+num(jobs.length)+L(' آهنگ ذخیره شد',' tracks saved'));
+ let action=d.running||d.waiting?'pauseAll':d.paused?'resumeAll':d.failed?'retry':'';
+ const mainButton=$('#qMain');
+ if(mainButton.dataset.action!==action){
+  mainButton.dataset.action=action;
+  mainButton.innerHTML=action==='pauseAll'?btn(action,icon('pause')+L('توقف همه','Pause all'),'qPrimary'):
+   action==='resumeAll'?btn(action,icon('qResume')+L('ادامه همه','Resume all'),'qPrimary'):
+   action?btn(action,icon('refresh')+L('تلاش مجدد','Retry failed'),'qPrimary'):''
+ }
+ const bars=$('#qBars'),p=d.pct;
+ if(p==null)bars.removeAttribute('aria-valuenow');else bars.setAttribute('aria-valuenow',Math.floor(p));
+ const count=p==null?0:Math.min(waveBars.length,Math.floor(waveBars.length*p/100));
+ if(bars.dataset.fill!==String(count)){
+  bars.dataset.fill=count;
+  [...bars.children].forEach((el,i)=>el.classList.toggle('got',i<count))
+ }
+ qText($('#qPercent'),p==null?'':pctLabel(p));
+ qText($('#qSize'),(bytes(d.got)||num(0)+' KB')+(d.known&&d.size?' / '+bytes(d.size):''));
+ qText($('#qTime span'),d.eta);
+ if($('#qGraph'))paintDownloadStats(d)
+}
+function downloadStats(owner){
+ const stat=(key,title)=>'<div><small>'+title+'</small><bdi id="qStat'+key+'" dir="ltr"></bdi></div>';
+ openPane(L('جزئیات دانلود','Download details'),'wave',
+  `<section class="qReport"><div class="qStatLine"><span>${L('سرعت فعلی','Current speed')}</span><bdi dir="ltr" id="qStatRate"></bdi></div>
+  <svg id="qGraph" viewBox="0 0 320 88" preserveAspectRatio="none" role="img" aria-label="${L('نمودار سرعت دانلود در نمونه‌های اخیر','Recent download speed samples')}">
+  <defs><linearGradient id="qFade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".38"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs>
+  <path d="M0 22H320M0 44H320M0 66H320M0 87H320" opacity=".19" stroke-width="1"/>
+  <path id="qArea" stroke="none" fill="url(#qFade)"/><polyline id="qCurve" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+  <circle id="qLatest" r="3" cx="316" cy="85" fill="currentColor"/></svg>
+  <div class="qGraphTime"><small>${L('نمونه‌های اخیر','Recent samples')}</small><small>${L('اکنون','Now')}</small></div>
+  <div class="qFacts">${stat('Avg',L('میانگین سرعت','Average speed'))}${stat('Peak',L('بیشترین سرعت','Peak speed'))}
+  ${stat('Left',L('حجم باقی‌ماندهٔ صف','Queue remaining'))}${stat('Time',L('زمان تقریبی صف','Queue ETA'))}
+  ${stat('Open',L('اتصال‌های باز','Open connections'))}${stat('Limit',L('سقف هم‌زمانی','Parallel limit'))}</div>
+  <small class="qScope">${L('حجم و زمان باقی‌مانده فقط برای فایل‌های فعال و در صف است.','Remaining size and time cover active and queued files only.')}</small>
+  <h3>${L('سرعت منابع','Speed by source')}</h3><div id="qHosts"></div></section>`,owner);
+ pane.classList.add('qStatsPane');
+ paintDownloadStats(downloadSnapshot())
+}
+function paintDownloadStats(d){
+ const s=d.stats,points=(s.points||[]).slice(-40),peak=Math.max(1,...points);
+ const line=points.map((n,i)=>[316-(points.length-1-i)*8,85-n*81/peak]);
+ const last=line[line.length-1]||[316,85];
+ $('#qCurve').setAttribute('points',line.map(a=>a.join(',')).join(' '));
+ $('#qArea').setAttribute('d',line.length?'M'+line[0][0]+',87 L'+line.map(a=>a.join(',')).join(' L')+' L316,87Z':'');
+ $('#qLatest').setAttribute('cy',last[1]);
+ const fields={Rate:downloadRate(d.rate),Avg:downloadRate(s.average||0),Peak:downloadRate(s.peak||0),
+  Left:d.leftKnown?bytes(d.remaining)||num(0)+' KB':L('نامشخص','Unknown'),Time:d.running||d.waiting?d.eta:'—',
+  Open:num(s.open??0),Limit:s.limit?num(s.limit):opt.parallel?num(opt.parallel):L('هوشمند','Smart')};
+ for(const [key,val] of Object.entries(fields))qText($('#qStat'+key),val);
+ const hosts=$('#qHosts');
+ const html=opt.showSources!==true?'<small>'+L('نمایش منبع آهنگ‌ها در تنظیمات خاموشه.','Track sources are hidden in settings.')+'</small>':
+  (s.sources||[]).map(h=>'<div class="qStatLine"><bdi data-url dir="ltr">'+esc(h.host)+'</bdi><bdi dir="ltr">'+downloadRate(h.speed)+'</bdi></div>').join('')||
+  '<small>'+L('در حال حاضر اتصالی باز نیست.','No active connections.')+'</small>';
+ if(hosts._last!==html){hosts._last=html;hosts.innerHTML=html}
+}
+function refreshDownloads(){
+ if(!$('#qRows'))return;
+ const changed=syncJobs();
+ if(!changed&&!queueDirty&&!$('#qGraph')&&!jobs.some(j=>j.state==='running'))return;
+ const reordered=changed&&queueOrder==='left'&&managerRows.some((j,i)=>i>0&&
+  (downloadPercent(j)??-1)>(downloadPercent(managerRows[i-1])??-1));
+ if(queueDirty||changed&&!progressOnly||reordered){paintManager();return}
+ if(changed){
+  const active=new Map();
+  for(const j of jobs)if(j.state==='running')active.set(j.id,j);
+  for(const row of document.querySelectorAll('#qRows .running')){
+   const j=active.get(row.dataset.id);if(!j)continue;
+   const pct=downloadPercent(j);
+   row.querySelector('.qRing')?.style.setProperty('--pct',(pct||0)+'%');
+   qText(row.querySelector('.qPct'),pct==null?stateNames().running:pctLabel(pct));
+   qText(row.querySelector('.qMeta'),j.speed?downloadRate(j.speed):bytes(j.bytes||j.size))
+  }
+ }
+ updateDownloadSummary()
 }
 function batchQueue(op,rows){
  if(pendingBatch||!rows.length)return;
@@ -2455,42 +2669,9 @@ function batchQueue(op,rows){
 }
 function queueResult(raw){
  const n=Number(raw);pendingBatch=null;
- syncJobs();managerPicked.clear();
- if(tab===3)main.innerHTML=downloads();
- const msg=n<0?L('تغییر ثبت نشد. دوباره امتحان کن.','Update failed. Try again.'):num(n)+L(' مورد تغییر کرد',' items updated');
- if(dialog.open&&$('#qRows')){
-  paintManager();
-  $('#qTotal').textContent=msg;
-  if(n<0)detailsPanel(L('مدیریت دانلودها','Manage downloads'),'<p>'+msg+'</p>')
- }else toast(msg)
-}
-
-function downloads(){
- limit=Math.min(limit,40*Math.max(1,Math.ceil(jobs.length/40)));
- const count=s=>jobs.filter(j=>j.state===s).length;
- const active=count('running')+count('waiting');
- const old=get('queue').filter(t=>t.id&&!t.err);
- const states=old.length?JSON.parse(Nava.statuses()):{};
- const labels=en?{running:'Downloading',waiting:'Queued · needs a connection',paused:'Paused',done:'Saved',failed:'Failed'}:{running:'در حال دانلود',waiting:'در صف · منتظر اتصال',paused:'متوقف',done:'ذخیره شد',failed:'ناموفق'};
- return `<h1>${L('دانلودها','Downloads')}</h1>${btn('similarFiles',icon('folderPhone')+L('مشابه‌ها در گوشی','Similar files on device'),'wide')}
- <section class="summary queueEntry" role="button" tabindex="0" data-a="manageDownloads"><div class="qLine"><small dir="ltr">Music / NavaChin</small><span>${icon('list')} ${L('مدیریت دانلودها','Manage downloads')}</span></div><h2>${num(count('done'))} ${L('از','of')} ${num(jobs.length)} ${L('دریافت شد','saved')}</h2>
- <progress value="${count('done')}" max="${jobs.length||1}"></progress>
- <div class="row"><span class="fill">${num(active)} ${L('در جریان','active')}</span><bdi>${bytes(jobs.reduce((s,j)=>s+j.speed,0))||'0 KB'}/s</bdi></div></section>
- ${active||count('paused')?`<div class="queueActions">
- ${active?btn('pauseAll',icon('pause')+L('توقف همه','Pause all')+' · '+num(active),'holdQueue'):''}
- ${count('paused')?btn('resumeAll',icon('play')+L('ادامه همه','Resume all')+' · '+num(count('paused')),'runQueue'):''}</div>`:''}
- <div class="chips">${jobs.length?btn('wipe',icon('bins')+L('پاک کردن همه','Clear all'),'erase'):''}${count('done')?btn('clear',L('پاک کردن سابقهٔ موفق‌ها','Clear completed')):''}${count('failed')?btn('retry',L('تلاش مجدد','Retry failed')):''}${btn('profile',icon('settings')+L('تنظیمات','Settings'))}${count('done')?btn('clear',L('پاک‌کردن سابقه','Clear finished')):''}</div>
- ${jobs.slice(limit-40,limit).map(j=>{
- const s=j.state,pct=j.size>0?Math.min(100,100*j.bytes/j.size):0;
- const err=jobError(j);
- return `<div data-song16="${esc(j.key)}" class="card transfer ${s}"><div class="row"><div class="fill" ${s==='done'?'role="button" tabindex="0" data-a="play" data-v="'+esc(j.id)+'"':''}><b dir="auto">${badge9(j)}${esc(clean15(j.title))}</b>
- <small>${labels[s]} ${esc(err)} · ${esc(j.folder)}</small>${searchSite(j,j)}</div>
- ${s==='done'?addSong(j.key):''}${s==='waiting'?mini('first','up',L('اول صف','Move up'),j.id):''}
- ${s==='done'?mini('play','play',L('پخش','Play'),j.id,'accent')+mini('cancel','close',L('حذف سابقه','Remove record'),j.id):mini(s==='failed'?'retry':s==='paused'?'resume':'pause',s==='failed'||s==='paused'?'play':'pause',L('ادامه یا مکث','Resume or pause'),j.id)+mini('cancel','close',L('لغو','Cancel'),j.id)}</div>
- ${s==='running'||s==='paused'?`<progress max="100" ${j.size>0?'value="'+pct+'"':''}></progress><small dir="ltr">${[bytes(j.bytes),bytes(j.size)].filter(Boolean).join(' / ')} · ${num(pct)}% ${j.speed?(' · '+bytes(j.speed)+'/s · '+num(Math.max(0,(j.size-j.bytes)/j.speed))+'s'):''}</small>`:''}</div>`
- }).join('')||empty('down',L('صف خالیه','Nothing queued'),L('از جستجو یا کتابخانه آهنگ انتخاب کن.','Choose a song from Search or Library.'))}
- ${pager(jobs.length)}
- ${old.length?title(L('دانلودهای نسخه قبل','Previous version'))+old.map(t=>states[t.id]?.[0]===8?btn('old',esc(clean15(t.title))+' ▶','wide',t.id):'').join(''):''}`
+ syncJobs();managerPicked.clear();selectingDownloads=false;
+ if(tab===3)paintManager();
+ toast(n<0?L('تغییر ثبت نشد. دوباره امتحان کن.','Update failed. Try again.'):num(n)+L(' مورد تغییر کرد',' items updated'))
 }
 function begin(isSearch,more=false,intent=null,skipExisting6=false){
  ++resolveTicket;
@@ -2617,8 +2798,7 @@ function submit(list,chosen=''){
 function batchResult(count){
  const n=Number(count);
  syncJobs();
- if(tab===3)main.innerHTML=downloads();else results();
- if(dialog.open&&$('#qRows'))paintManager();
+ if(tab===3)paintManager();else results();
  if(n>0)offerAlerts();
  toast(n<0?L('صف ثبت نشد','Could not save queue'):n?num(n)+L(' آهنگ رفت توی صف',' added to queue'):L('قبلاً توی صف ثبت شده','Already queued'))
 }
@@ -2675,6 +2855,7 @@ document.addEventListener('keydown',e=>{if(!e.isComposing&&e.key==='Enter'&&['q'
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
  const {a,v}=el.dataset,i=+v,t=tracks.get(v);
+ if(el.closest('#choicePane.qOptions'))hidePane();
  switch(a){
  case 'discover11':query=v;begin(true);break;
  case 'multi':bulkEdit(v);break;
@@ -2860,6 +3041,7 @@ document.addEventListener('click',e=>{
   for(const k of ['quality','group','folder','exitMode'])opt[k]=$('#'+k).value.trim();
   for(const k of ['wifi','numbered','keepScreen','vpnWarning','hideCover','showSources'])opt[k]=$('#'+k).checked;
   for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
+  Nava.downloadMode?.(opt.parallel);
   reactAudio=$('#reactAudio').checked&&permission('mic')==='on';
   save('reactAudio',reactAudio);pendingWave=false;
   save('options',opt);syncScreen();dialog.close();reset();draw();translateNumbers(document.body);break;
@@ -2882,8 +3064,8 @@ document.addEventListener('click',e=>{
  case 'related':{const r=run||result;r.showRelated=!r.showRelated;reset();results();break}
  case 'syncKnowledge':Knowledge5.sync();break;
  case 'sort':limit=40;sort=sort==='new'?'name':sort==='name'?'size':'new';results();break;
- case 'page':limit=Math.max(40,limit+40*i);if(tab===3)main.innerHTML=downloads();else results();
-  $(tab===3?'.transfer':'.songs')?.scrollIntoView({block:'start'});break;
+ case 'page':limit=Math.max(40,limit+40*i);results();
+  $('.songs')?.scrollIntoView({block:'start'});break;
  case 'albums':albumPicker();break;
  case 'chooseAlbum':album=v;limit=40;selected.clear();dialog.close();results();break;
  case 'toggle':{
@@ -2956,20 +3138,25 @@ document.addEventListener('click',e=>{
   Nava.action(a==='pauseAll'?'pause':'resume','');
   toast(a==='pauseAll'?L('در حال توقف دانلودها…','Pausing downloads…'):L('در حال ادامه دانلودها…','Resuming downloads…'));
   setTimeout(refresh,240);break;
- case 'manageDownloads':openManager();break;
- case 'qFilter':managerFilter=v;managerReset();break;
- case 'qAll':case 'qNone':
-  managerPicked=a==='qNone'||managerPicked.size===managerRows.length?new Set():new Set(managerRows.map(j=>j.id));
+ case 'qFind':toggleSearch();break;
+ case 'qStats':downloadStats(el);break;
+ case 'qSelect':case 'qNone':selectDownloads();break;
+ case 'qMore':downloadMenu(el);break;
+ case 'qFilter':
+  managerFilter=v;managerReset();el.scrollIntoView({inline:'nearest',block:'nearest'});break;
+ case 'qAll':
+  managerPicked=managerPicked.size===managerRows.length?new Set():new Set(managerRows.map(j=>j.id));
   paintManager();break;
  case 'qItem':{
-  if(e.target.closest('.qItem.done .fill')){startMusic(v,true);break}
-  if(managerPicked.has(v))managerPicked.delete(v);else managerPicked.add(v);
-  el.setAttribute('aria-pressed',String(managerPicked.has(v)));el.parentElement.classList.toggle('marked',managerPicked.has(v));
-  managerFooter();break
+  if(selectingDownloads)selectDownloads(v);
+  else if(el.closest('.qItem.done'))startMusic(v,true);
+  else itemDetails(v,el);
+  break
  }
  case 'qBatch':{
+  if(!selectingDownloads||!managerPicked.size)break;
   const valid={pause:['waiting','running'],resume:['paused'],retry:['failed'],front:['waiting']}[v];
-  batchQueue(v,managerRows.filter(j=>(!managerPicked.size||managerPicked.has(j.id))&&(!valid||valid.includes(j.state))));break
+  batchQueue(v,managerRows.filter(j=>managerPicked.has(j.id)&&(!valid||valid.includes(j.state))));break
  }
  case 'wipe':batchQueue('remove',currentJobs().slice());break;
  case 'clear':batchQueue('remove',currentJobs().filter(j=>j.state==='done'));break;
@@ -3066,23 +3253,7 @@ function refresh(){
  if(performance.now()>=nextPowerCheck){refreshPower6();nextPowerCheck=performance.now()+12000}
  network();Themes.tick();
  if(tab!==3)refreshAvailability();
- if(dialog.open&&$('#qRows')&&!accessDialog.open){
-  if(syncJobs()){
-   if(progressOnly&&$('#qSort').value!=='left'){
-    const byId=new Map();
-    for(const j of managerRows)if(j.state==='running')byId.set(j.id,j);
-    for(const el of document.querySelectorAll('#qRows .running .qPick')){
-     const j=byId.get(el.dataset.v);if(!j)continue;
-     const progress=el.parentElement.querySelector('progress');
-     if(j.size>0)progress.value=Math.min(100,100*j.bytes/j.size);
-     el.querySelector('.qMeta').textContent=managerProgress(j)
-    }
-   }else paintManager()
-  }
- }
- if(tab===3&&!dialog.open){
-  if(syncJobs())main.innerHTML=downloads()
- }
+ if(tab===3&&!dialog.open&&!accessDialog.open)refreshDownloads();
  if(run){
   updateLive();
   if((run.tab===tab||tab===4)&&run.changed&&!dialog.open&&!['SELECT','INPUT'].includes(document.activeElement.tagName)){
@@ -3753,8 +3924,7 @@ dialog.addEventListener('close',()=>{if(guardMode&&!dialog.open){dialog.showModa
   dialog.removeAttribute('data-resumed');
   dialog.removeAttribute('aria-label');
   if($('#scanLine'))cancelScan();
-  if($('#qRows')&&tab===3){syncJobs();main.innerHTML=downloads()}
-  managerRows=[];managerPicked.clear();
+  if(tab===3&&$('#qRows')){syncJobs();paintManager()}
   dialog.replaceChildren();shelfSource=[];shelf=[];shelfScores={};artistRows=[];
   returnToPlayer();
  }
@@ -3993,7 +4163,7 @@ pane.id='choicePane';pane.setAttribute('aria-labelledby','choiceHeading');
 document.body.append(pane);
 let paneOwner=null;
 function hidePane(){
- pane.classList.remove('themeStudio');
+ pane.classList.remove('themeStudio','qStatsPane','qOptions');
  pane.close();pane.replaceChildren();lockPage();refreshCover630();
  if(paneOwner?.isConnected)paneOwner.focus({preventScroll:true});
  paneOwner=null
@@ -4013,7 +4183,7 @@ const optionNames=()=>({
  groupLocal:L('دسته‌بندی','Group by'),orderLocal:L('مرتب‌سازی','Sort by'),colLocal:L('تعداد ستون','Columns'),
  minLocal:L('حداقل زمان','Min duration'),sizeLocal:L('حداقل حجم','Min size'),
  phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),shelfOrder:L('ترتیب پخش‌کننده','Player order'),
- qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
+ queueMode:L('دانلود هم‌زمان','Parallel downloads'),qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
 });
 function optionsFor(s){
  if(s.disabled||pane.open)return;
@@ -4142,7 +4312,7 @@ function hintFor(target){
  reactAudio:['اجازهٔ میکروفون رو بده تا موج و کاور با صدای خود پخش‌کننده هماهنگ بشن. صدای محیط ذخیره نمی‌شه.','Allow audio permission to sync the cover and waveform to this player. Ambient sound is not saved.'],
  widgetConsent:['ویجت صوتی اول کتابخانه‌ات رو می‌گرده. اگه آهنگ رو پیدا نکرد و این گزینه روشن بود، اسم آهنگ رو در اینترنت هم جست‌وجو می‌کنه.','The widget checks your phone first. If no match is found, allow it to send the query online.'],
  quality:['کیفیت بالاتر معمولاً حجم بیشتری داره. کیفیت نهایی به فایل‌های موجود در سایت بستگی داره.','Higher bitrates generally use more data. Available files depend on the source.'],
- parallel:['تعداد فایل‌هایی که هم‌زمان دریافت می‌شن رو انتخاب کن. اگه اینترنت ناپایداره از یک یا دو فایل شروع کن.','Set how many files download together. Try one or two on unstable networks.'],
+ parallel:['حالت هوشمند با توجه به سرعت و خطاها بین یک تا پنج فایل رو هم‌زمان دریافت می‌کنه. با انتخاب عدد، سقف ثابت می‌شه.','Smart adjusts between one and five tracks based on speed and errors. Choose a number for a fixed limit.'],
  depth:['مشخص کن نواچین برای پیدا کردن آهنگ‌ها حداکثر چند صفحه از سایت رو باز کنه. هرچه این عدد بالاتر باشه، جست‌وجو بیشتر طول می‌کشه و اینترنت بیشتری مصرف می‌شه.','Limit how many pages to check for a link. Larger limits take longer and use more data.'],
  group:['مشخص کن دانلودهای بعدی با چه روشی توی پوشه‌ها قرار بگیرن. فایل‌های قبلی جابه‌جا نمی‌شن.','Choose how future downloads are grouped into folders. Existing files stay put.'],
  wifi:['با روشن کردن این گزینه، دانلودها فقط با وای‌فای انجام می‌شن. جست‌وجو و بررسی لینک همچنان ممکنه از اینترنت موبایل استفاده کنن.','Wait for Wi-Fi to download files. Search and link checks can still use mobile data.'],
@@ -4159,7 +4329,7 @@ function hintFor(target){
  multi:['موارد دلخواه رو تیک بزن، تعداد رو بررسی کن و حذف رو تأیید کن. فایل اصلی پاک نمی‌شه.','Check individual rows or select all. Review the count and confirm. Audio files remain.'],
  toggle:['چند آهنگ رو انتخاب کن. بعد می‌تونی همه رو با هم پخش کنی، دانلود کنی یا به پلی‌لیست اضافه کنی.','Check several tracks, then play, download or add the selection to a playlist.'],
  qItem:['چند مورد رو انتخاب کن و از پایین صفحه توقف، ادامه یا حذف رو بزن.','Select items, then use the bottom actions to pause, resume or remove them.'],
- manageDownloads:['اینجا می‌تونی دانلودهای متوقف‌شده رو پیدا کنی، چند مورد رو انتخاب کنی و همه رو با هم ادامه بدی.','Open this card to filter, sort or manage multiple downloads.'],
+ manageDownloads:['برای جزئیات سرعت روی موج بزن. برای انتخاب چند مورد، یک آهنگ رو نگه دار.','Tap the wave for speed details. Hold a track to select several.'],
  studio:['برای تقویت صدای بم، نوارهای سمت چپ اکولایزر رو کمی بالا ببر. نوارهای سمت راست صدای زیر رو تغییر می‌دن.','Adjust the frequency bands from bass on the left to treble on the right.'],
  mixShelf:['آهنگ‌های فهرست فعلی رو یک بار به ترتیب تصادفی می‌چینه و پخش می‌کنه.','Shuffle the current results into a new playback order.'],
  listShelf:['تمام آهنگ‌های همین فهرست رو به پلی‌لیست جدید یا قبلی اضافه کن.','Add the filtered tracks to a new or existing playlist.'],
@@ -4213,7 +4383,7 @@ window.addEventListener('blur',stopHint);
 
 // Song rows can be recycled by windowRows or inserted by a live search.
 const rows16='[data-song16],button.pick9';
-const songTarget16='.localPlay,.tileMain,.song .track,button.pick9,.jumpKey,.transfer [data-a=play].fill,.qItem.done .qPick .fill';
+const songTarget16='.localPlay,.tileMain,.song .track,button.pick9,.jumpKey,.transfer [data-a=play].fill,.qItem .qPick';
 function markRow16(row){
  row.classList.add('musicRow17');
  const key=row.dataset.song16||row.dataset.v;
@@ -4232,6 +4402,7 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 
 function songMenu16(target){
+ if(target.matches('.qPick')){Nava.selectionTick?.();selectDownloads(target.dataset.v);return}
  if(target.matches('.localPlay')){Nava.selectionTick?.();return changeSelection(+target.dataset.v)}
  if(target.matches('.tileMain'))return folderMenu(+target.dataset.v);
  const row=target.closest(rows16),key=row?.dataset.song16||row?.dataset.v;
@@ -4255,7 +4426,7 @@ document.addEventListener('pointerdown',e=>{
   cancel16();
   if(!target.isConnected||document.hidden)return;
   blocked16=target;songMenu16(target)
- },1200)}
+ },target.matches('.qPick')?520:1200)}
 },true);
 document.addEventListener('pointermove',e=>{
  if(press16&&Math.hypot(e.clientX-press16.x,e.clientY-press16.y)>10)cancel16()
@@ -4274,7 +4445,7 @@ document.addEventListener('keydown',e=>{
  else if(target.matches('[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();target.click()}
 });
 
-Knowledge5.boot();syncLong2();draw();publishWidgets();receive();setInterval(refresh,850);
+Knowledge5.boot();syncLong2();Nava.downloadMode?.(opt.parallel);draw();publishWidgets();receive();setInterval(refresh,850);
 // Signal only after layout has requested the local font and the home DOM exists.
 requestAnimationFrame(()=>{
  document.fonts.ready.then(()=>{
@@ -4386,7 +4557,7 @@ function tips15(){
  keep:['وقتی دکمه‌های پلیر رو قفل می‌کنی، صفحه خاموش نمی‌شه.','Keep the display on with player controls locked.'],
  voiceLang:['زبانی رو انتخاب کن که باهاش اسم آهنگ رو می‌گی.','Choose the language you speak when searching.'],
  quality:['عدد بالاتر معمولاً صدای بهتر و حجم بیشتری داره.','Higher quality usually needs more storage.'],
- parallel:['اگه سرعت اینترنتت کمه، روی ۱ یا ۲ بذار.','Choose 1 or 2 on slow connections.'],
+ parallel:['حالت هوشمند تعداد دانلودها رو با سرعت و خطای اتصال تنظیم می‌کنه.','Smart adapts to connection speed and errors.'],
  depth:['برای بررسی یک سایت، عدد بیشتر یعنی صفحه‌های بیشتر و مصرف اینترنت بالاتر.','Scanning more pages uses more data.'],
  numbered:['اول اسم فایل‌ها شماره می‌ذاره تا مرتب‌کردنشون راحت‌تر باشه.','Adds a number to the start of each file name.'],
  group:['آهنگ‌های جدید توی پوشه‌های جدا ذخیره می‌شن.','Choose how to organize new downloads.'],

@@ -10,7 +10,7 @@ import java.util.*;
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Single writer for queue transitions. Worker threads only update transfer counters. */
 public final class Transfers extends Service {
@@ -19,19 +19,46 @@ public final class Transfers extends Service {
     private static final List<Job> jobs=new ArrayList<>();
     private static SharedPreferences prefs;
     private static long revision=1,structure=1;
-    private static int parallel;
+    private static volatile int parallel;
+    private static volatile Transfers active;
+    private static volatile String lastSummary="{}";
+    private static final DownloadPolicy.Sources history=new DownloadPolicy.Sources();
+    private final DownloadPolicy.Slots slots=new DownloadPolicy.Slots();
+    private final TransferMeter meter=new TransferMeter();
+    private volatile int target=3;
+    private static TransferUsage usage;
+    private SharedPreferences limits;
+    private Network lastNetwork;
+    private final AtomicBoolean errorSample=new AtomicBoolean();
     private static boolean english;
-    private final ExecutorService pool=Executors.newFixedThreadPool(5);
+    private final ExecutorService pool=Executors.newFixedThreadPool(DownloadPolicy.MAX);
     private final Handler ui=new Handler(Looper.getMainLooper());
-    private final AtomicLong traffic=new AtomicLong();
-    private long lastTime;
+
     private int completed,failed;
     private PowerManager.WakeLock wake;
     private boolean closed;
-    private static Transfers active;
+    static String stats(boolean showSources){
+        Transfers service=active;
+        return service==null?lastSummary:service.meter.snapshot(showSources,service.target);
+    }
+    static void forgetSources(){history.clear();lastSummary="{}";}
+    static synchronized void setParallel(Context c,int mode){
+        load(c);
+        int next=DownloadPolicy.mode(mode);
+        if(next==parallel)return;
+        parallel=next;
+        prefs.edit().putInt("parallel",parallel).apply();
+        Transfers service=active;
+        if(service!=null)service.ui.post(()->{service.slots.reset();service.refill();});
+    }
+    private static String host(String url){
+        String value=Uri.parse(url).getHost();
+        return value==null?"":value.toLowerCase(Locale.ROOT);
+    }
     static void pauseForExit(Context c){
         load(c);
-        if(active!=null)active.control("pause",null);
+        Transfers service=active;
+        if(service!=null)service.control("pause",null);
         else synchronized(Transfers.class){
             for(Job j:jobs)if(j.state().equals("waiting"))j.set("state","paused");
             persist();
@@ -48,7 +75,7 @@ public final class Transfers extends Service {
         String displayed(String key){
             if("downloadHost".equals(key)){
                 // The selected mirror may differ from the original result. Expose only its host.
-                if(!"done".equals(state()))return "";
+                if(!"done".equals(state())&&!"running".equals(state()))return "";
                 String host=Uri.parse(get("url")).getHost();
                 return host==null?"":host;
             }
@@ -72,7 +99,8 @@ public final class Transfers extends Service {
         if(prefs!=null)return;
         prefs=c.getSharedPreferences("transfers",MODE_PRIVATE);
         english=prefs.getBoolean("en",false);
-        parallel=prefs.getInt("parallel",3);
+        parallel=DownloadPolicy.mode(prefs.getInt("parallel",0));
+        usage=new TransferUsage(c.getSharedPreferences("limits6",0));
         try{
             JSONArray a=new JSONArray(prefs.getString("rows","[]"));
             for(int i=0;i<a.length();i++){
@@ -93,7 +121,7 @@ public final class Transfers extends Service {
     }
     static synchronized int enqueue(Context c,JSONObject batch)throws Exception{
         load(c);
-        parallel=Math.min(5,Math.max(1,batch.optInt("parallel",3)));
+        setParallel(c,batch.optInt("parallel",parallel));
         english=batch.optBoolean("en");
         HashSet<String> keys=new HashSet<>();
         for(Job j:jobs)keys.add(j.get("key"));
@@ -213,8 +241,9 @@ public final class Transfers extends Service {
     }
     public IBinder onBind(Intent i){return null;}
     @Override public void onCreate(){
-        super.onCreate();active=this;
-        load(this);
+        super.onCreate();load(this);
+        limits=getSharedPreferences("limits6",0);
+        active=this;
         NotificationManager m=getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(CHANNEL,"NavaChin • Music",NotificationManager.IMPORTANCE_LOW));
         wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"NavaChin:music");
@@ -302,20 +331,11 @@ public final class Transfers extends Service {
             persist();
         }
     }
-    static synchronized long used(Context c,long bytes){
-        SharedPreferences l=c.getSharedPreferences("limits6",0);
-        Calendar now=Calendar.getInstance();
-        int day=now.get(Calendar.YEAR)*1000+now.get(Calendar.DAY_OF_YEAR);
-        long total=l.getInt("day",-1)==day?l.getLong("used",0):0;
-        if(bytes>0)l.edit().putInt("day",day).putLong("used",total+bytes).apply();
-        return total+bytes;
-    }
     private boolean allowed(){
         SharedPreferences l=getSharedPreferences("limits6",0);
         int start=l.getInt("start",0),end=l.getInt("end",0),hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         if(start!=end&&!(start<end?hour>=start&&hour<end:hour>=start||hour<end))return false;
-        int limit=l.getInt("quota",0);
-        return limit==0||used(this,0)<limit*1048576L;
+        return usage.allowed();
     }
     private boolean needsPower(){
         return getSharedPreferences("limits6",0).getBoolean("charging",false)
@@ -328,31 +348,72 @@ public final class Transfers extends Service {
         return n!=null && (!getSharedPreferences("limits6",0).getBoolean("roaming",false)||!n.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)||n.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)) && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             && (!wifi||n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI));
     }
+    // Called on the service looper. Completing one job must not reset the sampling clock.
+    private void refill(){
+        if(closed)return;
+        boolean internet=online(false),wifi=internet&&online(true);
+        synchronized(Transfers.class){
+            int running=0;
+            for(Job j:jobs)if("running".equals(j.state()))running++;
+            target=slots.target(parallel);
+            for(Job j:jobs){
+                if(!internet||running>=target)break;
+                if(!"waiting".equals(j.state())||j.data.optBoolean("wifi")&&!wifi)continue;
+                chooseSource(j);
+                running++;j.command="";j.set("state","running");pool.execute(()->work(j));
+            }
+        }
+    }
+    private void chooseSource(Job j){
+        // Only use same-quality mirrors supplied with this exact job. Never switch partial content.
+        JSONArray list=j.data.optJSONArray("mirrors");
+        if(list==null||list.length()==0||j.file(this).length()>0||limits.getBoolean("private",false))return;
+        String primary=j.get("url"),best=primary;
+        int choice=-1;
+        long now=SystemClock.elapsedRealtime();
+        for(int i=0;i<list.length();i++){
+            String url=list.optString(i);
+            if(url.startsWith("https://")&&history.prefer(host(url),host(best),now)){choice=i;best=url;}
+        }
+        if(choice<0)return;
+        try{
+            list.put(choice,primary);j.set("url",best);j.set("tag","");j.set("size",-1);j.total=-1;j.bytes=0;
+            persist();
+        }catch(JSONException ignored){}
+    }
     private final Runnable tick=new Runnable(){
         public void run(){
             if(closed)return;
-            int active=0,waiting=0;
-            boolean internet=online(false),wifi=online(true);
+            Network network=getSystemService(ConnectivityManager.class).getActiveNetwork();
+            if(!Objects.equals(lastNetwork,network)){
+                if(lastNetwork!=null)history.clear();
+                slots.reset();lastNetwork=network;
+            }
+            int running=0,waiting=0;
             synchronized(Transfers.class){
-                for(Job j:jobs)if(j.state().equals("running"))active++;
-                for(Job j:jobs)if(j.state().equals("waiting")){
-                    if(active<parallel&&internet&&(!j.data.optBoolean("wifi")||wifi)){
-                        active++;j.command="";j.set("state","running");pool.execute(()->work(j));
-                    }else waiting++;
+                for(Job j:jobs){
+                    if(j.state().equals("running"))running++;
+                    if(j.state().equals("waiting"))waiting++;
                 }
             }
-            if(active+waiting==0){
+            usage.flushIfDue();
+            if(errorSample.getAndSet(false)&&parallel==0)slots.error();
+            long speed=meter.sample(SystemClock.elapsedRealtime(),running>0,parallel==0?slots:null,running,waiting>0);
+            if(running+waiting==0){
+                usage.flush();
                 stopForeground(STOP_FOREGROUND_REMOVE);
                 if(completed+failed>0)try{getSystemService(NotificationManager.class).notify(NOTICE+1,notice(true,0));}catch(Exception ignored){}
                 stopSelf();return;
             }
-            if(active>0&&!wake.isHeld())wake.acquire(30*60*1000L);
-            if(active==0&&wake.isHeld())wake.release();
-            long now=SystemClock.elapsedRealtime();
-            long speed=traffic.getAndSet(0)*1000/Math.max(1,now-lastTime);
-            lastTime=now;
+            refill();
+            if(waiting>0){
+                running=0;
+                synchronized(Transfers.class){for(Job j:jobs)if(j.state().equals("running"))running++;}
+            }
+            if(running>0&&!wake.isHeld())wake.acquire(30*60*1000L);
+            if(running==0&&wake.isHeld())wake.release();
             getSystemService(NotificationManager.class).notify(NOTICE,notice(false,speed));
-            ui.postDelayed(this,active==0?4000:500);
+            ui.postDelayed(this,running==0?4000:500);
         }
     };
     private void work(Job j){
@@ -361,6 +422,11 @@ public final class Transfers extends Service {
             for(int i=0;i<3;i++){
                 try{transfer(j);break;}
                 catch(IOException ex){
+                    if(!j.committing&&j.command.isEmpty()&&online(j.data.optBoolean("wifi"))
+                        && !String.valueOf(ex.getMessage()).matches("space|storage|quota|unknown_size")){
+                        errorSample.set(true);
+                        if(!limits.getBoolean("private",false))history.record(host(j.get("url")),0,0,SystemClock.elapsedRealtime(),false);
+                    }
                     if(j.committing||!j.command.isEmpty()||!online(j.data.optBoolean("wifi"))||i==2||"space".equals(ex.getMessage()))throw ex;
                     String cause=String.valueOf(ex.getMessage());
                     if(cause.matches("HTTP (403|404|410|502|503)|format|incomplete")&&j.data.optJSONArray("mirrors")!=null&&j.data.optJSONArray("mirrors").length()>0){
@@ -371,7 +437,7 @@ public final class Transfers extends Service {
                             if(!url.startsWith("https://"))throw ex;
                             File old=j.file(this);
                             if(old.exists()&&!old.delete())throw new IOException("storage");
-                            mirrors.remove(0);j.set("tag","");j.set("url",url);j.bytes=0;j.total=-1;persist();
+                            mirrors.remove(0);j.set("tag","");j.set("url",url);j.set("size",-1);j.bytes=0;j.total=-1;persist();
                         }
                     }else if("format".equals(cause))throw ex;
                     Thread.sleep(800L*(i+1));
@@ -385,6 +451,7 @@ public final class Transfers extends Service {
                 if(String.valueOf(t.getMessage()).contains("ENOSPC"))error="space";
             }
         }
+        usage.flush();
         final String result=error;
         ui.post(()->{
             synchronized(Transfers.class){
@@ -397,6 +464,7 @@ public final class Transfers extends Service {
                 else{j.set("state","failed");j.set("error",result);failed++;}
                 persist();
             }
+            refill();
         });
     }
     private void transfer(Job j)throws Exception{
@@ -405,9 +473,12 @@ public final class Transfers extends Service {
         long offset=part.length();
         String tag=j.get("tag");
         if(tag.isEmpty())offset=0;
+        String source=host(j.get("url"));
+        long start=SystemClock.elapsedRealtime();
         HttpURLConnection c;
         try{c=MainActivity.connect(j.get("url"),offset);}
         catch(IOException e){if(j.command.isEmpty()&&"HTTP 416".equals(e.getMessage()))part.delete();throw e;}
+        meter.open(source);
         try{
             if(!j.command.isEmpty())throw new IOException();
             String validator=c.getHeaderField("ETag");
@@ -417,7 +488,12 @@ public final class Transfers extends Service {
             else if(!String.valueOf(c.getHeaderField("Content-Range")).startsWith("bytes "+offset+"-")||
                     (offset>0&&!tag.equals(validator))){part.delete();throw new IOException();}
             if(offset==0 && part.exists() && !part.delete())throw new IOException("storage");
-            synchronized(Transfers.class){j.set("tag",validator);}
+            synchronized(Transfers.class){
+                if(!validator.equals(j.get("tag"))){
+                    j.set("tag",validator);
+                    persist(); // keep the validator with its exact URL across process restarts
+                }
+            }
             long len=c.getContentLengthLong();
             j.total=len<0?-1:len+offset;
             // statvfs on a not-yet-created .part file can return zero.
@@ -426,7 +502,7 @@ public final class Transfers extends Service {
             if(j.total>0 && (j.total>available || j.total-offset>available-j.total))
                 throw new IOException("space");
             j.bytes=offset;
-            try(BufferedInputStream in=new BufferedInputStream(c.getInputStream(),65536)){
+            try(BufferedInputStream in=new BufferedInputStream(usage.wrap(c.getInputStream()),65536)){
                 if(offset==0){in.mark(32);format(in);in.reset();}
                 try(OutputStream out=new BufferedOutputStream(new FileOutputStream(part,offset>0),131072)){
                     byte[] buf=new byte[65536];
@@ -434,13 +510,14 @@ public final class Transfers extends Service {
                     for(int n;(n=in.read(buf))!=-1;){
                         if(!j.command.isEmpty()||Thread.currentThread().isInterrupted())throw new IOException();
                         if(j.total<0 && j.bytes+n>4294967296L)throw new IOException("unknown_size");
-                        out.write(buf,0,n);j.bytes+=n;traffic.addAndGet(n);used(this,n);
-                        int rate=getSharedPreferences("limits6",0).getInt("rate",0);
+                        out.write(buf,0,n);j.bytes+=n;meter.add(source,n);
+                        int rate=limits.getInt("rate",0);
                         if(rate>0){
                             long delay=(j.bytes-base)*1000L/(rate*1024L)-(SystemClock.elapsedRealtime()-last);
                             if(delay>0)SystemClock.sleep(Math.min(delay,700));
                         }
                         long now=SystemClock.elapsedRealtime();
+                        if(j.total>0&&j.bytes==j.total&&limits.getInt("quota",0)>0)break;
                         if(now-last>600){
                             j.speed=(j.bytes-base)*1000/(now-last);base=j.bytes;last=now;
                             if(!online(j.data.optBoolean("wifi")))throw new IOException();
@@ -449,7 +526,10 @@ public final class Transfers extends Service {
                 }
             }
             if(j.total>0&&part.length()!=j.total)throw new IOException("incomplete");
-        }finally{c.disconnect();}
+            long end=SystemClock.elapsedRealtime();
+            if(!limits.getBoolean("private",false)&&limits.getInt("rate",0)==0)
+                history.record(source,j.bytes-offset,end-start,end,true);
+        }finally{meter.close(source);c.disconnect();j.speed=0;}
         synchronized(Transfers.class){
             if(!j.command.isEmpty())throw new IOException();
             j.committing=true;
@@ -492,7 +572,11 @@ public final class Transfers extends Service {
         }
     }
     @Override public void onDestroy(){
-        active=null;closed=true;ui.removeCallbacks(tick);pool.shutdownNow();
+        if(active==this){
+            lastSummary=limits.getBoolean("private",false)?"{}":meter.summary();
+            active=null;
+        }
+        usage.flush();closed=true;ui.removeCallbacks(tick);pool.shutdownNow();
         if(wake.isHeld())wake.release();
         super.onDestroy();
     }

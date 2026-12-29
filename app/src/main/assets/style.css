@@ -482,55 +482,27 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 @media(max-height:400px){.trackInfo .playOrder{display:none}}
 
 /* Queue manager */
-.queueEntry{cursor:pointer;transition:transform .18s}
-.queueEntry:active{transform:scale(.986)}
-.queueEntry .qLine>span{display:flex;align-items:center;gap:6px;border-radius:20px;background:#ffffff1a;padding:6px 10px;font-size:13px;font-weight:bold}
-.queueEntry svg,.queueView svg,.erase svg{width:19px;height:19px;flex-shrink:0}
+.erase svg{width:19px;height:19px;flex-shrink:0}
 .erase,.qOps .remove{background:#ff617716;color:#ff9faf;border-color:#ff8c9b47}
 [data-theme=light] .erase,[data-theme=light] .qOps .remove{color:#aa233e}
-dialog.queueView[open]{margin:0;inset:0;position:fixed;max-height:none;max-width:none;width:100%;height:100%;height:100dvh;padding:0;border:none;border-radius:0;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
-.queueView>*{width:min(100%,760px);margin:0 auto;padding-inline:15px;min-width:0}
-.queueView .prefTop{gap:8px}
-.queueView .prefTop h1{font-size:clamp(15px,4.7vw,21px)}
-.queueView .erase{font-size:13px;padding:7px 10px;gap:5px}
-.queueView .erase svg{transform:none}
-.qTools{padding-block:12px 0}
 .qLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qLine .bar{flex:1;min-width:0;margin:0;height:48px;padding-inline:9px}
 .qLine .bar input{font-size:13px;min-width:0}
 .qLine select{font-size:13px;padding:5px 8px;max-width:34%;height:48px}
 .qLine button.text{font-size:13px;min-height:40px;padding:5px 3px}
 .qLine small{font-size:12px;color:var(--muted)}
-#qFilters button{font-size:13px;gap:6px}
 #qFilters button span{font-size:11px;background:#8496bd23;border-radius:10px;padding:1px 5px}
 #qRows{overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
 .qItem{position:relative;display:flex;align-items:center;width:100%;height:88px;margin:4px 0 8px;padding:0 10px;gap:7px;border-radius:20px;overflow:hidden;border:1px solid var(--stroke);background:var(--card)}
-#qRows>.qItem{margin:0 0 8px}
-.qItem.marked{border-color:var(--cyan);background:var(--teal)}
 .qPick{background:none;border:0;text-align:start;padding:0;flex:1;height:100%;min-width:0}
 .qPick bdi,.qPick small,.qMeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qPick bdi{font-size:14px;font-weight:bold}
 .qPick small,.qMeta{font-size:12px;margin:2px 0;color:var(--muted)}
-.qMeta{text-align:left;color:var(--cyan)}
 .qItem.failed small{color:var(--warn)}
-.qItem progress{position:absolute;bottom:0;left:0;margin:0;height:4px}
 #qFoot{display:block;padding:10px 15px 14px;border-top:1px solid var(--stroke);background:var(--card);font-size:13px;color:var(--ink);text-align:start}
-#qFoot .qLine{margin-bottom:8px}
-#qFoot .qLine .text{min-height:28px;padding:0}
 .qOps{display:flex;gap:6px;flex-wrap:wrap}
 .qOp{padding:7px;font-size:13px;gap:5px;flex:1 0 auto;min-height:44px;background:var(--bg)}
 .qOp.resume,.qOp.retry{background:var(--teal);color:var(--cyan)}
-@media(max-width:350px){.queueView .prefTop{gap:4px}.queueView>*{padding-inline:9px}.queueView .erase{font-size:12px;padding:4px}.qOp{font-size:12px}.queueEntry{padding:12px}.queueEntry .qLine>span{font-size:12px}}
-@media(max-height:500px) and (orientation:landscape){
- dialog.queueView[open]{grid-template-columns:42% 58%;grid-template-rows:auto auto 1fr}
- .queueView .prefTop{grid-column:1/-1;padding-block:4px}
- .qTools,#qFoot{grid-column:1}
- #qRows{grid-column:2;grid-row:2/4}
- .qTools{padding-top:2px}
- #qFoot{overflow:auto;padding:6px 9px}
- .queueView>*{padding-inline:8px}
- #qFilters{padding-top:4px}
-}
 .recentGroup{display:flex;flex-wrap:wrap;gap:10px;margin-block:10px}
 .recentGroup>span{display:flex;align-items:center;max-width:100%;border:1px solid #9297ad55;border-radius:22px;overflow:hidden}
 .recentGroup button{background:transparent;border:0;min-height:44px}
@@ -867,7 +839,7 @@ body:has(>dialog[open]:not(:modal))>:is(header,main,nav,#dock,#live){visibility:
 body>dialog[open]:not(:modal){z-index:10}
 :root{--rose:#ff9eb2;--roseBg:#ff749116}
 :root[data-theme=light]{--rose:#a82144;--roseBg:#ffe9ef}
-dialog:not(.screen,.shelfDialog,.queueView,.preferences,.devicePage),#accessDialog,#choicePane{
+dialog:not(.screen,.shelfDialog,.preferences,.devicePage),#accessDialog,#choicePane{
  background:radial-gradient(ellipse at 12% 0%,#8e72ff17,transparent 58%),var(--card);
  color:var(--ink);border:1px solid var(--stroke);border-radius:26px;padding:18px;max-height:90dvh;
  box-shadow:inset 0 1px #ffffff12,0 20px 70px #0005;overscroll-behavior:contain}
@@ -1208,9 +1180,9 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
 #pool8 #hostList{max-height:30dvh;overflow:auto}
 button:is([data-a=one],[data-a=batch],[data-a=savePlaying],[data-a=quality]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:1px solid var(--stroke)!important;box-shadow:none}
 .song .markTrack:not(.chosen):not([aria-checked=true]){background:transparent!important;color:var(--muted)!important}
-.song[data-job15=running],.qItem.running,.transfer.running{background:linear-gradient(110deg,var(--wash),var(--card))!important;border-radius:17px;border-inline-start:3px solid var(--purple);padding-inline:7px}
+.song[data-job15=running]{background:linear-gradient(110deg,var(--wash),var(--card))!important;border-radius:17px;border-inline-start:3px solid var(--purple);padding-inline:7px}
 .song[data-job15=running] .availability{color:var(--purple);display:block;font-weight:700}
-.song progress,.transfer progress,.qItem progress{accent-color:var(--purple);height:5px;width:100%;display:block;margin:6px 0;border:none;border-radius:5px;overflow:hidden}
+.song progress{accent-color:var(--purple);height:5px;width:100%;display:block;margin:6px 0;border:none;border-radius:5px;overflow:hidden}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#7453ef,#bdabff)!important}
 progress::-webkit-progress-bar{background:var(--stroke)}
 .deck13{padding-inline-end:46%;min-height:162px}
@@ -1349,7 +1321,6 @@ button.mini.saved17 svg{width:23px;height:23px}
 .musicRow17.transfer>.row{gap:4px}
 .musicRow17.transfer .fill>b,.choice17 bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .musicRow17.transfer .fill{text-align:start}
-.musicRow17.qItem{margin:0;height:96px}
 .musicRow17.playEntry{margin:0;height:62px}
 @media(max-width:360px){#results .musicRow17 .mini:not(.markTrack),#shelfRows .musicRow17 .mini{width:34px}.musicRow17.row.song{gap:2px}}
 
@@ -1425,7 +1396,6 @@ button.mini.saved17 svg{width:23px;height:23px}
 .flag9.textFlag:not([hidden]){font:500 10px/1.35 Arial,sans-serif;letter-spacing:.1px;padding:1px 4px;border-radius:5px;color:var(--purple);background:color-mix(in srgb,currentColor 9%,transparent)}
 /* Player controls retain their original hit areas. */
 #player #trackBy svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
-.queueEntry .qLine>span{padding:8px 13px}
 .savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
 .house13 .picks9>.pick9:last-child{border-bottom:0}
 body .musicRow17 .searchSite,#results .searchSite,.pick9 .searchSite{
@@ -1807,3 +1777,141 @@ html:is(.nccalm,.eco6) #lyFound{animation:none}
 #lyLines.lyForm [data-v^="select:"] bdi{display:block;unicode-bidi:isolate}
 #lyLines.lyForm [data-v^="select:"] bdi:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lyLines.lyForm #lyLink{font-variant-numeric:tabular-nums}
+
+/* Single download view, with virtual rows and local theme tokens. */
+body.downloadsOpen{display:flex;flex-direction:column;padding-bottom:var(--navHeight,66px)}
+body.downloadsOpen>header,body.downloadsOpen>#live{flex:none}
+body.downloadsOpen.hasPlayer:not(.folded){padding-bottom:calc(var(--navHeight,66px) + 99px)}
+body.downloadsOpen.hasPlayer.folded{padding-bottom:calc(var(--navHeight,66px) + 63px)}
+body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
+#downloads654,#choicePane:is(.qOptions,.qStatsPane),#downloads654 *,#choicePane:is(.qOptions,.qStatsPane) *{font-family:IRANSansX,sans-serif!important}
+#downloads654{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:4px}
+#downloads654 .qContents{display:grid;min-height:0;min-width:0;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
+.qTop,.qSummary,.qSpeed,.qVolume,#qTime,#qMode,.qStatLine,.qGraphTime{display:flex;align-items:center}
+.qTop{min-height:46px;margin:0 0 7px;margin-inline-end:-9px}
+.qTop h1{font-size:21px;margin:0;flex:1}
+#downloads654 .qTop .mini{width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--ink);box-shadow:none}
+#downloads654 .qTop .mini:is([aria-pressed=true],[aria-expanded=true]){color:var(--purple);background:var(--wash)}
+.qTop [data-a=qMore] svg{stroke-width:4}
+#qHero{border-radius:22px;padding:14px 16px 10px;background:var(--card);background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 80%),var(--card)}
+#qHero.qEmpty{display:none}
+.qSummary,.qVolume,.qStatLine,.qGraphTime{justify-content:space-between;gap:6px}
+.qSpeed{gap:4px;color:var(--purple);line-height:1.28}
+.qSpeed svg{width:18px;height:18px;stroke-width:2.4}
+#qRate{font-size:28px;color:var(--ink);font-weight:600;letter-spacing:-.7px}
+#qUnit{font-size:13px}
+#qSaved{font-size:12px}
+#qMain .qPrimary{background:var(--purple);color:var(--bg);border:none;min-height:44px;padding:6px 15px;border-radius:26px;font-size:13px;gap:6px;font-weight:600;white-space:nowrap}
+#qMain svg{width:16px;height:16px;stroke-width:2.6}
+#qHero .qWave{display:block;width:100%;min-height:44px;padding:0;border:none;background:transparent;box-shadow:none;border-radius:8px;margin:0;text-align:start}
+#qBars{display:flex;align-items:center;height:44px;gap:2px;margin:9px 0 6px}
+#qBars i{display:block;flex:1 1 0;background:var(--stroke);border-radius:6px;background:color-mix(in srgb,var(--purple) 19%,var(--card))}
+#qBars .got{background-color:var(--purple)}
+html:not(.nccalm):not(.eco6) #qBars i{transition:background-color .25s}
+.qVolume{font-size:12px;min-height:26px;flex-wrap:wrap;gap:0 5px}
+#qPercent{color:var(--purple);font-size:14px;margin-inline-end:3px}
+#qPercent:empty{display:none}
+#qTime{gap:4px;color:var(--muted)}
+#qTime svg{width:15px;height:15px}
+#qTools{margin-bottom:5px}
+#qTools .bar{border-radius:15px}
+#qTools .bar:focus-within{box-shadow:inset 0 0 0 2px var(--purple);border-color:transparent}
+#qTools input{outline:none;padding-inline:0;border:none}
+#qSort{max-width:39%}
+#qSelectLine .text{min-height:44px;padding-inline:5px}
+#qFilters{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--stroke)}
+#qFilters::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
+#qFilters button{min-width:38px;flex:none;min-height:46px;border-radius:0;border:0;padding:0 3px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px}
+#qFilters button span{font-size:12px}
+#qFilters button span:empty{display:none}
+#qFilters button[aria-pressed=true]{color:var(--purple);box-shadow:inset 0 -3px var(--purple);font-weight:600}
+#qRows{scrollbar-width:none;min-height:0;min-width:0}
+#qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent!important}
+#qRows .qItem.marked{background:var(--wash)!important}
+#qRows .qItem.current16 .fill>bdi{color:var(--purple)}
+#qRows .qPick{gap:8px;box-shadow:none;border-radius:8px;background:transparent!important;align-items:center;justify-content:flex-start}
+#qRows .qPick>.fill>bdi{line-height:1.65;font-size:14px;font-weight:600}
+#qRows .qPick .fill small{line-height:1.55;font-size:12px;margin:1px 0}
+#qRows .qPick .fill .searchSite{color:var(--purple);font-size:11.5px}
+#qRows .qPick .fill small bdi{display:inline;font:inherit}
+#qRows .qNumbers{text-align:end;min-width:0;max-width:37%;line-height:1.65}
+#qRows .qNumbers bdi{font-size:11.5px;color:var(--muted);font-weight:400;text-align:left;margin:0;direction:ltr}
+html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
+#qRows .qPct{font-size:12px;font-weight:400;color:var(--muted)}
+#qRows .running .qPct,#qRows .paused .qPct{font-size:14px;font-weight:600;color:var(--ink)}
+#qRows .failed .qPct{color:var(--rose)}
+#qRows .qControl{min-width:44px;padding:0;flex:none;background:none;border:0;color:var(--purple);box-shadow:none}
+#qRows .qRing,#qRows .qRing>span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%}
+#qRows .qRing{width:39px;height:39px;background:conic-gradient(var(--purple) var(--pct),var(--stroke) 0)}
+#qRows .qRing>span{width:34px;height:34px;background:var(--bg)}
+#qRows .qRing svg{width:18px;height:18px;stroke-width:2.4}
+#qRows .mini{width:44px;min-width:44px;color:var(--purple)}
+#qRows .mini svg{width:19px;height:19px}
+#downloads654:not(.choosing) .qPick .deviceTick,#downloads654.choosing .qItem>:not(.qPick){display:none}
+#qMode{border-top:1px solid var(--stroke);font-size:13px;min-height:49px;gap:8px;cursor:pointer}
+#qMode svg{color:var(--muted);width:18px;height:18px}
+#qMode #queueMode{background:none;box-shadow:none;border:0;font-size:13px;appearance:none;color:var(--purple);padding:0 3px;text-align:end;min-width:50px}
+#qFoot{padding:7px 0;background:var(--bg);grid-column:auto;overflow:auto;max-height:114px}
+#qFoot .qOps{gap:5px}
+#qFoot .qOp{gap:4px;min-height:44px;padding:5px 8px;flex-grow:1;font-size:12px}
+#qFoot .qOp svg{width:16px;height:16px}
+#choicePane.qOptions[open],#choicePane.qStatsPane[open]{
+ margin:auto auto 0;inset:auto 0 0;width:min(100%,560px);max-width:100%;max-height:88vh;max-height:88dvh;
+ padding:20px 19px max(16px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;border:none;
+ background:var(--card);color:var(--ink);gap:10px;overflow-y:auto;overscroll-behavior:contain
+}
+#choicePane:is(.qOptions,.qStatsPane):before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;background:var(--stroke);border-radius:8px}
+#choicePane:is(.qOptions,.qStatsPane) .sheetHead h2{flex:1;min-width:0;font-size:17px}
+#choicePane.qOptions .wide{padding:8px 4px;justify-content:flex-start;border-radius:0;background:none;border:0;border-bottom:1px solid var(--stroke);box-shadow:none}
+#choicePane.qOptions .wide svg{color:var(--purple);width:19px}
+#choicePane.qOptions [data-a=wipe],#choicePane.qOptions [data-a=cancel]{color:var(--rose)}
+#choicePane .qHint,#choicePane .qScope{font-size:12px;color:var(--muted)}
+.qReport{min-width:0}
+.qReport>h3{font-size:14px;margin:13px 0 4px}
+.qStatLine{font-size:14px;padding-block:4px}
+.qStatLine>bdi:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qStatLine>bdi:last-child{flex:none;color:var(--purple);font-weight:600}
+#qGraph{width:100%;height:92px;display:block;color:var(--purple);margin-top:5px}
+.qGraphTime{direction:ltr}
+.qGraphTime small{font-size:11px}
+.qFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 8px;margin:12px 0}
+.qFacts bdi{display:block;text-align:start;unicode-bidi:isolate;font-size:15px;font-weight:600}
+[dir=rtl] .qFacts bdi{text-align:right}
+.qFacts small{font-size:12px}
+@keyframes downloadRise{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.nccalm):not(.eco6) #choicePane:is(.qOptions,.qStatsPane)[open]{animation:downloadRise .26s cubic-bezier(.2,.82,.22,1)}
+}
+@media(max-width:385px){
+ #qHero{padding:11px 12px 8px}
+ #qBars{gap:1.5px}
+ #qMain .qPrimary{font-size:12px;padding:6px 12px}
+ #qFilters{gap:5px}
+ #qFilters button{font-size:12px;min-width:33px;padding-inline:1px;gap:3px}
+ #qFilters button span{font-size:11px}
+ #qRate{font-size:25px}
+ .qVolume{font-size:11px}
+ #qRows .qNumbers bdi{font-size:11px}
+ #qRows .qPick>.fill>bdi{font-size:13px}
+ #qRows .qPick{gap:4px}
+}
+@media(max-height:650px){
+ .qTop{margin-bottom:1px}
+ #qHero{padding-block:7px}
+ #qBars{height:28px;margin-block:3px}
+ #qBars i{transform:scaleY(.62)}
+ #qMode{min-height:44px}
+ #qRows .empty{padding:12px 5px}
+}
+@media(max-height:500px) and (min-width:520px){
+ body.downloadsOpen>main{min-height:195px}
+ #downloads654{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+ .qOverview{overflow:auto}
+ #qMain .qPrimary{padding:4px 8px;font-size:11px}
+ #qHero{padding-inline:9px}
+ #qSaved{font-size:11px}
+ .qTop h1{font-size:16px}
+ #qFilters button{font-size:12px}
+ #qFoot .qOps{flex-wrap:nowrap;overflow:auto}
+ #qRows{grid-row:2;grid-column:1}
+}
