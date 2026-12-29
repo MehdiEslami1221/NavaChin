@@ -760,3 +760,20 @@ html.nccontrast #radarBackground{border-color:var(--ink)}
 #radarSheet [data-state=failed]{--signal:var(--warn)}
 #radarSheet [data-state=queued]{--signal:var(--cyan)}
 #radarSheet [data-state=paused]{--signal:var(--muted)}
+
+/* Use viewport sizing in both modes. Keep the existing safety limit for short screens. */
+html body dialog.screen :is(#player,#carPlayer) .artBox[data-fx] .sleeve{
+ width:min(45vw,20vh,72cqh,232px);margin:0;border:0
+}
+html body dialog.screen :is(#player,#carPlayer) .artBox[data-fx=plain] .sleeve{
+ width:min(52vw,23vh,94cqh,265px);border-radius:12%;overflow:hidden
+}
+/* Reserve the taller car controls in both portrait layouts on compact phones. */
+@media(orientation:portrait) and (max-height:700px){
+ dialog.screen{--coverRoom:max(36px,calc(100vh - 504px))}
+ html body dialog.screen :is(#player,#carPlayer) .artBox[data-fx] .sleeve{width:min(45vw,20vh,calc(var(--coverRoom)*.76))}
+ html body dialog.screen :is(#player,#carPlayer) .artBox[data-fx=plain] .sleeve{width:min(52vw,23vh,var(--coverRoom));min-width:0}
+}
+@media(orientation:portrait) and (max-height:610px){
+ dialog.screen{--coverRoom:max(36px,calc(100vh - 472px))}
+}
