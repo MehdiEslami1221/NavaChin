@@ -22,7 +22,7 @@ jobs:
       - name: Check app tree and restore the packaged UI font from the official 663 APK
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD:app)" = 'a52b516c0cf3efcb39eb6e9395c2b2df362b30cc'
+          test "$(git rev-parse HEAD:app)" = '4938fa484257fd85e2dcd963f32ca24f261a0887'
           echo '5a42b3722464dc58544a0aa671d61f0d97a4bbb8ffab28f3d305a56361ec1886  NavaChin.apk' | sha256sum -c -
           unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
           echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -

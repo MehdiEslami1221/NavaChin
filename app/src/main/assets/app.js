@@ -2661,12 +2661,11 @@ function itemDetails(id,owner){
   (j.state==='running'?btn('pause',icon('pause')+L('توقف','Pause'),'wide',id):'')+
   (j.state==='paused'?btn('resume',icon('play')+L('ادامه','Resume'),'wide',id):'')+
   (j.state==='failed'?btn('retry',icon('refresh')+L('تلاش دوباره','Retry'),'wide',id):'')+
-  (tracks.get(j.key)?.links&&Object.keys(tracks.get(j.key).links).length?btn('rowDetails',icon('info')+L('جزئیات آهنگ','Track details'),'wide',j.key):'')+
-  (j.state==='done'?btn('rowDetails',icon('info')+L('جزئیات آهنگ','Track details'),'wide',j.key):'')+
+  (j.state==='done'||Object.keys(tracks.get(j.key)?.links||{}).length?btn('rowDetails',icon('info')+L('جزئیات آهنگ','Track details'),'wide',j.key):'')+
   (j.state==='done'?btn('addSong',icon('plus')+L('افزودن به پلی‌لیست','Add to playlist'),'wide',j.key):'')+
   btn('cancel',icon('bins')+(j.state==='done'?L('حذف سابقه','Remove record'):L('لغو دانلود','Cancel download')),'wide',id),owner);
  pane.classList.add('qOptions');
- pane.menuTrack={...tracks.get(j.key),key:j.key,id:j.id,title:tracks.get(j.key)?.title||j.title}
+ pane.menuTrack={...tracks.get(j.key),key:j.key,id:j.state==='done'?j.id:'',title:tracks.get(j.key)?.title||j.title}
 }
 function managerProgress(j){
  const pct=downloadPercent(j);
@@ -3856,8 +3855,8 @@ function voiceResult(raw){
  if($('.speak small'))$('.speak small').textContent=msg;else if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
 }
 function playerExtras(){
- const info9=JSON.parse(Nava.queueInfo?.()||'[]');
- const list=JSON.parse(Nava.queueView?Nava.queueView():'[]');
+ const rawInfo=Nava.queueInfo?.()||'[]',rawList=Nava.queueView?.()||'[]';
+ const info9=JSON.parse(rawInfo),list=JSON.parse(rawList);
  pop(L('صف پخش','Up next'),`<section class="queuePanel">
  <div class="queueButtons">${btn('fullPlayer',icon('play')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
  ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
@@ -3867,7 +3866,7 @@ function playerExtras(){
  dialog.classList.add('full15');$('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
  const queue=dialog.querySelector('.shelfList');
  queue.refreshQueue=()=>{
-  if(JSON.stringify(info9)!==(Nava.queueInfo?.()||'[]')||JSON.stringify(list)!==(Nava.queueView?.()||'[]'))return playerExtras();
+  if(rawInfo!==(Nava.queueInfo?.()||'[]')||rawList!==(Nava.queueView?.()||'[]'))return playerExtras();
   for(const row of queue.querySelectorAll('.playEntry')){
    const current=+row.dataset.index16===now.index;
    row.classList.toggle('isNow',current);row.querySelector('.nowMark').hidden=!current
