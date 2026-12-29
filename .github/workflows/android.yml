@@ -9,7 +9,7 @@ jobs:
   # Only the push from the previous main tip publishes the verified 658 APK.
   # Normal pushes and manual runs retain the existing build and device checks.
   device:
-    if: github.event_name != 'push' || github.event.before != '25710b343569fb5c5c66515e9a165112c0a88e14'
+    if: github.event_name != 'push' || github.event.before != 'efa34ac100c7ee27753aea9c00382dd0d7d7617d'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           name: Android-14-home
           path: '*-device.png'
   build:
-    if: github.event_name != 'push' || github.event.before != '25710b343569fb5c5c66515e9a165112c0a88e14'
+    if: github.event_name != 'push' || github.event.before != 'efa34ac100c7ee27753aea9c00382dd0d7d7617d'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '25710b343569fb5c5c66515e9a165112c0a88e14'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'efa34ac100c7ee27753aea9c00382dd0d7d7617d'
     runs-on: ubuntu-latest
     permissions:
       contents: write
