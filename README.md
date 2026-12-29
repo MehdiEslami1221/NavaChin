@@ -75,7 +75,7 @@
 - با اکولایزر پنج‌باند، تنظیم‌های آماده و تقویت بیس، صدای دلخواهت رو بساز و ذخیره کن. دسترسی به افکت‌های صوتی به دستگاه بستگی داره.
 - کاور رو نگه دار و از بین ۱۵ طرح، از صفحهٔ گرامافون تا بارش نت، جلوهٔ دلخواهت رو انتخاب کن. حساسیت به ضرب، شدت نور و حرکت کاور رو تنظیم کن یا رنگ جلوه رو از تصویر آهنگ بگیر.
 - بین ظاهر روشن، تیره و هماهنگ با گوشی انتخاب کن. کنتراست بالا، کاهش حرکت، قفل کنترل‌های پلیر و روشن موندن صفحه هنگام پخش هم قابل تنظیمه.
-- در اولین اجرای عادی، موج صدا به لوگوی نواچین تبدیل می‌شه و به بالای صفحهٔ خانه می‌ره. دفعات بعد انیمیشن کوتاهه. با «کاهش حرکت و جلوه‌ها» می‌تونی خاموشش کنی.
+- هر بار که نواچین رو از اول باز می‌کنی، موج صدا به لوگو تبدیل می‌شه و بعد از نمایش نام و شعار برنامه، لوگو به بالای صفحهٔ خانه می‌ره. با «کاهش حرکت و جلوه‌ها» می‌تونی این انیمیشن رو خاموش کنی.
 - اگه گوشی گرم بشه و اندروید به نواچین خبر بده، بالای تنظیمات کارت «دمای گوشی بالا رفته» رو می‌بینی. نواچین بعضی حرکت‌ها رو کم می‌کنه. می‌تونی این گزینه رو برای همون بار خاموش کنی. وقتی گوشی خنک بشه، کارت از تنظیمات می‌ره.
 - ویجت جست‌وجوی صوتی اول کتابخانه‌ات رو می‌گرده. برای جست‌وجوی وب از طریق ویجت هم می‌تونی جداگانه اجازه بدی.
 
@@ -156,7 +156,7 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 - **Playback** — Resume an available track, bookmark a moment, follow embedded timed lyrics, loop a passage with A–B or stop at the end of a song. Use shuffle, repeat and a sleep timer.
 - **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. In Settings, tap the player, playlists or voice search widget to preview it, then choose Add to home screen.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion. If Android reports that the phone is getting warm, a temporary card in Settings lets you turn off automatic effects reduction until the phone cools.
-- **Startup** — Watch the waveform turn into the Home logo on your first launch. Later launches use a shorter animation. Enable Reduce motion and effects to skip it.
+- **Startup** — Each time you start NavaChin from scratch, the waveform becomes the logo and settles into the Home header. Returning from the background skips the intro. You can turn it off with Reduce motion and effects.
 - **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of eight illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 

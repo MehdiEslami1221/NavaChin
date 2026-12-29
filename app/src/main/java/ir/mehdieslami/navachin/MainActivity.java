@@ -22,13 +22,11 @@ public class MainActivity extends Activity {
 
     private volatile Artwork resultCover;
     private volatile int coverRequest;
-    private static boolean launched;
     private AppUpdate updates;
     private boolean homeDrawn;
     private LaunchArt launch;
     private boolean revealing;
     private ValueAnimator revealAnimator;
-    private final Runnable finishLaunch=this::showHome;
     private final Runnable releaseLaunch=()->{
         if(launch==null||isDestroyed())return;
         web.evaluateJavascript("window.launchBrand?.(false)",null);
@@ -39,7 +37,7 @@ public class MainActivity extends Activity {
         // A slow WebView must never reveal an empty header.
         web.evaluateJavascript("document.body.classList.contains('rendered21')",result->{
             if(isDestroyed()||homeDrawn)return;
-            if("true".equals(result))showHome();
+            if("true".equals(result))markHomeDrawn();
             else{
                 web.reload();
                 web.postDelayed(this::retryLaunch,12000);
@@ -49,18 +47,16 @@ public class MainActivity extends Activity {
     private void retryLaunch(){
         if(!homeDrawn&&!isDestroyed())launchTimeout.run();
     }
-    private void showHome(){
-        if(isDestroyed()||launch==null||revealing)return;
-        if(!homeDrawn)web.evaluateJavascript("document.documentElement.lang",lang->updates.language("\"en\"".equals(lang)));
+    private void markHomeDrawn(){
+        if(isDestroyed()||homeDrawn)return;
         homeDrawn=true;
         web.removeCallbacks(launchTimeout);
-        launch.removeCallbacks(finishLaunch);
-        if(updates.waiting())return;
-        long remaining=launch.remaining();
-        if(remaining>0){
-            launch.postDelayed(finishLaunch,remaining);
-            return;
-        }
+        web.evaluateJavascript("document.documentElement.lang",lang->updates.language("\"en\"".equals(lang)));
+        showHome();
+    }
+    // The WebView, intro and update check can finish in any order.
+    private void showHome(){
+        if(isDestroyed()||launch==null||revealing||!homeDrawn||updates.waiting()||!launch.finished())return;
         if(launch.revealMs()==0||!ValueAnimator.areAnimatorsEnabled()){
             removeLaunch();
             return;
@@ -105,7 +101,6 @@ public class MainActivity extends Activity {
         if(launch==null)return;
         LaunchArt art=launch;
         launch=null;
-        art.removeCallbacks(finishLaunch);
         art.removeCallbacks(releaseLaunch);
         if(revealAnimator!=null){
             revealAnimator.removeAllUpdateListeners();
@@ -141,13 +136,11 @@ public class MainActivity extends Activity {
         if(android.graphics.Color.luminance(nav)>.18)flags|=lightBottom;
         if(flags!=decor.getSystemUiVisibility())decor.setSystemUiVisibility(flags);
     }
-    private void attachLaunch(boolean cold){
+    private void attachLaunch(boolean normal){
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);
         SharedPreferences prefs=getSharedPreferences("launch",MODE_PRIVATE);
-        boolean seen=prefs.getBoolean("introShown",false);
         boolean quiet=prefs.getBoolean("quiet",false)||!ValueAnimator.areAnimatorsEnabled()||powerFlags()!=0;
-        launch=new LaunchArt(this,LaunchMotion.choose(cold,seen,quiet),prefs.getBoolean("english",false));
-        if(cold&&!seen)prefs.edit().putBoolean("introShown",true).apply();
+        launch=new LaunchArt(this,new LaunchMotion(normal,quiet),prefs.getBoolean("english",false),this::showHome);
         root.addView(launch,-1,-1);
         setContentView(root);
         if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
@@ -182,11 +175,11 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
 
-        attachLaunch(!launched&&state==null&&Intent.ACTION_MAIN.equals(getIntent().getAction())&&Player.audioId==0);
+        // A fresh launcher Activity can start even when the previous process survived Exit.
+        attachLaunch(state==null&&Intent.ACTION_MAIN.equals(getIntent().getAction())&&Player.audioId==0);
         getWindow().setStatusBarContrastEnforced(false);
         getWindow().setNavigationBarContrastEnforced(false);
         applyEdges();
-        launched=true;
         // Retire only private copies managed by the previous beta.
         deleteFile("nava-qwen25-q8.gguf");
         deleteFile("nava-model.part");
@@ -195,7 +188,7 @@ public class MainActivity extends Activity {
             limits.edit().clear().putBoolean("private",limits.getBoolean("private",false)).putBoolean("lite604",true).apply();
         }
         dm=getSystemService(DownloadManager.class);
-        updates=new AppUpdate(this,pool,()->{if(homeDrawn)showHome();});
+        updates=new AppUpdate(this,pool,this::showHome);
         web=new WebView(this);
         web.setVerticalScrollBarEnabled(false);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
@@ -297,7 +290,7 @@ public class MainActivity extends Activity {
             if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
             if("lrclib.net".equalsIgnoreCase(url.getHost())){
                 c.setConnectTimeout(5000);c.setReadTimeout(7000);
-                c.setRequestProperty("User-Agent","NavaChin/6.0.23 (https://github.com/MehdiEslami1221/NavaChin)");
+                c.setRequestProperty("User-Agent","NavaChin/6.0.24 (https://github.com/MehdiEslami1221/NavaChin)");
             }else c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){
@@ -630,6 +623,11 @@ public class MainActivity extends Activity {
         if(web!=null)web.evaluateJavascript("window.refreshAccess && refreshAccess();window.pollPlayer && pollPlayer();window.refreshPower6 && refreshPower6()",null);
     }
     @Override protected void onPause(){updates.pause();if(recognizer!=null){releaseSpeech();callback("speechState","cancel");}checkOnReturn=true;visible=false;syncSnowSensor();web.setKeepScreenOn(false);meter.close();super.onPause();}
+    @Override protected void onStop(){
+        // Returning to this Activity should open the app without replaying a paused intro.
+        skipIntro();
+        super.onStop();
+    }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==41||code==7||code==42){
@@ -1145,7 +1143,7 @@ public class MainActivity extends Activity {
                 if(isDestroyed()||homeDrawn)return;
                 web.postVisualStateCallback(1L,new WebView.VisualStateCallback(){
                     @Override public void onComplete(long requestId){
-                        if(!isDestroyed())web.postOnAnimation(MainActivity.this::showHome);
+                        if(!isDestroyed())web.postOnAnimation(MainActivity.this::markHomeDrawn);
                     }
                 });
             });

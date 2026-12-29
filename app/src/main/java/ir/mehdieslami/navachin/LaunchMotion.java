@@ -1,23 +1,32 @@
 package ir.mehdieslami.navachin;
 
-/** The reveal is part of the duration. Never start it before WebView has a frame. */
-enum LaunchMotion {
-    INTRO(4500,500), QUICK(660,340), STILL(0,0);
+/** One clock per launch. Only frames drawn by the intro advance its timeline. */
+final class LaunchMotion {
+    static final int BODY_MS=4500, REVEAL_MS=500;
+    private static final int MAX_STEP_MS=100;
+    private long lastFrame=-1;
+    private int elapsed;
+    private boolean animated;
 
-    final int bodyMs, revealMs;
-
-    LaunchMotion(int bodyMs,int revealMs){
-        this.bodyMs=bodyMs;
-        this.revealMs=revealMs;
+    LaunchMotion(boolean normal,boolean quiet){
+        animated=normal&&!quiet;
     }
 
-    static LaunchMotion choose(boolean normal,boolean seen,boolean quiet){
-        if(!normal||quiet)return STILL;
-        return seen?QUICK:INTRO;
-    }
+    boolean animated(){return animated;}
+    void skip(){animated=false;elapsed=0;}
+    boolean finished(){return !animated||elapsed==BODY_MS;}
+    int elapsedMs(){return elapsed;}
 
-    long remaining(long elapsed){
-        return Math.max(0,bodyMs-Math.max(0,elapsed));
+    // A busy UI thread must not consume a whole phase between two frames.
+    // Return true only on the frame that completes the intro.
+    boolean advance(long now){
+        if(finished())return false;
+        if(lastFrame>=0){
+            int step=(int)Math.max(0,Math.min(MAX_STEP_MS,now-lastFrame));
+            elapsed=Math.min(BODY_MS,elapsed+step);
+        }
+        lastFrame=now;
+        return finished();
     }
 
     static float ease(float start,float end,float time){
@@ -25,13 +34,11 @@ enum LaunchMotion {
         return t*t*(3-2*t);
     }
 
-    float shape(float ms){
-        if(this==STILL)return 1;
-        return this==INTRO?ease(500,1500,ms):ease(55,395,ms);
-    }
-
-    float ring(float ms){
-        if(this==STILL)return 0;
-        return this==INTRO?ease(1500,2450,ms):ease(305,605,ms);
-    }
+    float shape(){return animated?ease(500,1500,elapsed):1;}
+    float ring(){return animated?ease(1500,2400,elapsed):0;}
+    float title(){return animated?ease(2200,2700,elapsed):0;}
+    float tagline(){return animated?ease(2450,2950,elapsed):0;}
+    float credit(){return animated?ease(2600,3000,elapsed):0;}
+    float beat(){return ease(3550,3720,elapsed)*(1-ease(3720,4080,elapsed));}
+    float ripple(){return ease(3650,4490,elapsed);}
 }

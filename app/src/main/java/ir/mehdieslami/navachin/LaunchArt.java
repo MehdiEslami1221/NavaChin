@@ -24,15 +24,16 @@ final class LaunchArt extends View {
     private final Shader shine=new LinearGradient(-34,0,34,0,
         new int[]{0x00ffffff,0x6affffff,0x00ffffff},null,Shader.TileMode.CLAMP);
     private final Matrix sweep=new Matrix();
-    private LaunchMotion motion;
-    private long first=-1;
+    private final LaunchMotion motion;
+    private final Runnable onFinished;
     private boolean english;
     private float exit;
     private RectF target;
 
-    LaunchArt(Context context,LaunchMotion motion,boolean english){
+    LaunchArt(Context context,LaunchMotion motion,boolean english,Runnable onFinished){
         super(context);
         this.motion=motion;
+        this.onFinished=onFinished;
         this.english=english;
         dp=getResources().getDisplayMetrics().density;
         Typeface font;
@@ -54,15 +55,12 @@ final class LaunchArt extends View {
 
     void preferences(boolean en,boolean quiet){
         english=en;
-        if(quiet)motion=LaunchMotion.STILL;
+        if(quiet)motion.skip();
         invalidate();
     }
 
-    long remaining(){
-        return motion.remaining(first<0?0:SystemClock.uptimeMillis()-first);
-    }
-
-    int revealMs(){return motion.revealMs;}
+    boolean finished(){return motion.finished();}
+    int revealMs(){return motion.animated()?LaunchMotion.REVEAL_MS:0;}
 
     // All four edges are fractions of the WebView, which shares this View's parent.
     void reveal(RectF bounds,float progress){
@@ -114,7 +112,7 @@ final class LaunchArt extends View {
         wash(c,violet,17*drift,12*drift,strength);
         wash(c,blue,-13*drift,-8*drift,strength);
         wash(c,glow,0,0,strength*(.58f+.4f*beat));
-        if(motion!=LaunchMotion.INTRO)return;
+        if(!motion.animated())return;
         p.setShader(null);p.setColor(0xffc7dffe);
         for(int i=0;i<16;i++){
             int index=(i*37)%BARS;
@@ -143,7 +141,7 @@ final class LaunchArt extends View {
             p.setAlpha(Math.round(alpha*(102+71*Math.abs(wave)+76*light)));
             c.drawLine(dx[i]*radius,dy[i]*radius,dx[i]*length,dy[i]*length,p);
         }
-        float ripple=ease(3650,4490,t);
+        float ripple=motion.ripple();
         if(ripple>0&&ripple<1){
             p.setAlpha(Math.round(80*alpha*(1-ripple)*ease(0,.15f,ripple)));
             p.setStrokeWidth(1.3f);
@@ -161,14 +159,12 @@ final class LaunchArt extends View {
     }
 
     @Override protected void onDraw(Canvas c){
-        long now=SystemClock.uptimeMillis();
-        if(first<0)first=now;
-        float ms=Math.min(motion.bodyMs,now-first);
-        boolean full=motion==LaunchMotion.INTRO;
+        boolean lastFrame=motion.advance(SystemClock.uptimeMillis());
+        boolean full=motion.animated();
         float unit=Math.min(dp,Math.min(getWidth()/320f,getHeight()/(full?422f:265f)));
-        float t=(full?ms:motion==LaunchMotion.QUICK?ms*3.8f:2500)+exit*motion.revealMs;
-        float shape=motion.shape(ms),ring=motion.ring(ms);
-        float beat=ease(3550,3720,t)*(1-ease(3720,4080,t));
+        float t=full?motion.elapsedMs()+exit*LaunchMotion.REVEAL_MS:2500;
+        float shape=motion.shape(),ring=motion.ring();
+        float beat=motion.beat();
         float x=getWidth()*.5f,y=getHeight()*.5f-(full?60*unit*ease(440,2020,t):0);
         float opacity=backgroundOpacity();
         c.drawColor(Color.argb(Math.round(255*opacity),8,12,26));
@@ -181,11 +177,11 @@ final class LaunchArt extends View {
         }
         if(full){
             float fade=1-ease(0,.5f,exit);
-            float title=ease(2430,2980,t),tagline=ease(2730,3370,t);
+            float title=motion.title(),tagline=motion.tagline();
             label(c,"NavaChin",bold,0xfff7f6ff,34*unit,y+(151+8*(1-title))*unit,-.035f,title*fade);
             label(c,english?"Every song on your mind, right here.":"هر آهنگی که تو ذهنته، اینجاست",
                 face,0xffd5daf5,13*unit,y+(194+7*(1-tagline))*unit,0,tagline*fade);
-            label(c,"mage.code",face,0xffa4aacb,11*unit,getHeight()-32*unit,.11f,ease(2950,3450,t)*fade);
+            label(c,"mage.code",face,0xffa4aacb,11*unit,getHeight()-32*unit,.11f,motion.credit()*fade);
         }
         float scale=unit*(1+.055f*beat);
         if(target!=null){
@@ -197,6 +193,7 @@ final class LaunchArt extends View {
         c.save();c.translate(x,y);c.scale(scale,scale);
         drawMark(c,t,shape,target==null?opacity:1);
         c.restore();
-        if(ms<motion.bodyMs&&exit==0)postInvalidateOnAnimation();
+        if(lastFrame)postOnAnimation(onFinished);
+        else if(!motion.finished())postInvalidateOnAnimation();
     }
 }
