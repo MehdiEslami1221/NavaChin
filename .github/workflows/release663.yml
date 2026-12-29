@@ -1,0 +1,53 @@
+name: Publish only NavaChin v6.0.30-build663
+on:
+  push:
+    branches: [experimental/rows-663]
+    paths: ['.github/workflows/release663.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.event.before == '79d708a1cf79feabc61ae97a7a637750c06be3e4' && github.repository == 'MehdiEslami1221/NavaChin'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0638517c087f386e270577507363ff5a83545c0b
+          persist-credentials: false
+      - name: Verify the exact signed release and publish this tag only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/MehdiEslami1221/NavaChin/git/ref/heads/main --jq .object.sha)" = '0638517c087f386e270577507363ff5a83545c0b'
+          test "$(git rev-parse HEAD)" = '0638517c087f386e270577507363ff5a83545c0b'
+          test "$(git rev-parse HEAD:app)" = '60f037f77627762e3279c5094df6be40e4b96749'
+          test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
+          echo '5a42b3722464dc58544a0aa671d61f0d97a4bbb8ffab28f3d305a56361ec1886  NavaChin.apk' | sha256sum -c -
+          echo '351a4eda2325c8259a1efff09f9ed128c3bc80e93ca8ed5bfc79d3c7ae2ee6bf  NavaChin.zip' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          javac -d "$RUNNER_TEMP/intro-test" app/src/main/java/ir/mehdieslami/navachin/{HeatState,LaunchMotion}.java scripts/LaunchMotionTest.java
+          java -ea -cp "$RUNNER_TEMP/intro-test" ir.mehdieslami.navachin.LaunchMotionTest
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c -P 16 4 NavaChin.apk
+          "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
+          "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='663' versionName='6.0.30'" "$RUNNER_TEMP/badging.txt"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
+          test "$(unzip -Z1 NavaChin.zip)" = 'NavaChin-6.0.30-build663.apk'
+          unzip -p NavaChin.zip NavaChin-6.0.30-build663.apk | cmp - NavaChin.apk
+          for script in app.js backup.js reader.js nova.js discovery.js finder.js finglish.js finglish-data.js themes.js style.css themes.css index.html genres.webp; do
+            unzip -p NavaChin.apk "assets/$script" | cmp - "app/src/main/assets/$script"
+          done
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf | sha256sum | grep -F 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144'
+          if ! gh release view v6.0.30-build663 >/dev/null 2>&1; then
+            gh release create v6.0.30-build663 NavaChin.apk NavaChin.zip SHA256SUMS --target "0638517c087f386e270577507363ff5a83545c0b" --title "NavaChin 6.0.30 (build 663)" --latest --notes-file docs/releases/v6.0.30-build663.md
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v6.0.30-build663" --jq .object.sha)" = "0638517c087f386e270577507363ff5a83545c0b"
+          gh release view v6.0.30-build663 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.0.30-build663 --dir "$RUNNER_TEMP/release663"
+          cd "$RUNNER_TEMP/release663"
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
+          sha256sum -c SHA256SUMS
