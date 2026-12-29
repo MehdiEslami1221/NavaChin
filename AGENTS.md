@@ -2,11 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۲۴ با کد ساخت ۶۵۷
+## نسخهٔ اصلی ۶.۰.۲۵ با کد ساخت ۶۵۸
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.24-build657)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.24-build657) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.24-build657/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.25-build658)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.25-build658) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.25-build658/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
 
-برای صفحهٔ آغازین، [زمان‌بندی](app/src/main/java/ir/mehdieslami/navachin/LaunchMotion.java)، [ترسیم](app/src/main/java/ir/mehdieslami/navachin/LaunchArt.java)، `MainActivity.showHome` و `launchBrand` در app.js را با هم ببین. [آزمون زمان‌بندی](scripts/LaunchMotionTest.java) و [آزمون تحویل لوگو به سربرگ](scripts/launch_test.py) را اجرا کن. در شروع تازه از آیکن، انیمیشن کامل حدود پنج ثانیه است. تا پایان ترسیم و آماده شدن صفحهٔ خانه صبر کن. برگشت از پس‌زمینه، مسیر مستقیم ویجت، فایل، اعلان و حالت کاهش حرکت را بدون مکث نگه دار.
+برای صفحهٔ آغازین، [زمان‌بندی](app/src/main/java/ir/mehdieslami/navachin/LaunchMotion.java)، [ترسیم](app/src/main/java/ir/mehdieslami/navachin/LaunchArt.java)، `MainActivity.showHome` و `launchBrand` در app.js را با هم ببین. [آزمون زمان‌بندی](scripts/LaunchMotionTest.java) و [آزمون تحویل لوگو به سربرگ](scripts/launch_test.py) را اجرا کن. در ساخت ۶۵۸ شروع تازه و `onRestart` پس از رفتن به پس‌زمینه، انیمیشن کامل را حتی هنگام پخش، گرما و کاهش حرکت نمایش می‌دهند. برگشت از انتخاب فایل پس از اتمام آغاز، استثناست. `HeatState` را همراه `LaunchMotion` برای آزمون جاوا کامپایل کن. بیت صفر وضعیت گرماست، بیت‌های ۱ و ۲ برای باتری و حافظه‌اند و بیت‌های بالاتر شمارهٔ دورهٔ گرما هستند. پایان دوره به تأیید خنک شدن پس از ۲۰ ثانیه نیاز دارد.
 
 برای تغییرات متن آهنگ [مسیر جست‌وجو و ذخیره](docs/LYRICS.fa.md)، [بررسی محلی](scripts/lyrics_lookup_test.js) و [کادرهای ورودی و حباب متن](scripts/lyrics_notice_test.py) را ببین. اجازهٔ جست‌وجوی خودکار، حالت خصوصی و لغو مستقل درخواست متن را حفظ کن.
 

@@ -17,7 +17,7 @@ with sync_playwright() as pw:
        state:['waiting','running','done','paused','failed'][i%5],size:1230000,bytes:500000,speed:0,folder:'Music'}));
       window.ready=0;window.prefs=[];
       window.Nava={local:()=>'[]',stats:()=>'{}',music:()=>{},
-        launchPreferences:(en,quiet)=>prefs.push([en,quiet]),
+        launchPreferences:en=>prefs.push(en),
         homeReady:()=>{if(!document.body.classList.contains('rendered21'))throw Error('Early reveal');ready++},
         network:()=>'online',api:()=>34,jobs:()=>JSON.stringify(rows),shared:()=>'',
         action:(op,id)=>{if(id!=='')throw Error('Missing global target');
@@ -31,12 +31,12 @@ with sync_playwright() as pw:
     assert p.evaluate('window.ready')==1,errors
     ev=p.evaluate
     mark=p.locator('#brandTap .mark603')
-    assert ev('prefs')==[[False,False]]
+    assert ev('prefs')==[False]
     assert ev("document.fonts.check('14px IRANSansX')")
     for width,height,english in [(320,550,False),(780,360,True),(960,1100,False),(360,780,True)]:
         p.set_viewport_size(dict(width=width,height=height))
         ev('lang=>{en=lang;draw()}',english)
-        assert ev('prefs.at(-1)')==[english,False]
+        assert ev('prefs.at(-1)')==english
         r=mark.bounding_box()
         target=ev("launchBrand(true)")
         assert target and not mark.is_visible(),(width,target)
@@ -47,11 +47,13 @@ with sync_playwright() as pw:
         ev("launchBrand(false)")
         assert mark.is_visible() and mark.bounding_box()==r
     ev('en=false;nova.calm=true;draw()')
-    assert ev('prefs.at(-1)')==[False,True] and ev('launchBrand(true)') is None
+    assert not ev("prefs.at(-1)") and ev("launchBrand(true)")
+    ev("launchBrand(false)")
     ev('nova.calm=false;draw()')
     p.emulate_media(reduced_motion='reduce')
     assert ev('reduced.matches')
-    assert ev('launchBrand(true)') is None
+    assert ev("launchBrand(true)")
+    ev("launchBrand(false)")
     p.emulate_media(reduced_motion='no-preference')
     assert not ev('reduced.matches')
     ev('accessDialog.showModal()')
@@ -81,6 +83,9 @@ with sync_playwright() as pw:
     p.evaluate('go(1)')
     hold(1)
     p.tap('[data-a=allowAccess]')
+    p.wait_for_function("historyList.length===2")
+    # Queue a read behind the asynchronous profile write before reloading.
+    ev("async () => {if(Store5.has('history'))await (await Store5.openDisk()).load()}")
     p.reload()
     p.wait_for_selector('body.rendered21')
     p.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
@@ -102,6 +107,12 @@ with sync_playwright() as pw:
         p.wait_for_timeout(360)
         assert p.evaluate("jobs.filter(j=>j.state==='waiting').length")==51
         assert p.evaluate("jobs.filter(j=>j.state==='done'||j.state==='failed').length")==34
+    ev("Nava.powerLimits=()=>9;refreshPower6()")
+    assert ev("heatActive && motionEco")
+    ev("skipHeatEffectsLimit=true;refreshPower6()")
+    assert ev("heatActive && !motionEco")
+    ev("Nava.powerLimits=()=>17;refreshPower6()")
+    assert ev("heatActive && motionEco && !skipHeatEffectsLimit")
     assert not errors,errors
     print('Launch handoff, RTL/LTR, quiet mode, long press, scroll, cancellation, reload and 85 queue items passed')
     browser.close()

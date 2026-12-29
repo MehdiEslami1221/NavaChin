@@ -293,7 +293,7 @@ window.launchBrand=hide=>{
  clearTimeout(launchBrand.restoreTimer);
  if(!hide){restore();return null}
  if(tab!==0||document.hidden||document.querySelector('dialog[open]')||
-    !document.body.classList.contains('rendered21')||!canSlide()||nova.contrast)return null;
+    !document.body.classList.contains('rendered21'))return null;
  const r=mark.getBoundingClientRect();
  if(!r.width||!r.height||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
     getComputedStyle(mark).visibility!=='visible')return null;
@@ -313,10 +313,10 @@ function draw(){novaAppearance();refreshPower6();
  const html=document.documentElement;
  html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
- const quiet=!!(nova.calm||nova.contrast),launchKey=html.lang+quiet;
+ const launchKey=html.lang;
  if(draw.launchKey!==launchKey){
   draw.launchKey=launchKey;
-  Nava.launchPreferences?.(en,quiet)
+  Nava.launchPreferences?.(en)
  }
  $('#info').innerHTML=icon('settings');$('#info').ariaLabel=L('تنظیمات','Settings');network();
  const nav=$('nav');
@@ -2323,7 +2323,6 @@ function settings(){
  prefLink('permission','bell',L('اعلان‌ها','Notifications'),'alerts')+prefLink('permission','mic',L('میکروفون','Microphone'),'mic')+
  '<small role="status" id="prefsNotice"></small>','gold')}
  ${section(L('دانلود و جست‌وجو','Downloads & search'),
- prefLink('devicePrefs','folderPhone',L('مدیریت آهنگ‌های گوشی','Device music settings'))+
  check('showSources','globe',L('نمایش منبع آهنگ‌ها','Show track sources'),opt.showSources===true,L('نام سایت زیر آهنگ‌ها نمایش داده می‌شود. این گزینه روی جست‌وجو اثری ندارد.','Show the website below each track without changing search.'))+
  check('vpnWarning','globe',L('هشدار اتصال VPN','VPN alert'),opt.vpnWarning!==false,L('هر بار که VPN وصل می‌شه، یک بار هشدار بده.','Warn once per VPN connection.'))+
  setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+

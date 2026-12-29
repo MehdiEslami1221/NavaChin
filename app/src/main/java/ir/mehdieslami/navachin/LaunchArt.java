@@ -53,14 +53,14 @@ final class LaunchArt extends View {
         setContentDescription("NavaChin");
     }
 
-    void preferences(boolean en,boolean quiet){
+    void preferences(boolean en){
         english=en;
-        if(quiet)motion.skip();
+
         invalidate();
     }
 
     boolean finished(){return motion.finished();}
-    int revealMs(){return motion.animated()?LaunchMotion.REVEAL_MS:0;}
+    int revealMs(){return LaunchMotion.REVEAL_MS;}
 
     // All four edges are fractions of the WebView, which shares this View's parent.
     void reveal(RectF bounds,float progress){
@@ -112,7 +112,6 @@ final class LaunchArt extends View {
         wash(c,violet,17*drift,12*drift,strength);
         wash(c,blue,-13*drift,-8*drift,strength);
         wash(c,glow,0,0,strength*(.58f+.4f*beat));
-        if(!motion.animated())return;
         p.setShader(null);p.setColor(0xffc7dffe);
         for(int i=0;i<16;i++){
             int index=(i*37)%BARS;
@@ -159,13 +158,12 @@ final class LaunchArt extends View {
     }
 
     @Override protected void onDraw(Canvas c){
-        boolean lastFrame=motion.advance(SystemClock.uptimeMillis());
-        boolean full=motion.animated();
-        float unit=Math.min(dp,Math.min(getWidth()/320f,getHeight()/(full?422f:265f)));
-        float t=full?motion.elapsedMs()+exit*LaunchMotion.REVEAL_MS:2500;
+        boolean lastFrame=hasWindowFocus()&&motion.advance(SystemClock.uptimeMillis());
+        float unit=Math.min(dp,Math.min(getWidth()/320f,getHeight()/422f));
+        float t=motion.elapsedMs()+exit*LaunchMotion.REVEAL_MS;
         float shape=motion.shape(),ring=motion.ring();
         float beat=motion.beat();
-        float x=getWidth()*.5f,y=getHeight()*.5f-(full?60*unit*ease(440,2020,t):0);
+        float x=getWidth()*.5f,y=getHeight()*.5f-60*unit*ease(440,2020,t);
         float opacity=backgroundOpacity();
         c.drawColor(Color.argb(Math.round(255*opacity),8,12,26));
         float strength=opacity*ease(0,750,t);
@@ -175,7 +173,7 @@ final class LaunchArt extends View {
             if(ring>0&&exit<.52f)equalizer(c,t,ring,ring*(1-ease(0,.52f,exit)),beat);
             c.restore();
         }
-        if(full){
+        {
             float fade=1-ease(0,.5f,exit);
             float title=motion.title(),tagline=motion.tagline();
             label(c,"NavaChin",bold,0xfff7f6ff,34*unit,y+(151+8*(1-title))*unit,-.035f,title*fade);

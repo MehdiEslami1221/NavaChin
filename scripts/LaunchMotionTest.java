@@ -5,8 +5,8 @@ import static ir.mehdieslami.navachin.LaunchMotion.*;
 /** Run on the host JVM with -ea. No device or Android runtime required. */
 public class LaunchMotionTest {
     private static void normalStart(int fps,long start){
-        LaunchMotion m=new LaunchMotion(true,false);
-        assert m.animated()&&!m.finished();
+        LaunchMotion m=new LaunchMotion();
+        assert !m.finished();
         assert m.shape()==0&&m.ring()==0;
         int firstReadable=-1;
         boolean morph=false,bars=false,pulse=false,ripple=false;
@@ -35,7 +35,7 @@ public class LaunchMotionTest {
     }
 
     private static void interruptedFrames(){
-        LaunchMotion m=new LaunchMotion(true,false);
+        LaunchMotion m=new LaunchMotion();
         m.advance(8000);
         assert m.elapsedMs()==0;
         for(int t=8010;t<=8600;t+=10)m.advance(t);
@@ -47,11 +47,6 @@ public class LaunchMotionTest {
         assert m.finished()&&m.credit()==1&&m.ripple()==1;
     }
 
-    private static void bypass(LaunchMotion m){
-        assert m.finished()&&!m.animated();
-        assert m.shape()==1&&m.ring()==0&&m.beat()==0&&m.title()==0;
-        assert !m.advance(0)&&!m.advance(12000);
-    }
 
     public static void main(String[] args) {
         assert BODY_MS==4500&&REVEAL_MS==500;
@@ -60,14 +55,16 @@ public class LaunchMotionTest {
             normalStart(fps,78123456);
         }
         interruptedFrames();
-        bypass(new LaunchMotion(false,false));
-        bypass(new LaunchMotion(true,true));
-        bypass(new LaunchMotion(false,true));
-        LaunchMotion interrupted=new LaunchMotion(true,false);
-        for(int t=0;t<=3720;t+=20)interrupted.advance(t);
-        assert interrupted.beat()==1;
-        interrupted.skip();
-        bypass(interrupted);
-        System.out.println("Full repeat launches at 30/60/90/120 Hz, text hold, frame stalls and bypasses passed.");
+        HeatState heat=new HeatState();
+        assert heat.sample(1,0)==0;
+        int episode=heat.sample(2,100);
+        assert (episode&1)==1;
+        assert heat.sample(1,200)==episode;
+        assert heat.sample(3,2100)==episode;
+        assert heat.sample(0,3200)==episode;
+        assert heat.sample(0,23199)==episode;
+        assert heat.sample(1,23200)==0;
+        assert heat.sample(2,24000)!=episode;
+        System.out.println("Full launches at 30/60/90/120 Hz, stalls and heat episodes passed.");
     }
 }
