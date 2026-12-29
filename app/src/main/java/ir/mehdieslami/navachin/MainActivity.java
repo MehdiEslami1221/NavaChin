@@ -1,8 +1,10 @@
 package ir.mehdieslami.navachin;
 
+import android.animation.ValueAnimator;
 import android.app.*;
 import android.content.*;
 import android.database.Cursor;
+import android.graphics.RectF;
 import android.net.*;
 import android.os.*;
 import android.webkit.*;
@@ -24,7 +26,14 @@ public class MainActivity extends Activity {
     private AppUpdate updates;
     private boolean homeDrawn;
     private LaunchArt launch;
+    private boolean revealing;
+    private ValueAnimator revealAnimator;
     private final Runnable finishLaunch=this::showHome;
+    private final Runnable releaseLaunch=()->{
+        if(launch==null||isDestroyed())return;
+        web.evaluateJavascript("window.launchBrand?.(false)",null);
+        removeLaunch();
+    };
     private final Runnable launchTimeout=()->{
         if(isDestroyed()||homeDrawn)return;
         // A slow WebView must never reveal an empty header.
@@ -41,28 +50,73 @@ public class MainActivity extends Activity {
         if(!homeDrawn&&!isDestroyed())launchTimeout.run();
     }
     private void showHome(){
-        if(isDestroyed()||launch==null)return;
+        if(isDestroyed()||launch==null||revealing)return;
         if(!homeDrawn)web.evaluateJavascript("document.documentElement.lang",lang->updates.language("\"en\"".equals(lang)));
         homeDrawn=true;
         web.removeCallbacks(launchTimeout);
         launch.removeCallbacks(finishLaunch);
         if(updates.waiting())return;
-        if(launch.remaining()>0){
-            launch.postDelayed(finishLaunch,launch.remaining());
+        long remaining=launch.remaining();
+        if(remaining>0){
+            launch.postDelayed(finishLaunch,remaining);
             return;
         }
+        if(launch.revealMs()==0||!ValueAnimator.areAnimatorsEnabled()){
+            removeLaunch();
+            return;
+        }
+        revealing=true;
+        // A stalled page must not trap the user behind the overlay.
+        launch.postDelayed(releaseLaunch,1500);
+        web.evaluateJavascript("window.launchBrand?.(true)",result->{
+            if(isDestroyed()||launch==null)return;
+            if(result==null||!result.startsWith("[")){revealHome(null);return;}
+            RectF bounds=null;
+            try{
+                JSONArray a=new JSONArray(result);
+                RectF r=new RectF((float)a.getDouble(0),(float)a.getDouble(1),
+                    (float)a.getDouble(2),(float)a.getDouble(3));
+                if(r.left>=0&&r.top>=0&&r.right<=1&&r.bottom<=1&&!r.isEmpty())bounds=r;
+            }catch(JSONException ignored){ /* Fall back to a plain fade. */ }
+            revealHome(bounds);
+        });
+    }
+    private void revealHome(RectF bounds){
+        revealAnimator=ValueAnimator.ofFloat(0,1);
+        revealAnimator.setDuration(bounds==null?180:launch.revealMs());
+        revealAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
+        revealAnimator.addUpdateListener(animation->{
+            float t=animation.getAnimatedFraction();
+            launch.reveal(bounds,t);
+            applyEdges();
+            if(t<1)return;
+            if(bounds==null){releaseLaunch.run();return;}
+            // Hold the final native mark until the SVG is drawable again.
+            web.evaluateJavascript("window.launchBrand?.(false)",value->{
+                if(launch==null||isDestroyed())return;
+                web.postVisualStateCallback(2L,new WebView.VisualStateCallback(){
+                    @Override public void onComplete(long id){removeLaunch();}
+                });
+            });
+        });
+        revealAnimator.start();
+    }
+    private void removeLaunch(){
+        if(launch==null)return;
         LaunchArt art=launch;
         launch=null;
-        fadingLaunch=art;
+        art.removeCallbacks(finishLaunch);
+        art.removeCallbacks(releaseLaunch);
+        if(revealAnimator!=null){
+            revealAnimator.removeAllUpdateListeners();
+            revealAnimator.cancel();
+            revealAnimator=null;
+        }
+        if(art.getParent() instanceof android.view.ViewGroup)
+            ((android.view.ViewGroup)art.getParent()).removeView(art);
         web.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        art.animate().alpha(0f).setDuration(200).setUpdateListener(animation->applyEdges()).withEndAction(()->{
-            fadingLaunch=null;
-            applyEdges();
-            if(art.getParent() instanceof android.view.ViewGroup)
-                ((android.view.ViewGroup)art.getParent()).removeView(art);
-        }).start();
+        applyEdges();
     }
-    private LaunchArt fadingLaunch;
     private int edgeTop=0xff080c1a,edgeBottom=0xff080c1a;
     private static int blendEdge(int color,float amount){
         if(amount>=1)return color;
@@ -74,7 +128,7 @@ public class MainActivity extends Activity {
     private void applyEdges(){
         if(isDestroyed()||isFinishing())return;
         android.view.Window w=getWindow();
-        float amount=launch!=null?0f:fadingLaunch!=null?1f-fadingLaunch.getAlpha():1f;
+        float amount=launch==null?1f:1f-launch.backgroundOpacity();
         int status=blendEdge(edgeTop,amount);
         int nav=blendEdge(edgeBottom,amount);
         w.setStatusBarColor(status);
@@ -89,14 +143,32 @@ public class MainActivity extends Activity {
     }
     private void attachLaunch(boolean cold){
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);
-        launch=new LaunchArt(this,cold);
+        SharedPreferences prefs=getSharedPreferences("launch",MODE_PRIVATE);
+        boolean seen=prefs.getBoolean("introShown",false);
+        boolean quiet=prefs.getBoolean("quiet",false)||!ValueAnimator.areAnimatorsEnabled()||powerFlags()!=0;
+        launch=new LaunchArt(this,LaunchMotion.choose(cold,seen,quiet),prefs.getBoolean("english",false));
+        if(cold&&!seen)prefs.edit().putBoolean("introShown",true).apply();
         root.addView(launch,-1,-1);
         setContentView(root);
         if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
     }
+    private int powerFlags(){
+        PowerManager pm=getSystemService(PowerManager.class);
+        int flags=pm.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_MODERATE?1:0;
+        if(pm.isPowerSaveMode())flags|=2;
+        if(getSystemService(ActivityManager.class).isLowRamDevice())flags|=4;
+        return flags;
+    }
+    private void skipIntro(){
+        if(launch==null)return;
+        if(revealing){releaseLaunch.run();return;}
+        launch.preferences(false,true);
+        if(homeDrawn)showHome();
+    }
     // Also observe cooling while the activity is paused, so a temporary choice
     // cannot leak into a later heat event. The normal periodic check is a fallback.
     private final PowerManager.OnThermalStatusChangedListener thermalChange=status->{
+        if(status>=PowerManager.THERMAL_STATUS_MODERATE)skipIntro();
         if(web!=null&&!isDestroyed())web.evaluateJavascript("window.refreshPower6 && refreshPower6()",null);
     };
     private void watchTemperature(boolean enable){
@@ -225,7 +297,7 @@ public class MainActivity extends Activity {
             if(offset==-1 && (link.contains("/?s=")||link.contains("/wp-json/wp/v2/search"))){c.setConnectTimeout(7000);c.setReadTimeout(8000);}
             if("lrclib.net".equalsIgnoreCase(url.getHost())){
                 c.setConnectTimeout(5000);c.setReadTimeout(7000);
-                c.setRequestProperty("User-Agent","NavaChin/6.0.22 (https://github.com/MehdiEslami1221/NavaChin)");
+                c.setRequestProperty("User-Agent","NavaChin/6.0.23 (https://github.com/MehdiEslami1221/NavaChin)");
             }else c.setRequestProperty("User-Agent","NavaChin/1.0 (https://mehdieslami.ir)");
             c.setRequestProperty("Accept-Encoding","identity");
             if(offset==-3){
@@ -269,6 +341,7 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent i){
         super.onNewIntent(i);
         setIntent(i);
+        if(!Intent.ACTION_MAIN.equals(i.getAction()))skipIntro();
         web.evaluateJavascript("window.receive && receive()",null);
     }
     private static final int PICK_AUDIO=181,VOICE=182;
@@ -831,13 +904,7 @@ public class MainActivity extends Activity {
             catch(JSONException e){return "";}
         }
         // A single snapshot for the UI. Keep conserve() for existing callers and network limits.
-        @JavascriptInterface public int powerLimits(){
-            PowerManager pm=getSystemService(PowerManager.class);
-            int flags=pm.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_MODERATE?1:0;
-            if(pm.isPowerSaveMode())flags|=2;
-            if(getSystemService(ActivityManager.class).isLowRamDevice())flags|=4;
-            return flags;
-        }
+        @JavascriptInterface public int powerLimits(){return powerFlags();}
         @JavascriptInterface public boolean conserve(){return powerLimits()!=0;}
 
         @JavascriptInterface public void siteClipboard(int ticket,boolean manual){
@@ -1063,6 +1130,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void clearStats(){getSharedPreferences("deviceRecent",0).edit().clear().apply();getSharedPreferences("journal6",0).edit().clear().apply();getSharedPreferences("plays",MODE_PRIVATE).edit().clear().apply();}
         @JavascriptInterface public String queueView(){return Player.queueView;}
 
+        @JavascriptInterface public void launchPreferences(boolean english,boolean quiet){
+            SharedPreferences prefs=getSharedPreferences("launch",MODE_PRIVATE);
+            if(prefs.getBoolean("english",false)!=english||prefs.getBoolean("quiet",false)!=quiet)
+                prefs.edit().putBoolean("english",english).putBoolean("quiet",quiet).apply();
+            runOnUiThread(()->{
+                if(launch==null||revealing||isDestroyed())return;
+                launch.preferences(english,quiet);
+                if(quiet&&homeDrawn)showHome();
+            });
+        }
         @JavascriptInterface public void homeReady(){
             runOnUiThread(()->{
                 if(isDestroyed()||homeDrawn)return;
@@ -1324,5 +1401,5 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){updates.close();watchTemperature(false);web.removeCallbacks(launchTimeout);if(launch!=null)launch.removeCallbacks(finishLaunch);launch=null;labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){updates.close();watchTemperature(false);web.removeCallbacks(launchTimeout);removeLaunch();labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

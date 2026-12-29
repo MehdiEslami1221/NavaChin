@@ -1,4 +1,4 @@
-"""Preview 9. Simulated Android power flags, offline folders and launcher resources."""
+"""Simulated Android power flags, launch effects, offline folders and launcher resources."""
 import os
 from pathlib import Path
 import shutil
@@ -37,6 +37,12 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         def flags(value):
             ev("v=>{window.flags=v;refreshPower6()}", value)
 
+        for value in (1, 2, 4):
+            flags(value)
+            assert ev("launchBrand(true)") is None
+        flags(0)
+        assert ev("launchBrand(true)")
+        ev("launchBrand(false)")
         ev("v=>{en=v;opt.theme=v?'light':'dark';draw();go(0);settings()}",lang=="en")
         ev("$('#quality').value='320'")
         for value in (0, 2, 4):
@@ -61,15 +67,17 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         flags(0)
         assert page.input_value("#quality")=="320"
         ev("document.querySelector('[data-a=pinWidget]').closest('section').scrollIntoView({block:'start',behavior:'instant'})")
-        # Use the test driver for polling. WebView's page policy forbids eval().
-        decoded = "[...document.querySelectorAll('.widgetSample')].filter(e=>e.naturalWidth>0).length===3"
-        for _ in range(35):
-            if ev(decoded):
-                break
-            page.wait_for_timeout(80)
-        assert ev(decoded), ev("[...document.querySelectorAll('.widgetSample')].map(e=>[e.src,e.naturalWidth])")
-        shot("widgets")
-        ev("document.querySelectorAll('[data-a=pinWidget]').forEach(b=>b.click())")
+        # Widget artwork now loads on demand in the confirmation dialog.
+        assert not page.locator('.widgetSample').count()
+        for index,key in enumerate(('voice','deck','lists')):
+            page.click(f'[data-a=pinWidget][data-v="{key}"]')
+            image=page.locator('#accessDialog .widgetSample')
+            image.wait_for(state='visible')
+            image.evaluate('img=>img.decode()')
+            assert image.evaluate('(img,key)=>img.naturalWidth>0 && img.src.endsWith("/"+key+".png")',key)
+            assert ev('pinned.length')==index
+            if key=='deck':shot('widgets')
+            page.click('#accessDialog [data-a=allowAccess]')
         assert ev("pinned.join(',')==='voice,deck,lists'")
         ev("dialog.close()")
         page.locator("[data-a=phoneMusic]").first.click()

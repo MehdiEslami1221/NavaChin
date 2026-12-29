@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:aapt="http://schemas.android.com/aapt"
+ android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+ <!-- Match the first native frame. The waveform stays within Android's icon mask. -->
+ <group android:translateX="144" android:translateY="144">
+  <path android:strokeWidth="5" android:strokeLineCap="round"
+   android:pathData="M-71,0h3 M-50,0H-31 C-25,0 -24,-5 -18,-5 C-12,-5 -9,0 -5,0 L5,0 C9,0 12,5 18,5 C24,5 25,0 31,0 H50 M68,0h3">
+   <aapt:attr name="android:strokeColor">
+    <gradient android:startX="-76" android:endX="76" android:startY="0" android:endY="0">
+     <item android:offset="0" android:color="#BB60FF"/>
+     <item android:offset="0.333" android:color="#8848FF"/>
+     <item android:offset="0.667" android:color="#478AFF"/>
+     <item android:offset="1" android:color="#29E9ED"/>
+    </gradient>
+   </aapt:attr>
+  </path>
+ </group>
+</vector>

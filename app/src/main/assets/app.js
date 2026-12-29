@@ -284,6 +284,23 @@ function syncJobs(){
 }
 function currentJobs(){syncJobs();return jobs}
 $('#brandTap').onclick=animateBrand;
+// The native launch view and the local page cover the same viewport. Read the
+// actual SVG after layout so RTL, tablet gutters and short screens all line up.
+window.launchBrand=hide=>{
+ const mark=$('#brandTap .mark603');
+ if(!mark)return null;
+ const restore=()=>{mark.style.removeProperty('visibility')};
+ clearTimeout(launchBrand.restoreTimer);
+ if(!hide){restore();return null}
+ if(tab!==0||document.hidden||document.querySelector('dialog[open]')||
+    !document.body.classList.contains('rendered21')||!canSlide()||nova.contrast)return null;
+ const r=mark.getBoundingClientRect();
+ if(!r.width||!r.height||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+    getComputedStyle(mark).visibility!=='visible')return null;
+ mark.style.visibility='hidden';
+ launchBrand.restoreTimer=setTimeout(restore,2000);
+ return [r.left/innerWidth,r.top/innerHeight,r.right/innerWidth,r.bottom/innerHeight]
+};
 function animateBrand(event){
  if(nova.calm||motionEco||reduced.matches)return;
  const mark=event.currentTarget.querySelector('.mark603');
@@ -296,6 +313,11 @@ function draw(){novaAppearance();refreshPower6();
  const html=document.documentElement;
  html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
+ const quiet=!!(nova.calm||nova.contrast),launchKey=html.lang+quiet;
+ if(draw.launchKey!==launchKey){
+  draw.launchKey=launchKey;
+  Nava.launchPreferences?.(en,quiet)
+ }
  $('#info').innerHTML=icon('settings');$('#info').ariaLabel=L('تنظیمات','Settings');network();
  const nav=$('nav');
  if(nav.lang!==html.lang||!nav.children.length){
