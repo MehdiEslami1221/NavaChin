@@ -64,8 +64,8 @@ def run(browser, width, height, english):
 
     def verify_rows(snapshot):
         assert len(snapshot['rows']) == 4, snapshot
-        assert snapshot['rows'][:3] == [['1px', snapshot['stroke'], False]] * 3, snapshot
-        assert snapshot['rows'][-1][0] == '0px', snapshot
+        assert all(width == '0px' and not changing for width, _, changing in snapshot['rows']), snapshot
+        assert ev("document.querySelector('.picks9').scrollWidth > document.querySelector('.picks9').clientWidth")
 
     first = ev('window.firstRows')
     print(width, 'first separators', first, flush=True)

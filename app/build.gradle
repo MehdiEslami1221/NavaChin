@@ -17,7 +17,7 @@ android {
         applicationId 'ir.mehdieslami.navachin'
         minSdk 29
         targetSdk 34
-        versionCode 660
-        versionName '6.0.27'
+        versionCode 661
+        versionName '6.0.28'
     }
 }

@@ -8,6 +8,19 @@
 
 مبنای فعلی این راهنما انتشار ۶.۰.۲۶ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
 
+## انتشار ۶.۰.۲۸ · ساخت ۶۶۱
+
+[یادداشت نسخه](releases/v6.0.28-build661.md) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52571479255)
+
+در app.js تابع row13 کارت‌های افقی را با همان چهار کلید songList و کنش pick9 می‌سازد. حالت current16 و paused16 از پلیر می‌آید. در style.css و themes.css قاب و جداکننده‌های قدیمی حذف شدند. طرح جایگزین از brandPath و رنگ‌های تم استفاده می‌کند. مسیر pick-art در MainActivity فقط شناسه‌های ذخیره‌شده را به فایل محلی وصل می‌کند. حافظهٔ موقت محدود است. داده‌ها و ترتیب انتخاب آهنگ‌ها تغییر نکردند.
+
+[آزمون کارت‌ها](../scripts/picks_test.py) و [آزمون رابط](../scripts/ui_polish_test.py) با Chromium و پل شبیه‌سازی‌شده گذشتند. تصویر واقعی و پاسخ ناموجود، هفت تم روشن و تیره، حرکت افقی، پخش و مکث در رابط بررسی شدند. آزمون خواندن کاور از فایل واقعی گوشی و ارتقا روی دستگاه فیزیکی انجام نشد. فونت پس از ساخت اضافه شد. امضا با گواهی قبلی و دارایی‌های بسته با فایل‌های آزمون تطبیق داده شدند.
+
+```text
+3b5bff7dac91bf1e57d40141e3e5c6690efa32a751924b93f59c5221a2f4e854  NavaChin.apk
+a05a36a7de68a806712af8afe5e80d85469727527fd34372222ecf37af1e1a87  NavaChin.zip
+```
+
 ## انتشار ۶.۰.۲۷ · ساخت ۶۶۰
 
 [یادداشت نسخه](releases/v6.0.27-build660.md) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52565129601)
@@ -379,8 +392,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.27-build660](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.27-build660) با کد ۶۶۰ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.27-build660) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.27-build660/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.27-build660.apk` |
+| انتشار گیت‌هاب | [v6.0.28-build661](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.28-build661) با کد ۶۶۱ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.28-build661) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.28-build661/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.28-build661.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -394,7 +407,7 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.27-build660..origin/main
+git log --oneline v6.0.28-build661..origin/main
 git diff --stat v6.0.26-build659 origin/main
 git switch -c work/search-update origin/main
 ```
