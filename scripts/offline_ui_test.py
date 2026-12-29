@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  click=lambda a:p.locator('[data-a='+a+']').first.click()
  def shot(name):
   p.wait_for_timeout(500);p.screenshot(path='ui-'+name+'.png')
- art="Array.from(document.querySelectorAll('.genre13'),x=>[getComputedStyle(x).backgroundImage,getComputedStyle(x.querySelector('i')).filter])"
+ art="Array.from(document.querySelectorAll('.genre13'),x=>[getComputedStyle(x).backgroundImage,getComputedStyle(x.querySelector('span'),'::before').backgroundImage])"
  ev('go(0)')
  original=ev(art)
  assert len(original)==6

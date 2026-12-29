@@ -1951,16 +1951,16 @@ body .picks9 button.pick9.musicRow17{
  touch-action:manipulation;background:none!important;color:var(--ink)
 }
 .picks9 .pick9:focus-visible{outline-offset:-2px}
-.pickCover{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16px;
+.recordCover{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16px;
  --a:var(--purple);--b:var(--cyan);background:linear-gradient(var(--tilt),var(--a),var(--b))}
-.pickCover:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 0%,transparent,var(--card) 115%),linear-gradient(125deg,#fff3,transparent 45%,#0004)}
+.recordCover:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 0%,transparent,var(--card) 115%),linear-gradient(125deg,#fff3,transparent 45%,#0004)}
 .pickVinyl{position:absolute;inset:7%;display:grid;place-items:center;border-radius:50%;
  background:repeating-radial-gradient(circle,#ffffff10 0 1px,transparent 1px 3px),conic-gradient(from var(--tilt),#11131e,#474955 12%,#161622 23%,#080913 43%,#474955 62%,#11131e 75%,#11131e);
  box-shadow:0 6px 12px #0005,inset 0 0 0 2px #121421}
 .pickVinyl:before{content:'';position:absolute;inset:23%;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px #0007,0 0 0 3px #ffffff38}
 .pickVinyl svg{position:relative;width:39%;height:auto}
-.pickCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pickCover:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24}
+.recordCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.recordCover:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24}
 .pickControl{position:absolute;bottom:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#10121bd9;color:white;box-shadow:0 1px 5px #0003;border:1px solid #ffffff45}
 .pickControl svg{width:16px;height:16px;fill:currentColor;stroke-width:1}
 .pickCopy{min-width:0;padding-inline:2px}
@@ -1968,7 +1968,7 @@ body .picks9 button.pick9.musicRow17{
 .pickCopy b{font-size:14px;font-weight:600}
 .pickCopy small{font-size:12px;color:var(--muted)}
 .current16 .pickCopy b{color:var(--purple)}
-.current16 .pickCover:after{box-shadow:inset 0 0 0 2px var(--purple)}
+.current16 .pickCover:after{box-shadow:inset 0 0 0 1px var(--purple);opacity:.42}
 .pickBars,.current16:not(.paused16) .pickControl svg{display:none}
 .current16:not(.paused16) .pickControl{background:var(--card);color:var(--purple)}
 .current16:not(.paused16) .pickBars{display:flex;align-items:center;gap:2px;height:16px}
@@ -1981,3 +1981,42 @@ body .picks9 button.pick9.musicRow17{
  .picks9 .pick9.current16 .pickBars i:nth-child(even){animation-delay:-.4s!important}
  .picks9 .pick9.current16 .pickBars i:nth-child(3){animation-delay:-.75s!important}
 }
+
+/* The cover and selection control share a slot so the title never jumps. */
+.musicRow17,.optionRows{--thumb:44px}
+.recordCover.listCover,.musicRow17 .rowDetails,#results .song.musicRow17 button.markTrack{
+ display:grid;place-items:center;flex:0 0 var(--thumb);width:var(--thumb);min-width:0;
+ height:var(--thumb);min-height:0;border:0;border-radius:11px;padding:0
+}
+.musicRow17 .rowDetails{background:none;touch-action:pan-y}
+.musicRow17 .listCover,.musicRow17 .rowDetails{margin-inline-end:5px}
+.rowDetails .listCover,.qPick .listCover,.jumpKey .listCover{margin:0}
+.recordCover:not(.pickCover) .pickVinyl{inset:5%;box-shadow:inset 0 0 0 1px #11131e}
+.recordCover:not(.pickCover) .pickVinyl:before{inset:20%;box-shadow:0 0 0 1px #ffffff30}
+.recordCover:not(.pickCover) .pickVinyl svg{width:48%;height:auto;padding:0;background:none}
+.recordCover.phoneSleeve{border-radius:11px}
+#downloads654.choosing .qPick .listCover{display:none}
+#qRows .qPick>.fill,.song>.track,.bulkRow .choiceLabel{overflow:hidden;min-width:0}
+.musicRow17 .track>b,.musicRow17 .track>small,.localPlay .fill>bdi,.localPlay .fill>small,.qPick .fill>bdi,.qPick .fill>small{width:100%;text-align:left}
+[dir=rtl] .musicRow17 .track>b,[dir=rtl] .musicRow17 .track>small,[dir=rtl] .localPlay .fill>bdi,[dir=rtl] .localPlay .fill>small,[dir=rtl] .qPick .fill>bdi,[dir=rtl] .qPick .fill>small{text-align:right}
+.bulkRow .listCover,.jumpKey .listCover{--thumb:36px}
+@media(max-width:365px){
+ .musicRow17{--thumb:38px}
+ #results .song.musicRow17,#shelfRows .song.musicRow17{gap:2px}
+ .musicRow17 .rowDetails,.musicRow17>.listCover{margin-inline-end:3px}
+}
+:is(#qFilters,.filterStrip)>button{
+ flex:1 0 100px;min-width:100px;height:46px;padding:0 6px;border-radius:12px;justify-content:center
+}
+:is(#qFilters,.filterStrip)>button[aria-pressed=true]:before{inset:5px 0;border-radius:12px}
+.chips.filterStrip button bdi{min-width:0;max-width:100%}
+:is(.chips,.picks9,.bands,.findKinds,.phoneChips,#qFilters){overscroll-behavior-x:contain;scrollbar-width:none}
+.picks9>.pick9{scroll-snap-stop:always}
+.recordCover.detailRecord{width:64px;flex:none;border-radius:14px}
+.recordCover.miniRecord{border-radius:inherit}
+.recordCover.plainRecord{display:none;pointer-events:none;position:absolute;inset:0;border-radius:inherit}
+dialog.screen:not([data-thumb]):not([data-cover]:not([data-cover=""])) .artBox[data-fx=plain] .plainRecord{display:grid}
+dialog.screen .artBox[data-fx=plain] .disc{display:none}
+/* Don't move the snap target under a stationary finger. */
+.picks9 .pick9:active{transform:none}
+.picks9 .pick9:active .pickCover{opacity:.86}

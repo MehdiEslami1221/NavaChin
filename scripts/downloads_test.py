@@ -86,7 +86,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.route('https://**',lambda route:route.abort())
         p.add_init_script(fixture)
-        p.goto((root/'app/src/main/assets/index.html').as_uri())
+        p.goto((Path(os.getenv('NAVA_ASSETS',root/'app/src/main/assets')).resolve()/'index.html').as_uri())
         p.wait_for_selector('body.rendered21')
         ev=p.evaluate
         ev("""([english,theme])=>{en=english;Object.assign(opt,{showSources:true,styleMode:'custom',theme,hue:28});
@@ -136,7 +136,8 @@ with sync_playwright() as pw:
         p.tap('#qFilters [data-v=all]')
         box=p.locator('#qRows .qPick').first.bounding_box()
         p.mouse.move(box['x']+8,box['y']+12);p.mouse.down()
-        p.wait_for_timeout(640);p.mouse.up()
+        p.wait_for_timeout(700);assert not ev("selectingDownloads")
+        p.wait_for_timeout(400);p.mouse.up()
         assert ev("selectingDownloads&&managerPicked.size===1&&!pane.open")
         shot('select')
         ev('back()')

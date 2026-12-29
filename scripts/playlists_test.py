@@ -11,16 +11,19 @@ with sync_playwright() as pw:
  jobs:()=>JSON.stringify([{key:'k1',id:'17',state:'done',title:'Song 1'}]),
  music:(op,arg)=>window.payload=JSON.parse(arg),screenDuringPlayback:v=>window.kept=v}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21',timeout=6500)
  ev=p.evaluate
  click=lambda a:p.locator('[data-a='+a+']').first.click()
  ev("""()=>{for(let i=0;i<4;i++)tracks.set('k'+i,{key:'k'+i,title:'Song '+i,artist:'Artist',date:i,cat:1,links:{128:'https://example.org/'+i+'.mp3'},sizes:{128:1234}});
  libraryDirty=true;go(4)}""")
- for i in [3,1]:p.click(f'[data-a=toggle][data-v=k{i}]')
+ p.click('.track[data-v=k3]',delay=1120)
+ p.click('[data-a=toggle][data-v=k1]')
  click('addGroup')
  p.fill('#listName','سفر')
  click('createList')
  assert ev('lists[0].keys.join()')=='k3,k1'
  p.reload()
+ p.wait_for_selector('body.rendered21',timeout=6500)
  ev('go(4)')
  click('lists')
  click('chooseList')
