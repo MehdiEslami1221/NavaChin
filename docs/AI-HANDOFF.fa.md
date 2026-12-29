@@ -34,9 +34,9 @@
 
 | مرجع | وضعیت ثبت‌شده |
 | --- | --- |
-| نسخهٔ رسمی GitHub | [۶.۰.۲۹ با کد ساخت ۶۶۲](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.29-build662) و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.29-build662) |
-| مبنای ادغام | [ساخت ۶۶۱](https://github.com/MehdiEslami1221/NavaChin/commit/9473315edb78eb9f366310fd8d601e29844dbdad)، درخت app در ساخت ۶۶۲ برابر `b5fa770edb6cd25918de704c316d34cd2b42863b` است. |
-| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.29-build662.md) · [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.29-build662/SHA256SUMS) · [اجرای آزمون‌ها و انتشار](https://github.com/MehdiEslami1221/NavaChin/actions) |
+| نسخهٔ رسمی GitHub | [۶.۰.۳۰ با کد ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.30-build663) و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.30-build663) |
+| مبنای ادغام | [ساخت ۶۶۲](https://github.com/MehdiEslami1221/NavaChin/commit/eca6603160a61b31488f560deeca4a49faf0521b)، درخت app در ساخت ۶۶۳ برابر `60f037f77627762e3279c5094df6be40e4b96749` است. |
+| خروجی و شواهد | [یادداشت نسخه](releases/v6.0.30-build663.md) · [هش‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.30-build663/SHA256SUMS) · [اجرای آزمون‌ها و انتشار](https://github.com/MehdiEslami1221/NavaChin/actions) |
 | شناسه و ساخت | `ir.mehdieslami.navachin`، [Gradle](../app/build.gradle)، حداقل اندروید ۱۰، `minSdk 29`، `targetSdk 34`، `compileSdk 35` و [گواهی اصلی](../signing/README.md) |
 | کافه‌بازار | [متن و تصاویر تحویل](bazaar/README.md) برای ۶.۰.۱۲ آماده‌اند. انتشار در پیشخان و نسخهٔ فعال آن در این تحویل تأیید نشده‌اند. |
 | مرجع سرور | [experimental/navachin-cloud-sync در 3a5d36d](https://github.com/MehdiEslami1221/NavaChin/tree/3a5d36d67ac9993d16f7ae6f410ecc7418342636/cloudflare) برای مطالعهٔ کد و قرارداد. آن را در شاخهٔ اندروید ادغام نکن. |
@@ -54,8 +54,8 @@ git diff --stat
 git diff --cached --stat
 git fetch origin --tags
 git tag --list 'v*' --sort=-version:refname | head
-git diff --stat v6.0.29-build662 origin/main
-git log --oneline v6.0.29-build662..origin/main
+git diff --stat v6.0.30-build663 origin/main
+git log --oneline v6.0.30-build663..origin/main
 git ls-remote origin refs/heads/main refs/heads/experimental/navachin-cloud-sync
 cat app/build.gradle
 sha256sum -c SHA256SUMS
@@ -75,9 +75,9 @@ sha256sum -c SHA256SUMS
 | پیش‌نمایش فینگلیش | `feature/finglish-search` شاخهٔ محلی بود. APK آزمایشی ۶.۰.۸ با پسوند `.finglish` و برچسب NavaChin · Finglish دادهٔ مستقل دارد. نصب نسخهٔ رسمی آن را جایگزین نمی‌کند. |
 | پیش‌نمایش Search | [شاخهٔ جست‌وجو](https://github.com/MehdiEslami1221/NavaChin/tree/feature/offline-music-intent) با برچسب NavaChin · Search و پسوند `.searchpreview` برای آزمایش مستقل ساخته شد. بستهٔ رسمی داده‌های آن را وارد نمی‌کند. |
 | پیش‌نمایش رابط | [NavaChin · UI](UI-PREVIEW-643.fa.md) با پسوند `.uipreview` نصب مجزایی است. |
-| نسخهٔ جاری | [۶.۰.۲۹، ساخت ۶۶۲](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.29-build662) با [کاورها، انتخاب آهنگ و اسکرول افقی](releases/v6.0.29-build662.md) |
+| نسخهٔ جاری | [۶.۰.۳۰، ساخت ۶۶۳](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.30-build663) با [منوی آهنگ‌ها و چیدمان فهرست‌ها](releases/v6.0.30-build663.md) |
 
-با `git diff v6.0.29-build662..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
+با `git diff v6.0.30-build663..origin/main -- app NavaChin.apk NavaChin.zip SHA256SUMS` برابری بسته و کد را بررسی کن. برای توسعهٔ جدید از شاخهٔ اصلی به‌روز شاخه بگیر. اگر تغییرات کاربر از قبل روی شاخه‌ای در حال توسعه است همان کار را حفظ کن. برای خطای نسخهٔ منتشرشده، نسخهٔ برنامه، شمارهٔ دانش، مدل گوشی، Android و مسیر بازتولید را جدا ثبت کن. از کاربر تاریخچهٔ شنیدن، فایل کلید یا متن خصوصی جست‌وجو نخواه.
 
 برای جزئیات قدیمی‌تر، [سابقهٔ ۶.۰.۷ و پیش‌نمایش‌های رابط ۸ و ۹](https://github.com/MehdiEslami1221/NavaChin/blob/b777562dfe5973fbe6d42be5a1b09a9f8ad708ff/docs/AI-HANDOFF.fa.md) و بخش‌های تاریخی راهنمای نگهداری را ببین.
 

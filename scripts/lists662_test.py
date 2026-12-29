@@ -37,7 +37,8 @@ with sync_playwright() as pw:
         if os.getenv('UI_SHOTS_DIR'):
             page.screenshot(path=os.environ['UI_SHOTS_DIR']+'/library'+str(width)+'.png')
         track=page.locator('.songs .track').first
-        track.scroll_into_view_if_needed()
+        track.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        page.wait_for_timeout(120)
         box=track.bounding_box()
         page.mouse.move(box['x']+10,box['y']+12)
         page.mouse.down()

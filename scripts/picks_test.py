@@ -32,7 +32,7 @@ with sync_playwright() as pw:
                   return box.clientWidth<box.scrollWidth && document.body.scrollWidth<=innerWidth &&
                     getComputedStyle(card).touchAction==='manipulation' &&
                     [...box.children].every(b=>b.scrollWidth<=b.clientWidth+1 &&
-                      Math.abs(b.firstChild.clientWidth-b.firstChild.clientHeight)<2)
+                      Math.abs(b.querySelector('.pickCover').clientWidth-b.querySelector('.pickCover').clientHeight)<2)
                 }""")
         ev("opt.styleMode='carbon';mount({title:'شب آرام',key:'file:0',playing:true,local:true,count:1,ready:true,index:0,duration:180000})")
         assert ev("$('.pick9.current16 .pickBars').offsetWidth>0")

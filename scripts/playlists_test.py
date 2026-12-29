@@ -39,6 +39,7 @@ with sync_playwright() as pw:
  ev("mount({...now,playing:false})")
  assert not ev('kept')
  ev('openList(0)')
+ p.click('.playlistPanel [data-a=rowMenu]')
  click('dropSong')
  assert ev("lists[0].keys.join()")=='k1'
  click('askDelete')
