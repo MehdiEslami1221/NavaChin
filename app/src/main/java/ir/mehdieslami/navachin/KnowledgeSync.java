@@ -329,7 +329,7 @@ final class KnowledgeSync {
     private void finishJob(){Runnable done=job;job=null;if(done!=null)done.run();}
     void interruptJob(){HttpsURLConnection c=sending;if(background&&c!=null)serial.execute(c::disconnect);}
     private void start(JSONObject packet,boolean fromJob,boolean rebuild)throws Exception{
-        boolean full=rebuild||store.current==null||store.damaged||store.current.chain.length()>=MAX_CHAIN&&packet==null;
+        boolean full=rebuild||store.current==null||store.damaged||packet==null&&(!store.current.data.has("sourceRoutes")||store.current.chain.length()>=MAX_CHAIN);
         long version=full?0:store.version();
         JSONObject body=packet==null?new JSONObject().put("version",version):packet;
         int epoch=generation;
@@ -367,7 +367,7 @@ final class KnowledgeSync {
             c.setInstanceFollowRedirects(false);c.setUseCaches(false);
             c.setConnectTimeout(5000);c.setReadTimeout(8000);
             c.setRequestMethod("POST");c.setDoOutput(true);c.setFixedLengthStreamingMode(bytes.length);
-            if(signal==null)c.setRequestProperty("X-NavaChin-Update","1");
+            if(signal==null){c.setRequestProperty("X-NavaChin-Update","1");c.setRequestProperty("X-NavaChin-Routes","1");}
             c.setRequestProperty("Content-Type","application/json");
             c.setRequestProperty("Accept-Encoding","gzip");c.setRequestProperty("Cookie","");
             try(OutputStream stream=c.getOutputStream()){

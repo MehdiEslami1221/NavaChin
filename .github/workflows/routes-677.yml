@@ -1,0 +1,32 @@
+name: Compile Android routes 677
+on:
+  push:
+    branches: [experimental/routes-677-build]
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          gradle :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          sha256sum unsigned.apk
+          unzip -p unsigned.apk classes.dex | sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-677
+          path: unsigned.apk
+          retention-days: 1
