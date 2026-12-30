@@ -1197,7 +1197,7 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
 #filters14[open] summary:after,#pool8[open] summary:after{transform:rotate(225deg)}
 #pool8 .addHost{display:flex;gap:8px}#pool8 input#host8{min-width:0;flex:1;width:0}
 #pool8 #hostList{max-height:30dvh;overflow:auto}
-button:is([data-a=one],[data-a=batch],[data-a=savePlaying],[data-a=quality]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:1px solid var(--stroke)!important;box-shadow:none}
+button:is([data-a=one],[data-a=batch],[data-a=savePlaying]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:1px solid var(--stroke)!important;box-shadow:none}
 .song .markTrack:not(.chosen):not([aria-checked=true]){background:transparent!important;color:var(--muted)!important}
 .song[data-job15=running]{background:linear-gradient(110deg,var(--wash),var(--card))!important;border-radius:17px;border-inline-start:3px solid var(--purple);padding-inline:7px}
 .song[data-job15=running] .availability{color:var(--purple);display:block;font-weight:700}
@@ -1823,10 +1823,31 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #qMain .qPrimary{background:var(--purple);color:var(--bg);border:none;min-height:44px;padding:6px 15px;border-radius:26px;font-size:13px;gap:6px;font-weight:600;white-space:nowrap}
 #qMain svg{width:16px;height:16px;stroke-width:2.6}
 #qHero .qWave{display:block;width:100%;min-height:44px;padding:0;border:none;background:transparent;box-shadow:none;border-radius:8px;margin:0;text-align:start}
-#qBars{display:flex;align-items:center;height:44px;gap:2px;margin:9px 0 6px}
-#qBars i{display:block;flex:1 1 0;background:var(--stroke);border-radius:6px;background:color-mix(in srgb,var(--purple) 19%,var(--card))}
-#qBars .got{background-color:var(--purple)}
-html:not(.nccalm):not(.eco6) #qBars i{transition:background-color .25s}
+#qHero .qComplete{display:flex;align-items:center;gap:7px;line-height:1.75;font-weight:600;color:var(--ink);font-size:16px}
+#qHero .qComplete svg{width:21px;height:21px;border-radius:50%;background:var(--teal);color:var(--cyan);padding:3px;stroke-width:2.5}
+#qTime:not(.complete) svg+svg,#qTime.complete svg:first-child{display:none}
+#qTime.complete{color:var(--purple)}
+#qBars{
+ display:block;position:relative;height:7px;margin:16px 0 11px;overflow:hidden;border-radius:99px;
+ background:var(--stroke);background:color-mix(in srgb,var(--purple) 16%,var(--card));
+ --start:var(--purple);--end:var(--cyan);--direction:90deg
+}
+#qBars i{
+ display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(var(--direction),var(--start),var(--end));
+ transform:translateX(calc(var(--sent,0%) - 100%))
+}
+[dir=rtl] #qBars{--direction:270deg}
+[dir=rtl] #qBars i{transform:translateX(calc(100% - var(--sent,0%)))}
+#qBars.finished{--start:var(--cyan)}
+#qBars.finished i{transform:none}
+#qBars.scanning i{width:32%;transform:none;opacity:.65}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.nccalm):not(.eco6) #qBars[aria-valuenow] i{transition:transform .48s cubic-bezier(.22,.65,.31,1)}
+ html:not(.nccalm):not(.eco6) #qBars.scanning i{animation:queuePending 1.65s ease-in-out infinite alternate}
+ html[dir=rtl]:not(.nccalm):not(.eco6) #qBars.scanning i{animation-name:queuePendingRTL}
+}
+@keyframes queuePending{from{transform:translateX(-100%)}to{transform:translateX(312.5%)}}
+@keyframes queuePendingRTL{from{transform:translateX(100%)}to{transform:translateX(-312.5%)}}
 .qVolume{font-size:12px;min-height:26px;flex-wrap:wrap;gap:0 5px}
 #qPercent{color:var(--purple);font-size:14px;margin-inline-end:3px}
 #qPercent:empty{display:none}
@@ -1938,7 +1959,6 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
 .qFacts small{font-size:12px}
 @media(max-width:385px){
  #qHero{padding:11px 12px 8px}
- #qBars{gap:1.5px}
  #qMain .qPrimary{font-size:12px;padding:6px 12px}
  #qFilters{gap:2px}
  #qFilters button{font-size:12px;min-width:33px;padding-inline:3px;gap:3px}
@@ -1952,8 +1972,7 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
 @media(max-height:650px){
  .qTop{margin-bottom:1px}
  #qHero{padding-block:7px}
- #qBars{height:28px;margin-block:3px}
- #qBars i{transform:scaleY(.62)}
+ #qBars{height:6px;margin-block:10px 6px}
  #qMode{min-height:44px}
  #qRows .empty{padding:12px 5px}
 }
@@ -2113,7 +2132,22 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #qRows .qNumbers bdi{padding-inline:2px}
 #qRows .qPick>.fill>bdi{line-height:1.75}
 #results .songs .availability{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#results .songs .availability progress{width:48px;max-width:30%}
+/* Keep the meter tied to the text column, independent of status label length. */
+#results .songs [data-job15=running] .rowStatus{
+ position:relative;justify-content:space-between;gap:0 6px;padding-block-end:8px;
+ white-space:normal;overflow:visible
+}
+#results .songs [data-job15=running] .availability{overflow:visible;color:var(--purple);font-weight:500}
+#results .songs .availability progress{
+ position:absolute;inset-inline:6px;bottom:1px;width:calc(100% - 12px);height:3px;
+ margin:0;appearance:none;-webkit-appearance:none;border-radius:4px;background:var(--stroke)
+}
+#results .songs .availability progress::-webkit-progress-bar{background:var(--stroke);border-radius:4px}
+#results .songs .availability progress::-webkit-progress-value{background:linear-gradient(90deg,var(--purple),var(--cyan))!important;border-radius:4px}
+@media(prefers-reduced-motion:reduce){#results .songs .availability progress::-webkit-progress-value{transition:none}}
+html:is(.nccalm,.eco6) #results .songs .availability progress::-webkit-progress-value{transition:none}
+#results .songs .availability progress:indeterminate{background:var(--wash)}
+#results .songs .rowPercent{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pickCard>.rowArrow{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;touch-action:manipulation}
 .pickCard>.rowArrow svg{width:20px;height:20px;border-radius:50%;background:#0b0f19a8;color:white;padding:3px;stroke-width:2.2}
 .pickCard>.rowArrow:active svg{background:#0b0f19e0}
@@ -2133,6 +2167,8 @@ body .musicRow17 button.rowArrow,.pickCard>.rowArrow{transition:none!important}
 }
 #factCover,#factCover .recordCover,#factCover>img{width:76px;height:76px;flex:none;border-radius:17px;object-fit:cover}
 .factTitle,.replaySong>div{flex:1;min-width:0;line-height:1.75;overflow-wrap:anywhere}
+.factTitle :is(#factName,#factArtist){display:block;text-align:left}
+html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .factTitle small{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--cyan)}
 .factTitle small svg{width:14px;height:14px}
 #factName,.replaySong>div>bdi{display:block;color:var(--ink);font-weight:600;font-size:17px}
@@ -2157,6 +2193,12 @@ body .musicRow17 button.rowArrow,.pickCard>.rowArrow{transition:none!important}
 .trackFacts .factOp.danger2,.trackFacts .danger2 svg{color:var(--rose)}
 .trackFacts .factOp small{margin-inline-start:auto}
 .trackFacts .factOp+.factOp{border-top:1px solid var(--stroke);border-radius:0}
+.trackFacts .factQualities{overflow:hidden;padding:0 14px}
+.trackFacts .factQualities .factOp{border-radius:0;padding:10px 0;gap:12px;min-height:52px;color:var(--ink)}
+.trackFacts .factQualities .factOp>svg{flex:none;width:20px;height:20px}
+.trackFacts .factQualities .factOp>bdi{font-size:14px;font-weight:600;white-space:nowrap}
+.trackFacts .factQualities .factOp>small{color:var(--muted);font-size:12px;line-height:1.75;white-space:nowrap}
+.trackFacts .factQualities .factOp:focus-visible{outline-offset:-2px}
 .trackFacts .factOp:active{background:var(--wash);transform:none}
 .trackFacts dt{flex:0 1 auto;max-width:45%}
 .trackFacts dd{min-width:0;text-align:end;overflow-wrap:anywhere}

@@ -635,9 +635,10 @@ html[data-theme=light]{--veil:.15}
 html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
 #paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
 }
-/* The bundled IRANSansX face is static. Give just these labels a light stroke. */
+/* Let WebView synthesize bold for these two labels from the same static face. */
+@font-face{font-family:PlayerMode;src:url("IRANSansX-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 html body dialog.screen:is(.driving,:not(.driving)) .switcher button{
- font-weight:500!important;-webkit-text-stroke:.22px currentColor
+ font-family:PlayerMode,IRANSansX,Arial,sans-serif!important;font-weight:700!important;font-synthesis:weight
 }
 html body .glassPhone .phoneChips{gap:4px}
 html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}

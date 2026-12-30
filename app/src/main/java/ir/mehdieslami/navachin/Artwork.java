@@ -13,12 +13,14 @@ import java.net.HttpURLConnection;
 // Local files use the platform extractor. For streams inspect only a bounded leading tag.
 final class Artwork {
     final Bitmap bitmap;
+    final boolean noticeCandidate;
     final byte[] jpeg;
     final String token=java.util.UUID.randomUUID().toString();
-    private Artwork(Bitmap image){
+    private Artwork(Bitmap image,boolean likelyCover){
         // Keep the notification and media-session bitmap small. Only WebView needs high DPI.
         int w=image.getWidth(),h=image.getHeight(),side=Math.min(w,h);
         int left=(w-side)/2,top=(h-side)/2;
+        noticeCandidate=likelyCover&&side>=64&&Math.max(w,h)<=side*2&&hasPicture(image);
         bitmap=Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888);
         new android.graphics.Canvas(bitmap).drawBitmap(image,
             new android.graphics.Rect(left,top,left+side,top+side),
@@ -27,9 +29,23 @@ final class Artwork {
         image.compress(Bitmap.CompressFormat.JPEG,94,out);
         jpeg=out.toByteArray();
     }
+    // Metadata icons, wide banners and empty images are not album covers.
+    // Avoid rejecting normal covers just because the audio tags mention a site.
+    private static boolean hasPicture(Bitmap image){
+        int opaque=0,first=0;
+        boolean varied=false;
+        for(int y=1;y<24;y+=2)for(int x=1;x<24;x+=2){
+            int pixel=image.getPixel(image.getWidth()*x/24,image.getHeight()*y/24);
+            if((pixel>>>24)<64)continue;
+            if(opaque++==0)first=pixel;
+            if((pixel&0xf8f8f8)!=(first&0xf8f8f8))varied=true;
+        }
+        return opaque>=24&&varied;
+    }
     static Artwork read(Context context,String source,boolean local,org.json.JSONObject tags){
         try{
-            byte[] data=local?embedded(context,source,tags):streamTag(source,tags);
+            boolean[] likelyCover={true};
+            byte[] data=local?embedded(context,source,tags):streamTag(source,tags,likelyCover);
             if(data==null||data.length>12*1024*1024)return null;
             BitmapFactory.Options opts=new BitmapFactory.Options();
             opts.inJustDecodeBounds=true;
@@ -40,7 +56,7 @@ final class Artwork {
             while(size/opts.inSampleSize>960)opts.inSampleSize*=2;
             opts.inJustDecodeBounds=false;
             Bitmap image=BitmapFactory.decodeByteArray(data,0,data.length,opts);
-            return image==null?null:new Artwork(image);
+            return image==null?null:new Artwork(image,likelyCover[0]);
         }catch(Exception|OutOfMemoryError ignored){return null;}
     }
     private static byte[] embedded(Context c,String source,org.json.JSONObject tags)throws Exception{
@@ -117,7 +133,7 @@ final class Artwork {
             }catch(Exception ignored){}
         }
     }
-    private static byte[] streamTag(String url,org.json.JSONObject tags)throws Exception{
+    private static byte[] streamTag(String url,org.json.JSONObject tags,boolean[] likelyCover)throws Exception{
         HttpURLConnection conn=MainActivity.connect(url,-3);
         try(DataInputStream input=new DataInputStream(new BufferedInputStream(conn.getInputStream()))){
             if(input.readUnsignedByte()!='I'||input.readUnsignedByte()!='D'||input.readUnsignedByte()!='3')return null;
@@ -129,17 +145,29 @@ final class Artwork {
             readText(tag,version,flags,tags);
             String timed=TimedText.parse(tag,version,flags);
             if(!timed.isEmpty())tags.put("timedText",timed);
-            for(int i=0;i<len-8;i++){
-                if(tag[i]=='A'&&tag[i+1]=='P'&&tag[i+2]=='I'&&tag[i+3]=='C'){
-                    for(int k=i+10;k<len-4;k++){
-                        if((tag[k]==-1&&tag[k+1]==-40&&tag[k+2]==-1)||
-                           (tag[k]==-119&&tag[k+1]=='P'&&tag[k+2]=='N'&&tag[k+3]=='G'))
+            // Prefer a front cover over a publisher icon when a tag has multiple pictures.
+            int fallback=-1;
+            for(int i=0;i<len-14;i++){
+                if(tag[i]!='A'||tag[i+1]!='P'||tag[i+2]!='I'||tag[i+3]!='C')continue;
+                int mime=i+11;
+                while(mime<len-2&&mime<i+96&&tag[mime]!=0)mime++;
+                if(mime>=len-2||tag[mime]!=0)continue;
+                int type=tag[mime+1]&255,begin=mime+2;
+                boolean logo=type==1||type==2||type==19||type==20;
+                for(int k=begin;k<Math.min(len-4,begin+2048);k++){
+                    if((tag[k]==-1&&tag[k+1]==-40&&tag[k+2]==-1)||
+                       (tag[k]==-119&&tag[k+1]=='P'&&tag[k+2]=='N'&&tag[k+3]=='G')){
+                        String desc=new String(tag,begin,k-begin,java.nio.charset.StandardCharsets.ISO_8859_1)
+                            .replace(String.valueOf((char)0),"").toLowerCase(java.util.Locale.ROOT);
+                        if(!logo&&!desc.contains("logo")&&!desc.contains("advert")&&!desc.contains("banner"))
                             return java.util.Arrays.copyOfRange(tag,k,len);
+                        if(fallback<0)fallback=k;
+                        i=k;break;
                     }
-                    break;
                 }
             }
-            return null;
+            likelyCover[0]=false;
+            return fallback<0?null:java.util.Arrays.copyOfRange(tag,fallback,len);
         }finally{conn.disconnect();}
     }
 }
