@@ -7,10 +7,11 @@ import android.os.Build;
 
 /** Derived exclusively from the existing artwork. All drawing runs on a worker. */
 final class NoticeArt {
-    // Only One UI consumes the composed image as a full-width, center-cropped card.
-    // The square thumbnail remains separate for controllers that request album art.
+    // A wide source may be center-cropped to a square before SystemUI crops it
+    // again to the control panel. Keep the artwork square through both steps.
     static final boolean ONE_UI=Build.VERSION.SDK_INT>=30&&"samsung".equalsIgnoreCase(Build.MANUFACTURER);
-    private static final int WIDTH=640, HEIGHT=352, TILE=192, SAMPLE=24;
+    static final boolean SYSTEM_CARD=Build.VERSION.SDK_INT>=33||ONE_UI;
+    private static final int SIZE=448, TILE=192, SAMPLE=24;
     private static final int VIOLET=0xff7946e5, BLUE=0xff315fbc, CYAN=0xff00c8de;
     final Bitmap tile, art, strip;
     final int accent;
@@ -110,36 +111,49 @@ final class NoticeArt {
             pixels[i]=mix(c,0xff0a1020,shade);
         }
         sample.setPixels(pixels,0,SAMPLE,0,0,SAMPLE,SAMPLE);
-        strip=Bitmap.createBitmap(432,96,Bitmap.Config.ARGB_8888);
-        BitmapShader tint=new BitmapShader(sample,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
-        matrix.setScale(432f/SAMPLE,96f/SAMPLE);
-        tint.setLocalMatrix(matrix);paint.setShader(tint);
-        Canvas header=new Canvas(strip);
-        header.drawRoundRect(0,0,432,96,22,22,paint);paint.setShader(null);
-        paint.setColor(0x38080b16);
-        header.drawRoundRect(0,0,432,96,22,22,paint);paint.setColor(Color.WHITE);
+        if(SYSTEM_CARD){
+            strip=null;
+        }else{
+            strip=Bitmap.createBitmap(432,96,Bitmap.Config.ARGB_8888);
+            BitmapShader tint=new BitmapShader(sample,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
+            matrix.setScale(432f/SAMPLE,96f/SAMPLE);
+            tint.setLocalMatrix(matrix);paint.setShader(tint);
+            Canvas header=new Canvas(strip);
+            header.drawRoundRect(0,0,432,96,22,22,paint);paint.setShader(null);
+            paint.setColor(0x38080b16);
+            header.drawRoundRect(0,0,432,96,22,22,paint);paint.setColor(Color.WHITE);
+        }
 
         if(ONE_UI){
-            art=Bitmap.createBitmap(WIDTH,HEIGHT,Bitmap.Config.ARGB_8888);
+            art=Bitmap.createBitmap(SIZE,SIZE,Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(art);
-            canvas.drawBitmap(sample,null,new Rect(0,0,WIDTH,HEIGHT),paint);
-            paint.setShader(new LinearGradient(0,HEIGHT*.28f,0,HEIGHT*.73f,
+            canvas.drawBitmap(sample,null,new Rect(0,0,SIZE,SIZE),paint);
+            paint.setShader(new LinearGradient(0,SIZE*.38f,0,SIZE*.64f,
                 new int[]{0x00080b17,0x10080b17,0xa0080b17},null,Shader.TileMode.CLAMP));
             canvas.drawPaint(paint);paint.setShader(null);
-            // The output selector is above the text band, the seek rail just below
-            // center. Anchor the tile to the system's trailing edge, not the app locale.
-            int side=Math.round(WIDTH*.111f),inset=Math.round(WIDTH*.068f);
-            int left=rtl?inset:WIDTH-inset-side,top=HEIGHT/2-Math.round(WIDTH*.11f);
+            // Put the sharp thumbnail inside the central strip that survives a
+            // wide crop. Keep it below output selection and above the seek bar.
+            int side=Math.round(SIZE*.116f),inset=Math.round(SIZE*.085f);
+            int left=rtl?inset:SIZE-inset-side,top=SIZE/2-Math.round(SIZE*.112f);
             RectF bounds=new RectF(left,top,left+side,top+side);
-            paint.setColor(0x48000000);
-            canvas.drawRoundRect(left-1,top+2,left+side+1,top+side+3,14,14,paint);
+            float corner=side*34f/TILE;
+            paint.setColor(0x66000000);
+            canvas.drawRoundRect(left-1,top+1,left+side+1,top+side+2,corner,corner,paint);
             paint.setColor(Color.WHITE);
             canvas.drawBitmap(tile,null,bounds,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1f);
+            paint.setColor(0x75ffffff);
+            canvas.drawRoundRect(bounds,corner,corner,paint);
         }else if(brand){
-            // System backdrops must not enlarge the fallback logo to fill the card.
-            art=Bitmap.createScaledBitmap(sample,TILE,TILE,true);
+            // A controller may show ART alone as a background. Keep a single,
+            // small brand mark visible without enlarging the whole thumbnail.
+            art=Bitmap.createBitmap(TILE,TILE,Bitmap.Config.ARGB_8888);
+            Canvas canvas=new Canvas(art);
+            canvas.drawBitmap(sample,null,new Rect(0,0,TILE,TILE),paint);
+            int inset=TILE*3/8;
+            mark.setBounds(inset,inset,TILE-inset,TILE-inset);
+            mark.draw(canvas);
         }else{
-            // A thumbnail host should not show a miniature panel inside a square.
             art=tile;
         }
         sample.recycle();

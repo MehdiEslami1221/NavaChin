@@ -6,7 +6,21 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۳۲ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۳۳ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۳۳ · ساخت ۶۶۶
+
+[یادداشت نسخه](releases/v6.0.33-build666.md) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.33-build666) · [تفاوت با ۶۶۵](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.32-build665...v6.0.33-build666) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52676875156) · [محدودیت‌های اعلان](PLAYER-NOTIFICATION.fa.md)
+
+- مبنا [سر قبلی main](https://github.com/MehdiEslami1221/NavaChin/commit/c46151c650b20ccec3e27c2910127bf1f263c11c) بود. درخت `app` در [ساخت بدون امضا](https://github.com/MehdiEslami1221/NavaChin/commit/170ee57c38069e02fd5bb2b133be8d3e73e220a9) و تگ رسمی `98cb2ea402407d042996dbc2c08c4f1bd4f9067c` است. برای دریافت برنامه از فایل‌های انتشار یا ریشهٔ تگ استفاده کن. فایل نصب ریشهٔ شاخهٔ ساخت به نسخهٔ قبلی تعلق دارد.
+- در `NoticeArt.java` زمینهٔ سامسونگ از مستطیل به مربع تغییر کرد تا برش اولیه قاب را حذف نکند. `PlaybackNotice.java` تصویر کاور یا نشان نواچین را در `DISPLAY_ICON` و `ALBUM_ART` و در مسیر کارت سیستمی از طریق `setLargeIcon` می‌فرستد. خطای آماده‌سازی کاور به مسیر نشان داخلی می‌رسد. مسیر قدیمی سربرگ اختصاصی تصویر را خودش نشان می‌دهد.
+- در `app.js` کارت‌های افقی خانه و جست‌وجو از `row13` و `pickLabels` استفاده می‌کنند. حتی با روشن بودن نمایش منابع، `searchSite` برای این کارت‌ها اجرا نمی‌شود. در `style.css` زیر تصویر یک خط برای عنوان و یک خط برای خواننده در نظر گرفته شده و نشان متن به گوشهٔ تصویر رفته است. آزمون `node scripts/pick_labels_test.js` شامل نام تکراری، شمارهٔ فایل، پسوند سایت، نام فارسی و لاتین، شناسهٔ کانال و نام خالی است.
+- بسته، گواهی، مجوزها، فونت، تراز APK، برابری ZIP، آزمون دادهٔ ساختگی کارت‌ها و جست‌وجوی متن و محاسبهٔ برش مرکزی بررسی شدند. بررسی روی دستگاه یا شبیه‌ساز و آزمون ارتقا انجام نشد. شکل نهایی اعلان در نسخه‌های مختلف One UI باید روی خود دستگاه ارزیابی شود.
+
+```text
+814826ca4be71c0f4d869a85375c0056d23298d36b4611d8a242cca748af3129  NavaChin.apk
+d292a7381d4444f233593f96a8a5a023dff6d1ef8c92916f61aba9b714d0fdcb  NavaChin.zip
+```
 
 ## انتشار ۶.۰.۳۲ · ساخت ۶۶۵
 
@@ -452,8 +466,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.32-build665](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.32-build665) با کد ۶۶۵ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.32-build665) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.32-build665/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.32-build665.apk` |
+| انتشار گیت‌هاب | [v6.0.33-build666](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.33-build666) با کد ۶۶۶ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.33-build666) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.33-build666/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.33-build666.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -467,8 +481,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.32-build665..origin/main
-git diff --stat v6.0.32-build665 origin/main
+git log --oneline v6.0.33-build666..origin/main
+git diff --stat v6.0.33-build666 origin/main
 git switch -c work/search-update origin/main
 ```
 

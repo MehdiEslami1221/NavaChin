@@ -1416,7 +1416,7 @@ button.mini.saved17 svg{width:23px;height:23px}
 /* Player controls retain their original hit areas. */
 #player #trackBy svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
 .savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
-body .musicRow17 .searchSite,#results .searchSite,.pick9 .searchSite{
+body .musicRow17 .searchSite,#results .searchSite{
  display:block;min-width:0;max-width:100%;margin:1px 0 0;color:var(--purple);
  font:normal 11px/15px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
@@ -2011,10 +2011,19 @@ body .picks9 button.pick9.musicRow17{
 .recordCover:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24}
 .pickControl{position:absolute;bottom:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#10121bd9;color:white;box-shadow:0 1px 5px #0003;border:1px solid #ffffff45}
 .pickControl svg{width:16px;height:16px;fill:currentColor;stroke-width:1}
-.pickCopy{min-width:0;padding-inline:2px}
-.pickCopy b,.pickCopy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.65}
-.pickCopy b{font-size:14px;font-weight:600}
-.pickCopy small{font-size:12px;color:var(--muted)}
+/* Only two lines below the artwork, even when source names are enabled. */
+.picks9 .pick9>.probe9{position:absolute;right:9px;top:10px}
+.picks9 .pick9>.flag9:not([hidden]){
+ position:absolute;right:9px;top:10px;margin:0;padding:2px 5px;
+ background:#0b0f19ba;color:white;border-radius:6px;line-height:1.25;font-size:10px
+}
+.pickCopy{display:block;min-width:0;padding-inline:2px}
+.picks9 .pickCopy :is(b,small){
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font-weight:400;line-height:1.6;padding-inline:1px
+}
+.pickCopy b{font-size:13px}
+.pickCopy small{font-size:11.5px;color:var(--muted);min-height:1.6em}
 .current16 .pickCopy b{color:var(--purple)}
 .current16 .pickCover:after{box-shadow:inset 0 0 0 1px var(--purple);opacity:.42}
 .pickBars,.current16:not(.paused16) .pickControl svg{display:none}
@@ -2097,8 +2106,8 @@ body .musicRow17 .rowArrow:active svg{transform:translateY(2px)}
 body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #qRows .qItem{padding-inline:6px 0;gap:2px}
 #qRows .qPick{gap:6px}
-#qRows .qPick>.fill,.localLine .localPlay>.fill,.pickCopy,.musicRow17 .track,.musicRow17 .qTitle{padding-inline:4px;min-width:0}
-#qRows .qPick .fill>bdi,.localLine .localPlay bdi,.localLine .localPlay .fill small,.pickCopy b,.pickCopy small,.musicRow17 .track>b,.musicRow17 .track>small{
+#qRows .qPick>.fill,.localLine .localPlay>.fill,.musicRow17 .track,.musicRow17 .qTitle{padding-inline:4px;min-width:0}
+#qRows .qPick .fill>bdi,.localLine .localPlay bdi,.localLine .localPlay .fill small,.musicRow17 .track>b,.musicRow17 .track>small{
  padding-inline:3px;line-height:1.75;min-width:0;max-width:100%
 }
 #results .songs .song{padding-block:10px}
@@ -2122,7 +2131,6 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #choicePane .rowFacts svg{width:19px;color:var(--purple)}
 #choicePane.trackOptions .wide{flex:none;min-height:46px}
 #choicePane.trackOptions [data-a^=drop],#choicePane.trackOptions [data-a=removeFile]{color:var(--rose)}
-.picks9 .pickCopy b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
 @media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
 #choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--stroke)!important}

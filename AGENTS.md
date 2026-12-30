@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۳۲ با کد ساخت ۶۶۵
+## نسخهٔ اصلی ۶.۰.۳۳ با کد ساخت ۶۶۶
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.32-build665)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.32-build665) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.32-build665/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.33-build666)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.33-build666) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.33-build666/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در [ساخت ۶۶۶](docs/releases/v6.0.33-build666.md)، `NoticeArt` برای سامسونگ زمینهٔ مربع می‌سازد. `PlaybackNotice` تصویر کاور یا نشان نواچین را در فیلدهای استاندارد نشست و اعلان هم قرار می‌دهد. [راهنمای اعلان](docs/PLAYER-NOTIFICATION.fa.md) را ببین. عنوان و خوانندهٔ کارت‌های خانه و جست‌وجوی محلی در `pickLabels` آماده می‌شوند. در `row13` نشانی منبع اضافه نکن. برای بررسی مستقل، `node scripts/pick_labels_test.js` را اجرا کن.
 
 در [ساخت ۶۶۵](docs/releases/v6.0.32-build665.md) توضیح [اعلان و محدودیت‌های اندروید](docs/PLAYER-NOTIFICATION.fa.md) را بخوان. برای فراداده، `NoticeLabels` را با `clean15` و `firstLabel` هماهنگ کن. آزمون‌های [اعلان](scripts/NoticeLabelsTest.java) و [جست‌وجوی متن](scripts/lyrics_lookup_test.js) دادهٔ ساختگی دارند. جهت کاور در زمینهٔ سامسونگ تابع جهت پنل سیستم است. برای جابه‌جایی زمان از نشست فعال استفاده کن.
 
