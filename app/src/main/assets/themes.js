@@ -18,7 +18,7 @@ const Themes=(()=>{
   auto:['خودکار با تقویم شمسی','Auto · Persian calendar']
  };
  const modes=['carbon','classic','seasonal','cover','custom','muharram','ramadan'],seasons=['spring','summer','autumn','winter'];
- const hues={spring:138,summer:49,autumn:28,winter:205};
+ const hues={spring:125,summer:33,autumn:28,winter:205};
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
   styleMode:modes.includes(o.styleMode)?o.styleMode:(o.styleMode==null?'carbon':'classic'),
@@ -361,7 +361,13 @@ const Themes=(()=>{
 function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
  const night=phase==='night',dawn=phase==='morning',evening=phase==='sunset'||phase==='late';
  const random=Math.random,tau=Math.PI*2;
- const tint=night?'#a1eeff':evening?'#ffb579':dawn?'#ffe098':'#fff1c5';
+ // Resolve the current preview or player palette once per phase.
+ const palette=getComputedStyle(demo?host:document.documentElement);
+ const color=(key,fallback)=>palette.getPropertyValue(key).trim()||fallback;
+ const tint=color('--sunlit',beach?'#ffa337':'#73ec86');
+ const accent=color('--bloom',beach?'#c5f735':'#b4f878');
+ const ink=color('--pine',beach?'#9b3900':'#106330');
+ const second=color('--iris',beach?'#416208':'#326217');
  const particles=Array.from({length:Math.ceil((strong?22:14)*(demo?.52:eco?.45:1))},(_,i)=>({
   x:random(),y:random(),a:random()*tau,s:.45+random()*.68,leaf:beach?i===0&&!night:i%5===0
  }));
@@ -402,7 +408,7 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   // A fan of palm fronds in the upper corner.
   if(!eco&&!demo){
    ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.rotate(.035*Math.sin(time*.6));
-   ctx.fillStyle=light?'#084859':'#9ae6df';ctx.globalAlpha=.068;
+   ctx.fillStyle=light?second:accent;ctx.globalAlpha=.068;
    for(let i=0;i<5;i++){
     ctx.rotate(.26);
     const length=w*(.27-i*.025);
@@ -423,7 +429,7 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
    const cy=h*(.82+.17*k)+Math.sin(v)*2;
    const half=w*(.012+.075*k)*(.8+.34*Math.cos(v));
    ctx.globalAlpha=(.07+.13*Math.cos(v)**2)*(demo?.56:1);
-   ctx.strokeStyle=light?(evening?'#b56547':'#237f92'):i%3?tint:'#7be9eb';
+   ctx.strokeStyle=light?(i%3?ink:second):i%3?tint:accent;
    ctx.lineWidth=.6+k;ctx.beginPath();ctx.moveTo(cx-half,cy);
    ctx.quadraticCurveTo(cx,cy+Math.sin(v)*3,cx+half,cy);ctx.stroke()
   }
@@ -436,13 +442,13 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   if((measure-=dt)<=0){measure=.35;box=host.querySelector('#player .sleeve')?.getBoundingClientRect()}
   if(!box?.width)return;
   const {left,top,width,height}=box;
-  if(night)glow(left+width*.5,top+height*.48,width*.78,'#6be4ed',.12);
+  if(night)glow(left+width*.5,top+height*.48,width*.78,accent,.12);
   ctx.save();ctx.translate(left,top);ctx.beginPath();
   const flat=host.querySelector('#player .artBox')?.dataset.fx==='plain';
   if(flat&&ctx.roundRect)ctx.roundRect(0,0,width,height,width*.12);
   else ctx.arc(width/2,height/2,Math.min(width,height)/2,0,tau);
   ctx.clip();
-  ctx.strokeStyle=beach?tint:'#f8c7d7';ctx.lineWidth=3;
+  ctx.strokeStyle=tint;ctx.lineWidth=3;
   ctx.globalAlpha=.19+.09*Math.sin(time*1.6);ctx.stroke();
   if(shine<1.3){
    const x=width*(shine*1.6-.42),g=ctx.createLinearGradient(x-40,0,x+40,height*.22);
@@ -470,15 +476,15 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
    if(p.x>1.04)p.x=-.04;if(p.x<-.04)p.x=1.04;
    const x=p.x*w,y=p.y*h,dim=info&&y>info.top-6&&y<info.bottom+6?.16:1;
    if(night||beach&&!p.leaf){
-    const c=night?(beach?'#adffcf':'#f8ea91'):tint;
+    const c=night?accent:tint;
     const alpha=dim*(.12+.66*(.5+.5*Math.sin(time*(.76+p.s)+p.a))**3);
     if(!eco)glow(x,y,p.s*8,c,alpha*.52);
-    ctx.globalAlpha=alpha;ctx.fillStyle=light?'#598942':c;ctx.beginPath();ctx.arc(x,y,1.35*p.s,0,tau);ctx.fill()
+    ctx.globalAlpha=alpha;ctx.fillStyle=light?(night?second:ink):c;ctx.beginPath();ctx.arc(x,y,1.35*p.s,0,tau);ctx.fill()
    }else{
     ctx.save();ctx.translate(x,y);ctx.rotate(p.a+Math.sin(a*.9)*1.3+breeze*3);
     const r=p.s*(demo?3.7:p.leaf?7:5);
     ctx.scale(r*(.28+.65*Math.abs(Math.cos(a*.88))),r);
-    ctx.globalAlpha=dim*.73;ctx.fillStyle=p.leaf?'#82bb72':light?'#db7797':p.a<3?'#ffd3dd':'#f5a9bd';
+    ctx.globalAlpha=dim*.73;ctx.fillStyle=p.leaf?(light?second:accent):p.a<4?(light?'#50ae56':tint):light?'#dc739a':'#ffc5d9';
     ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(-1,.27,-.82,-1.3,0,p.leaf?-1:-.7);
     ctx.bezierCurveTo(.8,-1.2,1,.26,0,1);ctx.fill();
     ctx.strokeStyle='#fff9';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(0,.92);ctx.lineTo(.12,-.36);ctx.stroke();ctx.restore()
@@ -487,7 +493,7 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   for(let i=rings.length-1;i>=0;i--){
    const f=rings[i];f.age+=dt;
    if(f.age>=1){rings.splice(i,1);continue}
-   ctx.globalAlpha=.44*(1-f.age)**2;ctx.strokeStyle=light?'#33798f':beach?'#b4f6ff':'#ffd4e5';ctx.lineWidth=1.2;
+   ctx.globalAlpha=.44*(1-f.age)**2;ctx.strokeStyle=light?ink:accent;ctx.lineWidth=1.2;
    ctx.beginPath();ctx.ellipse(f.x,f.y,6+f.age*70,6+f.age*44,0,0,tau);ctx.stroke()
   }
   ctx.restore()

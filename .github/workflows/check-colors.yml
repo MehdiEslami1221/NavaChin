@@ -1,0 +1,29 @@
+name: Check spring and summer colours
+on:
+  push:
+    branches: [experimental/spring-summer-colors]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          set -euo pipefail
+          node --check app/src/main/assets/themes.js
+          for test in seasons671 winter670; do
+            google-chrome --headless --disable-gpu --window-size=390,844 --dump-dom "file://$PWD/scripts/${test}_test.html" > "$RUNNER_TEMP/$test.html"
+            grep 'data-result=' "$RUNNER_TEMP/$test.html" | cut -c1-160
+            grep -q 'data-result="passed"' "$RUNNER_TEMP/$test.html"
+          done
+          gradle :app:assembleDebug
