@@ -803,3 +803,65 @@ html.winterHome[data-palette=winter] .deck13:active:after{opacity:.15}
   background:radial-gradient(closest-side,#9edfff40 40%,transparent 100%)
  }
 }
+
+/* Local daylight pairs. The setting for light/dark remains independent. */
+#themeBody .toneRow.shoreChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-palette=summer][data-daylight=morning],#paletteDemo[data-season=summer][data-daylight=morning]{
+ --dusk:#102739;--coast:#264e65;--grove:#184759;--sunlit:#ffdc93;--bloom:#9de5ff;
+ --mist:#ecf6fa;--foam:#d8eaf2;--pine:#235977;--iris:#725324
+}
+html[data-palette=summer][data-daylight=sunny],#paletteDemo[data-season=summer][data-daylight=sunny]{
+ --dusk:#092934;--coast:#115465;--grove:#104454;--sunlit:#8be9dd;--bloom:#99dfff;
+ --mist:#eaf6f6;--foam:#d2ecee;--pine:#116273;--iris:#195d81
+}
+html[data-palette=summer][data-daylight=late],#paletteDemo[data-season=summer][data-daylight=late]{
+ --dusk:#271e29;--coast:#653744;--grove:#493044;--sunlit:#ffb699;--bloom:#ffda92;
+ --mist:#fbf2ed;--foam:#f5dfd4;--pine:#923e32;--iris:#754826
+}
+html[data-palette=summer][data-daylight=sunset],#paletteDemo[data-season=summer][data-daylight=sunset]{
+ --dusk:#211c34;--coast:#513853;--grove:#452e49;--sunlit:#ffae96;--bloom:#dab8ff;
+ --mist:#f8f0f3;--foam:#eedbe3;--pine:#8a3c4b;--iris:#654077
+}
+html[data-palette=summer][data-daylight=night],#paletteDemo[data-season=summer][data-daylight=night]{
+ --dusk:#091827;--coast:#18334e;--grove:#133043;--sunlit:#8ce5e7;--bloom:#a9cfff;
+ --mist:#eaf0f6;--foam:#d8e6f1;--pine:#17566c;--iris:#305882
+}
+html[data-palette=spring][data-daylight=morning],#paletteDemo[data-season=spring][data-daylight=morning]{
+ --dusk:#112b28;--coast:#244d42;--grove:#193b38;--sunlit:#b2ebc2;--bloom:#f9c3cf;
+ --mist:#eff7f1;--foam:#deeee3;--pine:#225d48;--iris:#8a4159
+}
+html[data-palette=spring][data-daylight=sunny],#paletteDemo[data-season=spring][data-daylight=sunny]{
+ --dusk:#112b23;--coast:#28503e;--grove:#1b4035;--sunlit:#a7e6ac;--bloom:#fbc1cb;
+ --mist:#f0f7ed;--foam:#dceede;--pine:#255d39;--iris:#833a55
+}
+html[data-palette=spring][data-daylight=late],#paletteDemo[data-season=spring][data-daylight=late]{
+ --dusk:#232922;--coast:#494635;--grove:#313e31;--sunlit:#f9d698;--bloom:#cde7a3;
+ --mist:#faf5ec;--foam:#eee9d5;--pine:#665126;--iris:#355a3b
+}
+html[data-palette=spring][data-daylight=sunset],#paletteDemo[data-season=spring][data-daylight=sunset]{
+ --dusk:#29202c;--coast:#543445;--grove:#403340;--sunlit:#ffbccc;--bloom:#c6e5bb;
+ --mist:#faf1f4;--foam:#f3dfe7;--pine:#86425e;--iris:#365c48
+}
+html[data-palette=spring][data-daylight=night],#paletteDemo[data-season=spring][data-daylight=night]{
+ --dusk:#101f29;--coast:#1f3b43;--grove:#19333b;--sunlit:#9eddd0;--bloom:#f7dba4;
+ --mist:#edf4f4;--foam:#dcebec;--pine:#275958;--iris:#694d28
+}
+html:is([data-palette=spring],[data-palette=summer])[data-theme=dark]:not(.nccontrast){
+ --bg:var(--dusk);--card:var(--grove);--wash:var(--coast);--teal:var(--grove);
+ --deep:var(--coast);--shade:var(--dusk);--purple:var(--sunlit);--cyan:var(--bloom);--shine:var(--sunlit)
+}
+html:is([data-palette=spring],[data-palette=summer])[data-theme=light]:not(.nccontrast){
+ --bg:var(--mist);--card:#fafbfc;--wash:var(--foam);--teal:var(--foam);--purple:var(--pine);--cyan:var(--iris)
+}
+html:is([data-palette=spring],[data-palette=summer])[data-theme=dark] :is(#player,.prefBottom) .primary{
+ background:linear-gradient(125deg,var(--sunlit),var(--bloom))!important;color:var(--dusk)!important
+}
+#paletteDemo:is([data-season=spring],[data-season=summer]){
+ background:linear-gradient(125deg,var(--coast),var(--dusk));color:#fff
+}
+#paletteDemo:is([data-season=spring],[data-season=summer]).day{
+ background:linear-gradient(125deg,var(--foam),var(--mist));color:var(--pine)
+}
+#paletteDemo:is([data-season=spring],[data-season=summer]) span{background:var(--sunlit)}
+#themeBody [data-value=summer] i{background:linear-gradient(125deg,#ffd690 48%,#75d9dc 52%)}
+#themeBody [data-value=spring] i{background:linear-gradient(125deg,#ffd0df 48%,#9ddbaf 52%)}
