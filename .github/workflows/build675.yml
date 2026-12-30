@@ -21,6 +21,9 @@ jobs:
       - run: |
           set -euo pipefail
           node scripts/pick_labels_test.js
+          node --check app/src/main/assets/app.js
+          python -m pip install playwright
+          python scripts/touch675.py app/src/main/assets/style.css
           mkdir out
           git rev-parse HEAD:app > out/tree.txt
           sha256sum -c SHA256SUMS

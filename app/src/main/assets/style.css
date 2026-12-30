@@ -2145,10 +2145,10 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 }
 .picks9 .pick9::after{inset:0;border-radius:inherit}
 .filterStrip>button::after{inset:5px 0}
-#choicePane.qOptions button.wide:active::after,.picks9 .pick9:active::after,.filterStrip>button:active::after{opacity:.13}
+#choicePane.qOptions button.wide.held675::after,.picks9 .pick9.held675::after,.filterStrip>button.held675::after{opacity:.13}
 @media(prefers-reduced-motion:no-preference){
  html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{transition:opacity .2s ease-out}
- html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button):active::after{transition-duration:.12s}
+ html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button).held675::after{transition-duration:.12s}
  html:not(.eco6,.nccalm) .pickCard>.rowArrow svg{transition:background-color .18s ease-out}
 }
 #downloads654.choosing #qRows .qItem{padding-inline:10px}
