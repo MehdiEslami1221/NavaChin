@@ -77,7 +77,7 @@ html[data-palette=summer]:not(.nccontrast){
  --purple:#ffdf72;--cyan:#b7e7a5;--shine:#ffe897;--deep:#364a22;--wash:#45401f;--teal:#283f28
 }
 html[data-palette=summer] dialog.screen:not(.driving),#paletteDemo[data-season=summer]{
- background:radial-gradient(ellipse at 24% 10%,#ffe25f21,transparent 65%),linear-gradient(155deg,var(--wash),var(--teal) 72%,var(--bg))
+ background:radial-gradient(ellipse at 24% 10%,#ff972629,transparent 65%),linear-gradient(155deg,var(--wash),var(--teal) 72%,var(--bg))
 }
 #paletteDemo[data-season=summer]{background:linear-gradient(120deg,#665211,#244121)}
 html[data-palette=summer][data-theme=dark] :is(#player,.prefBottom) .primary{
@@ -86,8 +86,6 @@ html[data-palette=summer][data-theme=dark] :is(#player,.prefBottom) .primary{
 html[data-palette=spring][data-theme=dark] :is(#player,.prefBottom) .primary{
  background:#a3e6b9!important;color:#163821!important
 }
-#themeBody [data-value=summer] i{background:linear-gradient(125deg,#ffda44 48%,#a7de8e 52%)}
-#themeBody [data-value=spring] i{background:#94dfae}
 html[data-theme=light]:not(.nccontrast) .deck13,
 html[data-theme=light]:not(.nccontrast) body #dock{
  background:linear-gradient(125deg,var(--card),var(--wash))!important;
@@ -807,44 +805,44 @@ html.winterHome[data-palette=winter] .deck13:active:after{opacity:.15}
 /* Local daylight pairs. The setting for light/dark remains independent. */
 #themeBody .toneRow.shoreChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-palette=summer][data-daylight=morning],#paletteDemo[data-season=summer][data-daylight=morning]{
- --dusk:#102739;--coast:#264e65;--grove:#184759;--sunlit:#ffdc93;--bloom:#9de5ff;
- --mist:#ecf6fa;--foam:#d8eaf2;--pine:#235977;--iris:#725324
+ --dusk:#261e12;--coast:#55351a;--grove:#30351b;--sunlit:#ffb259;--bloom:#cef85d;
+ --mist:#fff8eb;--foam:#fff0cd;--pine:#974006;--iris:#46630c
 }
 html[data-palette=summer][data-daylight=sunny],#paletteDemo[data-season=summer][data-daylight=sunny]{
- --dusk:#092934;--coast:#115465;--grove:#104454;--sunlit:#8be9dd;--bloom:#99dfff;
- --mist:#eaf6f6;--foam:#d2ecee;--pine:#116273;--iris:#195d81
+ --dusk:#241d10;--coast:#493515;--grove:#293418;--sunlit:#ffa337;--bloom:#c5f735;
+ --mist:#fff9ea;--foam:#eff7cd;--pine:#9b3900;--iris:#416208
 }
 html[data-palette=summer][data-daylight=late],#paletteDemo[data-season=summer][data-daylight=late]{
- --dusk:#271e29;--coast:#653744;--grove:#493044;--sunlit:#ffb699;--bloom:#ffda92;
- --mist:#fbf2ed;--foam:#f5dfd4;--pine:#923e32;--iris:#754826
+ --dusk:#2b1d12;--coast:#563118;--grove:#393219;--sunlit:#ffa34d;--bloom:#d0f652;
+ --mist:#fff7ec;--foam:#ffe9cf;--pine:#993c06;--iris:#47610c
 }
 html[data-palette=summer][data-daylight=sunset],#paletteDemo[data-season=summer][data-daylight=sunset]{
- --dusk:#211c34;--coast:#513853;--grove:#452e49;--sunlit:#ffae96;--bloom:#dab8ff;
- --mist:#f8f0f3;--foam:#eedbe3;--pine:#8a3c4b;--iris:#654077
+ --dusk:#291918;--coast:#54291d;--grove:#37291c;--sunlit:#ff9961;--bloom:#d6f86b;
+ --mist:#fff5ed;--foam:#ffe6d5;--pine:#993611;--iris:#465e0b
 }
 html[data-palette=summer][data-daylight=night],#paletteDemo[data-season=summer][data-daylight=night]{
- --dusk:#091827;--coast:#18334e;--grove:#133043;--sunlit:#8ce5e7;--bloom:#a9cfff;
- --mist:#eaf0f6;--foam:#d8e6f1;--pine:#17566c;--iris:#305882
+ --dusk:#151e18;--coast:#34391b;--grove:#222f1d;--sunlit:#ffb469;--bloom:#bfea62;
+ --mist:#f8faee;--foam:#eaf3d6;--pine:#91430b;--iris:#415e12
 }
 html[data-palette=spring][data-daylight=morning],#paletteDemo[data-season=spring][data-daylight=morning]{
- --dusk:#112b28;--coast:#244d42;--grove:#193b38;--sunlit:#b2ebc2;--bloom:#f9c3cf;
- --mist:#eff7f1;--foam:#deeee3;--pine:#225d48;--iris:#8a4159
+ --dusk:#102a1d;--coast:#14412a;--grove:#183821;--sunlit:#88ef97;--bloom:#c7f48b;
+ --mist:#f2fcf2;--foam:#dcf6dd;--pine:#146438;--iris:#336315
 }
 html[data-palette=spring][data-daylight=sunny],#paletteDemo[data-season=spring][data-daylight=sunny]{
- --dusk:#112b23;--coast:#28503e;--grove:#1b4035;--sunlit:#a7e6ac;--bloom:#fbc1cb;
- --mist:#f0f7ed;--foam:#dceede;--pine:#255d39;--iris:#833a55
+ --dusk:#0b2517;--coast:#103e22;--grove:#16341e;--sunlit:#73ec86;--bloom:#b4f878;
+ --mist:#f2fcee;--foam:#dcf6d2;--pine:#106330;--iris:#326217
 }
 html[data-palette=spring][data-daylight=late],#paletteDemo[data-season=spring][data-daylight=late]{
- --dusk:#232922;--coast:#494635;--grove:#313e31;--sunlit:#f9d698;--bloom:#cde7a3;
- --mist:#faf5ec;--foam:#eee9d5;--pine:#665126;--iris:#355a3b
+ --dusk:#192716;--coast:#263e1a;--grove:#22351b;--sunlit:#96ed70;--bloom:#cef689;
+ --mist:#f7fced;--foam:#e6f5ce;--pine:#23622c;--iris:#415e10
 }
 html[data-palette=spring][data-daylight=sunset],#paletteDemo[data-season=spring][data-daylight=sunset]{
- --dusk:#29202c;--coast:#543445;--grove:#403340;--sunlit:#ffbccc;--bloom:#c6e5bb;
- --mist:#faf1f4;--foam:#f3dfe7;--pine:#86425e;--iris:#365c48
+ --dusk:#21271a;--coast:#233d22;--grove:#1e341d;--sunlit:#88eb8c;--bloom:#ffbad0;
+ --mist:#f6fcf0;--foam:#e0f3d9;--pine:#176235;--iris:#88365a
 }
 html[data-palette=spring][data-daylight=night],#paletteDemo[data-season=spring][data-daylight=night]{
- --dusk:#101f29;--coast:#1f3b43;--grove:#19333b;--sunlit:#9eddd0;--bloom:#f7dba4;
- --mist:#edf4f4;--foam:#dcebec;--pine:#275958;--iris:#694d28
+ --dusk:#0b211a;--coast:#103b2a;--grove:#123225;--sunlit:#77e5a0;--bloom:#a2ee77;
+ --mist:#effaf1;--foam:#d9f1df;--pine:#10613f;--iris:#2b621e
 }
 html:is([data-palette=spring],[data-palette=summer])[data-theme=dark]:not(.nccontrast){
  --bg:var(--dusk);--card:var(--grove);--wash:var(--coast);--teal:var(--grove);
@@ -853,7 +851,7 @@ html:is([data-palette=spring],[data-palette=summer])[data-theme=dark]:not(.nccon
 html:is([data-palette=spring],[data-palette=summer])[data-theme=light]:not(.nccontrast){
  --bg:var(--mist);--card:#fafbfc;--wash:var(--foam);--teal:var(--foam);--purple:var(--pine);--cyan:var(--iris)
 }
-html:is([data-palette=spring],[data-palette=summer])[data-theme=dark] :is(#player,.prefBottom) .primary{
+html:is([data-palette=spring],[data-palette=summer]):not(.nccontrast) :is(#player,.prefBottom) .primary{
  background:linear-gradient(125deg,var(--sunlit),var(--bloom))!important;color:var(--dusk)!important
 }
 #paletteDemo:is([data-season=spring],[data-season=summer]){
@@ -862,6 +860,6 @@ html:is([data-palette=spring],[data-palette=summer])[data-theme=dark] :is(#playe
 #paletteDemo:is([data-season=spring],[data-season=summer]).day{
  background:linear-gradient(125deg,var(--foam),var(--mist));color:var(--pine)
 }
-#paletteDemo:is([data-season=spring],[data-season=summer]) span{background:var(--sunlit)}
-#themeBody [data-value=summer] i{background:linear-gradient(125deg,#ffd690 48%,#75d9dc 52%)}
-#themeBody [data-value=spring] i{background:linear-gradient(125deg,#ffd0df 48%,#9ddbaf 52%)}
+#paletteDemo:is([data-season=spring],[data-season=summer]) span{background:linear-gradient(125deg,var(--sunlit),var(--bloom));box-shadow:0 0 0 3px var(--bloom),0 0 0 7px #ffffff20}
+#themeBody [data-value=summer] i{background:linear-gradient(125deg,#ff962b 48%,#bcee33 52%)}
+#themeBody [data-value=spring] i{background:linear-gradient(125deg,#47cd69 48%,#b1ef71 52%)}
