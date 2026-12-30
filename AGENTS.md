@@ -2,11 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۳۵ با کد ساخت ۶۶۸
+## نسخهٔ اصلی ۶.۰.۳۶ با کد ساخت ۶۶۹
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.35-build668)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.35-build668) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.35-build668/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.36-build669)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.36-build669) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.36-build669/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
 
-در ساخت ۶۶۸ [زمینهٔ اعلان](docs/PLAYER-NOTIFICATION.fa.md) از کاور محو و تیره یا گرادیان نواچین ساخته می‌شود. فقط تصویر پردازش‌شده در ART نشست قرار می‌گیرد. کاور اصلی داخل پلیر حفظ می‌شود.
+در ساخت ۶۶۹ [اعلان پخش](docs/PLAYER-NOTIFICATION.fa.md) جهت هر سطر را جدا تعیین می‌کند. نام برنامه جای خواننده نمی‌آید. فقط نسخهٔ محو کاور به پنل رسانه می‌رسد.
 
 در [ساخت ۶۶۶](docs/releases/v6.0.33-build666.md)، `NoticeArt` برای سامسونگ زمینهٔ مربع می‌سازد. `PlaybackNotice` تصویر کاور یا نشان نواچین را در فیلدهای استاندارد نشست و اعلان هم قرار می‌دهد. [راهنمای اعلان](docs/PLAYER-NOTIFICATION.fa.md) را ببین. عنوان و خوانندهٔ کارت‌های خانه و جست‌وجوی محلی در `pickLabels` آماده می‌شوند. در `row13` نشانی منبع اضافه نکن. برای بررسی مستقل، `node scripts/pick_labels_test.js` را اجرا کن.
 

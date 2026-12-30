@@ -66,15 +66,16 @@ final class PlaybackNotice {
         en=english;playing=active;index=at;count=size;duration=total;
         revision=rev;track=row;tags=info;background=art;
         if(different){
-            labels=row==null?new NoticeLabels("NavaChin","","","","","",en):
+            labels=row==null?new NoticeLabels(en?"Loading…":"در حال بارگذاری…","","","","","",en):
                 new NoticeLabels(info.optString("trackTitle"),info.optString("artist"),info.optString("album"),
-                    row.optString("title"),row.optString("artist"),row.optString("album"),en);
+                    row.optString("title"),NoticeLabels.performer(row.optString("artist"),
+                        info.optString("albumArtist"),row.optString("albumArtist")),row.optString("album"),en);
         }
         if(metadata)metadata();
         if(post)publish();
     }
     private void metadata(){
-        String title=Exit.digits(labels.title,en),artist=Exit.digits(labels.artist,en);
+        String title=NoticeLabels.directed(Exit.digits(labels.title,en)),artist=NoticeLabels.directed(Exit.digits(labels.artist,en));
         MediaMetadata.Builder m=new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE,title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST,artist)
@@ -84,8 +85,9 @@ final class PlaybackNotice {
         if(index>=0)m.putLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER,index+1)
             .putLong(MediaMetadata.METADATA_KEY_NUM_TRACKS,count);
         if(!labels.album.isEmpty())m.putString(MediaMetadata.METADATA_KEY_ALBUM,Exit.digits(labels.album,en));
-        // Only a diffuse background. No DISPLAY_ICON, ALBUM_ART or large icon.
-        if(background!=null)m.putBitmap(MediaMetadata.METADATA_KEY_ART,background.image);
+        // System media surfaces differ in which artwork key they read.
+        if(background!=null)m.putBitmap(MediaMetadata.METADATA_KEY_ART,background.image)
+            .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,background.image);
         session.setMetadata(m.build());
     }
     private Notification.Action button(int icon,String text,String op){
@@ -94,7 +96,7 @@ final class PlaybackNotice {
     }
     void publish(){
         if(closed||labels==null)return;
-        String title=Exit.digits(labels.title,en),by=Exit.digits(labels.artist,en);
+        String title=NoticeLabels.directed(Exit.digits(labels.title,en)),by=NoticeLabels.directed(Exit.digits(labels.artist,en));
         int accent=background!=null?background.accent:palette.getInt("accent",0xffb4a1ff);
         Notification.Builder b=new Notification.Builder(player,Player.CHANNEL)
             .setSmallIcon(R.drawable.wave).setColor(accent)
@@ -107,6 +109,7 @@ final class PlaybackNotice {
             .addAction(button(R.drawable.w_next,tr("بعدی","Next"),"next"))
             .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(player,R.drawable.leave),
                 tr("خروج","Exit"),Exit.button(player)).build());
+        if(background!=null&&Build.VERSION.SDK_INT>=30)b.setLargeIcon(background.image);
         b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2));
         Notification n=b.build();
         if(!foreground){

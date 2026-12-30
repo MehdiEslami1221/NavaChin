@@ -11,6 +11,14 @@ public class NoticeColorsTest {
         Arrays.fill(sample,0,500,0xff0000ff);
         int accent=new NoticeColors(sample).accent;
         assert (accent>>16&255)>(accent&255);
+        Arrays.fill(sample,0xff101010);
+        Arrays.fill(sample,0,800,0xff00cc44);
+        int green=new NoticeColors(sample).accent;
+        assert (green>>8&255)>(green>>16&255)+80;
+        for(int i=0;i<sample.length;i++)sample[i]=i%48<24?0xffff0000:0xff0000ff;
+        int[] split=new NoticeColors(sample).pixels;
+        assert (split[0]>>16&255)>(split[11]>>16&255)+60;
+        assert (split[6]&255)>20&&(split[6]>>16&255)>20;
         Arrays.fill(sample,0xffffffff);
         for(int c:new NoticeColors(sample).pixels){
             assert (c>>>24)==255;
