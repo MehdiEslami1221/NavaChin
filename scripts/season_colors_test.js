@@ -8,8 +8,8 @@ function light(hex){
  });
  return .2126*r+.7152*g+.0722*b+.05
 }
-for(const season of ['spring','summer']){
- for(const phase of ['morning','sunny','late','sunset','night']){
+for(const season of ['spring','summer','autumn']){
+ for(const phase of ['morning','sunny','late','sunset','night',...(season==='autumn'?['golden','rainy']:[])]){
   const id='html[data-palette='+season+'][data-daylight='+phase+']';
   const block=css.split(id)[1]?.split('}')[0];
   assert(block,id);

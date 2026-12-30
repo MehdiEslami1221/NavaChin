@@ -1,10 +1,12 @@
 'use strict';
 // Local wall clock only. The Persian calendar selects the season independently.
 function seasonalLight(kind,choice,hour=new Date().getHours()){
- if(kind!=='summer'&&kind!=='spring')return '';
+ if(kind==='autumn'&&['golden','rainy','night'].includes(choice))return choice;
+ if(kind!=='summer'&&kind!=='spring'&&kind!=='autumn')return '';
  if(kind==='summer'&&['sunny','sunset','night'].includes(choice))return choice;
  return hour<5||hour>=20?'night':hour<10?'morning':hour<16?'sunny':hour<18?'late':'sunset'
 }
+function sceneLight(kind,o){return seasonalLight(kind,kind==='autumn'?o.autumnScene:o.summerScene)}
 const Themes=(()=>{
  const root=document.documentElement;
  const light=matchMedia('(prefers-color-scheme:light)');
@@ -13,6 +15,7 @@ const Themes=(()=>{
   classic:['کلاسیک','Classic'],seasonal:['فصلی','Seasonal'],cover:['رنگ کاور','Art colour'],custom:['رنگ‌ها','Colours'],
   dark:['تیره','Dark'],light:['روشن','Light'],system:['مثل گوشی','System'],
   spring:['بهار','Spring'],summer:['تابستان','Summer'],autumn:['پاییز','Autumn'],winter:['زمستان','Winter'],
+  golden:['پاییز طلایی','Golden autumn'],rainy:['پاییز بارانی','Rainy autumn'],fallNight:['شب پاییزی','Autumn night'],
   clock:['ساعت گوشی','Device clock'],sunny:['ساحل آفتابی','Sunny beach'],
   sunset:['غروب تابستانی','Sunset'],night:['شب ساحلی','Beach at night'],
   auto:['خودکار با تقویم شمسی','Auto · Persian calendar']
@@ -22,6 +25,7 @@ const Themes=(()=>{
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
   styleMode:modes.includes(o.styleMode)?o.styleMode:(o.styleMode==null?'carbon':'classic'),
+  autumnScene:['golden','rainy','night'].includes(o.autumnScene)?o.autumnScene:'clock',
   summerScene:['sunny','sunset','night'].includes(o.summerScene)?o.summerScene:'clock',
   season:seasons.includes(o.season)?o.season:'auto',
   hue:Number.isInteger(o.hue)&&o.hue>=0&&o.hue<=359?o.hue:260,
@@ -101,7 +105,7 @@ const Themes=(()=>{
    root.dataset.palette=cfg.styleMode==='seasonal'?season(cfg):cfg.styleMode;
    root.style.setProperty('--tone',hue(cfg))
   }
-  root.dataset.daylight=seasonalLight(root.dataset.palette,cfg.summerScene);
+  root.dataset.daylight=sceneLight(root.dataset.palette,cfg);
   window.syncWindowColors?.();syncNotice();weather()
  }
  light.addEventListener?.('change',()=>{if(typeof opt!=='undefined'){apply();preview()}});
@@ -120,7 +124,7 @@ const Themes=(()=>{
   disc.innerHTML=icon(ritual(draft.styleMode)?draft.styleMode:'note');
   box.classList.toggle('softMotion',!!draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches&&!motionEco&&!car&&!document.hidden);
   box.dataset.season=draft.styleMode==='seasonal'?season(draft):'';
-  box.dataset.daylight=seasonalLight(box.dataset.season,draft.summerScene);
+  box.dataset.daylight=sceneLight(box.dataset.season,draft);
   stopDemo?.();stopDemo=null;
   if(box.dataset.season&&draft.intensity&&!nova.calm&&!nova.contrast&&!reduced.matches)
    stopDemo=animateSeason(box.dataset.season,draft.intensity===2,box,bright(draft),box.dataset.daylight);
@@ -132,10 +136,12 @@ const Themes=(()=>{
  function choices(key,ids){
   return ids.map(id=>'<button type="button" data-field="'+key+'" data-value="'+id+'" aria-pressed="'+(draft[key]===id)+'">'+
    (key==='styleMode'?'<i aria-hidden="true"></i>':id in hues?'<i style="--swatch:'+hues[id]+'"></i>':'')+
-   title(id)+(id==='carbon'?'<small>'+L('پیش‌فرض','Default')+'</small>':'')+'</button>').join('')
+   title(key==='autumnScene'&&id==='night'?'fallNight':id)+(id==='carbon'?'<small>'+L('پیش‌فرض','Default')+'</small>':'')+'</button>').join('')
  }
  function seasonDetails(){
   const k=season(draft);
+  if(k==='autumn')return '<h3>'+L('حال‌وهوای پاییز','Autumn mood')+'</h3><div class="toneRow shoreChoices">'+
+   choices('autumnScene',['clock','golden','rainy','night'])+'</div>';
   if(k==='summer')return '<h3>'+L('نور ساحل','Beach lighting')+'</h3><div class="toneRow shoreChoices">'+
    choices('summerScene',['clock','sunny','sunset','night'])+'</div>';
   return ''
@@ -144,7 +150,7 @@ const Themes=(()=>{
   const k=season(draft);
   if(k==='summer')return L('نور خودکار با ساعت گوشی تغییر می‌کند. در پلیر برای موج، صفحه را لمس کنید.','Automatic light follows your clock. Tap the player for ripples.');
   if(k==='spring')return L('شکوفه‌ها با نسیم حرکت می‌کنند. صبح شبنم و شب نورهای کوچک را ببینید.','Petals drift with the breeze. Look for morning dew and tiny lights after dark.');
-  if(k==='autumn')return L('قطره‌های باران و برگ‌های پاییزی','Raindrops and autumn leaves');
+  if(k==='autumn')return L('با تکان گوشی برگ‌ها را پراکنده کنید. در هوای بارانی روی فضای خالی پلیر بکشید تا بخار کنار برود.','Shake to scatter leaves. In rain, trace the mist on empty player space.');
   return L('با تکان گوشی برف روی دکمه‌ها می‌ریزد.','Shake to clear snow.')
  }
  function themeOptions(){
@@ -328,7 +334,7 @@ const Themes=(()=>{
  }
  let stop=null,active='',nextDate=0;
  function tick(){
-  if(opt.styleMode==='seasonal'&&((!opt.season||opt.season==='auto')&&Date.now()>=nextDate||(root.dataset.daylight||'')!==seasonalLight(root.dataset.palette,opt.summerScene))){
+  if(opt.styleMode==='seasonal'&&((!opt.season||opt.season==='auto')&&Date.now()>=nextDate||(root.dataset.daylight||'')!==sceneLight(root.dataset.palette,opt))){
    nextDate=Date.now()+60000;apply()
   }else weather()
  }
@@ -517,7 +523,8 @@ function animateSeason(kind,strong,host,light,phase){
  const eco=motionEco,amount=(demo?.28:1)*(strong?1.42:1)*(eco?.64:1);
  const warm=sun||kind==='spring'?warmSeason(ctx,host,sun,phase,light,demo,eco,strong):null;
  const hour=snow?new Date().getHours():12;
- const count=warm?0:Math.ceil((snow?(hour>=19||hour<6?27:23):rain?49:sun?20:19)*amount);
+ const wet=rain&&!['sunny','golden'].includes(phase);
+ const count=warm||rain&&!wet?0:Math.ceil((snow?(hour>=19||hour<6?27:23):phase==='night'?18:phase==='rainy'?48:29)*amount);
  const parts=[],drops=[];
  let w,h,info,targets=[],frame,last=0;
  function resize(){
@@ -549,8 +556,6 @@ function animateSeason(kind,strong,host,light,phase){
    p.s=[.75,1.35,2.4][p.layer]*(.78+rand()*.44)*(demo?.78:1);
    p.glint=!eco&&rand()<.09;
   }
-  p.leaf=rain&&rand()<.026;
-  if(p.leaf)p.v*=.095
  }
  function ball(x,y,r){
   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()
@@ -574,6 +579,13 @@ function animateSeason(kind,strong,host,light,phase){
   b.wait=.6+rand()*3;b.v=0;b.phase=rand()*tau;b.path=[];b.flow=0
  }
  function glass(dt){
+  // Merge nearby drops by area and accelerate the larger drop.
+  for(let i=0;i<beads.length;i++)for(let j=i+1;j<beads.length;j++){
+   const a=beads[i],b=beads[j];
+   if(a.age<0||b.age<0||Math.hypot(a.x-b.x,a.y-b.y)>a.r+b.r)continue;
+   a.r=Math.min(6,Math.hypot(a.r,b.r));a.flow=.8;a.speed=a.r*48;a.wait=a.age+.95;
+   newBead(b,false)
+  }
   for(const b of beads){
    b.age+=dt;if(b.age<0)continue;
    b.flow-=dt;
@@ -607,15 +619,132 @@ function animateSeason(kind,strong,host,light,phase){
    ctx.fillStyle='#ffffffdb';ball(-r*.39,-r*.42,.19*r);ctx.restore()
   }
  }
- function leaf(p,t){
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase+Math.sin(t*.00068+p.phase)*1.3);
-  const s=p.s*(rain?3.1:2.55);
-  ctx.scale(s*(.68+.26*Math.cos(t*.001+p.phase)),s);ctx.beginPath();ctx.moveTo(0,1);
-  ctx.bezierCurveTo(-.95,.25,-.45,-1,0,-.96);
-  ctx.bezierCurveTo(.72,-.72,.69,.32,0,1);
-  ctx.globalAlpha*=.78;ctx.fillStyle=rain?(p.phase<3?'#eb8b22':'#be5422'):(p.phase<2?'#e793a8':p.phase>4?'#a4db78':'#64a47b');
-  ctx.fill();ctx.lineWidth=.09;ctx.strokeStyle=rain?'#903f16aa':'#27784888';ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(.08,-.63);ctx.strokeStyle='#fff9';ctx.stroke();ctx.restore()
+ // Autumn has separate pools so leaves remain visible even between showers.
+ const leaves=[],rings=[],wipes=[];
+ let track=demo?'':now.key,windKick=0,finger=null;
+ const shapes=rain?[
+  new Path2D('M0 8L-8 6 -6 4 -11 -1 -6 -2 -5 -6 -2 -3 0 -12 3 -3 6 -6 6 -2 11 -1 6 4 8 6Z'),
+  new Path2D('M0 8L-10 5 -7 2 -12 -5 -4 -3 0 -11 4 -3 12 -5 7 2 10 5Z'),
+  new Path2D('M0 9Q-9 7 -4 4Q-11 0 -5 -1Q-9 -7 -3 -6Q0 -15 3 -6Q9 -7 5 -1Q11 0 4 4Q9 7 0 9')
+ ]:null;
+ function dropLeaf(p,start){
+  p.x=rand()*w;p.y=start?rand()*h:-15;p.z=.48+rand()*.63;
+  p.angle=rand()*tau;p.speed=(17+rand()*22)*p.z;p.rest=0;p.on=null;
+  p.shape=shapes[Math.floor(rand()*3)];
+  p.color=['#f6b02f','#d9691f','#bc3d29','#962b42'][Math.floor(rand()*4)]
+ }
+ function blow(){
+  windKick=1;
+  for(const p of leaves)if(p.on){p.on=null;p.y-=18;p.x+=32}
+ }
+ function ripple(x,y){
+  if(rings.length<5)rings.push({x,y,age:0})
+ }
+ const blocked='button,a,input,select,textarea,[role=button],[role=slider],[data-a],.artBox,.trackInfo,.transport,.seek,.timeline,canvas';
+ function trace(e){
+  if(finger!==e.pointerId||e.target.closest(blocked))return;
+  const prev=wipes[wipes.length-1];
+  if(prev&&Math.hypot(prev.x-e.clientX,prev.y-e.clientY)<6)return;
+  if(wipes.length>=54)wipes.shift();
+  wipes.push({x:e.clientX,y:e.clientY,age:0})
+ }
+ function press(e){
+  if(e.target.closest('[data-v="toggle"]')){scatter(e.clientX,e.clientY,6,false);return}
+  if(!wet||e.target.closest(blocked)||e.isPrimary===false)return;
+  finger=e.pointerId;trace(e)
+ }
+ function release(e){if(finger===e.pointerId)finger=null}
+ const inputs={pointerdown:press,pointermove:trace,pointerup:release,pointercancel:release};
+ function autumnEvents(on){
+  if(!rain||demo||eco)return;
+  for(const [type,fn] of Object.entries(inputs)){
+   if(on)host.addEventListener(type,fn,{passive:true});
+   else host.removeEventListener(type,fn)
+  }
+  if(on){window.scatterSnow=blow;Nava.snowMotionEnabled?.(true)}
+  else if(window.scatterSnow===blow){delete window.scatterSnow;Nava.snowMotionEnabled?.(false)}
+ }
+ function atmosphere(dt){
+  clock+=dt;windKick=Math.max(0,windKick-dt*.56);
+  wind=7+12*Math.sin(clock*.49)+windKick*110;
+  if(eco||!w||!h)return;
+  ctx.save();
+  if(wet){
+   const x=w*(.46+.29*Math.sin(clock*.16));
+   const mist=ctx.createRadialGradient(x,h*.78,0,x,h*.78,w*.9);
+   mist.addColorStop(0,phase==='morning'?'#ffeed93a':'#eadbcb29');mist.addColorStop(1,'#eee4d800');
+   ctx.fillStyle=mist;ctx.fillRect(0,0,w,h);
+   ctx.fillStyle=light?'#80615d10':'#e9dfd315';ctx.fillRect(0,0,w,h);
+   // Erase only the mist drawn so far. The DOM never loses its gestures.
+   ctx.globalCompositeOperation='destination-out';
+   for(let i=wipes.length-1;i>=0;i--){
+    const f=wipes[i];f.age+=dt;
+    if(f.age>3){wipes.splice(i,1);continue}
+    ctx.globalAlpha=(1-f.age/3)**2;ctx.fillStyle='#000';ball(f.x,f.y,13+4*(1-f.age/3))
+   }
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
+  }
+  if(phase!=='night'){
+   const beam=ctx.createLinearGradient(w,0,w*.5,h*.58);
+   beam.addColorStop(0,wet?'#ffc67717':'#ffd36a33');beam.addColorStop(1,'#ffc47100');
+   ctx.fillStyle=beam;
+   for(let i=0;i<3;i++){
+    const x=w*(.2+i*.23+.035*Math.sin(clock*.4));
+    ctx.beginPath();ctx.moveTo(w*.9,0);ctx.lineTo(x,h*.7);ctx.lineTo(x+w*.11,h*.7);ctx.fill()
+   }
+  }
+  ctx.strokeStyle=light?'#6c37271c':'#f8bc7419';ctx.lineCap='round';
+  for(let i=0;i<6;i++){
+   ctx.lineWidth=i?1:2.5;ctx.beginPath();ctx.moveTo(i*12,i*6);
+   ctx.quadraticCurveTo(i*12+16,i*6+5,i?i*12+26:103,i?i*6+(i%2?25:-7):52);ctx.stroke()
+  }
+  for(const b of targets)if(b.cover&&b.r){
+   const x=b.x,y=b.y+b.el.offsetHeight/2,r=b.el.offsetHeight*.8;
+   if(!r)continue;
+   const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+   glow.addColorStop(0,'#ffb43800');glow.addColorStop(.64,'#ffad3926');glow.addColorStop(1,'#ffab3100');
+   ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,r*2,r*2)
+  }
+  ctx.restore()
+ }
+ function foliage(dt){
+  if(!demo&&track!==now.key){
+   track=now.key;
+   const cover=targets.find(b=>b.cover&&b.r);
+   if(cover&&!eco)for(let i=0;i<Math.min(3,leaves.length);i++){
+    const p=leaves[i];dropLeaf(p,false);p.x=cover.x-cover.r+rand()*cover.r*2;
+    p.y=cover.y+8+i*12;p.speed=52+rand()*30
+   }
+  }
+  for(const p of leaves){
+   const a=p.angle+clock*1.6,old=p.y;
+   if(p.on){
+    if((p.rest-=dt)<=0||!p.on.r){dropLeaf(p,false);continue}
+    p.x=p.on.x+p.offset;p.y=surface(p.on,p.offset)-3
+   }else{
+    p.x+=dt*(wind*p.z+19*Math.sin(a));p.y+=dt*(p.speed*(1+.19*Math.sin(a*2))-windKick*53);
+    if(p.x>w+12)p.x=-10;if(p.x< -12)p.x=w+10;
+    if(p.y>h-6&&windKick===0){p.on={x:p.x,y:h-4,r:1,radius:0};p.offset=0;p.rest=2+rand()*2}
+    for(const b of targets)if(b.cover&&Math.abs(p.x-b.x)<b.r&&windKick===0){
+     const y=surface(b,p.x-b.x);
+     if(old<y&&p.y>=y&&!leaves.some(q=>q.on===b)){p.on=b;p.offset=p.x-b.x;p.rest=1.6+rand()*2}
+    }
+   }
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.on?1.2:p.angle+Math.sin(a)+windKick*3);
+   const size=p.z*(demo?.6:1);
+   ctx.scale(size*(p.on?.84:.2+.8*Math.abs(Math.cos(a*.74))),size);
+   ctx.globalAlpha=(info&&p.y>info.top&&p.y<info.bottom?.15:.78)*(p.on?Math.min(1,p.rest*2):1);
+   ctx.fillStyle=p.color;ctx.fill(p.shape);ctx.strokeStyle='#7d321b99';ctx.lineWidth=.55;ctx.stroke(p.shape);
+   ctx.beginPath();ctx.moveTo(0,12);ctx.lineTo(0,-7);
+   for(const side of [-1,1]){ctx.moveTo(0,4);ctx.lineTo(side*6,-1)}
+   ctx.strokeStyle='#ffe1a3b0';ctx.stroke();ctx.restore()
+  }
+  for(let i=rings.length-1;i>=0;i--){
+   const f=rings[i];f.age+=dt;
+   if(f.age>.7){rings.splice(i,1);continue}
+   ctx.save();ctx.globalAlpha=.55*(1-f.age/.7);ctx.strokeStyle=light?'#965433':'#ffe6b7';
+   ctx.beginPath();ctx.ellipse(f.x,f.y,2+f.age*25,1+f.age*7,0,0,tau);ctx.stroke();ctx.restore()
+  }
  }
  // Cache the frost as a small transparent tile. No full-screen blur filter.
  let mist,frostTile,wind=0,gust=0,gustTime=0,clock=0,falling=true,period=9+rand()*6,veil=1;
@@ -664,22 +793,27 @@ function animateSeason(kind,strong,host,light,phase){
   ctx.clearRect(0,0,w,h);
   if(warm){warm.paint(dt,w,h,info);return}
   if(snow)winter(dt);
-  const drift=snow?dt*(demo||now.playing?1:.62):dt;
-  if(snow)for(const b of targets)if(b.cover){
+  const drift=dt*(demo||now.playing?1:snow?.62:.5);
+  if(snow||rain)for(const b of targets)if(b.cover){
    if(opt.hideCover){b.r=0;continue}
    const rect=b.el.getBoundingClientRect(),round=b.el.parentElement.dataset.fx!=='plain';
    b.x=rect.left+rect.width/2;b.y=rect.top;b.radius=round?rect.width/2:0;b.r=rect.width*(round?.355:.23)
   }
+  if(rain)atmosphere(drift);
+  const shower=rain?.55+.4*Math.sin(clock*.53):1;
   for(const p of parts){
-   const old=p.y;p.y+=p.v*drift;
-   p.x+=snow?drift*(wind*(.62+p.layer*.26)+Math.sin(p.phase+clock*(.7+p.layer*.21))*(4+p.layer*2)):dt*(rain&&!p.leaf?-p.v*.095:Math.sin(p.phase+t*.00072)*(sun?4:12)+3*Math.sin(t*.00041));
+   const old=p.y;p.y+=p.v*drift*(rain?.72+.45*shower:1);
+   p.x+=snow?drift*(wind*(.62+p.layer*.26)+Math.sin(p.phase+clock*(.7+p.layer*.21))*(4+p.layer*2)):drift*(wind*.47-p.v*.095);
    if(p.x<0)p.x=w;if(p.x>w)p.x=0;
    if(p.y>h+14||p.y< -15){reset(p,false);continue}
    ctx.globalAlpha=info&&p.y>info.top-4&&p.y<info.bottom+8?.18:p.y<54&&!demo?.42:1;
-   if(p.leaf){leaf(p,t);continue}
+   if(rain)ctx.globalAlpha*=Math.min(1,shower*1.35);
    const b=targets.find(b=>Math.abs(p.x-b.x)<b.r&&old<surface(b,p.x-b.x)&&p.y>=surface(b,p.x-b.x));
    if(b){
-    if(snow)b.depth=Math.min(4.6,b.depth+.48*veil);else if(rand()<.18)scatter(p.x,b.y,1,false);
+    if(snow)b.depth=Math.min(4.6,b.depth+.48*veil);else if(rand()<.18){
+     if(b.cover&&!eco)ripple(p.x,surface(b,p.x-b.x));
+     else scatter(p.x,b.y,1,false)
+    }
     reset(p,false);continue
    }
    if(snow){
@@ -697,7 +831,8 @@ function animateSeason(kind,strong,host,light,phase){
    }
   }
   ctx.globalAlpha=1;
-  if(rain)glass(dt);
+  if(wet)glass(drift);
+  if(rain)foliage(drift);
   if(snow)for(const b of targets){
    if(!b.r)continue;
    b.depth=Math.max(0,Math.min(4.6,b.depth+dt*(veil*.32-.18)));
@@ -723,7 +858,12 @@ function animateSeason(kind,strong,host,light,phase){
     if(d.ice){ctx.fillStyle='white';ball(d.x,d.y-.5,1.7)}}
   }
  }
- resize();if(rain)for(let i=0;i<(demo?2:strong?10:6);i++){const b={};newBead(b,true);beads.push(b)}
+ resize();
+ if(rain){
+  for(let i=0;i<Math.ceil((wet?6:11)*amount);i++){const p={};dropLeaf(p,true);leaves.push(p)}
+  autumnEvents(true)
+ }
+ if(wet)for(let i=0;i<(demo?2:eco?3:strong?12:8);i++){const b={};newBead(b,true);beads.push(b)}
  for(let i=0;i<count;i++){const p={};reset(p,true);parts.push(p)}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
  observer?.observe(canvas);
@@ -733,7 +873,7 @@ function animateSeason(kind,strong,host,light,phase){
  }
  frame=requestAnimationFrame(paint);
  return ()=>{
-  warm?.stop();cancelAnimationFrame(frame);canvas.remove();observer?.disconnect();window.removeEventListener('resize',resize);
+  autumnEvents(false);warm?.stop();cancelAnimationFrame(frame);canvas.remove();observer?.disconnect();window.removeEventListener('resize',resize);
   if(snow&&!demo){
    host.classList.remove('snow603');host.removeEventListener('pointerdown',touch);delete window.scatterSnow;Nava.snowMotionEnabled?.(false)
   }

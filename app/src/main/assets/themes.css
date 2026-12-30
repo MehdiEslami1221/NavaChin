@@ -844,22 +844,44 @@ html[data-palette=spring][data-daylight=night],#paletteDemo[data-season=spring][
  --dusk:#0b211a;--coast:#103b2a;--grove:#123225;--sunlit:#77e5a0;--bloom:#a2ee77;
  --mist:#effaf1;--foam:#d9f1df;--pine:#10613f;--iris:#2b621e
 }
-html:is([data-palette=spring],[data-palette=summer])[data-theme=dark]:not(.nccontrast){
+html[data-palette=autumn][data-daylight=morning],#paletteDemo[data-season=autumn][data-daylight=morning]{
+ --dusk:#262113;--coast:#453819;--grove:#34341c;--sunlit:#ffd575;--bloom:#dce28a;--mist:#fff9e9;--foam:#f7edcf;--pine:#754309;--iris:#4e591c
+}
+html[data-palette=autumn][data-daylight=sunny],#paletteDemo[data-season=autumn][data-daylight=sunny]{
+ --dusk:#291c10;--coast:#51301a;--grove:#3a2714;--sunlit:#ffd15a;--bloom:#ffa356;--mist:#fff8e9;--foam:#ffe9c0;--pine:#883f00;--iris:#84350c
+}
+html[data-palette=autumn][data-daylight=late],#paletteDemo[data-season=autumn][data-daylight=late]{
+ --dusk:#2b1611;--coast:#522317;--grove:#39211a;--sunlit:#ffa653;--bloom:#ff9180;--mist:#fff5eb;--foam:#ffdfcb;--pine:#92380e;--iris:#962336
+}
+html[data-palette=autumn][data-daylight=sunset],#paletteDemo[data-season=autumn][data-daylight=sunset]{
+ --dusk:#29131c;--coast:#522033;--grove:#391e26;--sunlit:#ff9873;--bloom:#ffc179;--mist:#fff3ef;--foam:#ffddd4;--pine:#8d2538;--iris:#833e13
+}
+html[data-palette=autumn][data-daylight=night],#paletteDemo[data-season=autumn][data-daylight=night]{
+ --dusk:#1a1311;--coast:#402720;--grove:#30201b;--sunlit:#ffb552;--bloom:#f58c6b;--mist:#f8f1e9;--foam:#eddfce;--pine:#733710;--iris:#81302b
+}
+html[data-palette=autumn][data-daylight=golden],#paletteDemo[data-season=autumn][data-daylight=golden]{
+ --dusk:#2b1d0f;--coast:#513219;--grove:#382811;--sunlit:#ffd653;--bloom:#ff9953;--mist:#fff8e8;--foam:#ffeac0;--pine:#894504;--iris:#873308
+}
+html[data-palette=autumn][data-daylight=rainy],#paletteDemo[data-season=autumn][data-daylight=rainy]{
+ --dusk:#211e21;--coast:#423036;--grove:#32262a;--sunlit:#ffb576;--bloom:#e8cd99;--mist:#faf4ef;--foam:#eddfdc;--pine:#813d20;--iris:#6c3744
+}
+html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn])[data-theme=dark]:not(.nccontrast){
  --bg:var(--dusk);--card:var(--grove);--wash:var(--coast);--teal:var(--grove);
  --deep:var(--coast);--shade:var(--dusk);--purple:var(--sunlit);--cyan:var(--bloom);--shine:var(--sunlit)
 }
-html:is([data-palette=spring],[data-palette=summer])[data-theme=light]:not(.nccontrast){
+html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn])[data-theme=light]:not(.nccontrast){
  --bg:var(--mist);--card:#fafbfc;--wash:var(--foam);--teal:var(--foam);--purple:var(--pine);--cyan:var(--iris)
 }
-html:is([data-palette=spring],[data-palette=summer]):not(.nccontrast) :is(#player,.prefBottom) .primary{
+html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn]):not(.nccontrast) :is(#player,.prefBottom) .primary{
  background:linear-gradient(125deg,var(--sunlit),var(--bloom))!important;color:var(--dusk)!important
 }
-#paletteDemo:is([data-season=spring],[data-season=summer]){
+#paletteDemo:is([data-season=spring],[data-season=summer],[data-season=autumn]){
  background:linear-gradient(125deg,var(--coast),var(--dusk));color:#fff
 }
-#paletteDemo:is([data-season=spring],[data-season=summer]).day{
+#paletteDemo:is([data-season=spring],[data-season=summer],[data-season=autumn]).day{
  background:linear-gradient(125deg,var(--foam),var(--mist));color:var(--pine)
 }
-#paletteDemo:is([data-season=spring],[data-season=summer]) span{background:linear-gradient(125deg,var(--sunlit),var(--bloom));box-shadow:0 0 0 3px var(--bloom),0 0 0 7px #ffffff20}
+#paletteDemo:is([data-season=spring],[data-season=summer],[data-season=autumn]) span{background:linear-gradient(125deg,var(--sunlit),var(--bloom));box-shadow:0 0 0 3px var(--bloom),0 0 0 7px #ffffff20}
 #themeBody [data-value=summer] i{background:linear-gradient(125deg,#ff962b 48%,#bcee33 52%)}
 #themeBody [data-value=spring] i{background:linear-gradient(125deg,#47cd69 48%,#b1ef71 52%)}
+#themeBody [data-value=autumn] i{background:linear-gradient(125deg,#ffc143 48%,#bd4228 52%)}
