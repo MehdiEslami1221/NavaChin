@@ -1,0 +1,43 @@
+name: Build NavaChin 675 unsigned
+on:
+  push:
+    branches: [build/navachin-675]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          set -euo pipefail
+          node scripts/pick_labels_test.js
+          mkdir out
+          git rev-parse HEAD:app > out/tree.txt
+          sha256sum -c SHA256SUMS
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+          javac -d "$RUNNER_TEMP/colors" app/src/main/java/ir/mehdieslami/navachin/NoticeColors.java scripts/NoticeColorsTest.java
+          java -ea -cp "$RUNNER_TEMP/colors" ir.mehdieslami.navachin.NoticeColorsTest
+          javac -d "$RUNNER_TEMP/labels" app/src/main/java/ir/mehdieslami/navachin/NoticeLabels.java scripts/NoticeLabelsTest.java
+          java -ea -cp "$RUNNER_TEMP/labels" ir.mehdieslami.navachin.NoticeLabelsTest
+          gradle :app:assembleDebug :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk out/
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" out/
+          cd out
+          sha256sum * > ../hashes
+          mv ../hashes .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-675
+          path: out/
+          retention-days: 1
