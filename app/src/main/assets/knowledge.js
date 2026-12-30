@@ -90,7 +90,7 @@ const Knowledge5=(()=>{
   const precise=!!intent?.artist&&!!intent.title&&intent.kind==='song';
   const mode=precise?'exact':order||(category>=0?'newest':'exact');
   const style=category>=0?(['pop','remix','other','other','traditional','religious','rap','other','classic'][category]||'other'):
-   (/رپ|\brap\b/i.test(q)?'rap':/نوحه|مداح|محرم|روضه/.test(q)?'religious':/ریمیکس|remix/i.test(q)?'remix':
+   (/رپ|\brap\b/i.test(q)?'rap':/نوحه|مداح|محرم|روضه|سخنران|حاج آقا|حاج اقا|حجت الاسلام/.test(q)?'religious':/ریمیکس|remix/i.test(q)?'remix':
     /سنتی|traditional/i.test(q)?'traditional':/کلاسیک|classical/i.test(q)?'classic':/پاپ|\bpop\b/i.test(q)?'pop':!faScript.test(q)?'international':'other');
   return {q,category,style,mode,intent,download,order}
  }

@@ -1,15 +1,17 @@
-name: Compile Android routes 677
+name: Test release 677
 on:
   push:
     branches: [experimental/routes-677-build]
 permissions:
   contents: read
 jobs:
-  compile:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -19,14 +21,31 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: |
+          set -euo pipefail
+          git show 2d1f03cdedab3a99da2457cdf060a9c74322e624:NavaChin.apk > previous.apk
+          echo '231d0a917736154d703dd4f0addb21bcf2b9f2faabfa1a500cbd1c8909222ecf  previous.apk' | sha256sum -c -
           sha256sum -c SHA256SUMS
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
-          gradle :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
-          sha256sum unsigned.apk
-          unzip -p unsigned.apk classes.dex | sha256sum
-      - uses: actions/upload-artifact@v4
+          git rev-parse HEAD:app
+          node scripts/routes677.cjs
+          for f in app/src/main/assets/*.js; do node --check "$f"; done
+          for f in app/src/main/assets/*; do unzip -p NavaChin.apk "assets/${f##*/}" | cmp - "$f"; done
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs NavaChin.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 NavaChin.apk
+          gradle :app:assembleDebug
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: unsigned-677
-          path: unsigned.apk
-          retention-days: 1
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install previous.apk
+            adb shell am start -W -n ir.mehdieslami.navachin/.MainActivity
+            sleep 5
+            adb install -r NavaChin.apk
+            adb shell dumpsys package ir.mehdieslami.navachin | grep -F 'versionName=6.0.44'
+            adb shell am start -W -n ir.mehdieslami.navachin/.MainActivity
+            sleep 8
+            adb shell pidof ir.mehdieslami.navachin

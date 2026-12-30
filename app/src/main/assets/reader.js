@@ -149,6 +149,7 @@ const defaultSites=[
  "archive.org",
  "nexoramusic.ir",
  "vaezin.com",
+ "navaapp.com",
  "ava-music.com",
  "worldofmusic.ir",
  "rapop.ir",
