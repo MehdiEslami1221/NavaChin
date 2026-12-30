@@ -6,11 +6,24 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۳۴ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۳۵ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۳۵ · ساخت ۶۶۸
+
+در ساخت ۶۶۸ [زمینهٔ اعلان](PLAYER-NOTIFICATION.fa.md) از کاور محو و تیره یا گرادیان نواچین ساخته می‌شود. فقط تصویر پردازش‌شده در ART نشست قرار می‌گیرد. کاور اصلی داخل پلیر حفظ می‌شود. داده‌های محلی و شناسهٔ برنامه تغییر نکردند.
+
+[یادداشت نسخه](releases/v6.0.35-build668.md) · [آزمون NoticeColors و ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52691106213)
+
+درخت app برابر fff16b4b312815216c1acb2178d99becbe3e19eb است. امضا با ۶۶۷ برابر است. آزمون دستگاه و ارتقا اجرا نشد.
+
+```text
+172279bf4ed23bce3cf8610dbb69b735408113c6f4af4cea0381278f2e832e8e  NavaChin.apk
+81879c2cd8504aeaf631ba718c7e03af62051708caaa13c3094fc39d2c4c2ff1  NavaChin.zip
+```
 
 ## انتشار ۶.۰.۳۴ · ساخت ۶۶۷
 
-در ساخت ۶۶۷ [اعلان استاندارد](PLAYER-NOTIFICATION.fa.md) از MediaStyle بدون تصویر استفاده می‌کند. در PlaybackNotice تصویر به نشست اضافه نکن. کاور داخل برنامه در Player حفظ می‌شود. حذف NoticeArt و چیدمان‌های اختصاصی، تولید فونت جداگانهٔ اعلان در Gradle را هم حذف کرد. داده‌های محلی و شناسهٔ برنامه تغییر نکردند.
+در ساخت ۶۶۷ [اعلان استاندارد](PLAYER-NOTIFICATION.fa.md) از MediaStyle بدون تصویر استفاده می‌کند. در آن نسخه تصویری به نشست نمی‌رفت. کاور داخل برنامه در Player حفظ می‌شود. حذف NoticeArt و چیدمان‌های اختصاصی، تولید فونت جداگانهٔ اعلان در Gradle را هم حذف کرد. داده‌های محلی و شناسهٔ برنامه تغییر نکردند.
 
 [یادداشت نسخه](releases/v6.0.34-build667.md) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52688638275)
 
@@ -479,8 +492,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.34-build667](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.34-build667) با کد ۶۶۷ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.34-build667) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.34-build667/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.34-build667.apk` |
+| انتشار گیت‌هاب | [v6.0.35-build668](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.35-build668) با کد ۶۶۸ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.35-build668) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.35-build668/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.35-build668.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -494,8 +507,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.34-build667..origin/main
-git diff --stat v6.0.34-build667 origin/main
+git log --oneline v6.0.35-build668..origin/main
+git diff --stat v6.0.35-build668 origin/main
 git switch -c work/search-update origin/main
 ```
 

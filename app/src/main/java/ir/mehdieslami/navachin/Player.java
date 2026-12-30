@@ -29,12 +29,15 @@ public final class Player extends Service {
     }
     private final ExecutorService pictures=Executors.newSingleThreadExecutor();
     private Future<?> artworkTask;
+    private NoticeBackdrop backdrop;
     private JSONObject tags=new JSONObject();
     private void loadCover(String source,boolean local){
         final int track=revision;
         artworkTask=pictures.submit(()->{
             JSONObject info=new JSONObject();
             Artwork art=Artwork.read(this,source,local,info);
+            if(Thread.currentThread().isInterrupted())return;
+            NoticeBackdrop background=art!=null&&art.noticeCandidate?NoticeBackdrop.create(art):null;
             if(local&&!Thread.currentThread().isInterrupted()){
                 try(java.io.InputStream in=getContentResolver().openInputStream(Uri.parse(source))){
                     info.put("timedText",TimedText.read(in));
@@ -47,7 +50,7 @@ public final class Player extends Service {
                     String token=java.util.UUID.randomUUID().toString();
                     currentText=new String[]{token,text};
                     try{info.put("timedId",token).put("hasLyrics",!text.isEmpty());}catch(Exception ignored){}
-                    tags=info;cover=art;
+                    tags=info;cover=art;backdrop=background;
                     update(true);
                 }
             });
@@ -153,7 +156,7 @@ public final class Player extends Service {
         index=stagedIndex;blend=0;linked=false;stagedReady=false;stagedIndex=-1;
         if(artworkTask!=null)artworkTask.cancel(true);
         currentText=new String[]{"",""};
-        revision++;cover=null;tags=new JSONObject();pointA=pointB=-1;wasPlaying=false;heard=0;counted=false;
+        revision++;cover=null;backdrop=null;tags=new JSONObject();pointA=pointB=-1;wasPlaying=false;heard=0;counted=false;
         prev.release();setPointKey();attachPlayback();mix();loadCover(stagedSource,true);
         if(!mp.isPlaying())play();else update(true);
         return true;
@@ -428,7 +431,7 @@ public final class Player extends Service {
             // pulse updates widgets only; it never redraws a notification for time.
             if(announce||notice.changed(index,songs.length(),duration)){
                 notice.state(ready,playing,buffering,ms,duration,rate,tick,en);
-                notice.bind(revision,song(),tags,index,songs.length(),duration,en,playing,false);
+                notice.bind(revision,song(),tags,backdrop,index,songs.length(),duration,en,playing,false);
             }
             if(!announce)return;
             widgetSecond=ms/1000;
@@ -474,7 +477,7 @@ public final class Player extends Service {
                 if(artworkTask!=null)artworkTask.cancel(true);
                 notice.loading(revision,en);
                 finishPoint();detachSound();if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
-                cover=null;queueView="[]";
+                cover=null;backdrop=null;queueView="[]";
 
                 // Metadata parsing and building the queue index must never run on the main looper.
                 io.execute(()->{
@@ -659,7 +662,7 @@ public final class Player extends Service {
         discardSample();
         finishPoint();
         unstage();
-        currentText=new String[]{"",""};pointA=pointB=-1;loopingBack=false;tags=new JSONObject();cover=null;
+        currentText=new String[]{"",""};pointA=pointB=-1;loopingBack=false;tags=new JSONObject();cover=null;backdrop=null;
         if(artworkTask!=null)artworkTask.cancel(true);
         final int token=++revision;expired=false;gain=1f;
         ready=false;resumeAfterFocus=false;heard=0;counted=false;wasPlaying=false;
@@ -751,7 +754,7 @@ public final class Player extends Service {
             rememberPlayback(mp.isPlaying(),mp.getCurrentPosition(),mp.getDuration(),true);
         }catch(IllegalStateException ignored){}
         unstage();
-        closed=true;currentText=new String[]{"",""};cover=null;pictures.shutdownNow();ui.removeCallbacksAndMessages(null);io.shutdownNow();
+        closed=true;currentText=new String[]{"",""};cover=null;backdrop=null;pictures.shutdownNow();ui.removeCallbacksAndMessages(null);io.shutdownNow();
         audioId=0;detachSound();if(mp!=null)mp.release();
         audio.abandonAudioFocusRequest(focus);unregisterReceiver(unplug);CarLibrary.detach(this);
         stopForeground(STOP_FOREGROUND_REMOVE);
