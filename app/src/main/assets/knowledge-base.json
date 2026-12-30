@@ -26,6 +26,7 @@
     "archive.org",
     "nexoramusic.ir",
     "vaezin.com",
+    "navaapp.com",
     "ava-music.com",
     "worldofmusic.ir",
     "rapop.ir",
@@ -218,6 +219,7 @@
       "rev": 1,
       "rules": {}
     },
+    "navaapp.com": {"id":"navaapp.com","rev":1,"rules":{}},
     "vaezin.com": {
       "id": "vaezin.com",
       "rev": 1,

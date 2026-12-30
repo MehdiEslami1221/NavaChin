@@ -14,7 +14,7 @@ final class KnowledgePack {
     static final int MAX_CHAIN=4, MAX_BODY=265000;
     static final List<String> GENRES=Arrays.asList("pop","traditional","rap","religious","classic","remix","international","other");
     static final List<String> METRICS=Arrays.asList("dateTrust","timely","playable","fast","unique","structured","relevant");
-    private static final String[] FIELDS={"hosts","disabled","quality","words","genres","acceptReports","metrics","aliases","dateRules","profiles","ageDays"};
+    private static final String[] FIELDS={"hosts","disabled","quality","words","genres","acceptReports","metrics","aliases","dateRules","profiles","ageDays","sourceRoutes"};
     private static final Pattern NAME=Pattern.compile("(?=.{4,120}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,24}");
     private static final Pattern DENIED=Pattern.compile("(^|\\.)(google\\.com|bing\\.com|radiojavan\\.com|spotify\\.com|music\\.youtube\\.com|soundcloud\\.com|musicbrainz\\.org|localhost|local|internal|test|invalid|example|home|lan|arpa|onion|navachin\\.mehdieslami\\.ir)$");
     private static final Pattern RULE=Pattern.compile("h1|time|[.#][a-zA-Z][a-zA-Z0-9_-]{1,48}|json:(name|byArtist|image|datePublished)|meta:(og:title|og:image|music:musician|article:published_time)|a\\.[a-zA-Z0-9_-]{2,48}");
@@ -89,11 +89,28 @@ final class KnowledgePack {
         for(int i=0;i<a.length();i++)require(expected[i].equals(a.get(i)));
     }
     static void validate(JSONObject p)throws Exception{
-        require(p.length()==FIELDS.length+2&&integer(p.get("schema"),5,5)==5);
-        for(String k:FIELDS)require(p.has(k));
+        require(p.length()==FIELDS.length+(p.has("sourceRoutes")?2:1)&&integer(p.get("schema"),5,5)==5);
+        for(String k:FIELDS)if(!k.equals("sourceRoutes"))require(p.has(k));
         version(p,"version");
         Set<String> hosts=names(p.getJSONArray("hosts")),disabled=names(p.getJSONArray("disabled"));
         require(hosts.size()<=80&&disabled.size()<hosts.size()&&hosts.containsAll(disabled));
+        if(p.has("sourceRoutes")){
+            JSONObject routes=p.getJSONObject("sourceRoutes");
+            only(routes,"navaapp.com","vaezin.com");
+            for(String h:keys(routes)){
+                require(hosts.contains(h)&&!disabled.contains(h)&&!p.getJSONObject("profiles").getJSONObject(h).has("search"));
+                JSONObject r=routes.getJSONObject(h);
+                require("religious".equals(r.get("genre"))&&integer(r.get("limit"),6,6)==6);
+                if(h.equals("navaapp.com")){
+                    only(r,"adapter","genre","limit","search");
+                    require("nava-v1".equals(r.get("adapter"))&&"/search/{q}?tab=nava".equals(r.get("search")));
+                }else{
+                    only(r,"adapter","genre","limit","detail","archive");
+                    require("vaezin-v1".equals(r.get("adapter"))&&"/{slug}/".equals(r.get("detail"))&&
+                            "/category/homepost/sokhanraniha/".equals(r.get("archive")));
+                }
+            }
+        }
         require(p.get("acceptReports") instanceof Boolean);
         require(Arrays.asList(7L,14L,30L,60L,90L).contains(integer(p.get("ageDays"),7,90)));
         values(p.getJSONArray("genres"),GENRES.toArray(new String[0]));

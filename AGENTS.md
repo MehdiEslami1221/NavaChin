@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۴۳ با کد ساخت ۶۷۶
+## نسخهٔ اصلی ۶.۰.۴۴ با کد ساخت ۶۷۷
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.43-build676)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.43-build676) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.43-build676/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.44-build677)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.44-build677) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.44-build677/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در ساخت ۶۷۷ مسیرهای نوا و واعظین در جست‌وجوی اصلی ادغام شدند. [راهنمای نگهداری](docs/MAINTENANCE.fa.md) و [آزمون مسیرها](scripts/routes677.cjs) را ببینید. نسخه‌های قبلی بستهٔ V5 و مسیرهای اختیاری امضاشده باید هر دو معتبر بمانند.
 
 در ساخت ۶۷۶ تابع coverMiniature در app.js برای ۱۶ گزینهٔ کاور، SVG ثابت می‌سازد. سبک‌های قدیمی آیکن‌ها در style.css و themes.css حذف شدند. انیمیشن پلیر، شناسهٔ افکت‌ها و تنظیمات ذخیره‌شده تغییری نکردند. [آزمون آیکن‌ها](scripts/cover676.py)
 

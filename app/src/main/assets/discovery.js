@@ -475,7 +475,7 @@ function candidate(r,t){
  }
  if(!key)return;
  const lyricHit=lyricPhrase13(r.term||r.query,t.lyrics);
- const rank=r.query?(t.genreMatch13?85:intentRank(r,{title,artist,album}))||(lyricHit?76:r.collection?.size&&(r.collection.has(matchKey(title))||r.collection.has(matchKey(artist+' '+title)))?90:0):0;
+ const rank=r.query?(t.genreMatch13?85:intentRank(r,{title,artist,album})||(t.routeRank677||0))||(lyricHit?76:r.collection?.size&&(r.collection.has(matchKey(title))||r.collection.has(matchKey(artist+' '+title)))?90:0):0;
  if(r.query&&!rank||t.future5&&!t.release4)return;
  for(const [q,raw] of Object.entries(t.links)){
   const url=cleanURL(raw);
@@ -642,6 +642,186 @@ async function catalog(r,host){
  ];
  return providers[host==='archive.org'?1:0]()
 }
+// Fixed adapters. Only the native verifier accepts signed route descriptors.
+function adapter677(plan,host){
+ if(plan?.extractors?.[host]?.search)return '';
+ const known=host==='navaapp.com'?'nava-v1':host==='vaezin.com'?'vaezin-v1':'';
+ const routes=plan?.public5?.sourceRoutes;
+ return known&&(!routes||routes[host]?.adapter===known)?known:''
+}
+function plan677(r){
+ const q=(r.info5?.q||r.query).trim();
+ if(!faScript.test(q)||r.info5.category>=0&&r.info5.category!==5)return;
+ const term=q.replace(/^(?:سخنرانی|مداحی|نوحه|روضه)\s+/,'').trim()||q;
+ const vaez=vaezinPlan(term),nava=navaURL677(term);
+ if(term!==q)r.routeWords677=musicWords(term);
+ const special=[],tail=[],skip=new Set();
+ for(const h of r.priority){
+  if(!r.seeds.has('https://'+h)||!sourceOn(r.plan,h))continue;
+  const mode=adapter677(r.plan,h);
+  if(mode==='nava-v1'&&nava){
+   skip.add(h);special.push(nava);r.plan.routes5.add(nava)
+  }else if(mode==='vaezin-v1'&&vaez&&r.info5.category<0){
+   skip.add(h);r.vaezTerm=vaez.term;
+   r.directPages?.add(vaez.url);
+   if(/سخنران|حاج آقا|حاج اقا|حجت الاسلام|استاد/.test(q))special.unshift(vaez.home,vaez.url);
+   else{special.push(vaez.url);tail.push(vaez.home)}
+  }
+ }
+ if(!special.length)return;
+ const normal=r.todo.filter(u=>!skip.has(new URL(u).hostname));
+ const at=r.info5.style==='religious'?0:Math.min(normal.length,economy6?3:5);
+ normal.splice(at,0,...special);
+ normal.splice(at+special.length+4,0,...tail);
+ r.todo=[...new Set(normal)]
+}
+function routed677(html,url,r,receipt){
+ const u=new URL(url),mode=adapter677(r.plan,u.hostname);
+ if(!mode||(!r.query&&mode==='vaezin-v1'&&u.pathname==='/'))return null;
+ const nava=mode==='nava-v1';
+ const listing=nava?u.pathname.startsWith('/search/'):u.pathname==='/'||u.pathname.startsWith('/category/');
+ if(nava&&!listing&&!u.pathname.startsWith('/nava/'))return null;
+ const p=r.routeStats677||={term:r.vaezTerm||'',details:0,candidates:0,blocked:0,remaining:6};
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const info=Knowledge5.inspect(doc,url,r.query?r:null);
+ if(info.restricted||info.directory)return {found:[],pages:[],restricted:info.restricted,directory:info.directory};
+ const value=nava?navaPage677(doc,url,p):vaezinPage(doc,url,p);
+ if(r.query&&r.routeWords677)for(const track of value.found){
+  track.routeRank677=musicRank(r.routeWords677,track)
+ }
+ if(!nava&&listing){
+  value.pages=value.pages.filter(v=>new URL(v).pathname.startsWith('/category/')||(!r.queued.has(v)&&p.remaining-- > 0))
+ }
+ if(r.query){
+  const o=info.sample;
+  if(o&&value.found.length){
+   o.candidates=(o.candidates||0)+value.found.length;o.detailHits=true;
+   if(value.found.some(t=>t.artist))o.structured=true
+  }
+  Knowledge5.note(r,url,receipt,doc,info.page,value.found.map(({artist,title})=>({artist,title})),listing?undefined:value.found.length?2:1)
+ }
+ return value
+}
+function vaezinPlan(input){
+ const q=input.trim(),home='https://vaezin.com/';
+ if(/^https?:\/\//i.test(q)){
+  const s=cleanURL(q);
+  if(!s||!s.startsWith(home))return null;
+  const path=new URL(s).pathname;
+  if(!/^\/[^/]+\/?$/.test(path)||/\.|%2f/i.test(path))return null;
+  return {url:home+path.slice(1),term:''}
+ }
+ const term=musicText(q);
+ if(!term||term.length>140||q.includes('/')||!/[\u0600-\u06ff]/.test(term))return null;
+ return {url:home+enc(norm(q).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,''))+'/',term,home}
+}
+function vaezinPage(doc,url,p){
+ const out={found:[],pages:[]};
+ const root='https://vaezin.com',path=new URL(url).pathname;
+ const links=Array.from(doc.querySelectorAll('a[href]'));
+ const href=a=>cleanURL(a.getAttribute('href'),url);
+ const speaker=a=>href(a).startsWith(root+'/category/homepost/sokhanraniha/')&&
+  /^\/category\/homepost\/sokhanraniha\/[^/]+\/?$/.test(new URL(href(a)).pathname);
+ const words=p.term.split(' ').filter(Boolean);
+ const fits=text=>words.every(w=>musicText(text).includes(w));
+ if(path==='/'||path.startsWith('/category/')){
+  const list=new Set(),archives=new Set();
+  for(const a of links){
+   const u=href(a);
+   if(!u.startsWith(root+'/'))continue;
+   const dest=new URL(u);
+   if(speaker(a)&&path==='/'&&musicText(a.textContent)&&
+     (fits(a.textContent)||p.term.includes(musicText(a.textContent))))archives.add(u);
+   if(!/^\/[^/]+\/?$/.test(dest.pathname)||/\.|%2f/i.test(dest.pathname))continue;
+   const label=decode(dest.pathname)+' '+a.textContent;
+   if(!/[\u0600-\u06ff]/.test(decode(dest.pathname)))continue;
+   if(fits(label+' '+(p.speaker||'')))list.add(root+dest.pathname)
+  }
+  if(archives.size)p.speaker=links.find(a=>archives.has(href(a)))?.textContent.trim();
+  out.pages=[...archives].slice(0,1).concat([...list].slice(0,6));
+  if(path.startsWith('/category/')&&!list.size&&!path.includes('/page/')){
+   const next=links.map(href).find(v=>v===root+path.replace(/\/?$/,'/page/2/'));
+   if(next)out.pages.push(next)
+  }
+  return out
+ }
+ const title=doc.querySelector('h1')?.textContent.trim();
+ const artist=links.find(a=>speaker(a)&&!a.closest('header,nav,footer,aside'))?.textContent.trim()||'';
+ if(!title||!fits(title+' '+artist))return out;
+
+ const download=links.find(a=>/دانلود این سخنرانی/.test(a.textContent));
+ const raw=[download?.getAttribute('href'),...Array.from(doc.querySelectorAll('audio[src],audio source[src]'),el=>el.getAttribute('src'))];
+ const files=new Set(raw.filter(Boolean).map(s=>mediaURL(s,url)).filter(s=>/^https:\/\/(?:dll\.)?vaezin\.com\//i.test(s)&&audio.test(s)));
+ if(!files.size){
+  const anchors=new Set(links.map(a=>mediaURL(a.getAttribute('href'),url)).filter(s=>s.startsWith('https://dll.vaezin.com/')&&audio.test(s)));
+  if(anchors.size===1)files.add([...anchors][0])
+ }
+ if(files.size){
+  p.candidates++;
+  out.found.push({title,artist,source:url,links:{auto:[...files][0]}})
+ }
+ return out
+}
+function navaURL677(value){
+ const q=value.trim().slice(0,200);
+ if(/^https?:\/\//i.test(q)){
+  const url=cleanURL(q);
+  return url&&/^https:\/\/navaapp\.com\/nava\/[^/?#]+\/?(?:\?.*)?$/.test(url)?url:''
+ }
+ return /[\p{L}\p{N}]/u.test(q)&&!q.includes('/')?'https://navaapp.com/search/'+enc(q)+'?tab=nava':''
+}
+function navaPage677(doc,url,stats){
+ const pages=[],found=[],output={pages,found};
+ if(new URL(url).pathname.startsWith('/search/')){
+  const seen=new Set();
+  for(const a of doc.querySelectorAll('a[href]')){
+   const link=cleanURL(a.getAttribute('href'),url);
+   if(!link)continue;
+   const dest=new URL(link);
+   if(dest.origin!=='https://navaapp.com'||!/^\/nava\/[^/]+\/?$/.test(dest.pathname)||/^\/nava\/teenager\/?$/.test(dest.pathname))continue;
+   seen.add(dest.origin+dest.pathname);
+   if(seen.size===6)break
+  }
+  pages.push(...seen);stats.listed=pages.length;
+  return output
+ }
+
+ const label=doc.title.match(/«([^»]+)».*?«([^»]+)»/);
+ const title=doc.querySelector('h1')?.textContent.trim()||label?.[1];
+ if(!title)return output;
+ const artist=label?.[2]||'';
+ const seen=new Set();
+ function offer(raw){
+  if(typeof raw!=='string'||!raw.trim()||seen.size>=4)return;
+  const link=cleanURL(raw,url);
+  if(!link||link===url||seen.has(link))return;
+  const path=new URL(link).pathname;
+  if(/\.m3u8$/i.test(path)){stats.hls=true;return}
+  if(!audio.test(link)&&/\.[a-z0-9]{2,6}$/i.test(path))return;
+  seen.add(link);stats.candidates++;
+  found.push({title,artist,source:url,links:{auto:link}})
+ }
+ for(const el of doc.querySelectorAll('audio[src],audio source[src],meta[property="og:audio"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"],[data-audio],[data-mp3]')){
+  offer(el.getAttribute('src')||el.getAttribute('content')||el.dataset.audio||el.dataset.mp3)
+ }
+ for(const a of doc.querySelectorAll('a[href]')){
+  const raw=a.getAttribute('href');
+  if(audio.test(raw)||/^audio\//i.test(a.type))offer(raw)
+ }
+ let budget=200;
+ function visit(o,d=0){
+  if(!o||typeof o!=='object'||d>6||--budget<0)return;
+  if(Array.isArray(o)){for(const item of o.slice(0,40))visit(item,d+1);return}
+  if(o.name&&o['@type']==='MusicRecording'&&norm(o.name)!==norm(title))return;
+  if(['AudioObject','MusicRecording'].includes(o['@type'])||/^audio\//i.test(o.encodingFormat||''))offer(o.contentUrl);
+  offer(o.audio);offer(o.mp3);
+  for(const key of ['@graph','mainEntity','audio','encoding','associatedMedia'])visit(o[key],d+1)
+ }
+ for(const s of Array.from(doc.querySelectorAll('script[type="application/ld+json"],script[type="application/json"]')).slice(0,12)){
+  try{visit(JSON.parse(s.textContent))}catch{}
+ }
+ return output
+}
 async function crawl(r){
  while(run===r&&r.todo.length&&r.pages<r.max){
   const batch=[];
@@ -658,7 +838,7 @@ async function crawl(r){
    }
    try{
     const html=await rpc(url,false,r);if(run!==r)return;
-    const {found,pages,restricted}=pageTracks(html,url,r.collection?.size?'':r.query);
+    const {found,pages,restricted}=routed677(html,url,r,null)||pageTracks(html,url,r.collection?.size?'':r.query);
     r.radar?.page(url,restricted);
     found.forEach(t=>candidate(r,t));
 
@@ -1231,7 +1411,7 @@ function enqueuePage(r,url,label){
 }
 async function indexLookup(r){
  const phrase=r.intent?.title||r.term||musicPhrase(r.query);
- const hosts=[...r.seeds].filter(h=>!r.blocked13.has(h)&&!r.plan.extractors[new URL(h).hostname]?.search).slice(0,economy6?2:5);
+ const hosts=[...r.seeds].filter(h=>!r.blocked13.has(h)&&!adapter677(r.plan,new URL(h).hostname)&&!r.plan.extractors[new URL(h).hostname]?.search).slice(0,economy6?2:5);
  await parallel(hosts,3,async host=>{
   if(!allowedSearch(r,host)||run!==r||(r.exact&&r.depth!=="deep")||!phrase)return;
   try{
@@ -1524,7 +1704,7 @@ async function scan13(r){
     const html=await rpc(url,false,r,receipt);if(run!==r)return;
     const feed=r.feeds14?.has(url),child=r.genreChildren?.has(url);
     const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.collection?.size?'':r.term||r.query;
-    const {found,pages,alternate,pageScores,pageDates,restricted,directory}=pageTracks(html,url,term,r.intent,r,receipt);
+    const {found,pages,alternate,pageScores,pageDates,restricted,directory}=routed677(html,url,r,receipt)||pageTracks(html,url,term,r.intent,r,receipt);
     r.radar?.page(url,restricted);
     if(directory){r.blocked13.add(origin);continue}
     if(restricted){r.blocked13.add(origin);r.restrictedHost=host;continue}
@@ -1558,7 +1738,7 @@ async function scan13(r){
       r.todo.splice(firstOrdinary<0?r.todo.length:firstOrdinary,0,...fresh)
      }
      else{
-      const boost=specific?fresh.filter(x=>pageScores?.get(x)>=94).slice(0,2):fresh.slice(0,2);
+      const boost=adapter677(r.plan,host)?fresh.slice(0,2):specific?fresh.filter(x=>pageScores?.get(x)>=94).slice(0,2):fresh.slice(0,2);
       if(specific&&!boost.length&&new URL(url).searchParams.has('s')){
        const lead=fresh.find(x=>pageScores?.get(x)===81||pageScores?.get(x)===70);
        if(lead)boost.push(lead)

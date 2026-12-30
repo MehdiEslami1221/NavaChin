@@ -3011,6 +3011,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  }
  if(run)stopSearch();
  const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),depth:nova.depth,max:isSearch?searchBudget(nova.depth):opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
+ if(more){r.routeWords677=result.routeWords677;r.vaezTerm=result.vaezTerm;r.routeStats677=result.routeStats677}
  r.directPages=more?result.directPages:plan?.directPages;
  r.details5=more?result.details5:new Set();
  r.plan=sourcePlan;r.info5=info5;r.consent5=Knowledge5.epoch();r.todo=r.todo.filter(u=>allowedSearch(r,u));
@@ -3037,6 +3038,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
    else plan13(r,plan.finglish);
    sort='new';
    r.todo=[...new Set(r.todo.map(u=>Knowledge5.searchUrl(r.plan,u)))];
+   plan677(r);
    r.queued=new Set(r.todo);
    if(!economy6)r.max=Math.max(r.max,Math.min(42,r.priority.length+8))
   }else{r.forms13=result.forms13;r.feeds14=result.feeds14;r.genre14=result.genre14;r.genreChildren=result.genreChildren;r.genreDates=result.genreDates}
