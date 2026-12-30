@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-palette="winter"><meta charset="utf-8">
+<link rel="stylesheet" href="../app/src/main/assets/themes.css">
+<body><div id="modal" class="screen"><div id="player" class="spinning">
+<div class="artBox" data-fx="plain"><div class="sleeve" style="width:160px;height:160px;margin:100px"></div></div>
+<div class="transport"><button class="primary">Play</button></div></div></div>
+<script>
+const dialog=document.querySelector('#modal'),pane=document.createElement('dialog'),accessDialog={open:false};
+document.body.append(pane);
+const get=(k,v)=>v,L=(fa,en)=>fa,icon=()=>'',canSlide=()=>false,tabOrigin=()=>null;
+function openPane(a,b,html){pane.innerHTML=html;pane.open=true}
+function hidePane(){pane.open=false;pane.dispatchEvent(new Event('close'))}
+let saved;
+function save(k,v){saved=JSON.parse(JSON.stringify(v))}
+const opt={styleMode:'seasonal',season:'spring',intensity:1},nova={},now={playing:true},reduced={matches:false};
+let motionEco=false,car=false,sensor=false,step;
+const Nava={snowMotionEnabled:v=>sensor=v},$=s=>document.querySelector(s);
+dialog.open=true;
+window.requestAnimationFrame=fn=>{step=fn;return 1};
+window.cancelAnimationFrame=()=>{step=null};
+Object.defineProperty(document,'hidden',{value:false,configurable:true});
+</script>
+<script src="../app/src/main/assets/themes.js"></script>
+<script>
+function check(ok,label){if(!ok)throw Error(label)}
+try{
+ const root=document.documentElement;
+ const names=['night','morning','sunny','late','sunset','night'];
+ for(const [i,h] of [4,5,10,16,18,20].entries()){
+  for(const k of ['summer','spring'])check(seasonalLight(k,'clock',h)===names[i],'clock '+h)
+ }
+ check(Themes.clean({summerScene:'invalid'}).summerScene==='clock','fallback');
+ const owner=document.createElement('button');owner.innerHTML='<small></small>';
+ Themes.open(owner);
+ const choose=(field,id)=>document.querySelector('[data-field="'+field+'"][data-value="'+id+'"]').click();
+ choose('season','summer');
+ for(const scene of ['sunny','night','clock','sunset']){
+  choose('summerScene',scene);
+  check($('#paletteDemo').dataset.daylight===seasonalLight('summer',scene),'preview '+scene)
+ }
+ choose('season','spring');check(!$('.shoreChoices'),'hide controls');
+ choose('season','summer');$('#themeApply').click();
+ check(saved.summerScene==='sunset'&&root.dataset.daylight==='sunset','save');
+ for(const kind of ['spring','summer']){
+  opt.season=kind;
+  for(const mode of ['light','dark']){
+   opt.theme=mode;
+   for(const scene of ['sunny','sunset','night']){
+    opt.summerScene=scene;Themes.apply();
+    check(sensor&&document.querySelectorAll('#seasonCanvas').length===1,'start');
+    check(getComputedStyle(root).getPropertyValue('--bg').trim().startsWith('#'),'tokens');
+    window.scatterSnow();
+    modal.dispatchEvent(new PointerEvent('pointerdown',{clientX:140,clientY:120}));
+    for(let i=1;i<=12;i++){now.playing=i<7;now.key=i<4?'x':'y';step(i*80)}
+    const c=$('#seasonCanvas');
+    check(c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x),'paint');
+   }
+  }
+  for(const change of [v=>car=v,v=>nova.calm=v,v=>nova.contrast=v,v=>reduced.matches=v,
+   v=>pane.open=v,v=>accessDialog.open=v,v=>opt.intensity=v?0:1]){
+   change(true);Themes.weather();check(!sensor&&!$('#seasonCanvas'),'stop');
+   change(false);Themes.weather();check(sensor&&$('#seasonCanvas'),'resume')
+  }
+  motionEco=true;Themes.weather();step(100);check(!sensor&&$('#seasonCanvas'),'eco');
+  motionEco=false;Themes.weather()
+ }
+ Object.defineProperty(document,'hidden',{value:true});
+ document.dispatchEvent(new Event('visibilitychange'));
+ check(!$('#seasonCanvas')&&!sensor,'hidden');
+ document.body.dataset.result='passed'
+}catch(e){document.body.dataset.result=String(e)+' '+e.stack}
+</script></body></html>
