@@ -6,7 +6,23 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۳۱ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۳۲ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۳۲ · ساخت ۶۶۵
+
+[یادداشت نسخه](releases/v6.0.32-build665.md) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.32-build665) · [تفاوت با ۶۶۴](https://github.com/MehdiEslami1221/NavaChin/compare/v6.0.31-build664...v6.0.32-build665) · [ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52674739700) · [فایل‌ها و محدودیت‌های اعلان](PLAYER-NOTIFICATION.fa.md)
+
+مبنای انتشار [سر قبلی main](https://github.com/MehdiEslami1221/NavaChin/commit/73edb24f1c525d942f883de170ebebb572c10f7a) بود. درخت `app` در ساخت و نسخهٔ رسمی `2b86e7fb0b9976a9dbbb6869c1f7ffd9c5165745` است. در [شاخهٔ ساخت](https://github.com/MehdiEslami1221/NavaChin/commit/d396b69fcb3e928610603df1504a5de4ffafdfcb) هر دو نوع Debug و Release ساخته شدند. خروجی Release بدون امضا دریافت شد و APK ریشه متعلق به ۶۶۴ است. فونت بستهٔ مبنا با فایل مجاز تحویلی تطبیق داده شد. کلید و رمز فقط در محیط امضای محلی استفاده شدند. پیش‌نمایش مستقل با پسوند `.noticepreview` شناسهٔ برنامهٔ اصلی را ندارد.
+
+- در `PlaybackNotice.bind` تغییر اطلاعات یا تصویر از تغییر وضعیت جداست. موقعیت را از `PlaybackState` و ساعت یکنواخت سیستم بگیر. `NoticeArt` کاور موجود در `Player` را روی مجری قبلی پردازش می‌کند. جهت سامسونگ از `Resources.getSystem()` و جهت سربرگ اختصاصی از زبان برنامه می‌آید. برش زمینهٔ سیستم و عرض متن به نسخهٔ پنل و مقیاس نمایش وابسته است.
+- در [مسیر متن آهنگ](LYRICS.fa.md)، `clean15` و `firstLabel` پیش از نمایش و انتخاب دادهٔ جست‌وجو، نام‌های آلوده را پالایش می‌کنند. در اندروید `NoticeLabels` مسئول متن نمایشی است. برای بررسی مستقل، `NoticeLabels.java` و `scripts/NoticeLabelsTest.java` را کامپایل کن و کلاس `ir.mehdieslami.navachin.NoticeLabelsTest` را با گزینهٔ `-ea` اجرا کن. آزمون جاوااسکریپت با `node scripts/lyrics_lookup_test.js` اجرا می‌شود.
+- [نوار خلاصهٔ دانلود](DOWNLOADS.fa.md) از یک عنصر استفاده می‌کند و پیشرفت را با تغییر `transform` نشان می‌دهد. اطلاعات گزینه‌های کیفیت در یک گروه و نوار هر نتیجه در عرض ستون متن قرار می‌گیرند. وزن دو عنوان حالت پخش ۷۰۰ است. `PlayerMode` به همان فایل فونت ثابت اشاره دارد تا WebView بتواند وزن پررنگ را برای این دو دکمه شبیه‌سازی کند.
+- شناسه، مجوزها و گواهی با ساخت ۶۶۴ تطبیق داده شدند. بررسی بدون دستگاه شامل آزمون نام‌ها، زمان و جست‌وجوی ساختگی متن، تراز، امضا، فونت، دارایی‌ها و نسخهٔ داخل ZIP است. آزمون نصب، ارتقا، ظاهر و پخش روی گوشی یا شبیه‌ساز انجام نشد. قرارداد V5، تنظیمات دانلود و ساختار ذخیره‌سازی تغییر نکردند. گردش‌کار انتشار به سر قبلی `main` و هش بسته‌ها محدود است.
+
+```text
+093809252020f1e5a10d08f04c70dec2ba61d438d46b774a6c2880158036bbc7  NavaChin.apk
+94a29d60128d5409234dddafc4c9f494c6753e8b5b44f92d3835f394019efd1d  NavaChin.zip
+```
 
 ## انتشار ۶.۰.۳۱ · ساخت ۶۶۴
 
@@ -436,8 +452,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.31-build664](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.31-build664) با کد ۶۶۴ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.31-build664) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.31-build664/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.31-build664.apk` |
+| انتشار گیت‌هاب | [v6.0.32-build665](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.32-build665) با کد ۶۶۵ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.32-build665) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.32-build665/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.32-build665.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -451,8 +467,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.31-build664..origin/main
-git diff --stat v6.0.31-build664 origin/main
+git log --oneline v6.0.32-build665..origin/main
+git diff --stat v6.0.32-build665 origin/main
 git switch -c work/search-update origin/main
 ```
 

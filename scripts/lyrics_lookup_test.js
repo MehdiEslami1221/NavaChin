@@ -16,6 +16,42 @@ code.push(part('function cleanLabel(','let selectPhone='),part('function clean15
 vm.runInNewContext(code.join('\n')+'\n('+verify.toString()+')()',context)
  .catch(e=>{console.error(e);process.exitCode=1});
 async function verify(){
+ for(const [input,expected] of [
+  ["Delgir UpMusic", "Delgir"],
+  ["Erfan Tahmasbi UpMusic", "Erfan Tahmasbi"],
+  ["Siavash Ghomeyshi @", "Siavash Ghomeyshi"],
+  ["Mohsen Chavoshi @", "Mohsen Chavoshi"],
+  ["Siavash Ghomeyshi .Com", "Siavash Ghomeyshi"],
+  ["Title @MusicViral .Com", "Title"],
+  ["Delgir (Live) [UpMusics.com]", "Delgir (Live)"],
+  ["Title - @music_feed", "Title"],
+  ["آهنگ | آپ موزیک", "آهنگ"],
+  ["خواننده @ نمونه", "خواننده نمونه"],
+  ["Singer [www.example.ir]", "Singer"],
+  ["Title • https://example.net/post/10", "Title"],
+  ["Song (Remix) - UpMusic.mp3", "Song (Remix)"],
+  ["AC/DC", "AC/DC"],
+  ["Music for Two", "Music for Two"],
+  ["R.E.M.", "R.E.M."],
+  ["Live at Home", "Live at Home"],
+  ["UpMusic", ""]
+ ])assert.equal(cleanLabel(input),expected,input);
+ const original=now;
+ now={...original,tags:{trackTitle:'Delgir UpMusic',artist:'Erfan Tahmasbi UpMusic',album:'MusicViral.ir'}};
+ assert.equal(playingName(now),'Delgir');
+ const clean=lyricQuery();
+ assert.equal(clean.artist,'Erfan Tahmasbi');
+ assert.equal(clean.album,original.album);
+ assert(validLyricQuery(clean));
+ assert(lyricTerms(clean).urls.every(url=>!/upmusic|musicviral/i.test(url)));
+ assert.equal(now.tags.artist,'Erfan Tahmasbi UpMusic');
+ now={...original,tags:{trackTitle:'Ashegh',artist:'Siavash Ghomeyshi @'}};
+ assert.equal(lyricQuery().artist,'Siavash Ghomeyshi');
+ assert(validLyricQuery(lyricQuery()));
+ now={...original,tags:{trackTitle:'[MusicViral.ir]',artist:'UpMusic'}};
+ assert.equal(lyricQuery().artist,original.artist);
+ assert.equal(playingName(now),original.title);
+ now=original;
  const q=lyricQuery(),fa={...q,title:'نقاب',artist:'سیاوش قمیشی',album:''};
  const plain=Array.from({length:6},(_,i)=>'Sample row '+i+' with text for recording agreement check '+String.fromCharCode(i+65)).join('\n');
  const timed=plain.split('\n').map((s,i)=>'[0'+(i>>1)+':'+(i%2?'30':'00')+'.00]'+s).join('\n');

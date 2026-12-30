@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۳۱ با کد ساخت ۶۶۴
+## نسخهٔ اصلی ۶.۰.۳۲ با کد ساخت ۶۶۵
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.31-build664)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.31-build664) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.31-build664/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.32-build665)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.32-build665) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.32-build665/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در [ساخت ۶۶۵](docs/releases/v6.0.32-build665.md) توضیح [اعلان و محدودیت‌های اندروید](docs/PLAYER-NOTIFICATION.fa.md) را بخوان. برای فراداده، `NoticeLabels` را با `clean15` و `firstLabel` هماهنگ کن. آزمون‌های [اعلان](scripts/NoticeLabelsTest.java) و [جست‌وجوی متن](scripts/lyrics_lookup_test.js) دادهٔ ساختگی دارند. جهت کاور در زمینهٔ سامسونگ تابع جهت پنل سیستم است. برای جابه‌جایی زمان از نشست فعال استفاده کن.
 
 برای [رفتار فهرست‌ها و پنل‌ها در ۶۶۴](docs/releases/v6.0.31-build664.md)، [آزمون بدون دستگاه](scripts/sheets664_test.py) را ببین. مسیر به‌روزرسانی پس‌زمینه `results(true)` است. در تغییر منوها، `sheetMotion`، `openPane`، `back` و حالت کاهش حرکت را یکجا بررسی کن. هنگام انتخاب ادامه یا شروع مجدد، `playCurrent` و `Player.onStartCommand` هویت آهنگ و جای آن در صف را کنترل می‌کنند.
 

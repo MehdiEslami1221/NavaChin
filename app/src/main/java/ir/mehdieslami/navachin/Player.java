@@ -12,7 +12,8 @@ import org.json.*;
 
 public final class Player extends Service {
     static volatile String snapshot="{}",request="",queueView="[]";
-    private static final String CHANNEL="playback";
+    static final String CHANNEL="playback";
+    private PlaybackNotice notice;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newFixedThreadPool(2);
     private final AudioAttributes attributes=new AudioAttributes.Builder()
@@ -150,6 +151,8 @@ public final class Player extends Service {
         discardSample();
         MediaPlayer prev=mp;mp=staged;staged=null;
         index=stagedIndex;blend=0;linked=false;stagedReady=false;stagedIndex=-1;
+        if(artworkTask!=null)artworkTask.cancel(true);
+        currentText=new String[]{"",""};
         revision++;cover=null;tags=new JSONObject();pointA=pointB=-1;wasPlaying=false;heard=0;counted=false;
         prev.release();setPointKey();attachPlayback();mix();loadCover(stagedSource,true);
         if(!mp.isPlaying())play();else update(true);
@@ -168,7 +171,7 @@ public final class Player extends Service {
             mp.setOnInfoListener((p,what,extra)->{
                 if(p==mp&&(what==MediaPlayer.MEDIA_INFO_BUFFERING_START||what==MediaPlayer.MEDIA_INFO_BUFFERING_END)){
                     buffering=what==MediaPlayer.MEDIA_INFO_BUFFERING_START;
-                    if(ready){update(false);MainActivity.playerChanged();}
+                    if(ready)update(true);
                 }
                 return false;
             });
@@ -280,15 +283,25 @@ public final class Player extends Service {
         public void onReceive(Context c,Intent i){pause(false);}
     };
     public IBinder onBind(Intent intent){return null;}
-    private SharedPreferences palette;
+    private SharedPreferences palette,display;
+    private final SharedPreferences.OnSharedPreferenceChangeListener languageChanged=(store,key)->{
+        if(!"en".equals(key)||closed)return;
+        boolean english=store.getBoolean("en",false);
+        if(english==en)return;
+        en=english;
+        if(!building&&song()!=null&&notice!=null)update(true);
+    };
     private final Runnable repaintNotice=()->{
-        if(!closed&&!building&&song()!=null&&session!=null)
-            getSystemService(NotificationManager.class).notify(217,notification(ready&&mp!=null&&mp.isPlaying()));
+        if(!closed&&!building&&song()!=null&&notice!=null)notice.publish();
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener paletteChanged=(store,key)->{
         ui.removeCallbacks(repaintNotice);
         ui.postDelayed(repaintNotice,100);
     };
+    @Override public void onConfigurationChanged(android.content.res.Configuration config){
+        super.onConfigurationChanged(config);
+        if(!closed&&!building&&notice!=null)notice.configurationChanged();
+    }
     public void onCreate(){
         super.onCreate();
         palette=getSharedPreferences("playerPalette",MODE_PRIVATE);
@@ -306,6 +319,10 @@ public final class Player extends Service {
         getSystemService(NotificationManager.class).createNotificationChannel(
             new NotificationChannel(CHANNEL,"NavaChin • Player",NotificationManager.IMPORTANCE_LOW));
         session=CarLibrary.acquire(this);
+        display=getSharedPreferences("widgetDisplay",MODE_PRIVATE);
+        en=display.getBoolean("en",false);
+        display.registerOnSharedPreferenceChangeListener(languageChanged);
+        notice=new PlaybackNotice(this,session,ui,io,palette);
         session.setCallback(new MediaSession.Callback(){
             public void onPlay(){play();}
             public void onPlayFromMediaId(String id,Bundle e){CarLibrary.selectCar(id,null);}
@@ -325,7 +342,6 @@ public final class Player extends Service {
         ui.post(pulse);
     }
     private JSONObject song(){return songs.optJSONObject(index);}
-    private String tr(String fa,String english){return en?english:fa;}
     private String title(){return song()==null?"NavaChin":Exit.digits(song().optString("title"),en);}
     private int pointA=-1,pointB=-1;
     private boolean loopingBack;
@@ -346,41 +362,6 @@ public final class Player extends Service {
         if(nextWidgetTick>0)delay=Math.min(delay,Math.max(32,nextWidgetTick-SystemClock.elapsedRealtime()));
         ui.removeCallbacks(pulse);
         ui.postDelayed(pulse,delay);
-    }
-    private Notification.Action button(int icon,String text,String op){
-        return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),text,
-            PendingIntent.getService(this,6,new Intent(this,Player.class).setAction(op),PendingIntent.FLAG_IMMUTABLE)).build();
-    }
-    private android.graphics.Bitmap fallbackArt;
-    private android.graphics.Bitmap mediaArt(){
-        if(cover!=null && cover.bitmap!=null)return cover.bitmap;
-        if(fallbackArt==null){
-            fallbackArt=android.graphics.Bitmap.createBitmap(512,512,android.graphics.Bitmap.Config.ARGB_8888);
-            android.graphics.Paint wash=new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
-            wash.setShader(new android.graphics.LinearGradient(0,40,512,472,
-                new int[]{0xff663bb1,0xff334894,0xff157e9a},null,android.graphics.Shader.TileMode.CLAMP));
-            new android.graphics.Canvas(fallbackArt).drawPaint(wash);
-        }
-        return fallbackArt;
-    }
-    private Notification notification(boolean playing){
-        PendingIntent open=PendingIntent.getActivity(this,7,new Intent(this,MainActivity.class).setAction("player"),PendingIntent.FLAG_IMMUTABLE);
-        String by=tags.optString("artist",song()==null?"":song().optString("artist"));
-        if(by.isEmpty())by="NavaChin  •  mage.code";
-        int accent=palette.getInt("accent",0xffb4a1ff);
-        int surface=palette.getInt("surface",0xff171b2e);
-        int ink=palette.getInt("ink",0xfffafaff);
-        return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.wave)
-            .setColor(accent).setColorized(true)
-            .setContentIntent(open).setContentTitle(title()).setContentText(Exit.digits(by,en))
-            .setCustomContentView(Exit.playerPanel(this,title(),by,en,surface,ink,accent))
-            .setLargeIcon(mediaArt())
-            .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true).setOngoing(playing)
-            .addAction(button(android.R.drawable.ic_media_previous,tr("قبلی","Previous"),"prev"))
-            .addAction(button(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?tr("مکث","Pause"):tr("پخش","Play"),"toggle"))
-            .addAction(button(android.R.drawable.ic_media_next,tr("بعدی","Next"),"next"))
-            .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,android.R.drawable.ic_menu_close_clear_cancel),tr("خروج","Exit"),Exit.button(this)).build())
-            .setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2)).build();
     }
     private int widgetSecond=-1;
     private long nextWidgetTick;
@@ -443,24 +424,15 @@ public final class Player extends Service {
                     Widgets.progress(this,ms,duration);
                 }
             }
+            // The system extrapolates from an elapsed-realtime anchor. The existing
+            // pulse updates widgets only; it never redraws a notification for time.
+            if(announce||notice.changed(index,songs.length(),duration)){
+                notice.state(ready,playing,buffering,ms,duration,rate,tick,en);
+                notice.bind(revision,song(),tags,cover,index,songs.length(),duration,en,playing,false);
+            }
             if(!announce)return;
             widgetSecond=ms/1000;
             MainActivity.playerChanged();
-            MediaMetadata.Builder metadata=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title())
-                .putString(MediaMetadata.METADATA_KEY_ARTIST,"NavaChin").putLong(MediaMetadata.METADATA_KEY_DURATION,duration);
-            metadata.putLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER,index+1)
-                .putLong(MediaMetadata.METADATA_KEY_NUM_TRACKS,songs.length());
-            String artist=tags.optString("artist",song().optString("artist")),album=tags.optString("album",song().optString("album"));
-            if(!artist.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ARTIST,Exit.digits(artist,en));
-            if(!album.isEmpty())metadata.putString(MediaMetadata.METADATA_KEY_ALBUM,Exit.digits(album,en));
-            metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,mediaArt());
-            session.setMetadata(metadata.build());
-            session.setPlaybackState(new PlaybackState.Builder().setState(!ready?PlaybackState.STATE_BUFFERING:
-                playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,ms,playing?rate:0)
-                .addCustomAction("quit",tr("خروج","Exit"),R.drawable.leave)
-                .setActions(CarLibrary.AUTO|PlaybackState.ACTION_FAST_FORWARD|PlaybackState.ACTION_REWIND|PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|
-                    PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS|PlaybackState.ACTION_STOP).build());
-            startForeground(217,notification(playing));
             Widgets.refresh(this,Widgets.Deck.class);
             // Re-anchor the same pulse after a seek or a speed change.
             if(nextWidgetTick>0&&nextWidgetTick-SystemClock.elapsedRealtime()<450)schedulePulse();
@@ -487,9 +459,11 @@ public final class Player extends Service {
             }
             if(!"play".equals(op))unstage();
             if("start".equals(op)){
-                startForeground(217,notification(false));
                 final String payload=request;
-                if(payload.isEmpty())return START_NOT_STICKY;
+                if(payload.isEmpty()){
+                    if(song()==null&&!building)stopSelf(id);
+                    return START_NOT_STICKY;
+                }
                 request="";
                 snapshot="{\"building\":true}";
                 final Uri source=external;
@@ -497,6 +471,8 @@ public final class Player extends Service {
                 discardSample();
                 building=true;
                 revision++;
+                if(artworkTask!=null)artworkTask.cancel(true);
+                notice.loading(revision,en);
                 finishPoint();detachSound();if(mp!=null){mp.release();mp=null;ready=false;audioId=0;}
                 cover=null;queueView="[]";
 
@@ -510,7 +486,7 @@ public final class Player extends Service {
                         ui.post(()->{
                             if(closed||pendingList!=generation)return;
                             building=false;opened=source;songs=next;index=data.optInt("index");
-                            en=data.optBoolean("en");order.start(data.optBoolean("single"));
+                            en=display.getBoolean("en",data.optBoolean("en"));order.start(data.optBoolean("single"));
                             queueView=names;queueInfo();failed=false;load();
                         });
                     }catch(Exception e){ui.post(()->{if(!closed&&generation==pendingList)failure();});}
@@ -769,6 +745,8 @@ public final class Player extends Service {
     public void onDestroy(){
         discardSample();
         palette.unregisterOnSharedPreferenceChangeListener(paletteChanged);
+        display.unregisterOnSharedPreferenceChangeListener(languageChanged);
+        notice.close();
         if(ready&&mp!=null&&song()!=null)try{
             rememberPlayback(mp.isPlaying(),mp.getCurrentPosition(),mp.getDuration(),true);
         }catch(IllegalStateException ignored){}

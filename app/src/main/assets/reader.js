@@ -319,11 +319,10 @@ function fileWords15(){
 // Treat spelling variants as retrieval hints, never as proof of the recording.
 function lyricIdentity(){
  const saved=tracks.get(now.key);
- let title=playingName(now),artist=cleanLabel(now.tags?.artist||now.artist||saved?.artist);
- if(/^(unknown( artist)?|ناشناس|خواننده ناشناس)$/i.test(artist))artist='';
+ let title=playingName(now),artist=firstLabel(now.tags?.artist,now.artist,saved?.artist);
  const pair=title.split(/\s+[-–—]\s+/);
  if(!artist&&pair.length===2)[artist,title]=pair;
- return {artist,title,album:cleanLabel(now.tags?.album||now.album||saved?.album),duration:now.duration/1000}
+ return {artist,title,album:firstLabel(now.tags?.album,now.album,saved?.album),duration:now.duration/1000}
 }
 function lyricVersion(s){
  const value=' '+musicText(s)+' ';
@@ -432,8 +431,10 @@ function rankLyrics(q,items,terms=lyricTerms(q),linked=''){
      item.trackName.length>240||item.artistName.length>240)continue;
   const id=lyricId(item.id);
   if(linked&&id!==linked)continue;
-  const by=musicText(lyricTerm(item.artistName)),name=musicText(lyricTerm(item.trackName));
-  const albumName=musicText(item.albumName),exact=!!artist&&artist===by&&name===title;
+  const displayArtist=lyricTerm(item.artistName),displayTitle=lyricTerm(item.trackName);
+  const displayAlbum=typeof item.albumName==='string'?cleanLabel(item.albumName.slice(0,200)):'';
+  const by=musicText(displayArtist),name=musicText(displayTitle);
+  const albumName=musicText(displayAlbum),exact=!!artist&&artist===by&&name===title;
   if(!by||!name)continue;
   const sameArtist=people.some(p=>compact(p)===compact(by));
   const sameTitle=titles.some(t=>compact(t)===compact(name));
@@ -461,8 +462,8 @@ function rankLyrics(q,items,terms=lyricTerms(q),linked=''){
   const sameAlbum=!!(album&&albumName&&album===albumName);
   const score=(artist===by?25:sameArtist?20:5)+(name===title?25:sameTitle?20:5)+
     (diff<=2?20:diff<=4?14:diff<=7?10:0)+(version?10:0)+(complete?5:0)+(sameAlbum?5:0);
-  list.push({id,raw,fp,plain:lyricFingerprint(plain),source:item.source||'LRCLIB',artist:item.artistName,title:item.trackName,
-   album:typeof item.albumName==='string'?item.albumName.slice(0,200):'',duration:Number.isFinite(duration)&&duration>0?duration:0,
+  list.push({id,raw,fp,plain:lyricFingerprint(plain),source:item.source||'LRCLIB',artist:displayArtist,title:displayTitle,
+   album:displayAlbum,duration:Number.isFinite(duration)&&duration>0?duration:0,
    score,exact,version,diff,timing,complete,sameAlbum,synced})
  }
  for(const x of list){
