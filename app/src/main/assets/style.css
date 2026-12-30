@@ -2076,7 +2076,7 @@ dialog.screen:not([data-thumb]):not([data-cover]:not([data-cover=""])) .artBox[d
 dialog.screen .artBox[data-fx=plain] .disc{display:none}
 /* Don't move the snap target under a stationary finger. */
 .picks9 .pick9:active{transform:none}
-.picks9 .pick9:active .pickCover{opacity:.86}
+
 
 /* Each row has a separate text area, selection surface and action target. */
 body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
@@ -2134,7 +2134,23 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 @media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
 @media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
 #choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--stroke)!important}
-#choicePane.trackOptions .wide:active,#choicePane.qOptions .wide:active{border-radius:12px;background:var(--wash)!important}
+/* Keep separators, snap targets and cover badges stationary during a press. */
+#choicePane.qOptions button.wide,.picks9 .pick9{
+ position:relative;transform:none
+}
+.picks9 .pickCard>.rowArrow:active{transform:none}
+#choicePane.qOptions button.wide::after,.picks9 .pick9::after,.filterStrip>button::after{
+ content:"";position:absolute;inset:2px 0;border-radius:12px;
+ pointer-events:none;background:var(--purple);opacity:0
+}
+.picks9 .pick9::after{inset:0;border-radius:inherit}
+.filterStrip>button::after{inset:5px 0}
+#choicePane.qOptions button.wide.held675::after,.picks9 .pick9.held675::after,.filterStrip>button.held675::after{opacity:.13}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{transition:opacity .2s ease-out}
+ html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button).held675::after{transition-duration:.12s}
+ html:not(.eco6,.nccalm) .pickCard>.rowArrow svg{transition:background-color .18s ease-out}
+}
 #downloads654.choosing #qRows .qItem{padding-inline:10px}
 #qRows .qNumbers{padding-inline:3px}
 #qRows .qNumbers bdi{padding-inline:2px}

@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۴۱ با کد ساخت ۶۷۴
+## نسخهٔ اصلی ۶.۰.۴۲ با کد ساخت ۶۷۵
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.41-build674)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.41-build674) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.41-build674/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.42-build675)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.42-build675) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.42-build675/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در ساخت ۶۷۵ بازخورد لمس گزینه‌های دانلود و آهنگ، کارت‌های افقی خانه و جستجو و فیلترها در app.js و style.css تغییر کرد. کلاس held675 با رها شدن انگشت، لغو لمس یا شروع پیمایش پاک می‌شود. داده‌ها و تنظیمات تغییری نکردند.
 
 در ساخت ۶۷۴ حالت بهار با springScene در Themes.clean برای تنظیمات و پشتیبان ذخیره می‌شود. مقادیر clock، blossom، meadow و sunset معتبرند. تنظیمات قدیمی از ساعت گوشی استفاده می‌کنند. در themes.js رسم شکوفه، گلبرگ و پروانه در warmSeason انجام می‌شود و رنگ‌ها در themes.css قرار دارند. [آزمون بهار](scripts/spring674_test.html)
 
