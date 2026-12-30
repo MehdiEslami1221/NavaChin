@@ -779,3 +779,27 @@ html body dialog.screen :is(#player,#carPlayer) .artBox[data-fx=plain] .sleeve{
 @media(orientation:portrait) and (max-height:610px){
  dialog.screen{--coverRoom:max(36px,calc(100vh - 472px))}
 }
+
+/* Winter: cool surfaces, quiet edges and a slow bank of mist. */
+html[data-palette=winter][data-theme=dark]:not(.nccontrast){
+ --bg:#0e1929;--card:#18293c;--wash:#233d54;--teal:#1f3a4f;--stroke:#334b62;
+ --ink:#f2f8ff;--muted:#b3c9dc;--purple:#a9dbff;--cyan:#a7e6f4;
+ --deep:#234766;--shade:#101d31;--shine:#c0e8ff
+}
+html[data-palette=winter][data-theme=light]:not(.nccontrast){
+ --bg:#ecf3f8;--card:#f7fafc;--wash:#dbeaf3;--teal:#d5e9f4;--stroke:#c0d3e2;
+ --ink:#182d42;--muted:#465e72;--purple:#26577a;--cyan:#1e6076
+}
+html.winterHome[data-palette=winter] #brandTap .mark603{filter:drop-shadow(0 0 5px #8acbff65)}
+html.winterHome[data-palette=winter] .deck13:after{
+ content:"";position:absolute;pointer-events:none;inset:0 10% auto 48%;height:4px;
+ background:linear-gradient(180deg,#f9fdffdf,#add7ed72);
+ clip-path:polygon(0 0,100% 0,91% 36%,76% 57%,64% 39%,42% 85%,27% 55%,19% 62%)
+}
+html.winterHome[data-palette=winter] .deck13:active:after{opacity:.15}
+@media(prefers-reduced-motion:no-preference){
+ html[data-palette=winter]:not(.eco6) .snow603:not(.noCover603) #player.spinning .artBox:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(closest-side,#9edfff40 40%,transparent 100%)
+ }
+}

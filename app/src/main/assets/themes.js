@@ -310,6 +310,8 @@ const Themes=(()=>{
   root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!motionEco&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
   const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&!reduced.matches&&
    !document.hidden&&dialog.open&&dialog.classList.contains('screen')&&!car&&!accessDialog.open&&!pane.open;
+  root.classList.toggle('winterHome',root.dataset.palette==='winter'&&!!opt.intensity&&
+   !nova.calm&&!nova.contrast&&!reduced.matches&&!motionEco&&!car&&!document.hidden);
   const key=enabled?[root.dataset.palette,root.dataset.theme,opt.intensity,motionEco].join('/'):'';
 
   if(key===active&&(!key||$('#seasonCanvas')))return;
@@ -337,7 +339,8 @@ function animateSeason(kind,strong,host,light){
  if(snow&&!demo)host.classList.add('snow603');
  const ctx=canvas.getContext('2d'),rand=Math.random,tau=Math.PI*2;
  const eco=motionEco,amount=(demo?.28:1)*(strong?1.42:1)*(eco?.64:1);
- const count=Math.ceil((snow?65:rain?49:sun?20:19)*amount);
+ const hour=snow?new Date().getHours():12;
+ const count=Math.ceil((snow?(hour>=19||hour<6?27:23):rain?49:sun?20:19)*amount);
  const parts=[],drops=[];
  let w,h,info,targets=[],frame,last=0;
  function resize(){
@@ -362,6 +365,13 @@ function animateSeason(kind,strong,host,light){
   p.x=rand()*w;p.y=start?rand()*h:sun?h+9:-12;
   p.v=(sun?-9:rain?155:snow?26:17)*(.6+z)*(demo?.65:1);
   p.s=(.8+z*1.65)*(demo?.78:1);p.phase=rand()*tau;
+  if(snow){
+   // Parallax: fine distant snow, mid-ground flakes and a soft near layer.
+   p.layer=z<.5?0:z<.87?1:2;
+   p.v=[17,31,49][p.layer]*(.82+rand()*.36)*(demo?.52:1);
+   p.s=[.75,1.35,2.4][p.layer]*(.78+rand()*.44)*(demo?.78:1);
+   p.glint=!eco&&rand()<.09;
+  }
   p.leaf=rain&&rand()<.026;
   if(p.leaf)p.v*=.095
  }
@@ -373,8 +383,8 @@ function animateSeason(kind,strong,host,light){
    drops.push({x,y,vx:rand()*130-65,vy:-rand()*85,age:ice?1:.36,ice})
  }
  function clear(b){
-  if(b.depth<.5)return;
-  for(let i=-1;i<=1;i++)scatter(b.x+i*b.r*.58,b.y,5,true);
+  if(!b.r||b.depth<.5)return;
+  for(let i=-1;i<=1;i++)scatter(b.x+i*b.r*.58,surface(b,i*b.r*.58),3,true);
   b.depth=0
  }
  const shake=()=>targets.forEach(clear);
@@ -441,48 +451,44 @@ function animateSeason(kind,strong,host,light){
    ctx.lineTo(w,h);ctx.fillStyle=['#7dc58040','#a4d97036','#ffcd522b'][i];ctx.fill()
   }
  }
- // Use the same canvas and time step as the distant snow. Depth, contact,
- // a short slide and final release are independent of frame rate and height.
- const nearSnow=[];
- let nextFlurry=2.2;
- function flurry(dt){
-  if(eco||demo||reduced.matches)return;
-  nextFlurry-=dt;
-  if(nextFlurry<=0){
-   nextFlurry=7+rand()*7;
-   const source=.24+rand()*.52;
-   for(let i=0;i<(strong?6:4)&&nearSnow.length<6;i++){
-    nearSnow.push({source,x:.09+rand()*.82,y:.17+rand()*.31,age:-i*.18,rest:.45+rand()*.8,
-     approach:.9+rand()*.55,r:3.5+rand()*3.5,phase:rand()*tau})
-   }
+ // Cache the frost as a small transparent tile. No full-screen blur filter.
+ let mist,frostTile,wind=0,gust=0,gustTime=0,clock=0,falling=true,period=9+rand()*6,veil=1;
+ if(snow&&!eco&&!demo){
+  mist=document.createElement('canvas');
+  mist.width=mist.height=96;
+  const haze=mist.getContext('2d'),cloud=haze.createRadialGradient(48,48,0,48,48,48);
+  cloud.addColorStop(0,light?'#ffffff4d':'#b4dfff16');cloud.addColorStop(1,'#b4dfff00');
+  haze.fillStyle=cloud;haze.fillRect(0,0,96,96);
+  frostTile=document.createElement('canvas');
+  frostTile.width=frostTile.height=192;
+  const g=frostTile.getContext('2d');
+  g.scale(2,2);g.strokeStyle=light?'#37769a':'#d6f4ff';g.lineCap='round';
+  function branch(x,y,angle,length,level){
+   const dx=Math.cos(angle)*length,dy=Math.sin(angle)*length;
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);
+   g.lineWidth=.38+level*.24;g.stroke();
+   if(level)for(const t of [.38,.64,.82])for(const side of [-1,1])
+    branch(x+dx*t,y+dy*t,angle+side*Math.PI/3,length*(1-t)*.62,level-1)
   }
-  for(let i=nearSnow.length-1;i>=0;i--){
-   const f=nearSnow[i],age=f.age+=dt;
-   if(age<0)continue;
-   const z=Math.min(1,age/f.approach),depth=z*z*(3-2*z);
-   const slide=Math.max(0,age-f.approach-f.rest),release=Math.max(0,slide-1.3);
-   const x=(f.source+(f.x-f.source)*depth)*w+Math.sin(f.phase+age*2)*(9-7*depth);
-   const drop=h*(.035*slide*slide+.31*release*release);
-   const y=(.11+(f.y-.11)*depth)*h+drop;
-   if(y>=h-2){scatter(x,h-2,3,false);nearSnow.splice(i,1);continue}
-   const r=f.r*(.2+.8*depth)*(1-.07*slide);
-   ctx.save();ctx.translate(x,y);
-   ctx.globalAlpha=(.16+.84*depth)*(info&&y>info.top&&y<info.bottom?.22:.78);
-   ctx.lineCap='round';
-   if(drop>1){
-    const trail=Math.min(drop,22);
-    ctx.strokeStyle=light?'#5487ae4a':'#d6eeff58';ctx.lineWidth=r*.62;
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-trail);ctx.stroke()
-   }
-   ctx.rotate(f.phase+depth*1.6+slide*.22);
-   ctx.fillStyle=light?'#5487ae38':'#c5eaff38';ball(0,0,r*1.28);
-   ctx.strokeStyle=light?'#4f81a9':'#f3fcff';ctx.lineWidth=1;ctx.beginPath();
-   for(let arm=0;arm<6;arm++){
-    ctx.moveTo(0,0);ctx.lineTo(r,0);ctx.moveTo(.83*r,-.23*r);
-    ctx.lineTo(.57*r,0);ctx.lineTo(.83*r,.23*r);ctx.rotate(tau/6)
-   }
-   ctx.stroke();ctx.restore()
+  for(const angle of [.12,.42,.88,1.34])branch(0,0,angle,48+rand()*40,2)
+ }
+ function winter(dt){
+  clock+=dt;
+  if((gustTime-=dt)<=0){gustTime=3+rand()*5;gust=(rand()-.5)*27}
+  wind+=(gust-wind)*dt*.64;
+  if(!demo&&(period-=dt)<=0){
+   falling=!falling;
+   period=falling?9+rand()*9:4+rand()*4
   }
+  veil=Math.max(0,Math.min(1,veil+(falling?.45:-.34)*dt));
+  if(!frostTile)return;
+  ctx.save();
+  const size=Math.min(106,w*.26,h*.16);
+  ctx.drawImage(mist,w*(-.27+.29*Math.sin(clock*.13)),h*.07,w*1.35,h*.54);
+  ctx.globalAlpha=.12;
+  ctx.drawImage(frostTile,0,0,size,size);
+  ctx.translate(w,h);ctx.rotate(Math.PI);ctx.drawImage(frostTile,0,0,size*.9,size*.9);
+  ctx.restore()
  }
  function paint(t){
   if(!canvas.isConnected)return;
@@ -491,13 +497,16 @@ function animateSeason(kind,strong,host,light){
   const dt=Math.min(.09,(t-last)/1000);last=t;
   ctx.clearRect(0,0,w,h);
   if(sun)summer(t);
+  if(snow)winter(dt);
+  const drift=snow?dt*(demo||now.playing?1:.62):dt;
   if(snow)for(const b of targets)if(b.cover){
+   if(opt.hideCover){b.r=0;continue}
    const rect=b.el.getBoundingClientRect(),round=b.el.parentElement.dataset.fx!=='plain';
    b.x=rect.left+rect.width/2;b.y=rect.top;b.radius=round?rect.width/2:0;b.r=rect.width*(round?.355:.23)
   }
   for(const p of parts){
-   const old=p.y;p.y+=p.v*dt;
-   p.x+=dt*(rain&&!p.leaf?-p.v*.095:Math.sin(p.phase+t*.00072)*(snow?9:sun?4:12)+3*Math.sin(t*.00041));
+   const old=p.y;p.y+=p.v*drift;
+   p.x+=snow?drift*(wind*(.62+p.layer*.26)+Math.sin(p.phase+clock*(.7+p.layer*.21))*(4+p.layer*2)):dt*(rain&&!p.leaf?-p.v*.095:Math.sin(p.phase+t*.00072)*(sun?4:12)+3*Math.sin(t*.00041));
    if(p.x<0)p.x=w;if(p.x>w)p.x=0;
    if(p.y>h+14||p.y< -15){reset(p,false);continue}
    ctx.globalAlpha=info&&p.y>info.top-4&&p.y<info.bottom+8?.18:p.y<54&&!demo?.42:1;
@@ -508,13 +517,18 @@ function animateSeason(kind,strong,host,light){
    }
    const b=targets.find(b=>Math.abs(p.x-b.x)<b.r&&old<surface(b,p.x-b.x)&&p.y>=surface(b,p.x-b.x));
    if(b){
-    if(snow)b.depth=Math.min(5.5,b.depth+.36);else if(rand()<.18)scatter(p.x,b.y,1,false);
+    if(snow)b.depth=Math.min(4.6,b.depth+.48*veil);else if(rand()<.18)scatter(p.x,b.y,1,false);
     reset(p,false);continue
    }
    if(snow){
-    ctx.globalAlpha*=.36+.24*p.s;
-    ctx.fillStyle=light?'#5c85a855':'#c3e5ff36';ball(p.x,p.y+.35,p.s*1.45);
-    ctx.fillStyle='#f9fdfff2';ball(p.x,p.y,p.s*.92)
+    const fade=Math.min(1,(h-p.y)/56,(p.y+10)/34);
+    if(fade<=0||veil<=0)continue;
+    const glint=p.glint?.22*Math.max(0,Math.sin(clock*1.7+p.phase))**12:0;
+    ctx.globalAlpha*=veil*fade*(.37+.14*p.layer+glint);
+    if(p.layer===2){
+     ctx.fillStyle=light?'#5787ad40':'#c2e6ff3d';ball(p.x,p.y,p.s*1.6)
+    }
+    ctx.fillStyle=light?'#5485aa':'#f1faff';ball(p.x,p.y,p.s*.88)
    }else{
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.095*(4+p.s*3),p.y-4-p.s*3);
     ctx.strokeStyle=light?'#435c7566':'#c6e7ff70';ctx.lineWidth=.44+p.s*.24;ctx.stroke()
@@ -522,9 +536,9 @@ function animateSeason(kind,strong,host,light){
   }
   ctx.globalAlpha=1;
   if(rain)glass(dt);
-  if(snow)flurry(dt);
   if(snow)for(const b of targets){
-   b.depth=Math.min(5.5,b.depth+dt*.15);
+   if(!b.r)continue;
+   b.depth=Math.max(0,Math.min(4.6,b.depth+dt*(veil*.32-.18)));
    if(b.depth<.3)continue;
    if(b.depth>4&&rand()<dt*.45){scatter(b.x,b.y,1,false);b.depth-=.7}
    const edge=x=>surface(b,x);
@@ -543,8 +557,8 @@ function animateSeason(kind,strong,host,light){
   for(let i=drops.length-1;i>=0;i--){
    const d=drops[i];d.vy+=480*dt;d.y+=d.vy*dt;d.x+=d.vx*dt;d.age-=dt;
    if(d.age<=0)drops.splice(i,1);
-   else{ctx.fillStyle=light?'#5086ae':'#bfddff';ball(d.x,d.y,d.ice?3.8:1.55);
-    if(d.ice){ctx.fillStyle='white';ball(d.x,d.y-1,3.2)}}
+   else{ctx.fillStyle=light?'#5086ae':'#bfddff';ball(d.x,d.y,d.ice?2.1:1.55);
+    if(d.ice){ctx.fillStyle='white';ball(d.x,d.y-.5,1.7)}}
   }
  }
  resize();if(rain)for(let i=0;i<(demo?2:strong?10:6);i++){const b={};newBead(b,true);beads.push(b)}
@@ -553,7 +567,7 @@ function animateSeason(kind,strong,host,light){
  observer?.observe(canvas);
  window.addEventListener('resize',resize);
  if(snow&&!demo){
-  window.scatterSnow=shake;host.addEventListener('pointerdown',touch);Nava.snowMotionEnabled?.(true)
+  window.scatterSnow=shake;host.addEventListener('pointerdown',touch);Nava.snowMotionEnabled?.(!eco)
  }
  frame=requestAnimationFrame(paint);
  return ()=>{
