@@ -1,12 +1,13 @@
 'use strict';
 // Local wall clock only. The Persian calendar selects the season independently.
 function seasonalLight(kind,choice,hour=new Date().getHours()){
+ if(kind==='spring'&&['blossom','meadow','sunset'].includes(choice))return choice;
  if(kind==='autumn'&&['golden','rainy','night'].includes(choice))return choice;
  if(kind!=='summer'&&kind!=='spring'&&kind!=='autumn')return '';
  if(kind==='summer'&&['sunny','sunset','night'].includes(choice))return choice;
  return hour<5||hour>=20?'night':hour<10?'morning':hour<16?'sunny':hour<18?'late':'sunset'
 }
-function sceneLight(kind,o){return seasonalLight(kind,kind==='autumn'?o.autumnScene:o.summerScene)}
+function sceneLight(kind,o){return seasonalLight(kind,kind==='spring'?o.springScene:kind==='autumn'?o.autumnScene:o.summerScene)}
 const Themes=(()=>{
  const root=document.documentElement;
  const light=matchMedia('(prefers-color-scheme:light)');
@@ -15,16 +16,18 @@ const Themes=(()=>{
   classic:['کلاسیک','Classic'],seasonal:['فصلی','Seasonal'],cover:['رنگ کاور','Art colour'],custom:['رنگ‌ها','Colours'],
   dark:['تیره','Dark'],light:['روشن','Light'],system:['مثل گوشی','System'],
   spring:['بهار','Spring'],summer:['تابستان','Summer'],autumn:['پاییز','Autumn'],winter:['زمستان','Winter'],
+  blossom:['باغ شکوفه‌ها','Blossom garden'],meadow:['دشت گل‌ها','Flower meadow'],springDusk:['غروب بهاری','Spring sunset'],
   golden:['پاییز طلایی','Golden autumn'],rainy:['پاییز بارانی','Rainy autumn'],fallNight:['شب پاییزی','Autumn night'],
   clock:['ساعت گوشی','Device clock'],sunny:['ساحل آفتابی','Sunny beach'],
   sunset:['غروب تابستانی','Sunset'],night:['شب ساحلی','Beach at night'],
   auto:['خودکار با تقویم شمسی','Auto · Persian calendar']
  };
  const modes=['carbon','classic','seasonal','cover','custom','muharram','ramadan'],seasons=['spring','summer','autumn','winter'];
- const hues={spring:125,summer:33,autumn:28,winter:205};
+ const hues={spring:202,summer:33,autumn:28,winter:205};
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
   styleMode:modes.includes(o.styleMode)?o.styleMode:(o.styleMode==null?'carbon':'classic'),
+  springScene:['blossom','meadow','sunset'].includes(o.springScene)?o.springScene:'clock',
   autumnScene:['golden','rainy','night'].includes(o.autumnScene)?o.autumnScene:'clock',
   summerScene:['sunny','sunset','night'].includes(o.summerScene)?o.summerScene:'clock',
   season:seasons.includes(o.season)?o.season:'auto',
@@ -136,10 +139,12 @@ const Themes=(()=>{
  function choices(key,ids){
   return ids.map(id=>'<button type="button" data-field="'+key+'" data-value="'+id+'" aria-pressed="'+(draft[key]===id)+'">'+
    (key==='styleMode'?'<i aria-hidden="true"></i>':id in hues?'<i style="--swatch:'+hues[id]+'"></i>':'')+
-   title(key==='autumnScene'&&id==='night'?'fallNight':id)+(id==='carbon'?'<small>'+L('پیش‌فرض','Default')+'</small>':'')+'</button>').join('')
+   title(key==='springScene'&&id==='sunset'?'springDusk':key==='autumnScene'&&id==='night'?'fallNight':id)+(id==='carbon'?'<small>'+L('پیش‌فرض','Default')+'</small>':'')+'</button>').join('')
  }
  function seasonDetails(){
   const k=season(draft);
+  if(k==='spring')return '<h3>'+L('حال‌وهوای بهار','Spring mood')+'</h3><div class="toneRow shoreChoices">'+
+   choices('springScene',['clock','blossom','meadow','sunset'])+'</div>';
   if(k==='autumn')return '<h3>'+L('حال‌وهوای پاییز','Autumn mood')+'</h3><div class="toneRow shoreChoices">'+
    choices('autumnScene',['clock','golden','rainy','night'])+'</div>';
   if(k==='summer')return '<h3>'+L('نور ساحل','Beach lighting')+'</h3><div class="toneRow shoreChoices">'+
@@ -149,7 +154,7 @@ const Themes=(()=>{
  function seasonHint(){
   const k=season(draft);
   if(k==='summer')return L('نور خودکار با ساعت گوشی تغییر می‌کند. در پلیر برای موج، صفحه را لمس کنید.','Automatic light follows your clock. Tap the player for ripples.');
-  if(k==='spring')return L('شکوفه‌ها با نسیم حرکت می‌کنند. صبح شبنم و شب نورهای کوچک را ببینید.','Petals drift with the breeze. Look for morning dew and tiny lights after dark.');
+  if(k==='spring')return L('با تکان گوشی گلبرگ‌ها را پراکنده کنید. اگر پروانه روی کاور نشست، با لمس کاور پرواز می‌کند.','Shake to scatter petals. Tap the cover when a butterfly lands to send it flying.');
   if(k==='autumn')return L('با تکان گوشی برگ‌ها را پراکنده کنید. در هوای بارانی روی فضای خالی پلیر بکشید تا بخار کنار برود.','Shake to scatter leaves. In rain, trace the mist on empty player space.');
   return L('با تکان گوشی برف روی دکمه‌ها می‌ریزد.','Shake to clear snow.')
  }
@@ -378,14 +383,118 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   x:random(),y:random(),a:random()*tau,s:.45+random()*.68,leaf:beach?i===0&&!night:i%5===0
  }));
  let time=0,breeze=0,shine=2,key=demo?'':now.key,box,measure=0;
+ // The garden is drawn in the existing non-interactive weather layer.
+ const meadow=phase==='meadow'||phase==='sunny';
+ const blooms=['#ff91b5','#fff8f2','#ffd65a','#c5a3ff','#ff8097'];
+ const stems=beach||eco?[]:Array.from({length:demo?7:meadow?24:13},(_,i)=>({
+  x:(i+.2+random()*.6)/(demo?7:meadow?24:13),size:2+random()*2.2,
+  height:6+random()*(meadow?17:10),a:random()*tau,color:blooms[i%5]
+ }));
+ function flower(x,y,r,c){
+  ctx.save();ctx.translate(x,y);ctx.fillStyle=c;
+  for(let i=0;i<5;i++){
+   ctx.rotate(tau/5);ctx.beginPath();ctx.ellipse(0,-r*.55,r*.38,r*.57,0,0,tau);ctx.fill()
+  }
+  ctx.fillStyle='#ffbb43';ctx.beginPath();ctx.arc(0,0,r*.26,0,tau);ctx.fill();ctx.restore()
+ }
+ function garden(w,h){
+  if(eco)return;
+  ctx.save();
+  if(!night){
+   for(let i=0;i<3;i++){
+    const x=((.32*i+time*.009)%1.5-.24)*w;
+    ctx.save();ctx.translate(x,h*(.12+i*.055));ctx.scale(1,.24);
+    glow(0,0,w*.26,'#ffffff',light?.53:.13);
+    glow(w*.11,-w*.046,w*.14,'#fff8f2',light?.4:.09);ctx.restore()
+   }
+   for(let i=0;i<9;i++){
+    const u=time*.45+i*2.7;
+    ctx.globalAlpha=.22+.19*Math.sin(u);ctx.fillStyle=light?'#cd8326':'#ffd65a';
+    ctx.beginPath();ctx.arc(w*(.17+.54*(i/9)+.06*Math.sin(u)),h*(.1+.26*(.5+.5*Math.cos(u*.57))),1.1,0,tau);ctx.fill()
+   }
+  }
+  ctx.save();ctx.translate(w,0);ctx.scale(-Math.min(1,w/380),demo?.55:1);
+  ctx.rotate(.018*Math.sin(time)+.045*breeze);ctx.globalAlpha=meadow?.39:.75;
+  ctx.lineCap='round';ctx.strokeStyle=light?'#865262':'#e3abc1';
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-2,3);ctx.quadraticCurveTo(53,42,110,15);ctx.stroke();
+  for(let i=0;i<5;i++){
+   const x=14+i*18,y=3+37*x/110-25*(x/110)**2;
+   const tip=y+(i%2?-13:12);
+   ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+10,y+1,x+15,tip);ctx.stroke();
+   flower(x+15,tip,5+i%3,'#ff91b5');flower(x+8,tip+3,4,i%2?'#fff8f2':'#ffb8d2');
+   flower(x+4,y,3,'#ffd3e4')
+  }
+  ctx.restore();
+  ctx.globalAlpha=night?.34:.64;
+  for(const s of stems){
+   const x=s.x*w,y=h-s.height*(demo?.52:1),dx=Math.sin(s.a+time*.94)*2+breeze*6;
+   ctx.strokeStyle=light?'#539450':'#83d475';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(x,h);ctx.quadraticCurveTo(x,y+3,x+dx,y);ctx.stroke();
+   ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.ellipse(x+dx+2,y+5,3,1,-.55,0,tau);ctx.fill();
+   flower(x+dx,y,s.size*(demo?.7:1),s.color)
+  }
+  ctx.restore()
+ }
+ let flight=-2,blue=true,flatCover=false;
+ function takeOff(){
+  if(flight>=4&&flight<6.4)flight=6.4
+ }
+ function butterfly(dt,w,h){
+  if(demo||eco||night)return;
+  flight+=dt;
+  if(flight<0)return;
+  if(flight>10){flight=-10-random()*15;blue=!blue;return}
+  const out=flight>=6.4,rest=flight>=4&&!out;
+  const u=Math.min(1,out?(flight-6.4)/3.6:flight/4),t=u*u*(3-2*u);
+  const perchX=box?.width?box.left+box.width*.62:w*.68;
+  const perchY=box?.width?box.top+(flatCover?0:box.height*.015)-5:h*.23;
+  const edge=out?t:1-t,arc=Math.sin(Math.PI*t);
+  const x=perchX+((out?w+24:-24)-perchX)*edge+arc*12*Math.sin(time*3);
+  const y=perchY+(h*.14-perchY)*edge+arc*(Math.sin(time*3.4)*12+(out?-39:28));
+  ctx.save();ctx.translate(x,y);ctx.rotate(rest?.12:.35*Math.sin(time*3));
+  ctx.globalAlpha=.86;
+  for(const side of [-1,1]){
+   ctx.save();ctx.scale(side*(.24+.76*Math.abs(Math.cos(flight*(rest?2:15)))),1);
+   ctx.fillStyle=blue?'#56caff':'#ffd65a';ctx.strokeStyle=blue?'#274978':'#925022';ctx.lineWidth=.8;
+   ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(1,-5,13,-12,10,-4);
+   ctx.quadraticCurveTo(9,0,5,1);ctx.bezierCurveTo(11,5,4,10,0,2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#fff8f2';ctx.beginPath();ctx.arc(7,-4,1.1,0,tau);ctx.fill();ctx.restore()
+  }
+  ctx.fillStyle='#493544';ctx.beginPath();ctx.ellipse(0,0,1,4,0,0,tau);ctx.fill();ctx.restore()
+ }
+ function petal(p,dt,w,h,old){
+  if(p.rest>0){
+   p.rest-=dt;
+   if(p.rest<=0||p.landed&&!box?.width){p.y=-.02;p.x=random();p.rest=0;return}
+   p.y=p.landed?(box.top+p.offset)/h:1-4/h;
+   return
+  }
+  p.x+=dt*((.009+.022*Math.sin(time*.43)+.019*Math.cos(time+p.a))*p.s+breeze*.26);
+  p.y+=dt*(p.s*.055-breeze*.11);
+  if(breeze>0||demo||eco)return;
+  if(box?.width&&!particles.some(q=>q.rest>0&&q.landed)){
+   const dx=(p.x*w-box.left)/box.width-.5;
+   if(Math.abs(dx)<.32){
+    const dy=(flatCover?0:box.height*(.5-Math.sqrt(.25-dx*dx)))-2;
+    if(old*h<box.top+dy&&p.y*h>=box.top+dy){
+     p.rest=2+random()*2;p.landed=true;p.offset=dy
+    }
+   }
+  }
+  if(p.y*h>=h-4){p.rest=1+random()*2;p.landed=false}
+ }
  const rings=[];
  function touch(e){
+  if(!beach&&e.target.closest?.('.artBox'))takeOff();
   const button=e.target.closest?.('[data-v="toggle"]');
   const r=button?.getBoundingClientRect();
   if(rings.length===3)rings.shift();
   rings.push({x:r?r.left+r.width/2:e.clientX,y:r?r.top+r.height/2:e.clientY,age:0})
  }
- function shake(){breeze=1}
+ function shake(){
+  breeze=1;
+  if(!beach){takeOff();for(const p of particles)if(p.rest>0){p.rest=0;p.y-=.01}}
+ }
  if(!demo&&!eco){
   host.addEventListener('pointerdown',touch,{passive:true});
   window.scatterSnow=shake;Nava.snowMotionEnabled?.(true)
@@ -444,13 +553,14 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   if(demo||eco)return;
   if(now.key!==key){key=now.key;shine=0;measure=0}
   shine+=dt;
-  if(opt.hideCover||host.classList.contains('noCover603'))return;
+  if(opt.hideCover||host.classList.contains('noCover603')){box=null;measure=0;return}
   if((measure-=dt)<=0){measure=.35;box=host.querySelector('#player .sleeve')?.getBoundingClientRect()}
   if(!box?.width)return;
   const {left,top,width,height}=box;
   if(night)glow(left+width*.5,top+height*.48,width*.78,accent,.12);
   ctx.save();ctx.translate(left,top);ctx.beginPath();
   const flat=host.querySelector('#player .artBox')?.dataset.fx==='plain';
+  flatCover=flat;
   if(flat&&ctx.roundRect)ctx.roundRect(0,0,width,height,width*.12);
   else ctx.arc(width/2,height/2,Math.min(width,height)/2,0,tau);
   ctx.clip();
@@ -474,10 +584,14 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
   const speed=demo||now.playing?1:.48;
   time+=dt*speed;breeze=Math.max(0,breeze-dt*.42);
   lightAndWater(w,h);cover(dt);
+  if(!beach){garden(w,h);butterfly(dt*speed,w,h)}
   for(const p of particles){
    const a=time+p.a;
+   if(!beach&&!night)petal(p,dt*speed,w,h,p.y);
+   else{
    p.x+=dt*speed*((.012+.023*Math.sin(time*.43)+.018*Math.cos(a))*p.s+breeze*.19);
    p.y+=dt*speed*p.s*(night?.012*Math.sin(a*.53):beach&&!p.leaf?-.022:.052);
+   }
    if(p.y>1.04||p.y<-.04){p.y=p.y>1?-.036:1.036;p.x=random()}
    if(p.x>1.04)p.x=-.04;if(p.x<-.04)p.x=1.04;
    const x=p.x*w,y=p.y*h,dim=info&&y>info.top-6&&y<info.bottom+6?.16:1;
@@ -487,12 +601,14 @@ function warmSeason(ctx,host,beach,phase,light,demo,eco,strong){
     if(!eco)glow(x,y,p.s*8,c,alpha*.52);
     ctx.globalAlpha=alpha;ctx.fillStyle=light?(night?second:ink):c;ctx.beginPath();ctx.arc(x,y,1.35*p.s,0,tau);ctx.fill()
    }else{
-    ctx.save();ctx.translate(x,y);ctx.rotate(p.a+Math.sin(a*.9)*1.3+breeze*3);
+    ctx.save();ctx.translate(x,y);ctx.rotate(p.rest>0?1.2:p.a+Math.sin(a*.9)*1.3+breeze*3);
     const r=p.s*(demo?3.7:p.leaf?7:5);
-    ctx.scale(r*(.28+.65*Math.abs(Math.cos(a*.88))),r);
-    ctx.globalAlpha=dim*.73;ctx.fillStyle=p.leaf?(light?second:accent):p.a<4?(light?'#50ae56':tint):light?'#dc739a':'#ffc5d9';
+    ctx.scale(r*(p.rest>0?.78:.18+.8*Math.abs(Math.cos(a*.88))),r);
+    if(!beach&&!p.leaf&&!(p.rest>0))ctx.rotate(.42*Math.sin(time*1.9+p.a));
+    ctx.globalAlpha=dim*.73;ctx.fillStyle=p.leaf?(beach?(light?second:accent):light?'#50a45a':'#83d475'):p.a<3.8?(light?'#e46591':'#ff91b5'):'#fff8f2';
     ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(-1,.27,-.82,-1.3,0,p.leaf?-1:-.7);
     ctx.bezierCurveTo(.8,-1.2,1,.26,0,1);ctx.fill();
+    if(!beach&&light){ctx.strokeStyle='#bf55784d';ctx.lineWidth=.12;ctx.stroke()}
     ctx.strokeStyle='#fff9';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(0,.92);ctx.lineTo(.12,-.36);ctx.stroke();ctx.restore()
    }
   }

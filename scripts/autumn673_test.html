@@ -38,7 +38,7 @@ try{
   choose('autumnScene',scene);
   check($('#paletteDemo').dataset.daylight===seasonalLight('autumn',scene),'preview '+scene)
  }
- choose('season','spring');check(!$('.shoreChoices'),'hide controls');
+ choose('season','winter');check(!$('.shoreChoices'),'hide controls');
  choose('season','autumn');$('#themeApply').click();
  check(saved.autumnScene==='rainy'&&root.dataset.daylight==='rainy','save');
  for(const kind of ['autumn']){

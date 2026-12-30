@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۴۰ با کد ساخت ۶۷۳
+## نسخهٔ اصلی ۶.۰.۴۱ با کد ساخت ۶۷۴
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.40-build673)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.40-build673) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.40-build673/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.41-build674)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.41-build674) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.41-build674/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در ساخت ۶۷۴ حالت بهار با springScene در Themes.clean برای تنظیمات و پشتیبان ذخیره می‌شود. مقادیر clock، blossom، meadow و sunset معتبرند. تنظیمات قدیمی از ساعت گوشی استفاده می‌کنند. در themes.js رسم شکوفه، گلبرگ و پروانه در warmSeason انجام می‌شود و رنگ‌ها در themes.css قرار دارند. [آزمون بهار](scripts/spring674_test.html)
 
 در ساخت ۶۷۳ حالت پاییز با autumnScene در Themes.clean برای تنظیمات و پشتیبان ذخیره می‌شود. مقادیر clock، golden، rainy و night معتبرند. تنظیمات قدیمی از ساعت گوشی استفاده می‌کنند. در themes.js رسم بخار و برگ‌ها روی بوم موجود انجام می‌شود و رنگ‌ها در themes.css قرار دارند. [آزمون پاییز](scripts/autumn673_test.html)
 
