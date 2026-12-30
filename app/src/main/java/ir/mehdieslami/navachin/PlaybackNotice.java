@@ -17,6 +17,8 @@ final class PlaybackNotice {
     private int revision=-1,index=-1,count=-1,duration=-1;
     private boolean en,playing,closed,foreground;
     private NoticeLabels labels;
+    private final NoticeBackdrop brand=NoticeBackdrop.create(null);
+    private NoticeBackdrop background;
     private JSONObject track,tags;
     PlaybackNotice(Player player,MediaSession session,SharedPreferences palette){
         this.player=player;this.session=session;this.palette=palette;
@@ -31,7 +33,7 @@ final class PlaybackNotice {
     void loading(int rev,boolean english){
         // Do not publish the previous track while the replacement queue is parsed.
         state(false,false,false,0,0,0,SystemClock.elapsedRealtime(),english);
-        bind(rev,null,null,-1,0,0,english,false,true);
+        bind(rev,null,null,null,-1,0,0,english,false,true);
     }
     void state(boolean ready,boolean playing,boolean buffering,int ms,int total,float rate,long tick,boolean english){
         int state=!ready||(buffering&&playing)?PlaybackState.STATE_BUFFERING:
@@ -51,17 +53,18 @@ final class PlaybackNotice {
     }
     void configurationChanged(){
         if(closed||track==null)return;
-        bind(revision,track,tags,index,count,duration,en,playing,true);
+        bind(revision,track,tags,background,index,count,duration,en,playing,true);
     }
-    void bind(int rev,JSONObject row,JSONObject info,int at,int size,int total,
+    void bind(int rev,JSONObject row,JSONObject info,NoticeBackdrop art,int at,int size,int total,
               boolean english,boolean active,boolean force){
         if(closed)return;
-        boolean different=labels==null||rev!=revision||track!=row||tags!=info||en!=english;
+        if(art==null)art=brand;
+        boolean different=background!=art||labels==null||rev!=revision||track!=row||tags!=info||en!=english;
         boolean metadata=force||different||changed(at,size,total);
         boolean post=force||different||active!=playing||duration!=total;
         if(!metadata&&!post)return;
         en=english;playing=active;index=at;count=size;duration=total;
-        revision=rev;track=row;tags=info;
+        revision=rev;track=row;tags=info;background=art;
         if(different){
             labels=row==null?new NoticeLabels("NavaChin","","","","","",en):
                 new NoticeLabels(info.optString("trackTitle"),info.optString("artist"),info.optString("album"),
@@ -81,6 +84,8 @@ final class PlaybackNotice {
         if(index>=0)m.putLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER,index+1)
             .putLong(MediaMetadata.METADATA_KEY_NUM_TRACKS,count);
         if(!labels.album.isEmpty())m.putString(MediaMetadata.METADATA_KEY_ALBUM,Exit.digits(labels.album,en));
+        // Only a diffuse background. No DISPLAY_ICON, ALBUM_ART or large icon.
+        if(background!=null)m.putBitmap(MediaMetadata.METADATA_KEY_ART,background.image);
         session.setMetadata(m.build());
     }
     private Notification.Action button(int icon,String text,String op){
@@ -90,10 +95,10 @@ final class PlaybackNotice {
     void publish(){
         if(closed||labels==null)return;
         String title=Exit.digits(labels.title,en),by=Exit.digits(labels.artist,en);
-        int accent=palette.getInt("accent",0xffb4a1ff);
+        int accent=background!=null?background.accent:palette.getInt("accent",0xffb4a1ff);
         Notification.Builder b=new Notification.Builder(player,Player.CHANNEL)
             .setSmallIcon(R.drawable.wave).setColor(accent)
-            .setColorized(false).setCategory(Notification.CATEGORY_TRANSPORT).setShowWhen(false).setOnlyAlertOnce(true).setOngoing(playing)
+            .setColorized(background!=null).setCategory(Notification.CATEGORY_TRANSPORT).setShowWhen(false).setOnlyAlertOnce(true).setOngoing(playing)
             .setContentIntent(open).setContentTitle(title).setContentText(by)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .addAction(button(R.drawable.w_prev,tr("قبلی","Previous"),"prev"))
