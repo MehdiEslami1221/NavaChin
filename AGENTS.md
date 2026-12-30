@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۳۷ با کد ساخت ۶۷۰
+## نسخهٔ اصلی ۶.۰.۳۸ با کد ساخت ۶۷۱
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.37-build670)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.37-build670) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.37-build670/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.38-build671)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.38-build671) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.38-build671/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در ساخت ۶۷۱ رنگ و حرکت بهار و تابستان در themes.js و themes.css تغییر کردند. summerScene در Themes.clean برای تنظیمات و پشتیبان اعتبارسنجی می‌شود. گزینه‌های قدیمی به ساعت گوشی برمی‌گردند. [آزمون فصل‌ها](scripts/seasons671_test.html) را همراه آزمون زمستان اجرا کن.
 
 در ساخت ۶۷۰ جلوه‌های زمستان در themes.js و themes.css تغییر کردند. پردازش بارش در animateSeason انجام می‌شود. در حالت کم‌مصرف حسگر تکان، مه و یخ گوشه‌ها خاموش‌اند. داده‌ها و تنظیمات کاربر تغییر نکردند. [آزمون مرورگر](scripts/winter670_test.html)
 

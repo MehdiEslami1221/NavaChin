@@ -6,7 +6,22 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۳۷ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۳۸ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۳۸ · ساخت ۶۷۱
+
+در ساخت ۶۷۱ رنگ و حرکت بهار و تابستان در themes.js و themes.css تغییر کردند. summerScene در Themes.clean برای تنظیمات و پشتیبان اعتبارسنجی می‌شود. گزینه‌های قدیمی به ساعت گوشی برمی‌گردند. [آزمون فصل‌ها](../scripts/seasons671_test.html) را همراه آزمون زمستان اجرا کن.
+
+[یادداشت نسخه](releases/v6.0.38-build671.md) · [آزمون Chrome و ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52708073231)
+
+تابع seasonalLight با ساعت محلی در ۵، ۱۰، ۱۶، ۱۸ و ۲۰ فاز را عوض می‌کند. انتخاب نور تابستان clock، sunny، sunset یا night است. warmSeason از همان بوم و حسگر تکان موجود استفاده می‌کند. در حالت کم‌مصرف حسگر و تعامل موج فعال نیستند. هنگام مخفی شدن مستقیماً weather اجرا می‌شود.
+
+در صفحهٔ نمونهٔ مرورگر، انتخاب و ذخیرهٔ نور، تغییر فاز، رنگ‌های روشن و تاریک، توقف، حالت کم‌مصرف و زمستان بررسی شدند. آزمون واقعی حسگر، دستگاه و ارتقا اجرا نشد. درخت app برابر 445a8fe74e096f12bf19669321f7d75e96299862 است. امضا با ۶۷۰ برابر است.
+
+```text
+4d887917afbb865a6d5cf654d5471e071faa6b52e5e5c79b52f621ca9003b033  NavaChin.apk
+1ed32a25c770c734f4ed08a57089e07f7f290635cf3843055f4b224113320de6  NavaChin.zip
+```
 
 ## انتشار ۶.۰.۳۷ · ساخت ۶۷۰
 
@@ -518,8 +533,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.37-build670](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.37-build670) با کد ۶۷۰ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.37-build670) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.37-build670/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.37-build670.apk` |
+| انتشار گیت‌هاب | [v6.0.38-build671](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.38-build671) با کد ۶۷۱ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.38-build671) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.38-build671/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.38-build671.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -533,8 +548,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.37-build670..origin/main
-git diff --stat v6.0.37-build670 origin/main
+git log --oneline v6.0.38-build671..origin/main
+git diff --stat v6.0.38-build671 origin/main
 git switch -c work/search-update origin/main
 ```
 
