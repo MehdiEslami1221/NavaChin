@@ -408,10 +408,30 @@ function recordCover(t,kind='listCover'){
   (src?'<img '+(pick?'':'loading="lazy" ')+'decoding="async" alt="" src="'+src+'">':'')+
   (pick?'<span class="pickControl">'+icon('play')+'<span class="pickBars"><i></i><i></i><i></i><i></i><i></i></span></span>':'')+'</span>'
 }
+// Home and local search share these cards. Download jobs may store a
+// numbered "artist - title" filename even when individual tags are available.
+function pickLabels(t){
+ const track=tracks.get(t.key);
+ let artist=firstLabel(t.artist,track?.artist);
+ let title=firstLabel(track?.title,t.title);
+ const parts=title.split(/\s+[-–—]\s+/);
+ if(parts.length>2&&/^\d{3,}$/.test(parts[0]))parts.shift();
+ if(parts.length>1){
+  if(artist){
+   if(norm(parts[0])===norm(artist))parts.shift();
+   else if(norm(parts.at(-1))===norm(artist))parts.pop()
+  }else if(t.id&&!String(t.id).startsWith('file:')&&!/^\d+$/.test(parts[0])){
+   artist=firstLabel(parts.shift())
+  }
+  title=parts.join(' – ')
+ }
+ return {title:title||L('بدون عنوان','Untitled'),artist}
+}
 function row13(t){
- const artist=clean15(t.artist||tracks.get(t.key)?.artist)||L('روی گوشی','On device');
- const art=recordCover(t,'pickCover');
- return '<div class="pickCard" data-v="'+esc(t.key)+'">'+btn('pick9',art+'<span class="pickCopy"><b>'+badge9(t,tab===1)+'<bdi>'+esc(clean15(t.title))+'</bdi></b><small><bdi>'+esc(artist)+'</bdi></small>'+searchSite(t)+'</span>','pick9 musicRow17',t.key)+rowArrow(t.title)+'</div>'
+ const {title,artist}=pickLabels(t);
+ const art=recordCover(t,'pickCover')+badge9(t,tab===1);
+ const copy='<span class="pickCopy"><b><bdi>'+esc(title)+'</bdi></b><small><bdi>'+esc(artist)+'</bdi></small></span>';
+ return '<div class="pickCard" data-v="'+esc(t.key)+'">'+btn('pick9',art+copy,'pick9 musicRow17',t.key)+rowArrow(title)+'</div>'
 }
 function resumeCandidate(){
  if(!resumePoint||nova.privateMode||now.title)return null;

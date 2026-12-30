@@ -117,10 +117,12 @@ final class PlaybackNotice {
         drawing=worker.submit(()->{
             if(Thread.currentThread().isInterrupted())return;
             NoticeArt prepared;
-            try{
-                prepared=NoticeArt.build(cover,rtl);
-                if(prepared==null)prepared=cachedBrand!=null?cachedBrand:NoticeArt.brand(app,rtl);
-            }catch(RuntimeException|OutOfMemoryError unavailable){return;}
+            try{prepared=NoticeArt.build(cover,rtl);}
+            catch(RuntimeException|OutOfMemoryError invalid){prepared=null;}
+            if(prepared==null&&!Thread.currentThread().isInterrupted()){
+                try{prepared=cachedBrand!=null?cachedBrand:NoticeArt.brand(app,rtl);}
+                catch(RuntimeException|OutOfMemoryError unavailable){return;}
+            }
             if(prepared==null||Thread.currentThread().isInterrupted())return;
             final NoticeArt result=prepared;
             ui.post(()->{
@@ -146,7 +148,7 @@ final class PlaybackNotice {
             m.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON,image.tile);
             // SystemUI can use ART as a full backdrop. Browsers and cars get a square thumbnail.
             m.putBitmap(MediaMetadata.METADATA_KEY_ART,image.art);
-            if(!image.brand)m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,image.tile);
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,image.tile);
         }
         session.setMetadata(m.build());
     }
@@ -181,13 +183,17 @@ final class PlaybackNotice {
             .addAction(button(R.drawable.w_next,tr("بعدی","Next"),"next"))
             .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(player,R.drawable.leave),
                 tr("خروج","Exit"),Exit.button(player)).build());
+        // Modern media controls read the session. Supply the same thumbnail as
+        // a real large icon for surfaces that read the notification instead.
+        // On older devices the custom header already contains the thumbnail.
+        boolean systemCard=NoticeArt.SYSTEM_CARD;
+        Notification.MediaStyle style=systemCard?new Notification.MediaStyle():
+            new Notification.DecoratedMediaCustomViewStyle();
         if(image!=null){
-            // The decorated template already supplies the system transport controls.
-            // Avoid adding a second large icon alongside the custom header.
-            b.setCustomContentView(header(title,by));
+            if(systemCard)b.setLargeIcon(image.tile);
+            else b.setCustomContentView(header(title,by));
         }
-        b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(session.getSessionToken())
-            .setShowActionsInCompactView(0,1,2));
+        b.setStyle(style.setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2));
         Notification n=b.build();
         if(!foreground){
             player.startForeground(ID,n);
