@@ -501,13 +501,64 @@ function coverMenu(){
  save('coverLearn15',true);
  if(!pane.open)Themes.open($('.playerBody .artBox .sleeve'),true)
 }
+// Static miniatures for the picker only. Coordinates are centered on the record.
+function coverMiniature(mode){
+ const a='var(--purple)',b='var(--cyan)',c='var(--petal)',ink='var(--bg)';
+ const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+ const turn=(deg,body)=>`<g transform="rotate(${deg})">${body}</g>`;
+ const dot=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+ const line=(d,color,width=2)=>`<path d="${d}" stroke="${color}" stroke-width="${width}"/>`;
+ const ring=(r,color,width=2)=>`<circle r="${r}" stroke="${color}" stroke-width="${width}"/>`;
+ const glint=(x,y,s,color)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="${color}" d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9"/>`;
+ const record=dot(0,0,14,'var(--disc)')+dot(0,0,5,a)+dot(0,0,1.8,ink);
+ const rays=(n,r,h,color)=>repeat(n,i=>turn(i*360/n,line('M0 -'+r+'v-'+h(i),color(i),2.6)));
+ let art=record;
+ switch(mode){
+  case 'radial':
+   art+=ring(16,a)+rays(28,20,i=>3+i%4, i=>i%3?a:b)+dot(19,-17,4,b)+dot(-19,17,4,a);break;
+  case 'comets':
+   art+=repeat(3,i=>turn(i*120,`<path fill="${[a,b,c][i]}" d="M-23-6Q-15-30 6-26L5-20Q-11-25-23-6"/>`+dot(6,-23,4.6,[a,b,c][i])+dot(6,-23,2,ink)));break;
+  case 'tides':
+  case 'aurora': {
+   const silk=mode==='tides';
+   art+=repeat(silk?3:6,i=>turn(i*(silk?26:14),`<path opacity="${silk?.95:.48}" stroke="${i%2?a:b}" stroke-width="${silk?2.3:4}" d="M0-26C13-26 13-16 21-9S29 12 16 15S6 28-8 25S-14 15-23 7S-25-10-15-14S-11-26 0-26Z"/>`));
+   if(!silk)art+=glint(14,-17,1.2,b);
+   break
+  }
+  case 'stars':
+   art+=glint(14,-15,1.6,a)+glint(-18,10,1.1,b)+glint(-14,-16,.8,c)+glint(10,19,.9,a)+dot(-3,24,2,c)+dot(22,4,2,b)+dot(-24,-4,2,a);break;
+  case 'notes':
+   art+=repeat(3,i=>turn(i*120,`<g transform="translate(0 -21) rotate(${-i*120-12})">${line('M-3 5V-6L7-8V3',[a,b,c][i],3)+dot(-6,5,4,[a,b,c][i])+dot(4,3,4,[a,b,c][i])}</g>`))+dot(-20,-12,2,b)+dot(19,-9,2,c);break;
+  case 'orbit':
+   art+=ring(17,b)+ring(25,a,1.6)+dot(18,-17,5,b)+dot(-17,18,4,c);break;
+  case 'halo':
+   art+='<g opacity=".18">'+ring(21,a,13)+'</g>'+ring(21,a,4)+line('M-21 0A21 21 0 0 1 0-21',b,4);break;
+  case 'vinyl':
+   art=dot(0,0,26,'#242338')+ring(25,'#9095be')+ring(19,'#66688e')+ring(14,'#55587a')+dot(0,0,10,c)+dot(0,0,3,'#242338')+line('M-20-9L-13-6M13 6L20 9','#ccd4ff',3);break;
+  case 'pulse':
+   art+=rays(32,16,i=>[4,7,12,8,6,3,6,9][i%8],i=>i%8<4?a:b);break;
+  case 'solar':
+   art=dot(0,0,17,'var(--sun)')+line('M-16 5H16M-12 11H12',ink,2.5)+rays(20,21,i=>i%2?3:7,i=>i%2?c:'var(--sun)');break;
+  case 'spectrum':
+   art=repeat(11,i=>{const h=[5,10,16,8,13,24,18,9,14,7,4][i];return line('M'+(i*5-25)+' -'+h+'v'+2*h,`hsl(${183+i*15},78%,var(--tone))`,3.6)});break;
+  case 'prism':
+   art+=repeat(3,i=>turn(i*20,line('M0-28L24-14V14L0 28L-24 14V-14Z',[a,b,c][i],2.2)));break;
+  case 'eclipse':
+   art=dot(0,0,23,b)+dot(-4,3,22,'#202339')+ring(23,a,1.4)+glint(16,-17,1.5,a);break;
+  case 'petals':
+   art+=repeat(9,i=>turn(i*40,`<path fill="${[c,a,b][i%3]}" d="M0-16Q-10-29 0-27Q10-29 0-16"/>`));break;
+  case 'plain':
+   art='<rect x="-22" y="-22" width="44" height="44" rx="9" fill="var(--disc)"/>'+ring(14,a)+dot(0,0,4,b);break
+ }
+ return `<span class="swatch" aria-hidden="true"><svg viewBox="-32 -32 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">${art}</svg></span>`
+}
 function coverControls(){
  const slider=(key,label)=>'<label class="fxRange"><span>'+label+'</span><input type="range" dir="ltr" min="0" max="100" step="1" aria-label="'+label+'" data-fxp="'+key+'" value="'+fxPrefs[key]+'" style="--level:'+fxPrefs[key]+'%"><output>'+num(fxPrefs[key])+'</output></label>';
  const flag=(key,label)=>'<label class="fxFlag">'+label+'<input type="checkbox" role="switch" data-fxp="'+key+'" '+(fxPrefs[key]?'checked':'')+'></label>';
  return `
  <small class="tip15">${L("تغییرات کاور بلافاصله ذخیره می‌شن و تم برنامه رو عوض نمی‌کنن.","Cover changes save instantly without changing the app theme.")}</small><div id="fxPreview" aria-hidden="true"><div class="artBox"><div class="sleeve"><div class="disc"></div></div></div></div>
  <button type="button" data-a="syncCover" id="syncCover">${icon('wave')}<span></span></button>
- <div class="coverChoices">${coverModes().map(([v,t])=>btn('coverStyle','<span class="swatch fx-'+v+'">'+(v==='notes'?icon('note'):'')+'</span>'+t,'',v)).join('')}</div>
+ <div class="coverChoices">${coverModes().map(([v,t])=>btn('coverStyle',coverMiniature(v)+t,'',v)).join('')}</div>
  <div class="fxPanel">${slider('response',L('واکنش کاور به صدا','Cover response'))}${slider('sensitivity',L('حساسیت ضرب','Sensitivity'))}${slider('glow',L('شدت نور','Glow'))}${slider('motion',L('تپش کاور','Pulsation'))}
  ${flag('auto',L('رنگ از تصویر آهنگ','Match artwork'))}${flag('eco',L('حالت کم‌مصرف','Battery saver'))}</div>`
 }
