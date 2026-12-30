@@ -825,24 +825,25 @@ html[data-palette=summer][data-daylight=night],#paletteDemo[data-season=summer][
  --mist:#f8faee;--foam:#eaf3d6;--pine:#91430b;--iris:#415e12
 }
 html[data-palette=spring][data-daylight=morning],#paletteDemo[data-season=spring][data-daylight=morning]{
- --dusk:#102a1d;--coast:#14412a;--grove:#183821;--sunlit:#88ef97;--bloom:#c7f48b;
- --mist:#f2fcf2;--foam:#dcf6dd;--pine:#146438;--iris:#336315
+ --dusk:#142039;--coast:#244267;--grove:#20314e;--sunlit:#87ceeb;--bloom:#ffb9d4;--mist:#effaff;--foam:#d6edff;--pine:#175980;--iris:#963059
 }
 html[data-palette=spring][data-daylight=sunny],#paletteDemo[data-season=spring][data-daylight=sunny]{
- --dusk:#0b2517;--coast:#103e22;--grove:#16341e;--sunlit:#73ec86;--bloom:#b4f878;
- --mist:#f2fcee;--foam:#dcf6d2;--pine:#106330;--iris:#326217
+ --dusk:#102639;--coast:#123e42;--grove:#16334a;--sunlit:#83e098;--bloom:#ffd65a;--mist:#effbff;--foam:#d6f3dd;--pine:#146047;--iris:#175a83
 }
 html[data-palette=spring][data-daylight=late],#paletteDemo[data-season=spring][data-daylight=late]{
- --dusk:#192716;--coast:#263e1a;--grove:#22351b;--sunlit:#96ed70;--bloom:#cef689;
- --mist:#f7fced;--foam:#e6f5ce;--pine:#23622c;--iris:#415e10
+ --dusk:#221b3a;--coast:#47345e;--grove:#302444;--sunlit:#ff9bc3;--bloom:#c5a3ff;--mist:#fff3fa;--foam:#eedffc;--pine:#932c5b;--iris:#573988
 }
 html[data-palette=spring][data-daylight=sunset],#paletteDemo[data-season=spring][data-daylight=sunset]{
- --dusk:#21271a;--coast:#233d22;--grove:#1e341d;--sunlit:#88eb8c;--bloom:#ffbad0;
- --mist:#f6fcf0;--foam:#e0f3d9;--pine:#176235;--iris:#88365a
+ --dusk:#281931;--coast:#513049;--grove:#3d233e;--sunlit:#ffad94;--bloom:#ff91b5;--mist:#fff4ee;--foam:#ffdfe5;--pine:#8d3549;--iris:#643583
 }
 html[data-palette=spring][data-daylight=night],#paletteDemo[data-season=spring][data-daylight=night]{
- --dusk:#0b211a;--coast:#103b2a;--grove:#123225;--sunlit:#77e5a0;--bloom:#a2ee77;
- --mist:#effaf1;--foam:#d9f1df;--pine:#10613f;--iris:#2b621e
+ --dusk:#10162f;--coast:#352855;--grove:#222045;--sunlit:#c5a3ff;--bloom:#ff91b5;--mist:#f8f4ff;--foam:#e8e2ff;--pine:#4e3b8c;--iris:#912e60
+}
+html[data-palette=spring][data-daylight=blossom],#paletteDemo[data-season=spring][data-daylight=blossom]{
+ --dusk:#141c38;--coast:#3d3158;--grove:#212e4d;--sunlit:#ff91b5;--bloom:#87ceeb;--mist:#fff8f2;--foam:#dcf1ff;--pine:#942b57;--iris:#175980
+}
+html[data-palette=spring][data-daylight=meadow],#paletteDemo[data-season=spring][data-daylight=meadow]{
+ --dusk:#102439;--coast:#173f39;--grove:#143248;--sunlit:#83d475;--bloom:#ffd65a;--mist:#f4fcf1;--foam:#d9f3dd;--pine:#146047;--iris:#725000
 }
 html[data-palette=autumn][data-daylight=morning],#paletteDemo[data-season=autumn][data-daylight=morning]{
  --dusk:#262113;--coast:#453819;--grove:#34341c;--sunlit:#ffd575;--bloom:#dce28a;--mist:#fff9e9;--foam:#f7edcf;--pine:#754309;--iris:#4e591c
@@ -883,5 +884,18 @@ html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn]):not(.
 }
 #paletteDemo:is([data-season=spring],[data-season=summer],[data-season=autumn]) span{background:linear-gradient(125deg,var(--sunlit),var(--bloom));box-shadow:0 0 0 3px var(--bloom),0 0 0 7px #ffffff20}
 #themeBody [data-value=summer] i{background:linear-gradient(125deg,#ff962b 48%,#bcee33 52%)}
-#themeBody [data-value=spring] i{background:linear-gradient(125deg,#47cd69 48%,#b1ef71 52%)}
+#themeBody [data-value=spring] i{background:linear-gradient(125deg,#ff91b5 34%,#87ceeb 35% 66%,#83d475 67% 52%)}
 #themeBody [data-value=autumn] i{background:linear-gradient(125deg,#ffc143 48%,#bd4228 52%)}
+
+html[data-palette=spring]:not(.nccontrast) dialog.screen:not(.driving),
+#paletteDemo[data-season=spring]{
+ --sky:var(--coast);--ground:var(--dusk);
+ background:radial-gradient(ellipse at 92% 10%,#ff91b543,transparent 52%),
+ radial-gradient(ellipse at 5% 90%,#83d47521,transparent 43%),linear-gradient(155deg,var(--sky),var(--ground) 82%)
+}
+html[data-palette=spring][data-theme=light] dialog.screen:not(.driving),#paletteDemo[data-season=spring].day{
+ --sky:var(--foam);--ground:var(--mist)
+}
+html[data-palette=spring][data-daylight=blossom] .deck13:before{
+ background:radial-gradient(ellipse at 12% 100%,#ff91b545,transparent 57%),radial-gradient(ellipse at 94% 0,#87ceeb52,transparent 60%)
+}
