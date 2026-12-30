@@ -322,7 +322,7 @@ public final class Player extends Service {
         display=getSharedPreferences("widgetDisplay",MODE_PRIVATE);
         en=display.getBoolean("en",false);
         display.registerOnSharedPreferenceChangeListener(languageChanged);
-        notice=new PlaybackNotice(this,session,ui,io,palette);
+        notice=new PlaybackNotice(this,session,palette);
         session.setCallback(new MediaSession.Callback(){
             public void onPlay(){play();}
             public void onPlayFromMediaId(String id,Bundle e){CarLibrary.selectCar(id,null);}
@@ -428,7 +428,7 @@ public final class Player extends Service {
             // pulse updates widgets only; it never redraws a notification for time.
             if(announce||notice.changed(index,songs.length(),duration)){
                 notice.state(ready,playing,buffering,ms,duration,rate,tick,en);
-                notice.bind(revision,song(),tags,cover,index,songs.length(),duration,en,playing,false);
+                notice.bind(revision,song(),tags,index,songs.length(),duration,en,playing,false);
             }
             if(!announce)return;
             widgetSecond=ms/1000;

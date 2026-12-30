@@ -2,9 +2,11 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۳۳ با کد ساخت ۶۶۶
+## نسخهٔ اصلی ۶.۰.۳۴ با کد ساخت ۶۶۷
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.33-build666)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.33-build666) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.33-build666/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.34-build667)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.34-build667) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.34-build667/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+در ساخت ۶۶۷ [اعلان استاندارد](docs/PLAYER-NOTIFICATION.fa.md) از MediaStyle بدون تصویر استفاده می‌کند. در PlaybackNotice تصویر به نشست اضافه نکن. کاور داخل برنامه در Player حفظ می‌شود.
 
 در [ساخت ۶۶۶](docs/releases/v6.0.33-build666.md)، `NoticeArt` برای سامسونگ زمینهٔ مربع می‌سازد. `PlaybackNotice` تصویر کاور یا نشان نواچین را در فیلدهای استاندارد نشست و اعلان هم قرار می‌دهد. [راهنمای اعلان](docs/PLAYER-NOTIFICATION.fa.md) را ببین. عنوان و خوانندهٔ کارت‌های خانه و جست‌وجوی محلی در `pickLabels` آماده می‌شوند. در `row13` نشانی منبع اضافه نکن. برای بررسی مستقل، `node scripts/pick_labels_test.js` را اجرا کن.
 

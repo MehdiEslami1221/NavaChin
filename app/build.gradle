@@ -17,32 +17,7 @@ android {
         applicationId 'ir.mehdieslami.navachin'
         minSdk 29
         targetSdk 34
-        versionCode 666
-        versionName '6.0.33'
+        versionCode 667
+        versionName '6.0.34'
     }
 }
-
-// RemoteViews needs an Android font resource. Reuse the packaged typeface;
-// checkouts without the private font keep the framework's default typeface.
-def noticeRes = layout.buildDirectory.dir('generated/navachin/notice')
-def noticeFont = file('src/main/assets/IRANSansX-Regular.ttf')
-def noticeResources = tasks.register('noticeResources') {
-    inputs.files(fileTree('src/main/assets') { include 'IRANSansX-Regular.ttf' })
-    outputs.dir(noticeRes)
-    doLast {
-        def directory = noticeRes.get().asFile
-        def font = new File(directory, 'font/nava_notice.ttf')
-        def styles = new File(directory, 'values/notice.xml')
-        styles.parentFile.mkdirs()
-        if (noticeFont.isFile()) {
-            font.parentFile.mkdirs()
-            font.bytes = noticeFont.bytes
-        } else {
-            font.delete()
-        }
-        def family = noticeFont.isFile() ? '@font/nava_notice' : 'sans-serif'
-        styles.text = "<resources><style name=\"NoticeText\"><item name=\"android:fontFamily\">$family</item></style></resources>"
-    }
-}
-android.sourceSets.main.res.srcDir(noticeRes)
-tasks.named('preBuild').configure { dependsOn noticeResources }
