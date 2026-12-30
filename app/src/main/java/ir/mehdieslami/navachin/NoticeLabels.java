@@ -46,15 +46,47 @@ final class NoticeLabels {
         String s=clean(tag);
         return s.isEmpty()?clean(fallback):s;
     }
+    static String performer(String... candidates){
+        for(String candidate:candidates){
+            String value=clean(candidate);
+            String key=value.replaceAll("[\\s‌_-]","");
+            if(!key.isEmpty()&&!key.equalsIgnoreCase("NavaChin")&&!key.equals("نواچین")
+                    &&!key.equalsIgnoreCase("VariousArtists")&&!key.equals("هنرمندانمختلف"))return value;
+        }
+        return "";
+    }
+
+    // Keep numbers, parentheses and mixed scripts in the direction of each line.
+    static String directed(String text){
+        for(int i=0;i<text.length();){
+            int cp=text.codePointAt(i);
+            byte dir=Character.getDirectionality(cp);
+            if(dir==Character.DIRECTIONALITY_LEFT_TO_RIGHT)return "\u200e"+text+"\u200e";
+            if(dir==Character.DIRECTIONALITY_RIGHT_TO_LEFT||dir==Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC)
+                return "\u200f"+text+"\u200f";
+            i+=Character.charCount(cp);
+        }
+        return text;
+    }
+
     NoticeLabels(String tagTitle,String tagArtist,String tagAlbum,String name,String performer,String record,boolean en){
-        String by=prefer(tagArtist,performer),what=prefer(tagTitle,name);
+        String by=performer(tagArtist,performer),what=prefer(tagTitle,name);
+        if(by.isEmpty()){
+            String combined=clean(name).replaceFirst("^\\p{Nd}+\\s+[-–—]\\s+","");
+            String[] pair=SEPARATOR.split(combined,2);
+            if(pair.length==2&&pair[0].matches(".*\\p{L}.*")&&
+                    (what.equalsIgnoreCase(clean(name))||what.equalsIgnoreCase(pair[1]))){
+                by=performer(pair[0]);
+                if(!by.isEmpty())what=pair[1];
+            }
+        }
         String[] parts=SEPARATOR.split(what,2);
         if(parts.length==2){
             if(parts[0].equalsIgnoreCase(by))what=parts[1];
             else if(parts[1].equalsIgnoreCase(by))what=parts[0];
         }
         title=what.isEmpty()?(en?"Untitled":"بدون عنوان"):what;
-        artist=by.isEmpty()?(en?"NavaChin":"نواچین"):by;
+        artist=by.isEmpty()?(en?"Unknown artist":"خواننده نامشخص"):by;
         album=prefer(tagAlbum,record);
     }
     static String duration(long ms,boolean en){

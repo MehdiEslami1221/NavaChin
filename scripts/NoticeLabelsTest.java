@@ -7,7 +7,14 @@ public final class NoticeLabelsTest {
                 "Original","Singer","Record",true);
         assert names.artist.equals("Singer")&&names.title.equals("Example")&&names.album.equals("Record");
         names=new NoticeLabels("","<unknown>","","سلام [example.com]","","",false);
-        assert names.title.equals("سلام")&&names.artist.equals("نواچین");
+        assert names.title.equals("سلام")&&names.artist.equals("خواننده نامشخص");
+        assert NoticeLabels.performer("نواچین","NavaChin","خواننده").equals("خواننده");
+        names=new NoticeLabels("باران","نواچین","","نمونه - باران","","",false);
+        assert names.title.equals("باران")&&names.artist.equals("نمونه");
+        names=new NoticeLabels("","","","01 - Artist - Song.mp3","","",true);
+        assert names.title.equals("Song")&&names.artist.equals("Artist");
+        assert NoticeLabels.directed("12 (باران)").startsWith("\u200f");
+        assert NoticeLabels.directed("03 Song (باران)").startsWith("\u200e");
         names=new NoticeLabels("","","","Artist – Title","Artist","",true);
         assert names.title.equals("Title")&&names.artist.equals("Artist");
         for(String[] pair:new String[][]{
