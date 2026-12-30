@@ -313,3 +313,37 @@ console.log('Verified live counters, consent, expiry, isolation and duplicates')
  assert.equal(s.draft.minimum,647);
  console.log('Verified signed Android updates, GitHub discovery, soft/mixed/hard, confirmation, conflicts and stop');
 }
+
+{
+ const {registerSources}=await import('./sources.mjs');
+ const {sourceRoutes5}=await import('./runtime.js');
+ const query=(statement,params=[])=>statement.startsWith('SELECT')?
+  {results:sql.prepare(statement).all(...params)}:{meta:sql.prepare(statement).run(...params)};
+ const before=await current(DB,data);
+ await registerSources(query);
+ const after=await current(DB,data);
+ assert.deepEqual(after.pack,{...before.pack,hosts:[...new Set([...before.pack.hosts,'navaapp.com','vaezin.com'])]});
+ await registerSources(query);
+ assert.deepEqual(await current(DB,data),after);
+ const old=await (await v5({version:0})).json();
+ const extended=await worker.fetch(new Request('https://localhost/v5/sync',{method:'POST',
+  headers:{'Content-Type':'application/json','X-NavaChin-Routes':'1'},body:'{"version":0}'}),env);
+ assert.equal(extended.status,200);
+ const signed=await extended.json(),raw=Buffer.from(signed.payload,'base64');
+ assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(signed.signature,'base64'),raw));
+ const {sourceRoutes,...normal}=JSON.parse(raw);
+ assert.deepEqual(normal,JSON.parse(Buffer.from(old.payload,'base64')));
+ assert.equal(sourceRoutes['navaapp.com'].search,'/search/{q}?tab=nava');
+ assert.equal(sourceRoutes['vaezin.com'].detail,'/{slug}/');
+ assert.equal(sourceRoutes5({...after.pack,disabled:['vaezin.com']})['vaezin.com'],undefined);
+ assert.equal(sourceRoutes5({...after.pack,profiles:{'navaapp.com':{search:'/?s={q}'}}})['navaapp.com'],undefined);
+ assert.deepEqual(await (await v5({version:0})).json(),old);
+ const routeRequest=version=>worker.fetch(new Request('https://localhost/v5/sync',{method:'POST',
+  headers:{'Content-Type':'application/json','X-NavaChin-Routes':'1'},body:JSON.stringify({version})}),env);
+ const delta=JSON.parse(Buffer.from((await (await routeRequest(before.version-1)).json()).payload,'base64'));
+ assert.deepEqual((delta.changes||delta).sourceRoutes,sourceRoutes);
+ assert.equal((await routeRequest(after.version)).status,204);
+ assert.deepEqual(await (await routeRequest(0)).json(),signed);
+ await assert.rejects(registerSources(()=>({results:[{payload:'{}',checksum:'bad'}]})),/checksum/);
+ console.log('Verified source registration, data preservation, signed opt-in routes and legacy cache isolation');
+}

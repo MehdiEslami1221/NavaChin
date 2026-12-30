@@ -44,7 +44,16 @@ async function event5(x,req,env,s){
  WHERE (SELECT count(*) FROM v5_events WHERE day=?)<200`).bind(day,tag,host,kind,candidate,day).run();
  return r.meta.changes?'received':await env.DB.prepare('SELECT 1 FROM v5_events WHERE day=? AND tag=?').bind(day,tag).first()?'duplicate':'limited';
 }
-let last5;
+// Explicit capability only. Never put path templates in legacy profile.search.
+export function sourceRoutes5(pack){
+ const routes={};
+ const active=h=>pack.hosts.includes(h)&&!pack.disabled.includes(h)&&!pack.profiles?.[h]?.search;
+ if(active('navaapp.com'))routes['navaapp.com']={adapter:'nava-v1',search:'/search/{q}?tab=nava',genre:'religious',limit:6};
+ if(active('vaezin.com'))routes['vaezin.com']={adapter:'vaezin-v1',detail:'/{slug}/',archive:'/category/homepost/sokhanraniha/',genre:'religious',limit:6};
+ return routes;
+}
+// Four bounded slots: full/delta for each wire format.
+const signedSlots5=[];
 export async function sync5(x,req,env){
  const fail=status=>Response.json({error:'keep-local'},{status});
  if(!exact5(x,['version','event','consent','window','key','items'])||!Number.isSafeInteger(x.version)||x.version<0)return fail(400);
@@ -57,12 +66,16 @@ export async function sync5(x,req,env){
  }
  const headers={'Cache-Control':'no-store','X-Report-Status':receipt,'X-Knowledge-Version':String(s.version),'X-Feedback-Window':String(Math.floor(dayNow()/14))};
  if(x.version===s.version)return new Response(null,{status:204,headers});
+ const routes=req.headers.get('X-NavaChin-Routes')==='1';
+ const slot=(routes?2:0)+(x.version?1:0);
+ const last5=signedSlots5[slot];
  const key=x.version+'/'+s.version;
  if(last5?.key===key&&last5.db===env.DB&&last5.sign===env.NC_SIGNING)return Response.json(last5.body,{headers});
  const full=pack5(s);
+ if(routes)full.sourceRoutes=sourceRoutes5(s.pack);
  let message=full;
  if(x.version){
-  const row=await env.DB.prepare('SELECT payload,checksum FROM editions WHERE version=?').bind(x.version).first();
+  const row=x.version===1?null:await env.DB.prepare('SELECT payload,checksum FROM editions WHERE version=?').bind(x.version).first();
   if(x.version===1||row&&await digest(row.payload)===row.checksum){
    const pack=x.version===1?seed(env.seed):JSON.parse(row.payload);
    if(validPack(pack)){
@@ -74,7 +87,7 @@ export async function sync5(x,req,env){
   }
  }
  const body=await seal(message,env);
- last5={key,body,db:env.DB,sign:env.NC_SIGNING};
+ signedSlots5[slot]={key,body,db:env.DB,sign:env.NC_SIGNING};
  return Response.json(body,{headers});
 }
 

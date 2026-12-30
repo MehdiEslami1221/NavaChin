@@ -10,6 +10,8 @@ async function mock(path,method='GET',body){
   if(path.endsWith('/scripts'))return ready?[{id:'navachin-sync',tags:['navachin-sync-v1']}]:[];
   if(path.includes('/database?'))return ready?[{name:'navachin-feedback',uuid:'db'}]:[];
   if(path.endsWith('/database')){creates++;return {uuid:'db'}}
+  if(path.endsWith('/db/query')&&body.sql.startsWith('SELECT version,payload'))return [{success:true,results:[]}];
+  if(path.endsWith('/db/query')&&body.sql.startsWith('INSERT INTO editions'))return [{success:true,meta:{changes:1}}];
   if(path.endsWith('/db/query'))return [{success:true,results:Array(6).fill({})}];
   if(path.endsWith('/navachin-sync')){
     assert.equal(JSON.parse(await body.get('metadata').text()).bindings[0].id,'db');

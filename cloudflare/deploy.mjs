@@ -74,6 +74,14 @@ export async function deploy(call=api) {
   if(check[0]?.results?.length!==6) throw Error('Learning tables unavailable');
   console.log('Verified D1 learning tables and cron');
   if (!attached) await call(domains,'PUT',{hostname,zone_id:zone.id,service:name,environment:'production'});
+  if(read('deploy-request.txt').trim()==='Nava and Vaezin routes v1'){
+    const {registerSources}=await import('./sources.mjs');
+    await registerSources(async(sql,params=[])=>{
+      const [row]=await call(base+'/'+db.uuid+'/query','POST',{sql,params});
+      if(!row?.success)throw Error('Source registration failed');
+      return row;
+    });
+  }
   console.log('Worker uploaded and D1 bound. Signed v4 enabled. Checking HTTPS next.');
 }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await deploy();

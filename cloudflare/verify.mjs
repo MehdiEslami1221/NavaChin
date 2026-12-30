@@ -2,8 +2,8 @@ import {derive} from './credential.mjs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import data from './knowledge.json' with {type:'json'};
-const post=(v,body)=>fetch('https://navachin.mehdieslami.ir/'+v+'/sync',{
-  method:'POST',headers:{'Content-Type':'application/json','X-NavaChin-Probe':'deployment',...(v==='v5'?{'X-NavaChin-Update':'1'}:{})},body:JSON.stringify(body),
+const post=(v,body,extra={})=>fetch('https://navachin.mehdieslami.ir/'+v+'/sync',{
+  method:'POST',headers:{...extra,'Content-Type':'application/json','X-NavaChin-Probe':'deployment',...(v==='v5'?{'X-NavaChin-Update':'1'}:{})},body:JSON.stringify(body),
   redirect:'error',signal:AbortSignal.timeout(8000)});
 for(const v of ['v1','v2']) {
   const full=await post(v,{version:0});
@@ -97,6 +97,24 @@ assert.equal(signed5.kid,envelope.kid);
 assert.equal(signed5.algorithm,'ES256');
 assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pinned,Buffer.from(signed5.signature,'base64'),wire5));
 const full5=JSON.parse(wire5);
+assert(!('sourceRoutes' in full5));
+const routed=await post('v5',{version:0},{'X-NavaChin-Routes':'1'});
+assert.equal(routed.status,200);
+const extended=await routed.json();
+const wireRoutes=Buffer.from(extended.payload,'base64');
+assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pinned,Buffer.from(extended.signature,'base64'),wireRoutes));
+const {sourceRoutes,...plain}=JSON.parse(wireRoutes);
+assert.deepEqual(plain,full5);
+assert(sourceRoutes);
+for(const [host,adapter] of [['navaapp.com','nava-v1'],['vaezin.com','vaezin-v1']]){
+ if(!full5.hosts.includes(host)){
+  if((await import('node:fs')).readFileSync('deploy-request.txt','utf8').trim()==='Nava and Vaezin routes v1')assert.fail('Missing '+host);
+  continue;
+ }
+ if(full5.disabled.includes(host)||full5.profiles[host].search)assert(!sourceRoutes[host]);
+ else assert.equal(sourceRoutes[host].adapter,adapter);
+}
+console.log('Verified signed source routes',Object.keys(sourceRoutes));
 assert.equal(full5.schema,5);
 assert.deepEqual(full5.hosts,pack.hosts);
 assert.equal(Object.keys(full5.profiles).length,pack.hosts.length);
