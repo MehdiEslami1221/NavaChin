@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-palette="winter"><meta charset="utf-8">
+<link rel="stylesheet" href="../app/src/main/assets/themes.css">
+<body><div id="modal" class="screen"><div id="player" class="spinning">
+<div class="artBox" data-fx="plain"><div class="sleeve" style="width:160px;height:160px;margin:100px"></div></div>
+<div class="transport"><button class="primary">Play</button></div></div></div>
+<script>
+const dialog=document.querySelector('#modal'),pane={open:false},accessDialog={open:false};
+const opt={styleMode:'seasonal',season:'winter',intensity:1},nova={},now={playing:true},reduced={matches:false};
+let motionEco=false,car=false,sensor=false,step;
+const Nava={snowMotionEnabled:v=>sensor=v},$=s=>document.querySelector(s);
+dialog.open=true;
+window.requestAnimationFrame=fn=>{step=fn;return 1};
+window.cancelAnimationFrame=()=>{step=null};
+Object.defineProperty(document,'hidden',{value:false,configurable:true});
+</script>
+<script src="../app/src/main/assets/themes.js"></script>
+<script>
+function check(ok,label){if(!ok)throw Error(label)}
+try{
+ for(const mode of ['dark','light']){
+  document.documentElement.dataset.theme=opt.theme=mode;
+  Themes.weather();
+  const c=$('#seasonCanvas');
+  check(c&&sensor&&getComputedStyle(c).pointerEvents==='none','canvas');
+  check(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()===(mode==='dark'?'#0e1929':'#ecf3f8'),'palette');
+  for(let i=1;i<=360;i++){
+   if(i===90)window.scatterSnow();
+   now.playing=i<180;
+   step(i*80)
+  }
+  check(c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x),'paint');
+  check(document.querySelectorAll('#seasonCanvas').length===1,'duplicate')
+ }
+ for(const change of [v=>car=v,v=>nova.calm=v,v=>nova.contrast=v,v=>reduced.matches=v,
+  v=>pane.open=v,v=>accessDialog.open=v,v=>opt.intensity=v?0:1]){
+  change(true);Themes.weather();check(!sensor&&!$('#seasonCanvas'),'stop');
+  change(false);Themes.weather();check(sensor&&$('#seasonCanvas'),'resume')
+ }
+ motionEco=true;Themes.weather();step(100);check(!sensor&&$('#seasonCanvas'),'eco');
+ Object.defineProperty(document,'hidden',{value:true});
+ document.dispatchEvent(new Event('visibilitychange'));
+ check(!$('#seasonCanvas')&&!sensor,'hidden');
+ document.body.dataset.result='passed'
+}catch(e){document.body.dataset.result=String(e)}
+</script></body></html>

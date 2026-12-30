@@ -6,7 +6,20 @@
 
 [تحویل به دستیار بعدی و متن شروع گفت‌وگو](AI-HANDOFF.fa.md) · [جست‌وجوی فارسی و فینگلیش در ۶۴۳](FINGLISH.fa.md) · [نقشهٔ جست‌وجو و قرارداد V5 در ۶۴۱](ANDROID-V5-641.fa.md) · [وضعیت تحویل](#وضعیت-تحویل-پروژه) · [ساخت و آزمون](#ساخت-و-آزمون-در-محیط-جداگانه) · [سابقهٔ نسخه‌ها](#سوابق-انتشار)
 
-مبنای فعلی این راهنما انتشار ۶.۰.۳۶ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+مبنای فعلی این راهنما انتشار ۶.۰.۳۷ است. بخش‌های هر پیش‌نمایش، آزمون و تصمیم‌های همان مقطع را ثبت می‌کنند. پیش از ویرایش، وضعیت روز شاخه‌ها و تگ‌ها را دوباره بررسی کن.
+
+## انتشار ۶.۰.۳۷ · ساخت ۶۷۰
+
+در ساخت ۶۷۰ جلوه‌های زمستان در themes.js و themes.css تغییر کردند. پردازش بارش در animateSeason انجام می‌شود. در حالت کم‌مصرف حسگر تکان، مه و یخ گوشه‌ها خاموش‌اند. داده‌ها و تنظیمات کاربر تغییر نکردند.
+
+[یادداشت نسخه](releases/v6.0.37-build670.md) · [آزمون Chrome و ساخت Debug و Release](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52697840492) · [آزمون زمستان](../scripts/winter670_test.html)
+
+در یک صفحهٔ نمونه با کد اصلی تم و ساعت فریم کنترل‌شده، رنگ روشن و تاریک، رسم بوم، توقف هنگام مخفی شدن و وضعیت کم‌مصرف بررسی شدند. آزمون واقعی حسگر، دستگاه و ارتقا اجرا نشد. درخت app برابر 7129a886f7f7892f37c6970a4aa2a1aa83c45132 است. امضا با ۶۶۹ برابر است.
+
+```text
+1e7e4f9cd3268be4fbc5839c574d8dc180262b4f00d76288709aa8cd50dbf4f4  NavaChin.apk
+3499eb03c93b67b94520b20b78e615ac8ef27a31fb3859682aa5f18dc641f83f  NavaChin.zip
+```
 
 ## انتشار ۶.۰.۳۶ · ساخت ۶۶۹
 
@@ -505,8 +518,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 
 | مورد | مبنای بررسی |
 | --- | --- |
-| انتشار گیت‌هاب | [v6.0.36-build669](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.36-build669) با کد ۶۶۹ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.36-build669) |
-| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.36-build669/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.36-build669.apk` |
+| انتشار گیت‌هاب | [v6.0.37-build670](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.37-build670) با کد ۶۷۰ و [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.37-build670) |
+| خروجی قابل تطبیق | [هش‌های همین تگ](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.37-build670/SHA256SUMS) و تنها فایل درون ZIP با نام `NavaChin-6.0.37-build670.apk` |
 | هویت برنامه | `NavaChin` با شناسهٔ `ir.mehdieslami.navachin` و [گواهی عمومی](../signing/README.md) |
 | محیط ساخت | Java، ساخت رسمی با JDK 17 و Gradle 8.9، Android Gradle Plugin 8.7.3، compileSdk 35، targetSdk 34، minSdk 29 یعنی اندروید ۱۰. کار عادی ساخت در Actions از JDK 17 استفاده می‌کند. |
 | کافه‌بازار | [متن‌های انتشار و تصاویر](bazaar/README.md) آماده‌اند. در این نوبت ارسال به پیشخان انجام نشد. پیش از ارسال، نسخهٔ فعال و بالاترین کد بارگذاری‌شده را در پیشخان بررسی کن. |
@@ -520,8 +533,8 @@ SHA-256 نسخهٔ امضاشده با کد ۶۲۹ در APK برابر `366fb78b
 ```bash
 git status --short --branch
 git fetch origin --tags
-git log --oneline v6.0.36-build669..origin/main
-git diff --stat v6.0.36-build669 origin/main
+git log --oneline v6.0.37-build670..origin/main
+git diff --stat v6.0.37-build670 origin/main
 git switch -c work/search-update origin/main
 ```
 
