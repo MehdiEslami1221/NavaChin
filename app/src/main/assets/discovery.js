@@ -642,6 +642,71 @@ async function catalog(r,host){
  ];
  return providers[host==='archive.org'?1:0]()
 }
+
+function navaPreviewURL(value){
+ const q=value.trim().slice(0,200);
+ if(/^https?:\/\//i.test(q)){
+  const url=cleanURL(q);
+  return url&&/^https:\/\/navaapp\.com\/nava\/[^/?#]+\/?(?:\?.*)?$/.test(url)?url:''
+ }
+ return /[\p{L}\p{N}]/u.test(q)&&!q.includes('/')?'https://navaapp.com/search/'+enc(q)+'?tab=nava':''
+}
+function previewPage(html,url,stats){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const parsed=Knowledge5.inspect(doc,url,null);
+ const pages=[],found=[];
+ const output={pages,found,restricted:parsed.restricted};
+ if(parsed.restricted||parsed.directory){stats.blocked++;return output}
+ if(new URL(url).pathname.startsWith('/search/')){
+  const seen=new Set();
+  for(const a of doc.querySelectorAll('a[href]')){
+   const link=cleanURL(a.getAttribute('href'),url);
+   if(!link)continue;
+   const dest=new URL(link);
+   if(dest.origin!=='https://navaapp.com'||!/^\/nava\/[^/]+\/?$/.test(dest.pathname)||/^\/nava\/teenager\/?$/.test(dest.pathname))continue;
+   seen.add(dest.origin+dest.pathname);
+   if(seen.size===6)break
+  }
+  pages.push(...seen);stats.listed=pages.length;
+  return output
+ }
+ stats.details++;
+ const label=doc.title.match(/«([^»]+)».*?«([^»]+)»/);
+ const title=doc.querySelector('h1')?.textContent.trim()||label?.[1];
+ if(!title)return output;
+ const artist=label?.[2]||'';
+ const seen=new Set();
+ function offer(raw){
+  if(typeof raw!=='string'||!raw.trim()||seen.size>=4)return;
+  const link=cleanURL(raw,url);
+  if(!link||link===url||seen.has(link))return;
+  const path=new URL(link).pathname;
+  if(/\.m3u8$/i.test(path)){stats.hls=true;return}
+  if(!audio.test(link)&&/\.[a-z0-9]{2,6}$/i.test(path))return;
+  seen.add(link);stats.candidates++;
+  found.push({title,artist,source:url,links:{auto:link}})
+ }
+ for(const el of doc.querySelectorAll('audio[src],audio source[src],meta[property="og:audio"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"],[data-audio],[data-mp3]')){
+  offer(el.getAttribute('src')||el.getAttribute('content')||el.dataset.audio||el.dataset.mp3)
+ }
+ for(const a of doc.querySelectorAll('a[href]')){
+  const raw=a.getAttribute('href');
+  if(audio.test(raw)||/^audio\//i.test(a.type))offer(raw)
+ }
+ let budget=200;
+ function visit(o,d=0){
+  if(!o||typeof o!=='object'||d>6||--budget<0)return;
+  if(Array.isArray(o)){for(const item of o.slice(0,40))visit(item,d+1);return}
+  if(o.name&&o['@type']==='MusicRecording'&&norm(o.name)!==norm(title))return;
+  if(['AudioObject','MusicRecording'].includes(o['@type'])||/^audio\//i.test(o.encodingFormat||''))offer(o.contentUrl);
+  offer(o.audio);offer(o.mp3);
+  for(const key of ['@graph','mainEntity','audio','encoding','associatedMedia'])visit(o[key],d+1)
+ }
+ for(const s of Array.from(doc.querySelectorAll('script[type="application/ld+json"],script[type="application/json"]')).slice(0,12)){
+  try{visit(JSON.parse(s.textContent))}catch{}
+ }
+ return output
+}
 async function crawl(r){
  while(run===r&&r.todo.length&&r.pages<r.max){
   const batch=[];
@@ -658,7 +723,7 @@ async function crawl(r){
    }
    try{
     const html=await rpc(url,false,r);if(run!==r)return;
-    const {found,pages,restricted}=pageTracks(html,url,r.collection?.size?'':r.query);
+    const {found,pages,restricted}=r.previewNava?previewPage(html,url,r.previewNava):pageTracks(html,url,r.collection?.size?'':r.query);
     r.radar?.page(url,restricted);
     found.forEach(t=>candidate(r,t));
 

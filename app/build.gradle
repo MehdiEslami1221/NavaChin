@@ -9,8 +9,8 @@ android {
     compileSdk 35
     buildTypes {
         debug {
-            applicationIdSuffix uiPreview ? '.uipreview' : searchPreview ? '.searchpreview' : finglishPreview ? '.finglish' : phase2 ? '.v5phase2' : fieldPreview ? '.v5field' : '.v5preview'
-            manifestPlaceholders = [previewLabel: uiPreview ? 'NavaChin · UI' : searchPreview ? 'NavaChin · Search' : finglishPreview ? 'NavaChin · Finglish' : phase2 ? 'NavaChin · V5 P2' : fieldPreview ? 'NavaChin · V5 Test' : 'NavaChin · V5']
+            applicationIdSuffix uiPreview ? '.uipreview' : searchPreview ? '.navap1' : finglishPreview ? '.finglish' : phase2 ? '.v5phase2' : fieldPreview ? '.v5field' : '.v5preview'
+            manifestPlaceholders = [previewLabel: uiPreview ? 'NavaChin · UI' : searchPreview ? 'NavaChin · Nava P1' : finglishPreview ? 'NavaChin · Finglish' : phase2 ? 'NavaChin · V5 P2' : fieldPreview ? 'NavaChin · V5 Test' : 'NavaChin · V5']
         }
     }
     defaultConfig {
@@ -18,6 +18,6 @@ android {
         minSdk 29
         targetSdk 34
         versionCode 676
-        versionName '6.0.43'
+        versionName '6.0.43-nava-p1'
     }
 }

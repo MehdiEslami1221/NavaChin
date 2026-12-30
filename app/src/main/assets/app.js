@@ -1092,7 +1092,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Delete'&&e.target.matches('.recentItem')){e.preventDefault();removeRecent(e.target)}
 });
 function search(){
- return `<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>${searchBar()}${heardLabel()}
+ return `<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>${searchBar()}${heardLabel()}<div class="row">${btn('testNava',L('آزمایش نوا','Test Nava'),'primary')}<small>${L('عنوان یا لینک نوا را بالا وارد کن','Enter a title or Nava URL above')}</small></div>
  <div id="results"></div>${!scope&&!run?recent()||empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
 }
 Object.assign(paths,{
@@ -2316,6 +2316,15 @@ window.addEventListener('blur',()=>{resultTouch=null});
 document.addEventListener('scroll',e=>{
  if(e.target===document||e.target.closest?.('#results'))scrollUntil=performance.now()+140
 },{capture:true,passive:true});
+function navaReport(){
+ const r=result,p=r?.previewNava;
+ if(!p||run)return '';
+ const status=r.cancelled5?L('متوقف شد','Stopped'):r.hits.size?num(r.hits.size)+L(' صوت تأیید شد',' audio files verified'):
+ p.candidates?L('اعتبارسنجی صوت ناموفق بود','Audio verification failed'):p.hls?L('پخش HLS پشتیبانی نمی‌شود','HLS unsupported'):
+ p.blocked?L('دسترسی محدود است','Access restricted'):r.errors?L('خطای دریافت صفحه','Page request failed'):
+ p.details?L('نشانی عمومی صوت پیدا نشد','No public audio URL'):L('لینک اثر در پاسخ سایت پیدا نشد','No track links in site response');
+ return '<p role="status">'+L('آزمایش نوا · صفحات بررسی‌شده ','Nava test · Pages checked ')+num(p.details)+L(' · لینک صوتی ',' · Audio links ')+num(p.candidates)+' · '+status+'</p>'
+}
 function results(background=false){
  clearTimeout(paintResultsTimer);
  const box=$('#results');if(!box)return;
@@ -2324,6 +2333,10 @@ function results(background=false){
  }
  if(tab!==4&&(!scope||(run||result)?.tab!==tab)){$('#results').innerHTML='';return}
  if(tab!==4&&!run&&!scope.size&&(result?.hiddenKeys?.size)&&!result.todo.length&&!result.probes.length){$('#results').innerHTML='';return}
+ if(tab===2){
+  document.getElementById('previewStats')?.remove();
+  if(!run&&result?.previewNava)box.insertAdjacentHTML('beforebegin','<div id="previewStats">'+navaReport()+'</div>')
+ }
  const oldSongs=box.querySelector('.songs');
  const reading=background&&oldSongs&&(selected.size||oldSongs.getBoundingClientRect().top<80);
  box.readingOrder=reading?box.resultKeys:null;
@@ -2957,7 +2970,7 @@ function queueResult(raw){
  if(tab===3)paintManager();
  toast(n<0?L('تغییر ثبت نشد. دوباره امتحان کن.','Update failed. Try again.'):num(n)+L(' مورد تغییر کرد',' items updated'))
 }
-function begin(isSearch,more=false,intent=null,skipExisting6=false){
+function begin(isSearch,more=false,intent=null,skipExisting6=false,previewNava=false){
  ++resolveTicket;
  const ticket5=resolveTicket;
  if(isSearch&&!more&&Knowledge5.defer(()=>{if(resolveTicket===ticket5)begin(true,false,intent,skipExisting6)}))return;
@@ -3007,10 +3020,14 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
   const url=/[\u202a-\u202e\u2066-\u2069]/.test(site)?'':cleanURL(site.includes('://')?site:'https://'+site);
   if(!url||!new URL(url).hostname.includes('.'))return siteWarning(L('آدرس معتبر وارد کن. لینک باید با HTTPS باز بشه.','Enter a valid address that supports HTTPS.'));
   site=url;todo=[url];
-  if(!nova.privateMode&&!/\.mp4$/i.test(new URL(url).pathname)){sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)}
+  if(!previewNava&&!nova.privateMode&&!/\.mp4$/i.test(new URL(url).pathname)){sources=[url,...sources.filter(s=>s!==url)].slice(0,30);save('sources',sources)}
  }
  if(run)stopSearch();
  const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),depth:nova.depth,max:isSearch?searchBudget(nova.depth):opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
+ if(previewNava){
+  r.previewNava={listed:0,details:0,candidates:0,blocked:0,hls:false};
+  r.max=7
+ }
  r.directPages=more?result.directPages:plan?.directPages;
  r.details5=more?result.details5:new Set();
  r.plan=sourcePlan;r.info5=info5;r.consent5=Knowledge5.epoch();r.todo=r.todo.filter(u=>allowedSearch(r,u));
@@ -3476,6 +3493,11 @@ document.addEventListener('click',e=>{
  case 'pasteLink':requestSiteClip(true);break;
  case 'clearLink':clipRequest=null;site='';$('#site').value='';$('#site').removeAttribute('aria-invalid');$('#siteWarning').hidden=true;$('#site').focus();break;
  case 'scan':$('#site').blur();begin(false);break;
+ case 'testNava':{
+  const path=navaPreviewURL($('#q')?.value||'');
+  if(!path){toast(L('عنوان یا لینک معتبر نوا وارد کن','Enter a title or valid Nava link'));break}
+  site=path;begin(false,false,null,false,true);break
+ }
  case 'search':begin(true);break;
  case 'source':site=sources[i];begin(false);break;
  case 'forget':sources.splice(i,1);save('sources',sources);draw();break;
