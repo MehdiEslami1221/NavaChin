@@ -6,7 +6,11 @@ clickHandlers.push(function resultsActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'scan':$('#site').blur();begin(false);break;
  case 'search':begin(true);break;
  case 'source':site=sources[i];begin(false);break;
- case 'forget':sources.splice(i,1);save('sources',sources);draw();break;
+ case 'forget':forgetSavedLink(i);break;
+ case 'clearSourceFilter':{
+  const input=$('#sourceFilter');
+  input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();break
+ }
  case 'radarStop':case 'stop':if(run){const old=run;stopSearch();finish(old,true)}break;
  case 'continue':if(!run&&result&&(result.todo.length||result.probes.length))begin(result.tab===1,true);break;
  case 'favorites':go(4);mode='★';results();break;

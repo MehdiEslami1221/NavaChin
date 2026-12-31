@@ -76,3 +76,4 @@ styles/dialogs.css
 styles/cards.css
 styles/rows.css
 styles/settings.css
+styles/savedSources.css

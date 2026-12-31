@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۳.۱ · ساخت ۶۸۹
+
+[انتشار v6.3.1-build689](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.3.1-build689) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52978100462)
+
+سبک فهرست و جست‌وجوی «منابع من» در `app/src/main/ui/styles/savedSources.css` قرار دارد. کادر دریافت لینک در `styles/language.css` باقی مانده است. ساخت ردیف و تأیید حذف در `search/sources.js`، فیلتر در `core/inputs.js` و رویدادها در `search/resultsActions.js` هستند. ترتیب لینک‌های اصلی و شناسهٔ ردیف را هنگام فیلتر و نمایش همه حفظ کنید. آزمون `scripts/sources689_test.py` از پل شبیه‌سازی‌شده و فایل‌های بسته‌بندی‌شده استفاده می‌کند. درخت برنامه `5bfb6a625e7626ed58db1326a7a6cc46aa1a880c` است.
+
 ## نسخهٔ ۶.۳.۰ · ساخت ۶۸۸
 
 [انتشار v6.3.0-build688](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.3.0-build688) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52976100502)
