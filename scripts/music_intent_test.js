@@ -3,7 +3,7 @@
 // All responses are local empty documents. No outside network, audio or user data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
-const read=name=>fs.readFileSync(root+name+'.js','utf8');
+const read=name=>name==='app'&&!process.argv[2]?require('./ui-source.cjs')('app.js'):fs.readFileSync(root+name+'.js','utf8');
 function part(name,start,end){
  const src=read(name),a=src.indexOf(start),b=end?src.indexOf(end,a):src.length;
  assert(a>=0&&b>a,start);return src.slice(a,b)
