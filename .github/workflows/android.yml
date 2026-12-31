@@ -9,7 +9,7 @@ jobs:
   # Only the push from the previous main tip publishes the verified 692 APK.
   # Normal pushes and manual runs retain the existing build and device checks.
   device:
-    if: github.event_name != 'push' || github.event.before != '38df33088023a290829c961bc8fc348fa35599e0'
+    if: github.event_name != 'push' || github.event.before != 'e39dafb4e1a6306fe8a8a9cfb2a92f4f2b807a12'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           name: Android-14-home
           path: '*-device.png'
   build:
-    if: github.event_name != 'push' || github.event.before != '38df33088023a290829c961bc8fc348fa35599e0'
+    if: github.event_name != 'push' || github.event.before != 'e39dafb4e1a6306fe8a8a9cfb2a92f4f2b807a12'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '38df33088023a290829c961bc8fc348fa35599e0'
+    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e39dafb4e1a6306fe8a8a9cfb2a92f4f2b807a12'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -73,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '38df33088023a290829c961bc8fc348fa35599e0'
+          test "$(git rev-parse HEAD^)" = 'e39dafb4e1a6306fe8a8a9cfb2a92f4f2b807a12'
           test "$(git rev-parse HEAD:app)" = "7c17b320c86c6c627c815983535c9095eb46a4ed"
           git diff --exit-code HEAD^ HEAD -- scripts/verify-ui.cjs
           git diff --check HEAD^ HEAD
@@ -82,8 +82,8 @@ jobs:
           node scripts/ramadan686_test.cjs
           node scripts/search_radar_test.js "$RUNNER_TEMP/assets/"
           test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
-          echo '5c307df00f0b54415578188bf74fcac34531183ddb6f2c6e79c675228d2903dc  NavaChin.apk' | sha256sum -c -
-          echo 'a355ae0cddb5cd7198978011c712d7b5830decb380a0642a903507c4ed2c2596  NavaChin.zip' | sha256sum -c -
+          echo '0ef5917fef84b5ddcf65aa536f1a241293a4944584b61fadc2dbfe230d20b3ef  NavaChin.apk' | sha256sum -c -
+          echo '3ed08aa7cce32fd5ba0e7321f319dc464ca12f9a5cd37023afd03294ac75131c  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           javac -d "$RUNNER_TEMP/intro-test" app/src/main/java/ir/mehdieslami/navachin/{HeatState,LaunchMotion}.java scripts/LaunchMotionTest.java
           java -ea -cp "$RUNNER_TEMP/intro-test" ir.mehdieslami.navachin.LaunchMotionTest
