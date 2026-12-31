@@ -1,0 +1,10 @@
+/* Shared WebView scale. rem follows the configured root size and WebView zoom. */
+:root{
+ --nc-font:IRANSansX,Arial,sans-serif;
+ --nc-caption:.75rem;--nc-secondary:.8125rem;--nc-text:.875rem;--nc-body:.9375rem;
+ --nc-section:1.0625rem;--nc-heading:1.125rem;
+ --nc-icon:22px;--nc-touch:max(44px,2.75rem);--nc-action:max(48px,3rem);
+ --nc-radius:16px;--nc-pad:clamp(12px,4vw,16px);
+ --nc-line:1px solid var(--stroke);--nc-press:150ms
+}
+@media(prefers-reduced-motion:reduce){:root{--nc-press:0ms}}

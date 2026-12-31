@@ -2,6 +2,14 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۳.۰ · ساخت ۶۸۸
+
+[انتشار v6.3.0-build688](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.3.0-build688) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52976100502)
+
+در شاخهٔ اصلی، تاریخچه فقط در جست‌وجو نمایش داده می‌شود. برای ویرایش خانه به `app/src/main/ui/library/tracks.js` و برای صفحهٔ منابع به `search/sources.js` و `styles/language.css` در همان درخت مراجعه کنید. مقادیر مشترک اندازه‌ها در `styles/system.css` پیش از `base.css` بارگذاری می‌شوند. در ردیف‌های مجازی ارتفاع محاسبه‌شده را حفظ کنید. برای آزمون `scripts/sources688_test.py` متغیرهای `NAVA_ASSETS` و `CHROME` را تنظیم و پوشهٔ shots را ایجاد کنید.
+
+درخت برنامهٔ آزموده‌شده `e98506d379d9057dbc783e3274d41afde0700495` است. گواهی رسمی و فونت قبلی حفظ شده‌اند. آزمایش رابط در مرورگر با پل شبیه‌سازی‌شده انجام شد.
+
 ## نسخهٔ ۶.۲.۱ · ساخت ۶۸۷
 
 [انتشار v6.2.1-build687](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.1-build687) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.1-build687) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52956410442)

@@ -2,7 +2,7 @@
 body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
 body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){background:none!important}
 .musicRow17:is(.song,.localLine,.playEntry,.qItem)::after{
- content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:15px;
+ content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:var(--nc-radius);
  background:var(--purple);opacity:0
 }
 .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16::after{opacity:.055}
@@ -12,13 +12,13 @@ body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){
  .musicRow17:is(.song,.localLine,.playEntry,.qItem):not(.marked,.chosen):hover::after{opacity:.07}
 }
 @media(prefers-reduced-motion:no-preference){
- html:not(.eco6,.nccalm) .musicRow17::after{transition:opacity .19s ease-out}
+ html:not(.eco6,.nccalm) .musicRow17::after{transition:opacity var(--nc-press) ease-out}
  html:not(.eco6,.nccalm) .rowArrow svg{transition:transform .18s ease-out}
  html:not(.eco6,.nccalm) .pickCover{transition:opacity .18s ease-out}
 }
 body .musicRow17 button:is(.track,.qPick,.jumpKey,.localPlay):active{transform:none}
 body .musicRow17 button.rowArrow{
- display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;
+ display:grid;place-items:center;flex:none;width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;
  background:none;border:0;border-radius:14px;color:var(--purple);box-shadow:none
 }
 body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
@@ -39,7 +39,7 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #results .songs .rowName:before,.musicRow17 .nowMark:before{flex:none}
 #results .songs .track>small{margin:0;padding-inline:6px}
 #results .songs .rowArtist{font-size:12px}
-#results .songs .rowStatus{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+#results .songs .rowStatus{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:var(--nc-caption);flex-wrap:wrap}
 #results .rowStatus .availability{margin:0;line-height:inherit}
 #results .rowStatus bdi{direction:ltr}
 #results .song.chosen .track b{color:var(--purple)}
@@ -161,3 +161,9 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 
 #choicePane #choiceHeading:focus{outline:none}
 
+
+/* Recycled tracks and regular cards share type without changing virtual row heights. */
+body .musicRow17 :is(.track>b,.localPlay .fill>bdi,.jumpKey b,.qPick .fill>bdi,.fill>b,.pickTitle),
+body .musicRow17.pick9 b,#results .songs .rowName{font-size:var(--nc-text)}
+body .musicRow17 small,#results .songs .rowArtist{font-size:var(--nc-caption)}
+body .musicRow17 .rowArrow svg{width:var(--nc-icon);height:var(--nc-icon)}
