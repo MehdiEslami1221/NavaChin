@@ -45,6 +45,7 @@ function draw(){novaAppearance();refreshPower6();
  syncJobs();
  document.body.classList.toggle('downloadsOpen',tab===3);
  main.innerHTML=[home,search,sites,downloads,library][tab]();
+ if(tab===0&&opt.styleMode==='ramadan')Ramadan.home();
  if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()

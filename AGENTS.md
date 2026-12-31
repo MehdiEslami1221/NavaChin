@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
+
+[انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](docs/RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)
+
+تم رمضان در `app/src/main/assets/ramadan.js` و `ramadan.css` پیاده شده است. `najaf.webp` و هر دو فایل در فهرست مجاز WebView هستند. تاریخ قمری، ساعت شهر و موعد یادآوری را همگی از `RamadanClock.java` بگیرید. تنظیمات نمایش در `Themes.clean` حفظ می‌شود. یادآوری‌ها و مکث فقط با انتخاب صریح کاربر روی همان گوشی فعال می‌شوند و در نسخهٔ پشتیبان وارد نمی‌شوند.
+
+مرجع اندروید شاخهٔ `main` است. در شاخهٔ `preview/ramadan-686` ساخت Debug و Release، آزمون ساعت و صحنه‌ها و بررسی رابط در مرورگر با پل ساختگی موفق بود. گردش‌کار آزمایشی به شاخهٔ اصلی منتقل نشده است. نصب و ارتقا روی گوشی و انتشار در بازار انجام نشد.
+
 ## نسخهٔ ۶.۱.۲ · ساخت ۶۸۵
 
 [انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.2-build685) · [ساخت Gradle](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52931222572)

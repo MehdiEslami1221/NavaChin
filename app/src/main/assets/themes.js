@@ -26,6 +26,7 @@ const Themes=(()=>{
  const hues={spring:202,summer:33,autumn:28,winter:205};
  const title=id=>L(...(names[id]||names.dark));
  const clean=o=>({
+  ...window.Ramadan?.clean(o),
   styleMode:modes.includes(o.styleMode)?o.styleMode:(o.styleMode==null?'carbon':'classic'),
   springScene:['blossom','meadow','sunset'].includes(o.springScene)?o.springScene:'clock',
   autumnScene:['golden','rainy','night'].includes(o.autumnScene)?o.autumnScene:'clock',
@@ -82,7 +83,7 @@ const Themes=(()=>{
  let lastNotice='',lastScheme='';
  function syncNotice(){
   if(!window.Nava?.playerPalette)return;
-  const scheme=[root.dataset.palette,root.dataset.daylight,root.dataset.theme,root.style.getPropertyValue('--tone'),nova.contrast].join('/');
+  const scheme=[root.dataset.palette,root.dataset.rmScene,root.dataset.rmSky,root.dataset.daylight,root.dataset.theme,root.style.getPropertyValue('--tone'),nova.contrast].join('/');
   if(scheme===lastScheme)return;
   // Resolve the actual CSS tokens after season, contrast and cover overrides.
   const probe=document.createElement('span');
@@ -109,6 +110,7 @@ const Themes=(()=>{
    root.style.setProperty('--tone',hue(cfg))
   }
   root.dataset.daylight=sceneLight(root.dataset.palette,cfg);
+  window.Ramadan?.apply(opt);
   window.syncWindowColors?.();syncNotice();weather()
  }
  light.addEventListener?.('change',()=>{if(typeof opt!=='undefined'){apply();preview()}});
@@ -134,7 +136,8 @@ const Themes=(()=>{
   box.querySelector('b').textContent=label(draft);
   box.querySelector('small').textContent=draft.styleMode==='cover'&&coverHue===null?
    L('بدون کاور رنگی، بنفش استفاده می‌شه.','Violet fallback without colourful artwork.'):
-   L('پیش‌نمایش رنگ‌های برنامه','App colour preview')
+   L('پیش‌نمایش رنگ‌های برنامه','App colour preview');
+  window.Ramadan?.preview(box,draft)
  }
  function choices(key,ids){
   return ids.map(id=>'<button type="button" data-field="'+key+'" data-value="'+id+'" aria-pressed="'+(draft[key]===id)+'">'+
@@ -162,8 +165,8 @@ const Themes=(()=>{
   const mode=draft.styleMode;
   let extra='';
   if(mode==='seasonal'||ritual(mode)){
-   extra=(ritual(mode)?'':'<div class="seasonChoices">'+choices('season',['auto',...seasons])+'</div><div id="shoreSettings">'+seasonDetails()+'</div>')+
-    '<h3>'+L('جلوه‌های پلیر عادی','Normal player effects')+'</h3><div class="toneRow">'+
+   extra=(mode==='ramadan'?Ramadan.options(draft):ritual(mode)?'':'<div class="seasonChoices">'+choices('season',['auto',...seasons])+'</div><div id="shoreSettings">'+seasonDetails()+'</div>')+
+    '<h3>'+(mode==='ramadan'?L('جلوه‌های خانه و پلیر','Home and player effects'):L('جلوه‌های پلیر عادی','Normal player effects'))+'</h3><div class="toneRow">'+
     [L('خاموش','Off'),L('ملایم','Gentle'),L('زیاد','Strong')].map((t,i)=>'<button data-field="intensity" data-value="'+i+'" aria-pressed="'+(draft.intensity===i)+'">'+t+'</button>').join('')+
     '</div><p>'+(ritual(mode)?L('جلوه‌های آرام خانه و پلیر عادی','Gentle effects on Home and in the normal player'):'<span id="seasonHint">'+seasonHint()+'</span>')+'</p>'
   }else if(mode==='custom'){
@@ -270,6 +273,8 @@ const Themes=(()=>{
  };
  function open(owner,fromPlayer=false){
   draft={...clean(opt),theme:opt.theme||'dark'};
+  window.Ramadan?.begin();
+  let dirty=false;
   pane.classList.add('themeStudio');
   openPane(L('ظاهر برنامه','Theme'),'palette','<div class="studioTabs"><button aria-pressed="true" id="appTab">'+L('تم برنامه','App theme')+'</button><button aria-pressed="false" id="artTab">'+L('کاور پلیر','Player cover')+'</button><button id="wallTab" aria-pressed="false">'+L('پس‌زمینه','Backdrop')+'</button></div><div id="themeBody"></div><button id="themeApply" class="primary wide">'+icon('check')+L('اعمال در کل برنامه','Apply across app')+'</button>',owner);
   render();
@@ -302,7 +307,7 @@ const Themes=(()=>{
     demo(performance.now());
     stopDemo=()=>cancelAnimationFrame(frame);
    }else render();
-   applyButton.innerHTML=wall||art&&fromPlayer?L('انجام شد','Done'):art?L('بازگشت به تم برنامه','Back to app theme'):applyText;
+   applyButton.innerHTML=wall||art&&fromPlayer?(dirty?L('اعمال تم و پایان','Apply theme and finish'):L('انجام شد','Done')):art?L('بازگشت به تم برنامه','Back to app theme'):applyText;
    body.scrollTop=0;
    slideTab(origin,target);revealPanel(body)
   }
@@ -312,14 +317,21 @@ const Themes=(()=>{
   $('#appTab').onclick=()=>switchTab(false);
   body.onclick=e=>{
    const b=e.target.closest('[data-field]');
-   if(b)selectTheme(b)
+   if(b){if(b.getAttribute('aria-pressed')!=='true')dirty=true;selectTheme(b)}
+   if(e.target.closest('#rmPermission'))Nava.managePermission?.('alerts')
+  };
+  body.onchange=e=>{
+   if(e.target.closest('#rmOptions')){dirty=true;Ramadan.change(e,draft,preview)}
   };
 
   $('#themeApply').onclick=()=>{
-   if($('#wallSize')||fromPlayer&&$('#fxPreview'))return hidePane();
-   if(body.querySelector('#fxPreview'))return switchTab(false);
-   Object.assign(opt,draft);save('options',opt);apply();
-   if(!fromPlayer)owner.querySelector('small').textContent=label(opt);hidePane()
+   if(($('#wallSize')||fromPlayer&&$('#fxPreview'))&&!dirty)return hidePane();
+   if(!fromPlayer&&body.querySelector('#fxPreview'))return switchTab(false);
+   if(!save('options',{...opt,...draft}))return;
+   Object.assign(opt,draft);window.Ramadan?.commit(opt);apply();
+   const labelNode=!fromPlayer&&owner.querySelector('small');
+   if(labelNode)labelNode.textContent=label(opt);
+   hidePane()
   };
   pane.addEventListener('close',()=>{stopDemo?.();stopDemo=null;draft=null;if(fromPlayer){skin();weather()}},{once:true})
  }
@@ -339,14 +351,19 @@ const Themes=(()=>{
  }
  let stop=null,active='',nextDate=0;
  function tick(){
-  if(opt.styleMode==='seasonal'&&((!opt.season||opt.season==='auto')&&Date.now()>=nextDate||(root.dataset.daylight||'')!==sceneLight(root.dataset.palette,opt))){
+  if(opt.styleMode==='ramadan'&&window.Ramadan?.due())apply();
+  else if(opt.styleMode==='seasonal'&&((!opt.season||opt.season==='auto')&&Date.now()>=nextDate||(root.dataset.daylight||'')!==sceneLight(root.dataset.palette,opt))){
    nextDate=Date.now()+60000;apply()
   }else weather()
  }
  function weather(){
-  const on=ritual(opt.styleMode)&&opt.intensity&&!nova.contrast&&!car;
+  const driving=car&&dialog.open&&dialog.classList.contains('screen');
+  const on=ritual(opt.styleMode)&&opt.intensity&&!nova.contrast&&
+   (opt.styleMode==='ramadan'?!driving:!car);
   root.dataset.ornament=on?String(opt.intensity):'';
   root.classList.toggle('ritualLive',!!on&&!nova.calm&&!reduced.matches&&!document.hidden&&!motionEco&&!pane.open&&!accessDialog.open&&!!now.playing&&(!dialog.open||dialog.classList.contains('screen')));
+  root.classList.toggle('rmHomeMotion',opt.styleMode==='ramadan'&&!!on&&!dialog.open&&!nova.calm&&
+   !reduced.matches&&!document.hidden&&!motionEco&&!pane.open&&!accessDialog.open);
   const enabled=opt.styleMode==='seasonal'&&opt.intensity!==0&&!nova.calm&&!nova.contrast&&!reduced.matches&&
    !document.hidden&&dialog.open&&dialog.classList.contains('screen')&&!car&&!accessDialog.open&&!pane.open;
   root.classList.toggle('winterHome',root.dataset.palette==='winter'&&!!opt.intensity&&

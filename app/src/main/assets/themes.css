@@ -603,28 +603,22 @@ html[data-theme=light]:not(.nccontrast),html[data-theme=light][data-palette]:not
 }
 html[data-palette=spring][data-theme=light]:not(.nccontrast){--purple:#286241;--cyan:#36653a}
 html[data-palette=summer][data-theme=light]:not(.nccontrast){--purple:#725500;--cyan:#345926}
-html[data-palette=ramadan]:not(.nccontrast){--bg:#071716;--card:#102e28;--wash:#1b4238;--teal:#12372e;--stroke:#38594f;--ink:#f7f1de;--muted:#b3cbc1;--purple:#e2bf7b;--cyan:#92cdb5;--deep:#10382e;--shine:#e6c782;--shade:#051714;--motif:url(ramadanCrescent.webp);--gem:var(--purple);--onGem:var(--bg)}
-html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--purple:#285844;--cyan:#73551d}
-html:is([data-palette=muharram],[data-palette=ramadan]) dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
-html:is([data-palette=muharram],[data-palette=ramadan]) body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
+html[data-palette=muharram] dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
+html[data-palette=muharram] body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
 html.hasWall:not(.nccontrast) body dialog.screen:not(.driving){background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 82%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 94%,transparent) 60%),var(--wall4) center/cover no-repeat,var(--bg)!important}
-html:not([data-ornament=""])[data-ornament] .deck13:after,html[data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--motif) center 42%/cover;opacity:.16;border-radius:inherit;z-index:-1}
-html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) .deck13:after{background:var(--motif) center 18%/60% auto no-repeat,repeating-conic-gradient(from 23deg,#daa84d30 0deg 1deg,transparent 1deg 45deg) 0 0/24px 24px}
-html[data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{background:radial-gradient(closest-side,var(--purple),transparent);inset:0;opacity:.22}
-html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{background:none;inset:7% 15%;border-radius:50%;box-shadow:-7px -3px 12px var(--purple);transform:rotate(-30deg)}
+html[data-palette=muharram]:not([data-ornament=""])[data-ornament] .deck13:after,html[data-palette=muharram][data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--motif) center 42%/cover;opacity:.16;border-radius:inherit;z-index:-1}
+html[data-palette=muharram][data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{background:radial-gradient(closest-side,var(--purple),transparent);inset:0;opacity:.22}
 .artBox{isolation:isolate}
 #paletteDemo[data-occasion=muharram]{background:linear-gradient(110deg,#100e0efa,#25090dc9),url(muharramKarbala.webp) center 42%/cover;color:#faf6ee;--sample:#a31222}
-#paletteDemo[data-occasion=ramadan]{background:#103429;color:#f7f1de;--sample:#e2bf7b}
 #paletteDemo.day[data-occasion=muharram]{background:linear-gradient(110deg,#f8f2e8f5,#f4e3d6db),url(muharramKarbala.webp) center 42%/cover;color:#71111c;--sample:#921321}
-#paletteDemo.day[data-occasion=ramadan]{background:var(--dayBg);color:#285844}
 #paletteDemo[data-occasion]:not([data-occasion=""]) span{background-color:var(--sample);color:#171717;box-shadow:none}
 #paletteDemo[data-occasion=muharram]:not([data-occasion=""]) span{color:#fffaf4;box-shadow:0 0 0 2px #191414,0 0 0 3px #be975a}
 @keyframes ritualGlow{from{opacity:.12}to{opacity:var(--veil,.23)}}
 html[data-ornament="2"]{--veil:.32}
 html[data-theme=light]{--veil:.15}
 @media(prefers-reduced-motion:no-preference){
-html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
-#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
+html.ritualLive[data-palette=muharram] .deck13:after,html.ritualLive[data-palette=muharram] dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion=muharram] span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
+#paletteDemo.softMotion[data-occasion=muharram] span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
 }
 /* Muharram • black cloth, crimson banner and a narrow brass trim. */
 html[data-palette=muharram]:not(.nccontrast){

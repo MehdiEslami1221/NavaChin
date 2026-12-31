@@ -2,6 +2,19 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
+
+[انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)
+
+مبنای این تغییر، نسخهٔ ۶.۱.۲ روی `main` در کامیت `ba754ad163c48df2f1f46cecd1edf181c0a749a2` است. شاخهٔ `preview/ramadan-686` در کامیت `70e2978af87ee47fd798d9891852fdbd8aa8d7cd` کد برنامه را برای ساخت و آزمون نگه می‌دارد. برای دریافت بستهٔ امضاشده از تگ انتشار استفاده کنید. در پیش‌نمایش، APK ریشه مربوط به نسخهٔ مبناست.
+
+- با انتخاب تم رمضان، صحنهٔ خودکار با ساعت و تقویم قمری شهر عوض می‌شود. پیش‌فرض تهران است. انتخاب دستی چهار صحنه، تاریخ و زمان را تغییر نمی‌دهد.
+- `themes.js` انتخاب‌های موقت را تا اعمال نهایی حفظ می‌کند. `ramadan.js` پیش‌نمایش، کارت اوقات اختیاری و قاب پلیر را مدیریت می‌کند. رنگ و حرکت در `ramadan.css` از حالت روشن و تیره، کاهش حرکت، گرمای گوشی و حالت ماشین پیروی می‌کنند.
+- `RamadanClock` و `RamadanAlarms` از راه چهار متد جدید `MainActivity.Bridge` به صفحهٔ داخلی متصل‌اند. دریافت مختصات از گوشی یا سرور لازم نیست. `Player.pulse` با تنظیم جداگانه فقط پخش نواچین را مکث می‌کند.
+- تنظیمات قدیمی ظاهر قابل خواندن‌اند. کلیدهای تازهٔ `ramadanCity`، `ramadanScene`، `ramadanShift` و `ramadanTimes` همراه تم ذخیره می‌شوند. اعلان سحر، اعلان افطار و مکث به‌طور پیش‌فرض خاموش‌اند و برای هر نصب جدا می‌مانند. منطق جست‌وجو، بانک موسیقی و قرارداد V5 تغییری ندارند.
+
+ساخت Gradle و آزمون‌های بدون دستگاه موفق بودند. آزمون مرورگر با فایل‌های خروجی Release و پل شبیه‌سازی‌شده انجام شد. تحویل اعلان، مکث واقعی، نصب و ارتقا روی اندروید و وضعیت بازار بررسی نشدند.
+
 ## نسخهٔ ۶.۱.۰ · ساخت ۶۸۳
 
 [راهنمای ماژول‌ها](UI-MODULES.fa.md) · [انتشار v6.1.0-build683](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.0-build683)
@@ -154,7 +167,7 @@ sha256sum -c SHA256SUMS
 
 برنامه یک ماژول اندرویدی با Java و WebView محلی دارد. در [AndroidManifest.xml](../app/src/main/AndroidManifest.xml) ورودی‌ها، سرویس‌ها، مجوزها و ویجت‌ها و در [MainActivity.java](../app/src/main/java/ir/mehdieslami/navachin/MainActivity.java) راه‌اندازی، پل `Nava` و فهرست مجاز دارایی‌ها را ببین.
 
-در [index.html](../app/src/main/assets/index.html) ترتیب بارگذاری از `discovery.js` به `finglish-data.js`، `finglish.js`، `pulse.js`، `nova.js`، `finder.js`، `reader.js`، `knowledge.js`، `themes.js` و `backup.js` می‌رسد. `app.js` از قبل دریافت می‌شود، اما اجرای آن را `backup.js` پس از تلاش برای آماده‌سازی ذخیره‌سازی آغاز می‌کند. آن را دوباره با تگ اسکریپت وارد نکن. دارایی جدید باید از مسیر محدود WebView در دسترس باشد.
+در [index.html](../app/src/main/assets/index.html) ترتیب بارگذاری از `discovery.js` به `finglish-data.js`، `finglish.js`، `pulse.js`، `nova.js`، `finder.js`، `reader.js`، `knowledge.js`، `ramadan.js`، `themes.js` و `backup.js` می‌رسد. `app.js` از قبل دریافت می‌شود، اما اجرای آن را `backup.js` پس از تلاش برای آماده‌سازی ذخیره‌سازی آغاز می‌کند. آن را دوباره با تگ اسکریپت وارد نکن. دارایی جدید باید از مسیر محدود WebView در دسترس باشد.
 
 | تغییر درخواستی | نقطهٔ ورود و مسیر بازگشت |
 | --- | --- |
@@ -167,7 +180,7 @@ sha256sum -c SHA256SUMS
 | صدا، جلوه‌ها و متن | [Meter.java](../app/src/main/java/ir/mehdieslami/navachin/Meter.java)، `audioFrame` و [pulse.js](../app/src/main/assets/pulse.js) برای واکنش بصری. تنظیمات اکولایزر در مسیر صوتی Player است. `TimedText` و `reader.js` متن فایل و جست‌وجوی متن را مدیریت می‌کنند. |
 | فایل‌های گوشی | `startPhone`، `Nava.scanPhone`، [PhoneIndex.java](../app/src/main/java/ir/mehdieslami/navachin/PhoneIndex.java)، `phonePage` و `filterPhone`. انتخاب و پخش از `phonePlay`، `savePhone` و `phoneSaved` عبور می‌کند. برای تغییر نام، زنگ یا حذف، نتیجهٔ اندروید را در `deviceResult` ببین. |
 | دانلود | [راهنمای دانلود](DOWNLOADS.fa.md)، `submit`، `Transfers.refill`، `DownloadPolicy`، `TransferUsage`، `TransferMeter` و ثبت در MediaStore. مسیر `AudioExport` مستقل است. |
-| ظاهر و ویجت | [themes.js](../app/src/main/assets/themes.js)، `themes.css`، `style.css` و `Artwork` برای ظاهر. `Widgets`، `Exit`، `CarLibrary` و [res/xml](../app/src/main/res/xml) برای ورودی‌ها و کنترل‌های بیرون برنامه. از `L`، `num`، `translateNumbers` و اجزای فعلی استفاده کن. |
+| ظاهر و ویجت | [themes.js](../app/src/main/assets/themes.js)، [ramadan.js](../app/src/main/assets/ramadan.js)، `ramadan.css`، `themes.css`، `style.css` و `Artwork` برای ظاهر. `Widgets`، `Exit`، `CarLibrary` و [res/xml](../app/src/main/res/xml) برای ورودی‌ها و کنترل‌های بیرون برنامه. از `L`، `num`، `translateNumbers` و اجزای فعلی استفاده کن. |
 | پشتیبان و انتقال | [backup.js](../app/src/main/assets/backup.js) در `SettingsArchive` و `Store5`، سپس `Nava.backup`، `Knowledge5.transfer` و `reconcilePhone`. بخش انتهای backup.js موتور بسته‌بندی‌شدهٔ SQLite است. هنگام اصلاح منطق انتقال از قالب‌بندی کل فایل پرهیز کن. |
 
 ## ۴. چه چیزی کجا ذخیره می‌شود؟

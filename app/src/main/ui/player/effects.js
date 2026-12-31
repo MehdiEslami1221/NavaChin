@@ -13,6 +13,10 @@ function paintBeat(frame){
  const color=(fxPrefs.auto&&!['muharram','ramadan'].includes(opt.styleMode)&&document.documentElement.dataset.theme!=='light'&&artHue)||Themes.accent()||(fx==='solar'?'#ff9577':fx==='pulse'?'#829de3':'#b59aff');
  const glow=fxPrefs.glow/100*(document.documentElement.dataset.theme==='light'?.45:.76);
  el.style.setProperty('--accent',color);
+ if(opt.styleMode==='ramadan'&&box.closest('#player')){
+  const pulse=moving&&reactAudio&&now.playing&&!motionEco&&!fxPrefs.eco&&opt.intensity?Math.round(energy*10)/10:0;
+  if(box.rmBeat!==pulse){box.rmBeat=pulse;box.style.setProperty('--rmBeat',pulse)}
+ }
  el.energy630=energy;
  const fine=box.classList.contains('fineStyle630')||fx==='plain'||fx==='vinyl';
  el.style.scale=String(1+fxPrefs.motion*(fx==='plain'?.00024:fine?.00042:.00062)*energy);

@@ -82,9 +82,10 @@
 
 ### هر آهنگ با حال‌وهوای خودش
 
-تم پیش‌فرض «گرافیت» زمینهٔ زغالی و دکمه‌های آبی یخی داره. توی **تنظیمات ← ظاهر برنامه** می‌تونی برای کل برنامه یک رنگ ثابت انتخاب کنی یا بذاری رنگ‌ها با کاور هر آهنگ عوض بشن. اگه تم فصلی رو انتخاب کنی، می‌تونی فصل رو خودت مشخص کنی یا انتخابش رو به تقویم شمسی بسپری.
+تم پیش‌فرض «گرافیت» زمینهٔ زغالی و دکمه‌های آبی یخی داره. توی **تنظیمات ← ظاهر و شخصی‌سازی ← ظاهر برنامه** می‌تونی برای کل برنامه یک رنگ ثابت انتخاب کنی یا بذاری رنگ‌ها با کاور هر آهنگ عوض بشن. اگه تم فصلی رو انتخاب کنی، می‌تونی فصل رو خودت مشخص کنی یا انتخابش رو به تقویم شمسی بسپری.
 
 - **تم برنامه** — توی پلیر عادی، بهار با گلبرگ‌ها، تابستون با نور ملایم، پاییز با قطره‌های بارون و زمستون با بارش برف همراهه. گاهی چند دونه برف روی صفحه می‌شینن و آروم سُر می‌خورن. شدت جلوه‌ها رو انتخاب کن یا خاموششون کن. با لمس دکمه‌ها یا تکون دادن گوشی روی دستگاه‌های سازگار، برف جمع‌شده می‌ریزه.
+- **رمضان** — «شب‌های نجف»، «سحرگاه»، «لحظهٔ افطار» یا «شب قدر» رو انتخاب کن. با «خودکار» آسمون و مناسبت‌ها با وقت شهر انتخابی تغییر می‌کنن. می‌تونی نمایش اوقات تقریبی جعفری و شمارش معکوس رو در خانه روشن کنی. ساعت و تاریخ رو با اعلام شهرت تطبیق بده. [راهنمای رمضان](docs/RAMADAN.fa.md)
 - **کاور پلیر** — برای دیدن پیش‌نمایش طرح‌ها، کاور آهنگ رو در حالت عادی یا ماشین سه ثانیه نگه دار. می‌تونی جلوهٔ دور کاور رو جدا از رنگ برنامه تنظیم کنی.
 - **پس‌زمینه** — بین هشت تصویر آماده از جمله بهار شکوفه‌ها، ساحل آفتابی و کلبهٔ پاییزی انتخاب کن یا عکس خودت رو بذار. اندازهٔ پیشنهادی پلیر رو همون‌جا می‌بینی. نواچین یک کپی از عکس انتخابی رو روی گوشی نگه می‌داره که از همین بخش می‌تونی حذفش کنی.
 
@@ -124,7 +125,7 @@
 
 کتابخانه و سابقهٔ شنیدن روی گوشی نگهداری می‌شن. می‌تونی ثبت سابقهٔ جست‌وجو و پخش رو متوقف کنی یا آمار قبلی رو پاک کنی. با توقف ثبت سابقه، موقعیت آهنگ برای پیشنهاد ادامهٔ پخش هم ذخیره نمی‌شه.
 
-- **موسیقی و صدا** برای پیدا کردن فایل‌های گوشی و **اعلان‌ها** برای نمایش وضعیت پخش و دانلود استفاده می‌شن.
+- **موسیقی و صدا** برای پیدا کردن فایل‌های گوشی و **اعلان‌ها** برای نمایش وضعیت پخش، دانلود و یادآوری اختیاری سحر و افطار استفاده می‌شن. زمان‌ها روی گوشی محاسبه می‌شن. موقعیت مکانی لازم نیست و گزینه‌های یادآوری و مکث پیش‌فرض خاموشن.
 - **میکروفون** برای فرمان صوتی و مجوز تحلیل صدای پلیر جهت هماهنگی جلوه‌ها کاربرد داره. جلوه‌ها صدای پخش خود برنامه رو روی گوشی تحلیل می‌کنن. سرویس تشخیص گفتار گوشی ممکنه برای پردازش صدا از اینترنت استفاده کنه.
 - **جست‌وجوی آنلاین** عبارت و شکل‌های انتخاب‌شدهٔ نوشتن اون رو مستقیماً به منابع فعال موسیقی می‌فرسته. سرویس دانش نواچین متن جست‌وجوت رو دریافت نمی‌کنه. پیشنهاد جای‌گذاری لینک از کلیپ‌بورد اختیاریه.
 - **مشارکت در بهبود جست‌وجو** اختیاری و پیش‌فرض خاموشه. اگه روشنش کنی، نواچین می‌تونه آمار کلی منابع، خطاهای تکراری یا پیشنهاد دامنه بفرسته. پیشنهاد سایت شخصی اجازهٔ جداگانه می‌خواد. برای تشخیص تغییر قالب سایت‌ها و گزارش روزانهٔ سلامت منابع هم دو کلید جدا داری. با خاموش کردن مشارکت یا فعال کردن حالت خصوصی، گزارش‌های در انتظار پاک می‌شن.
@@ -160,6 +161,7 @@ Try a Persian title, a common spelling variant or a familiar English spelling of
 - **On the move** — Use car mode, Bluetooth controls, background playback, the floating mini player and home screen widgets. In Settings, tap the player, playlists or voice search widget to preview it, then choose Add to home screen.
 - **Personalization** — Adjust the five-band equalizer, bass, artwork effects and audio visualization on compatible devices. Choose light, dark or system appearance, high contrast and reduced motion. If Android reports that the phone is getting warm, a temporary card in Settings lets you turn off automatic effects reduction until the phone cools.
 - **Startup** — Each time you start NavaChin from scratch, the waveform becomes the logo and settles into the Home header. Returning from the background skips the intro. You can turn it off with Reduce motion and effects.
+- **Ramadan** — Follow local daylight and Hijri occasions or choose Najaf nights, Suhoor, Iftar or the Night of Qadr. Optional Jafari estimates for 59 cities are calculated offline. No GPS access is required. Check times against local announcements. Suhoor and Iftar notifications and automatic pause at Fajr and Maghrib are opt-in. Android may delay reminders.
 - **Themes and backgrounds** — Pick a preset, match the app to the current artwork, or follow the Persian calendar for seasonal effects in the normal player. Hold the artwork to preview 15 cover styles, or hide it under Playback & sound. Choose one of eight illustrated backgrounds or a local photo using the suggested dimensions.
 - **Connectivity** — An optional VPN notice opens Android network settings. Access depends on the sources you add.
 

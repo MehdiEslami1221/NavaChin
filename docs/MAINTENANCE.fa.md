@@ -2,6 +2,22 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
+
+[انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)
+
+شاخهٔ مرجع `main` و نسخهٔ قبلی `v6.1.2-build685` در کامیت `ba754ad163c48df2f1f46cecd1edf181c0a749a2` است. [کامیت ساخت](https://github.com/MehdiEslami1221/NavaChin/commit/70e2978af87ee47fd798d9891852fdbd8aa8d7cd) در `preview/ramadan-686` با درخت `app` به شناسهٔ `71852a7f8697fad24ce829d23633234a907372f6` مبنای APK امضاشده است. [یادداشت تغییرات](releases/v6.2.0-build686.md) و [هش فایل‌ها](../SHA256SUMS) در نسخهٔ نهایی ثبت شده‌اند.
+
+| فایل | SHA-256 |
+|---|---|
+| NavaChin.apk | `815e5be013077441c39a7e129d86be9f23f81b8ce30b45f5346ad4db774ad1fb` |
+| NavaChin.zip | `d14980b7d454d61604511e3c1459bd754f0b3f191f5dd49eb794687aefbe33b4` |
+
+- Gradle هر دو خروجی Debug و Release را ساخت. فونت بستهٔ قبل با تطبیق هش داخل APK قرار گرفت. هم‌ترازی قبل از امضا انجام شد. گواهی نسخهٔ امضاشده با نسخهٔ قبل یکسان است.
+- `scripts/RamadanClockTest.java` ترتیب اوقات در ۵۹ شهر، مرز روز و تغییر سال در شش رمضان و پنج مقدار اصلاح تقویم را بررسی کرد. `scripts/ramadan686_test.cjs` مرز صحنه‌ها و مناسبت‌ها را آزمود.
+- `scripts/ramadan686_test.py` و `scripts/graphite_test.py` با محتوای بستهٔ Release پیش از امضا و پل ساختگی در مرورگر، در عرض‌های ۳۲۰، ۳۶۰ و ۳۹۰ موفق بودند. آزمون روی دستگاه یا شبیه‌ساز انجام نشده است. رفتار واقعی اعلان با محدودیت باتری، مکث پخش، نصب و ارتقا روی گوشی بررسی نشده‌اند.
+- گیرندهٔ اعلان داخلی برای هماهنگی دوباره پس از راه‌اندازی گوشی از `RECEIVE_BOOT_COMPLETED` استفاده می‌کند. مجوز مکان و هشدار دقیق اضافه نشده است. انتشار کافه‌بازار جداست.
+
 ## نسخهٔ ۶.۱.۲ · ساخت ۶۸۵
 
 [انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.2-build685) · [ساخت Gradle](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52931222572)
