@@ -309,6 +309,7 @@ function folderBand(line,height){
 function phoneMetrics(box){
  const width=box.clientWidth;
  if(phoneCfg.layout!=='grid')return {cols:1,height:phoneCfg.layout==='compact'?56:74};
+ if(width>=500&&box.clientHeight>0&&box.clientHeight<240)return {cols:2,height:92,short:true};
  const cols=width>=500?3:2;
  // Reserve the same artwork, caption and gutter height for every virtual band.
  return {cols,height:Math.floor((width-12*(cols-1))/cols)+68}
@@ -317,7 +318,7 @@ function trackBand(rows,start,end,spec,similar){
  if(spec.cols===1)return phoneLine(rows[start],start,similar);
  let html='';
  for(let i=start;i<end;i++)html+=phoneLine(rows[i],i,similar);
- return '<div class="trackBand" style="--cols:'+spec.cols+';height:'+spec.height+'px">'+html+'</div>'
+ return '<div class="trackBand'+(spec.short?' shortBand':'')+'" style="--cols:'+spec.cols+';height:'+spec.height+'px">'+html+'</div>'
 }
 function phoneAnchor(box){
  const top=box.getBoundingClientRect().top;
@@ -330,7 +331,8 @@ function observePhoneWidth(box){
  if(!window.ResizeObserver)return;
  new ResizeObserver(()=>{
   if(!box.isConnected||!box.clientWidth||!box.trackWidth||phoneBusy)return;
-  if(box.clientWidth!==box.trackWidth&&box===$('#phoneRows'))filterPhone(phoneAnchor(box))
+  if(box===$('#phoneRows')&&(box.clientWidth!==box.trackWidth||
+    phoneMetrics(box).height!==box.trackHeight))filterPhone(phoneAnchor(box))
  }).observe(box)
 }
 function setPhoneLayout(layout){
@@ -344,7 +346,7 @@ function setPhoneLayout(layout){
 }
 function renderPhoneRows(box,folders,folderHeight,tracks,anchor){
  const spec=phoneMetrics(box),similar=phoneMode==='duplicate';
- box.trackWidth=box.clientWidth;
+ box.trackWidth=box.clientWidth;box.trackHeight=spec.height;
  // Keep the common flat list allocation-free, even for large libraries.
  if(!folders.length&&!similar&&spec.cols===1){
   const i=anchor?tracks.findIndex(s=>s.key===anchor):-1;

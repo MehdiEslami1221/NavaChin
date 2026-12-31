@@ -50,7 +50,9 @@ def scenario(browser, width, height, english):
         shot('search')
         assert ev("""()=>{
           const rect=q=>$(q).getBoundingClientRect();
-          return rect('#searchModes').top-rect('.findHead').bottom>=8 &&
+          const tabs=rect('#searchModes'),title=rect('.findHead');
+          const sideBySide=tabs.left-title.right>=12 || title.left-tabs.right>=12;
+          return (tabs.top-title.bottom>=8 || sideBySide) &&
            rect('.musicAsk').top-rect('#searchModes').bottom>=12 &&
            rect('.resultRail').top-rect('.musicAsk').bottom>=10 &&
            $('.collectionFacets').scrollWidth<=$('.collectionFacets').clientWidth+1
@@ -82,6 +84,7 @@ def scenario(browser, width, height, english):
         assert ev("""()=>{
           const box=$('#phoneRows'), rows=box.querySelectorAll('.gridTrack');
           return rows.length>1 && rows.length<50 && box.scrollWidth<=box.clientWidth+1 &&
+            rows[0].getBoundingClientRect().bottom<=box.getBoundingClientRect().bottom+1 &&
             rows[1].offsetTop===rows[0].offsetTop &&
             rows[1].querySelector('.localPlay').dataset.v==='1'
         }""")
