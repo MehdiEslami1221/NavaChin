@@ -31,8 +31,15 @@ def scenario(browser, width, height, english):
     ev, tap = page.evaluate, page.tap
 
     def shot(name):
+        # Always measure the final geometry, even when no images are requested.
+        ev("""async()=>{
+          await document.fonts.ready;
+          const targets=document.querySelectorAll('dialog[open] .sheetPanel, #phoneRows, main');
+          await Promise.allSettled([...targets].flatMap(x=>x.getAnimations())
+            .filter(a=>a.playState==='running' && Number.isFinite(a.effect.getComputedTiming().endTime))
+            .map(a=>a.finished));
+        }""")
         if shots:
-            page.wait_for_timeout(400)
             page.screenshot(path=str(Path(shots)/f"layout-{width}-{name}.png"))
 
     def choose(view):
