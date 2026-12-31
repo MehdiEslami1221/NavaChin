@@ -1,4 +1,4 @@
-let artistFilter='',lastRefresh=0;
+let artistFilter='',libraryGenre='',lastRefresh=0;
 let en=get('en',false),tab=0,mode='',album='',filter='',query='',site='',limit=40,sort='new',jobs=[],selected=new Set(),scope=null,result=null,timer;
 let fav=new Set(get('fav')),historyList=get('history'),sources=get('sources');
 let recentExpanded=false;

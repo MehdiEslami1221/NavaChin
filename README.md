@@ -15,6 +15,12 @@
 
 [خانه](docs/screens/home.webp) · [جست‌وجو](docs/screens/search.webp) · [حالت ماشین](docs/screens/car.webp) · [مدیریت دانلودها](docs/screens/downloads.webp) · [منابع](docs/screens/sources.webp)
 
+## [تازه‌های نسخهٔ ۶.۵.۰](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693)
+
+از خانه روی **موسیقی گوشی** بزن تا دکمهٔ وسط نوار پایین فعال بشه. دکمهٔ گرد پخش، آهنگ‌های همین فهرست رو به ترتیب پخش می‌کنه. برای پخش تصادفی روی علامت دو پیکان کنارش بزن. برای افزودن چند آهنگ به پلی‌لیست، یکی رو نگه دار، بقیه رو انتخاب کن و روی + بزن.
+
+توی **کتابخانه** با دکمه‌های زیر جست‌وجو، محبوب‌ها، خواننده، آلبوم و سبک رو با هم فیلتر کن. هر کدوم رو هم می‌تونی جدا برداری. با لمس تعداد آهنگ‌ها ترتیب رو عوض کن. برای دانلود گروهی یا افزودن آهنگ‌ها به پلی‌لیست، سه‌نقطهٔ بالای فهرست رو بزن.
+
 ## امشب چی گوش بدیم؟
 
 - **یه آهنگ خاص توی ذهنته؟** اسم آهنگ، خواننده یا آلبوم رو بنویس یا با میکروفون بگو. با فیلتر منبع، کیفیت و وضعیت دانلود، زودتر به قطعه‌ای که می‌خوای برس.
@@ -29,7 +35,7 @@
 
 **می‌تونی اسم خواننده و حال‌وهوای آهنگ رو کنار هم بگی.** «آهنگ‌های شاد معین» رو امتحان کن. برای «موسیقی بی‌کلام» هم نواچین معادل انگلیسی `instrumental music` رو روی گوشی می‌سازه و در منابع فعال جست‌وجو می‌کنه.
 
-توی خانه سه جست‌وجوی آخر و توی صفحهٔ جست‌وجو چهار مورد رو می‌بینی. برای دسترسی به بقیه، «نمایش همه» رو بزن. در صفحهٔ منابع هم می‌تونی همهٔ لینک‌های ذخیره‌شده رو حتی وقتی فهرست جمع شده جست‌وجو کنی.
+در صفحهٔ جست‌وجو روی «جست‌وجو با نام» یا «دریافت از لینک» بزن. کشیدن کارت‌های آهنگ به چپ و راست، تب رو عوض نمی‌کنه. تاریخچهٔ جست‌وجو هم همین‌جاست. برای دسترسی به بقیه، «نمایش همه» رو بزن. در صفحهٔ منابع هم می‌تونی همهٔ لینک‌های ذخیره‌شده رو حتی وقتی فهرست جمع شده جست‌وجو کنی.
 
 برای «پاپ جدید» یا «نوحه جدید محرم»، تاریخ خود اثر و اعتبار منبع اهمیت دارن. صرف اینکه سایتی نوشته «جدید» یا امروز صفحه‌اش رو ویرایش کرده باشه، دلیل تازه بودن آهنگ نیست. وقتی دنبال یه قطعهٔ مشخص می‌گردی، تطابق اسم خواننده و آهنگ اولویت داره.
 
@@ -43,9 +49,9 @@
 
 ## پوشه‌های موردعلاقه‌ات رو دم دست بذار
 
-در **موسیقی گوشی** بین «همه آهنگ‌ها» و «پوشه‌ها» جابه‌جا شو. زیر اسم هر پوشه تعداد آهنگ‌ها رو می‌بینی. روی سه‌نقطهٔ کنارش بزن تا پوشه رو سنجاق کنی، همهٔ آهنگ‌هاش رو پخش کنی یا به پلی‌لیست اضافه کنی.
+در **موسیقی گوشی** با لمس یا کشیدن صفحه بین «آهنگ‌ها» و «پوشه‌ها» جابه‌جا شو. زیر اسم هر پوشه تعداد آهنگ‌ها رو می‌بینی. روی سه‌نقطهٔ کنارش بزن تا پوشه رو سنجاق کنی، همهٔ آهنگ‌هاش رو پخش کنی یا به پلی‌لیست اضافه کنی.
 
-توی **تنظیمات ← مدیریت آهنگ‌های گوشی** می‌تونی نمایش دو یا سه ستون رو انتخاب کنی. نمایش پیام‌های صوتی و صداهای ضبط‌شده در نصب تازه خاموشه. هر وقت خواستی، همین‌جا هر کدوم رو جداگانه روشن کن.
+آیکن فیلتر کنار کادر جست‌وجو رو بزن. از «مدت، حجم و تنظیمات پوشه‌ها» می‌تونی نمایش دو یا سه ستون رو انتخاب کنی. نمایش پیام‌های صوتی و صداهای ضبط‌شده در نصب تازه خاموشه. هر وقت خواستی، همین‌جا هر کدوم رو جداگانه روشن کن.
 
 ## قبل از سفر، موسیقی‌ات رو آماده کن
 
@@ -95,7 +101,7 @@
 
 ۱. روی ردیف آهنگ بزن تا پخش بشه. اگه دوباره روی همون آهنگ بزنی، می‌تونی پخش رو از همون لحظه ادامه بدی یا «از ابتدا» رو انتخاب کنی.
 
-برای دیدن جزئیات، فلش کنار آهنگ رو بزن. برای آهنگ گوشی و آنلاین، اطلاعات موجود مثل آلبوم، خواننده، مدت و کیفیت رو کنار کاور می‌بینی. برای بستن پنل، بالای اون بزن، سربرگ رو پایین بکش یا از دکمهٔ برگشت استفاده کن. برای انتخاب چند نتیجه، یکی از ردیف‌ها رو نگه دار.
+برای دیدن جزئیات، در موسیقی گوشی روی سه‌نقطهٔ ردیف بزن. توی کتابخانه می‌تونی روی تصویر آهنگ بزنی. برای آهنگ گوشی و آنلاین، اطلاعات موجود مثل آلبوم، خواننده، مدت و کیفیت رو کنار کاور می‌بینی. برای بستن پنل، بالای اون بزن، سربرگ رو پایین بکش یا از دکمهٔ برگشت استفاده کن. برای انتخاب چند نتیجه، یکی از ردیف‌ها رو نگه دار.
 
 ۲. کارت پخش صفحهٔ خانه رو نگه دار تا طرحش رو تغییر بدی.
 
@@ -147,13 +153,14 @@
 
 [Install NavaChin from Cafe Bazaar](https://cafebazaar.ir/app/ir.mehdieslami.navachin) · [Download the official APK](https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk) · Free for Android 10 and above · Persian and English
 
-Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it. Tap the current track again to continue or start over without changing the queue. Use the arrow for options and details, or hold a result to select multiple tracks.
+Search by voice, artist, song or album. Share a supported page from your browser, preview tracks and mix them with music from your phone in one playlist. Tap a song to play it. Tap the current track again to continue or start over without changing the queue. Use the track menu for options and details, or hold a result to select multiple tracks.
 
 Try a Persian title, a common spelling variant or a familiar English spelling of the artist’s name. NavaChin checks sources in stages and groups matching versions when it can. For new releases, it looks for evidence of when the recording came out. A page edit or the word “new” alone cannot establish that date.
 
 - **Live search radar** — Tap the search card, then choose a dot or pick a source from the list to see its status, response time and matching tracks. Swipe the panel down to keep searching while you browse the app.
-- **Recent searches** — See your last three searches on Home and four on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
-- **Phone music** — Switch between all tracks and folders. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
+- **Recent searches** — Tap a search mode to switch between names and links. Recent searches appear on Search. Tap Show all to open the full list. Filtering saved sources searches the entire list.
+- **Library** — Filter by artist, album, genre or download status. Tap the track count to sort. The menu above the list contains bulk downloads and playlist actions.
+- **Phone music** — Open from Home or the middle navigation button. Swipe between tracks and folders. Play or shuffle the current list from the controls above it. Tap the menu below a folder to pin it, play it or add its tracks to a playlist. Choose two or three columns in Device music settings. Voice messages and recordings are hidden by default on new installs.
 - **Download queue** — Tap the wave to see live speed, peak throughput and the estimated time left. Hold a track to manage several downloads. Choose automatic or manual concurrency.
 - **Offline listening** — Queue multiple tracks, choose available quality, limit downloads to Wi-Fi and organize files by artist, album or genre. Number files for your car’s USB drive.
 - **Lyrics** — Search by title, artist or Finglish spelling, or paste a direct LRCLIB link. Choose a recording and read plain text if the timing differs. Automatic lookup in Playback & sound is off by default and pauses in private mode. Tap the “Lyrics found” bubble in the normal player to open the result. Lyrics sources receive the title and artist. LRCLIB may also receive the album and duration.

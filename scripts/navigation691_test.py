@@ -33,7 +33,9 @@ with sync_playwright() as pw:
             for i in range(7):
                 t={'x':x+(0 if vertical else sign*(i-3)*20),'y':y-i*14 if vertical else y}
                 cdp.send('Input.dispatchTouchEvent',{'type':'touchMove' if i else 'touchStart','touchPoints':[t]})
-            if not vertical and ev('canSlide()'):
+            if not vertical and not selector.startswith('#phoneRows'):
+                assert ev("!$('.modePreview') && !$('#searchModes .modePill[style*=transform]') && !$('#modeBody').style.transform")
+            elif not vertical and ev('canSlide()'):
                 assert ev("!!$('.modePreview') && !!$('.modePill[style*=transform]')")
             cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
             page.wait_for_timeout(950 if vertical else 340)
@@ -47,9 +49,14 @@ with sync_playwright() as pw:
         page.wait_for_timeout(300)
         ev("sources=['https://example.org/song']")
         swipe('#recentRows>span')
-        assert ev("tab===2&&!run")
-        swipe('#savedRows .savedSource',False)
+        swipe('#searchModes')
         assert ev("tab===1&&!run")
+        page.tap('#mode2')
+        page.wait_for_timeout(340)
+        swipe('#savedRows .savedSource',False)
+        swipe('#searchModes',False)
+        assert ev("tab===2&&!run")
+        page.tap('#mode1')
         swipe('#recentRows>span',vertical=True)
         assert ev("tab===1&&!run")
         page.fill('#q','داریوش')

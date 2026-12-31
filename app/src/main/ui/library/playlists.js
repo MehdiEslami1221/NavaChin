@@ -1,6 +1,5 @@
 let lists=get('playlists'), pendingKeys=[], activeList=-1;
 let savedKeys17=new Set(lists.flatMap(list=>list.keys));
-const listsButton=()=>btn('lists',icon('list')+L('پلی‌لیست‌های من','My playlists'),'wide');
 paths.saved17='M3 5h14M3 11h10M3 17h6M13 17l3 3 6-7';
 const addSong=k=>mini('addSong',savedKeys17.has(k)?'saved17':'plus',savedKeys17.has(k)?L('در پلی‌لیست ذخیره شده، مدیریت پلی‌لیست‌ها','Saved in a playlist, manage playlists'):L('افزودن به پلی‌لیست','Add to playlist'),k,savedKeys17.has(k)?'ghost saved17':'ghost');
 function refreshSaved17(){
@@ -42,7 +41,7 @@ function groupActions(){
  return '<div class="groupActions">'+
  btn('playGroup',icon('play')+(picked?L('پخش انتخاب‌ها','Play selected'):L('پخش همه','Play all')),'primary')+
  btn('batch',icon('down')+(picked?L('دانلود انتخاب‌ها','Download selected'):L('دانلود همه','Download all')),'accent')+
- btn('addGroup',icon('plus')+L('به پلی‌لیست','To playlist')+' · '+num(selected.size||resultCount),'text')+(tab===4?'':btn('removeHits',icon('bins')+(picked?L('حذف انتخاب‌ها','Remove selected'):L('حذف همه','Clear all')),'removeHits'))+'</div>'
+ btn('addGroup',icon('plus')+L('به پلی‌لیست','To playlist')+' · '+num(selected.size||resultCount),'text')+btn('removeHits',icon('bins')+(picked?L('حذف انتخاب‌ها','Remove selected'):L('حذف همه','Clear all')),'removeHits')+'</div>'
 }
 function listMenu(keys=[]){
  pendingKeys=keys;

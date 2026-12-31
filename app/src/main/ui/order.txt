@@ -12,6 +12,7 @@ search/sources.js
 search/filters.js
 ui/sheetMotion.js
 search/radar.js
+library/collections.js
 library/device.js
 library/playlists.js
 search/results.js
@@ -26,6 +27,7 @@ library/details.js
 core/inputs.js
 core/click.js
 library/deviceActions.js
+library/collectionsActions.js
 library/shelfActions.js
 player/controlsActions.js
 player/voiceActions.js
@@ -80,3 +82,4 @@ styles/rows.css
 styles/settings.css
 styles/savedSources.css
 styles/navigation.css
+styles/collections.css

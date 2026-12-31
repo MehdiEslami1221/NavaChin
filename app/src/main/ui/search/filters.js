@@ -40,7 +40,8 @@ function visible(){
 function rankedResults(){
  const test=searchTest(filter);
  let a=tab===4?[...tracks.values()]:[...(scope||[])].map(k=>tracks.get(k)).filter(Boolean);
- a=a.filter(t=>(!artistFilter||artistFilter===t.artist)&&(!mode||(mode==='★'?fav.has(t.key):cat(t)===mode))&&(!album||album===t.album)&&test(t));
+ a=a.filter(t=>(!artistFilter||artistFilter===t.artist)&&(!mode||(mode==='★'?fav.has(t.key):cat(t)===mode))
+  &&(tab!==4||!libraryGenre||cat(t)===libraryGenre)&&(!album||album===t.album)&&test(t));
  a=extraResults(a);
  const search=tab===1&&(run||result);
  if(search&&search.strong&&!search.showRelated&&!search.kind)a=a.filter(t=>search.ranks.get(t.key)>=80);

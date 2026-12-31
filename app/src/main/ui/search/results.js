@@ -43,13 +43,16 @@ function toggleResult(key){
  if(selected.has(key))selected.delete(key);else selected.add(key);
  const changed=before!==!!selected.size;
  const actions=$('#results .groupActions');
- if(!actions||mode==='★'||(tab===1&&scope?.size<=1)){results();return}
+ if(tab===4){
+  const heading=$('#results .resultHeading');
+  if(heading)paintLibraryToolbar(heading)
+ }else if(!actions||mode==='★'||(tab===1&&scope?.size<=1)){results();return}
  const jobsByKey=changed?new Map(jobs.map(j=>[j.key,j])):null;
  for(const row of document.querySelectorAll('#results .songs .song')){
   const k=row.dataset.song16;
   if(changed||k===key)setResultSelection(row,tracks.get(k),jobsByKey?.get(k))
  }
- updatePart(actions.parentElement,groupActions())
+ if(actions)updatePart(actions.parentElement,groupActions())
 }
 // Defer background ranking during a touch or inertial scroll. Explicit sorting
 // and filtering remain immediate. A pending refresh belongs to one view only.
@@ -91,24 +94,28 @@ function results(background=false){
  const [intro,filters,heading,actions,songs,pages]=box.children;
  const left=intro.querySelector('.picks9')?.scrollLeft;
  if(updatePart(intro,options13(search))&&left&&intro.querySelector('.picks9'))intro.querySelector('.picks9').scrollLeft=left;
- const filterHTML=`${fold14?'<details id="filters14" '+(open14?'open':'')+'><summary>'+icon('settings')+'<span>'+L('سبک، خواننده و آلبوم','Genre, artist and album')+'</span></summary>':''}${facets(search,all)}${compact&&!mode?'':filterStrip('mode',[['',L('همه','All')],['★',L('محبوب‌ها','Favorites'),'heart'],...cats.map(c=>[c,c])],mode,L('سبک','Genre'),'genreStrip')}
- ${related&&search.strong&&!search.kind?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتایج نزدیک هم','Include related results'),'wide'):''}
- ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
- ${mode==='★'&&tab===4&&fav.size?btn('clearFav',icon('bins')+(selected.size?L('حذف انتخاب‌ها','Remove selected'):L('حذف همهٔ محبوب‌ها','Clear all favorites')),'bulkKey'):''}
- ${search&&artists.length<2&&!artistFilter?'':artistButton(artists)}
- ${albums.length>80?btn('albums',icon('list')+esc(album||L('همهٔ آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length&&(!search||albums.length>1||album)?select('album',[[ '',L('همهٔ آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
- ${fold14?'</details>':''}`;
- if(filters.lastMarkup!==filterHTML){
-  const offsets=Array.from(filters.querySelectorAll('.filterStrip'),el=>[el.firstElementChild.dataset.a,el.scrollLeft]);
-  updatePart(filters,filterHTML);
-  for(const [action,x] of offsets){
-   const b=filters.querySelector('[data-a="'+action+'"]');
-   if(b)b.parentElement.scrollLeft=x
+ if(tab===4){
+  paintLibraryControls(filters,heading,artists,albums,cats);
+  updatePart(actions,list.length?'':libraryEmpty())
+ }else{
+  const filterHTML=`${fold14?'<details id="filters14" '+(open14?'open':'')+'><summary>'+icon('settings')+'<span>'+L('سبک، خواننده و آلبوم','Genre, artist and album')+'</span></summary>':''}${facets(search,all)}${compact&&!mode?'':filterStrip('mode',[['',L('همه','All')],['★',L('محبوب‌ها','Favorites'),'heart'],...cats.map(c=>[c,c])],mode,L('سبک','Genre'),'genreStrip')}
+  ${related&&search.strong&&!search.kind?btn('related',search.showRelated?L('فقط تطابق دقیق','Exact matches only'):L('نمایش نتایج نزدیک هم','Include related results'),'wide'):''}
+  ${related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':''}
+  ${search&&artists.length<2&&!artistFilter?'':artistButton(artists)}
+  ${albums.length>80?btn('albums',icon('list')+esc(album||L('همهٔ آلبوم‌ها','All albums'))+' · '+num(albums.length),'wide'):albums.length&&(!search||albums.length>1||album)?select('album',[[ '',L('همهٔ آلبوم‌ها','All albums')],...albums.map(a=>[a,a])],album):''}
+  ${fold14?'</details>':''}`;
+  if(filters.lastMarkup!==filterHTML){
+   const offsets=Array.from(filters.querySelectorAll('.filterStrip'),el=>[el.firstElementChild.dataset.a,el.scrollLeft]);
+   updatePart(filters,filterHTML);
+   for(const [action,x] of offsets){
+    const b=filters.querySelector('[data-a="'+action+'"]');
+    if(b)b.parentElement.scrollLeft=x
+   }
   }
+  updatePart(heading,`<div class="row heading"><b class="fill"></b>${mini('jumpResult','wave',L('آهنگ در حال پخش','Now playing'))}<button id="filter6"  aria-label="${L('فیلتر آهنگ‌ها','Filter tracks')}" aria-pressed="${Object.values(resultFilters).some(Boolean)}">${icon('settings')}</button>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>`);
+  qText(heading.querySelector('b'),num(list.length)+' '+L('آهنگ','tracks'));
+  updatePart(actions,`${list.length?(compact&&!selected.size?'':groupActions()):empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):search?.local13?.length?L('نتیجهٔ آنلاین بیشتری نیست','No additional online matches'):search?.dead?L('لینک‌های پیدا‌شده قابل پخش نبودن','Audio links could not be verified'):search?.errors&&search.errors>=search.pages?L('منابع پاسخ ندادن','Sources unavailable'):L('آهنگی پیدا نشد','No matching tracks'),run||search?.local13?.length?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}`);
  }
- updatePart(heading,`<div class="row heading"><b class="fill"></b>${mini('jumpResult','wave',L('آهنگ در حال پخش','Now playing'))}<button id="filter6"  aria-label="${L('فیلتر آهنگ‌ها','Filter tracks')}" aria-pressed="${Object.values(resultFilters).some(Boolean)}">${icon('settings')}</button>${btn('sort',sort==='new'?(tab===1?L('مرتبط‌ترین','Best match'):L('جدیدترین ↓','Newest ↓')):sort==='name'?L('نام','Name'):L('حجم','Size'),'text')}${btn('pick',L('انتخاب','Select'),'text')}</div>`);
- qText(heading.querySelector('b'),num(list.length)+' '+L('آهنگ','tracks'));
- updatePart(actions,`${list.length?(compact&&!selected.size?'':groupActions()):empty('note',run?L('دارم لینک‌ها رو بررسی می‌کنم…','Checking audio links…'):search?.local13?.length?L('نتیجهٔ آنلاین بیشتری نیست','No additional online matches'):search?.dead?L('لینک‌های پیدا‌شده قابل پخش نبودن','Audio links could not be verified'):search?.errors&&search.errors>=search.pages?L('منابع پاسخ ندادن','Sources unavailable'):L('آهنگی پیدا نشد','No matching tracks'),run||search?.local13?.length?'':L('اسم کوتاه‌تر یا یه آدرس دیگه رو امتحان کن.','Try another spelling or site.'))}`);
  syncItems(songs,list.slice(limit-40,limit),t=>t.key,(t,i,row)=>{
   const q=best(t),j=queued.get(t.key);
   const stamp=JSON.stringify([t.title,t.artist,t.album,cat(t),q,t.ext,t.sizes[q],j?.id,j?.state,
@@ -116,8 +123,8 @@ function results(background=false){
   if(!row||row.stamp!==stamp){
    row=itemNode(`<div data-song16="${esc(t.key)}" data-job15="${j?.state||''}" class="row song musicRow17 ${selected.has(t.key)?'chosen':''}">
  ${resultSlot(t,j)}
- <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b class="rowName">${badge9(t,!!search)}<bdi>${esc(clean15(t.title))}</bdi></b><small class="rowArtist"><bdi>${esc(firstLabel(t.artist,t.album)||cat(t))}</bdi></small>${searchSite(t,j)}<small class="rowStatus"><span class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</span><bdi dir="ltr">${[quality(t),bytes(t.sizes[q])].filter(Boolean).join(' · ')}</bdi></small></button>
- ${rowArrow(t.title)}</div>`);
+ <button class="fill track" data-a="details" data-v="${esc(t.key)}"><b class="rowName">${badge9(t,!!search)}<bdi>${esc(clean15(t.title))}</bdi></b><small class="rowArtist"><bdi>${esc(firstLabel(t.artist,t.album)||cat(t))}</bdi></small>${searchSite(t,j)}<small class="rowStatus"><span class="availability">${search&&search.ranks.get(t.key)<80?L('مشابه · ','Related · '):''}${download15(j)}</span>${tab===4?'':'<bdi dir="ltr">'+[quality(t),bytes(t.sizes[q])].filter(Boolean).join(' · ')+'</bdi>'}</small></button>
+ ${rowArrow(t.title,'','rowMenu',tab===4)}</div>`);
    row.stamp=stamp
   }else setResultSelection(row,t,j);
   return row

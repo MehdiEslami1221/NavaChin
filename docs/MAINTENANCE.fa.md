@@ -2,6 +2,21 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۵.۰ · ساخت ۶۹۳
+
+[انتشار v6.5.0-build693](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.5.0-build693) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52995301910)
+
+مبنای این نسخه [۶.۴.۲ با کد ۶۹۲](https://github.com/MehdiEslami1221/NavaChin/commit/488571fe5135bf4fdaafaa8a297226a81f6f7320) است. درخت `app` در نسخهٔ رسمی و [کامیت آزمون](https://github.com/MehdiEslami1221/NavaChin/commit/7ec023adf0cc0f7ac6b6359651f3b2453477db81) یکسان است و شناسهٔ آن `6feb9d058e9feebae3de8816995a94d49fd6fdcc` است.
+
+نسخهٔ اندروید با شناسهٔ `ir.mehdieslami.navachin`، مقدار `versionName=6.5.0` و `versionCode=693` از شاخهٔ `main` منتشر می‌شود. مبنا `488571fe5135bf4fdaafaa8a297226a81f6f7320` است. در `verify/collections-693` خروجی‌های Debug و Release با Gradle 8.9 ساخته شدند. در شاخهٔ بررسی، بستهٔ بدون امضا و گزارش‌های آزمون تولید می‌شوند. فایل انتشار با کلید رسمی در محیط خصوصی امضا شده است. فونت از APK تأییدشدهٔ ساخت ۶۹۲ بازیابی شد و هش آن در بسته بررسی می‌شود.
+
+- هش SHA-256 فایل APK برابر `9b0bdfbfab0fe8919d638f4adb83a8704e7a404273da2c8da7a8caeac696e233` است.
+- هش SHA-256 فایل ZIP برابر `04a0508fbd6488c5190516b5dfe8fba4d0b671e81b57e5994220027b55ed22c2` است.
+- گواهی SHA-256 برابر `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` است و با ساخت ۶۹۲ مطابقت دارد. در ZIP فقط `NavaChin-6.5.0-build693.apk` وجود دارد.
+- برای تکرار آزمون‌ها، پوشهٔ `assets` را از APK استخراج کنید. `NAVA_ASSETS` را به مسیر مطلق همان پوشه و `CHROME` را به مسیر مرورگر تنظیم کنید. پس از ساخت پوشهٔ `shots`، با Python و Playwright چهار اسکریپت `scripts/collections693_test.py`، `scripts/navigation691_test.py`، `scripts/graphite_test.py` و `scripts/device_music_test.py` را اجرا کنید. در Chrome با پل آزمایشی، مسیر خانه، تغییر تب گوشی، ثابت ماندن تب جست‌وجو، فیلتر ترکیبی، پخش، انتخاب، پلی‌لیست، چیدمان افقی، راست‌به‌چپ و چپ‌به‌راست بررسی شدند. داده‌ها ساختگی‌اند و آزمون فهرست بزرگ ۱۰ هزار ردیف دارد. دارایی‌های رابط با فایل‌های بسته تطبیق داده شدند.
+- بررسی کد تجمیع‌شده، جست‌وجو و رتبه‌بندی، رادار، متن آهنگ و انتقال آفلاین روی دارایی‌های بسته یا با دادهٔ آزمایشی اجرا شد. گردش‌کار انتشار یک‌بار برای این کامیت امضا، نسخه، هش، برابری APK داخل ZIP و دریافت دوبارهٔ فایل‌ها را می‌سنجد. [یادداشت نسخه](releases/v6.5.0-build693.md) تغییرات کاربری را توضیح می‌دهد.
+- مجوزها، شناسه‌ها و قالب داده دست‌نخورده‌اند. نصب ارتقایی، MediaStore واقعی، پخش صوتی روی دستگاه و آزمون شبیه‌ساز اندروید انجام نشدند. انتشار این نسخه در GitHub است. ارسال به بازار مستقل است.
+
 ## نسخهٔ ۶.۴.۲ · ساخت ۶۹۲
 
 [انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.2-build692) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52987043471)

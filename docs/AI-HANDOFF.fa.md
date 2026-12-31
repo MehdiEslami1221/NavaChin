@@ -2,6 +2,17 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۵.۰ · ساخت ۶۹۳
+
+[انتشار v6.5.0-build693](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.5.0-build693) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52995301910)
+
+مبنای این نسخه [۶.۴.۲ با کد ۶۹۲](https://github.com/MehdiEslami1221/NavaChin/commit/488571fe5135bf4fdaafaa8a297226a81f6f7320) است. درخت `app` در نسخهٔ رسمی و [کامیت آزمون](https://github.com/MehdiEslami1221/NavaChin/commit/7ec023adf0cc0f7ac6b6359651f3b2453477db81) یکسان است و شناسهٔ آن `6feb9d058e9feebae3de8816995a94d49fd6fdcc` است.
+
+- مسیر `phoneMusic` از خانه و `openDeviceTab` به صفحهٔ غیرمودال گوشی می‌رسند. `syncPhoneNav` همان نوار پایین را نگه می‌دارد. مسیر انتخاب پلی‌لیست را هنگام بازگشت از پلیر بررسی کنید. در جست‌وجو تغییر تب با لمس عنوان و صفحه‌کلید انجام می‌شود.
+- در `app/src/main/ui/library/device.js` کنترل پخش و تصادفی بالای ردیف‌ها هستند. انتخاب چند آهنگ، سربرگ را به شمارندهٔ انتخاب و عملیات گروهی تغییر می‌دهد. تنظیم مدت و حجم و گروه‌بندی از دکمهٔ کنار جست‌وجو باز می‌شود. کاهش ارتفاع فهرست با افزودن نوار ثابت پایین، ردیف‌های قابل مشاهده را کم می‌کند.
+- در `library/collections.js` و `library/collectionsActions.js` جست‌وجو، فیلترها، مرتب‌سازی و عملیات گروهی ساخته و اجرا می‌شوند. `search/results.js` فقط در مسیر ۴ نوار فشردهٔ کتابخانه را می‌سازد. `search/filters.js` سبک را با سایر فیلترها ترکیب می‌کند و `library/shelfActions.js` انتخاب خواننده را بدون پاک کردن جست‌وجو و آلبوم عوض می‌کند. در `app/src/main/assets/nova.js` فیلتر کتابخانه جدا از پیکربندی منابع جست‌وجو اعمال می‌شود. `libraryGenre` وضعیت موقت رابط است و در `core/navigation.js` پاک می‌شود.
+- ظاهر مشترک در `styles/collections.css` و ترتیب بارگیری در `order.txt` است. رابط از رنگ‌ها، ابعاد و فونت داخلی برنامه استفاده می‌کند. داده، مجوز، جست‌وجوی آنلاین و پروتکل V5 تغییری ندارند. برای جزئیات آزمون و محدودیت‌ها [راهنمای نگهداری](MAINTENANCE.fa.md) را ببینید.
+
 ## نسخهٔ ۶.۲.۱ · ساخت ۶۸۷
 
 [انتشار v6.2.1-build687](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.1-build687) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.1-build687) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52956410442)

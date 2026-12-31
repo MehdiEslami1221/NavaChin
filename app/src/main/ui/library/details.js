@@ -1,5 +1,5 @@
-function rowArrow(title,index='',action='rowMenu'){
- return btn(action,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+function rowArrow(title,index='',action='rowMenu',dots=false){
+ return btn(action,dots?icon('morePhone'):icon('chevron'),
   'rowArrow',index,L('گزینه‌های آهنگ ','Track options ')+title).replace('<button','<button aria-haspopup="dialog"')
 }
 function trackMenu(owner){

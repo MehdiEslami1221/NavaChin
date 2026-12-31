@@ -98,7 +98,6 @@ function sites(){
  '<div id="savedRows">'+sources.map(siteRow).join('')+'</div>'+moreRecent('savedRows')+'<p hidden role="status" id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
  '<div class="noSources"><span class="sourceIcon">'+icon('bookmark')+'</span><div><b>'+L('هنوز لینکی ذخیره نشده','No links saved yet')+'</b><small>'+L('برای دسترسی سریع، لینک‌های بررسی‌شده اینجا نمایش داده می‌شن.','Sites you scan will appear here for quick access.')+'</small></div></div>')+'</section>'
 }
-function library(){return `<h1>${L('کتابخانه','Library')}</h1>${listsButton()}<div class="bar">${icon('search')}${field('filter',L('بین آهنگ‌ها بگرد','Filter your music'),filter)}</div><div id="results"></div>`}
 // Only mount a viewport plus overscan. Retain the overlapping rows during scroll.
 function windowRows(box,rows,height,render,focus=0,bands=0,offsets=null,keyFor=null){
  const y=i=>offsets?offsets[i]:bands&&i>bands?bands*height+(i-bands)*74:i*height;

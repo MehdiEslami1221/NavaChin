@@ -1,0 +1,128 @@
+/* Phone and library share one control scale, with no action bar under the list. */
+.collectionTitle,.collectionTools,#phoneTools{
+ display:flex;align-items:center;gap:4px;min-width:0
+}
+.collectionTitle{min-height:54px;margin-bottom:8px}
+.collectionTitle :is(h1,h2){
+ flex:1;min-width:0;margin:0;font-size:1.26rem;font-weight:650;line-height:1.6
+}
+.collectionTitle .collectionLists{
+ background:var(--wash);color:var(--purple);font-size:var(--nc-secondary);font-weight:550;
+ border:0;border-radius:22px;gap:6px;padding:5px 13px
+}
+.collectionTitle .collectionLists svg{width:19px;height:19px}
+.collectionTitle .mini,#selectionBar .mini,.collectionTools .mini:not(.primary,.accent),.collectionOrder{
+ border:0;background:transparent;color:var(--muted);box-shadow:none
+}
+.collectionTitle [data-a=close],.collectionTitle [data-a=phoneRefresh]:enabled{color:var(--ink)}
+.collectionSearch{
+ gap:6px;min-height:50px;padding:2px 3px;padding-inline-start:13px;
+ background:var(--card);border-radius:var(--nc-radius);border:var(--nc-line)
+}
+.collectionSearch:focus-within{border-color:var(--purple)}
+.collectionSearch>svg{color:var(--muted);width:19px;height:19px}
+.collectionSearch input{min-width:0;font-size:var(--nc-text);padding-inline:3px}
+.collectionSearch .mini{border:none;background:none;box-shadow:none;color:var(--muted);position:relative}
+.collectionSearch input:placeholder-shown+.clearCollection{display:none}
+.collectionSearch .clearCollection svg{width:17px}
+.collectionSearch .collectionFilters{color:var(--purple)}
+.collectionSearch .collectionFilters::before{
+ content:"";position:absolute;inset-inline-start:-2px;height:21px;border-inline-start:var(--nc-line)
+}
+.collectionFilters[aria-pressed=true]::after{
+ content:"";position:absolute;top:7px;inset-inline-end:6px;width:7px;height:7px;
+ background:var(--cyan);border:2px solid var(--card);border-radius:50%
+}
+.collectionFacets.chips{gap:7px;padding:7px 0 0;align-items:center;overscroll-behavior-x:contain}
+.collectionFacets .facet,#phoneTools .facet{
+ position:relative;isolation:isolate;border:none;background:none;box-shadow:none;gap:5px;
+ padding:4px 11px;min-height:var(--nc-touch);font-size:var(--nc-secondary);color:var(--ink);
+ white-space:nowrap;flex:none;max-width:65vw
+}
+.collectionFacets .facet::before,#phoneTools .facet::before{
+ content:"";position:absolute;inset:5px 0;background:var(--card);border-radius:20px;z-index:-1
+}
+.collectionFacets .applied,#phoneTools .applied{color:var(--purple);font-weight:600}
+.collectionFacets .applied::before,#phoneTools .applied::before{background:var(--wash)}
+.collectionFacets .facet svg,#phoneTools .facet svg{width:16px;height:16px}
+.collectionFacets .facet[data-a=libraryLikes].applied svg{fill:currentColor}
+.facet bdi,.collectionCount>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phoneTools .deviceBack{min-width:0;gap:5px;flex:1}
+#phoneTools .deviceBack svg{transform:scaleX(-1)}
+[dir=ltr] #phoneTools .deviceBack svg{transform:none}
+#phoneTools .facet{margin-inline-start:auto}
+#deviceModes{background:transparent;padding:0;border-radius:0}
+#deviceModes .modePill{background:none;inset-block:auto 0;inset-inline-start:0;width:50%;height:3px}
+#deviceModes .modePill:before{content:"";display:block;width:40%;height:100%;margin:auto;border-radius:3px;background:var(--purple)}
+#deviceModes button{min-height:46px}
+.collectionTools{min-height:56px;padding-block:4px;gap:2px}
+.collectionTools button:disabled,.collectionTitle button:disabled{opacity:.42}
+.collectionOrder{min-width:0;flex:1;justify-content:flex-start;padding:2px;gap:9px;text-align:start}
+.collectionOrder>svg{width:20px;height:20px;color:var(--purple)}
+.collectionCount{display:grid;min-width:0;line-height:1.45;gap:1px}
+.collectionCount b{font-size:var(--nc-text);font-weight:600;color:var(--ink)}
+.collectionCount small{font-size:var(--nc-caption);color:var(--muted)}
+.collectionCount small:empty{display:none}
+.collectionTools .mini{border-radius:50%;width:var(--nc-touch);height:var(--nc-touch)}
+.collectionTools .mini svg{width:21px;height:21px}
+.collectionTools [data-a=libraryMore] svg{stroke-width:3.5}
+.collectionTools .mini.jumpPlaying,.collectionTools .mini[data-a=phoneMix],.collectionTools .mini[data-a=libraryMix]{color:var(--purple)}
+html body .collectionTools .collectionPlay.primary{
+ width:46px;height:46px;min-height:46px;flex:none;padding:0;margin-inline-start:5px;border-radius:50%
+}
+.collectionTools .collectionPlay svg{fill:currentColor;width:22px;height:22px;transform:translateX(1px)}
+:is(.collectionTitle,.collectionTools,.collectionSearch) button:not(.primary):active{background:var(--wash)}
+.libraryPage #results .song.musicRow17{--thumb:50px;min-height:74px;padding-block:8px}
+.libraryPage #results .song .rowName>bdi{-webkit-line-clamp:1;text-overflow:ellipsis}
+.libraryPage #results .song .rowArtist{font-size:var(--nc-secondary)}
+.libraryPage #results .song[data-job15=""] .rowStatus{display:none}
+.libraryPage #results .song[data-job15=done] .availability{color:var(--cyan)}
+.libraryPage #results .song .searchSite{font-size:.69rem}
+.libraryPage #results .song[data-job15=done] .track{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
+.libraryPage #results .song[data-job15=done] .track>:is(.rowName,.searchSite){grid-column:1/-1}
+.libraryPage #results .song[data-job15=done] .track .rowStatus{grid-area:2/2;white-space:nowrap;font-size:.6875rem}
+.libraryPage #results .song[data-job15=done] .track .rowArtist{grid-area:2/1}
+.libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:1px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
+.glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
+.glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
+.glassPhone #phoneRows .localPlay .fill small{font-size:var(--nc-secondary)}
+:is(.libraryPage,.glassPhone) .musicRow17 button.rowArrow{color:var(--muted)}
+:is(.libraryPage,.glassPhone) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
+#choicePane.collectionSheet .wide{padding-block:10px;margin:0;text-align:start}
+#choicePane.collectionSheet .wide[aria-pressed=true]{color:var(--purple);font-weight:600}
+/* The same download and playlist actions also appear as filled buttons in Search. */
+#choicePane.collectionSheet button.wide:is([data-a=batch],[data-a=addGroup]){
+ background:none!important;color:var(--ink)!important;font-size:inherit;font-weight:400;
+ border:0!important;border-bottom:var(--nc-divider)!important
+}
+#choicePane.collectionSheet button.wide:last-child{border-bottom:0!important}
+#choicePane.collectionSheet .wide[data-a=clearFav]{color:var(--rose)}
+#choicePane.collectionSheet .sheetBody button.wide:active{background:var(--wash)!important}
+@media(max-width:365px){
+ .collectionTitle :is(h1,h2){font-size:var(--nc-heading)}
+ .collectionSearch{gap:1px;padding-inline-start:9px}
+ .collectionOrder{gap:4px}
+ .collectionFacets.chips{gap:4px}
+ .collectionFacets .facet{padding-inline:6px;gap:3px}
+ .collectionCount b{font-size:var(--nc-secondary)}
+ .collectionCount small{font-size:.7rem}
+ .collectionTools{gap:0}
+ .libraryPage #results .song.musicRow17{--thumb:44px}
+ .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:44px;height:44px}
+ .glassPhone #phoneRows .localPlay{gap:5px}
+}
+@media(max-height:520px){
+ dialog.glassPhone[open]{gap:3px;overflow:hidden;padding-top:3px}
+ .glassPhone #phoneRows{flex:1 1 0;min-height:0}
+ .glassPhone .collectionTitle,.glassPhone #selectionBar,.glassPhone .collectionTools{min-height:46px;padding:0}
+ .glassPhone>:not(#phoneRows){flex:none}
+}
+@media(max-height:395px) and (min-width:520px){
+ dialog.glassPhone[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px}
+ .glassPhone :is(.collectionTitle,#selectionBar){grid-area:1/1}
+ .glassPhone .phoneBar{grid-area:1/2}
+ .glassPhone #deviceModes{grid-area:2/1}
+ .glassPhone .collectionTools{grid-area:2/2}
+ .glassPhone #phoneTools{grid-area:3/1/4/-1}
+ .glassPhone #phoneRows{grid-area:4/1/5/-1}
+}

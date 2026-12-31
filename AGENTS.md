@@ -2,6 +2,16 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۵.۰ · ساخت ۶۹۳
+
+[انتشار v6.5.0-build693](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.5.0-build693) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52995301910)
+
+مبنای این نسخه [۶.۴.۲ با کد ۶۹۲](https://github.com/MehdiEslami1221/NavaChin/commit/488571fe5135bf4fdaafaa8a297226a81f6f7320) است. درخت `app` در نسخهٔ رسمی و [کامیت آزمون](https://github.com/MehdiEslami1221/NavaChin/commit/7ec023adf0cc0f7ac6b6359651f3b2453477db81) یکسان است و شناسهٔ آن `6feb9d058e9feebae3de8816995a94d49fd6fdcc` است.
+
+در `app/src/main/ui/library/deviceActions.js`، میان‌بر خانه و مقصد وسط نوار پایین، صفحهٔ گوشی را با همان نوار باز می‌کنند. هنگام افزودن آهنگ به پلی‌لیست یا کار با پلیر، پنجرهٔ انتخاب باید مستقل بماند. در `ui/swipeModes.js` کشیدن افقی تنها برای `#deviceModes` و `#phoneRows` فعال است. کارت‌های جست‌وجو باید بتوانند بدون تغییر تب افقی پیمایش شوند.
+
+برای کنترل‌های مشترک از `library/collections.js`، `library/collectionsActions.js` و `styles/collections.css` استفاده کنید. منبع داده، انتخاب‌ها و صف هر فهرست را جدا نگه دارید. راهنمای اجرای آزمون لمسی و تأیید بسته در [نگهداری](docs/MAINTENANCE.fa.md) است. فونت بستهٔ قبلی با تطبیق هش فقط در مرحلهٔ ساخت اضافه شد. قرارداد اندروید، قالب ذخیره‌سازی و سرور تغییری ندارند.
+
 ## نسخهٔ ۶.۴.۲ · ساخت ۶۹۲
 
 [انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.2-build692) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52987043471)

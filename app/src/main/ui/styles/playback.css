@@ -66,11 +66,11 @@ dialog #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 html,body{touch-action:pan-x pan-y;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 textarea,input:not([type=range]):not([type=checkbox]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-dialog.devicePage[open]{margin:0;inset:0;position:fixed;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;border:0;border-radius:0;padding:12px max(14px,calc((100vw - 740px)/2));background:radial-gradient(ellipse at 90% 0,#7162ef1c,transparent 50%),var(--bg);display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:var(--nc-gap);overflow:hidden}
+dialog.devicePage[open]{margin:0;inset:0;position:fixed;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;border:0;border-radius:0;padding:12px max(14px,calc((100vw - 740px)/2));background:radial-gradient(ellipse at 90% 0,#7162ef1c,transparent 50%),var(--bg);display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr);gap:var(--nc-gap);overflow:hidden}
 dialog.devicePage>*{min-width:0;margin:0!important}
 .devicePage h2{margin:0;font-size:19px}
 .devicePage #phoneRows{height:100%;max-height:none;overscroll-behavior:contain}
-.phoneMenus,#phoneFoot,.deviceLine{display:flex;align-items:center;gap:var(--nc-gap)}
+.phoneMenus,.deviceLine{display:flex;align-items:center;gap:var(--nc-gap)}
 .phoneMenus select{font-size:13px;flex:1;padding:7px;min-height:42px}
 .phoneChips{gap:6px;overflow:auto;display:flex;flex-wrap:nowrap}
 .phoneChips button{font-size:12px;min-height:37px;white-space:nowrap;padding:6px 12px}
@@ -79,14 +79,9 @@ dialog.devicePage>*{min-width:0;margin:0!important}
 .deviceLine .deviceSong bdi{font-weight:bold;font-size:14px}
 .deviceLine .mini{width:39px;height:40px;min-height:40px}
 .deviceLine .text{color:var(--muted)}
-.devicePage .phoneHeader{font-size:13px;color:var(--muted)}
-.phoneHeader button{min-height:34px;padding:4px}
-#phoneFoot{padding-top:8px;border-top:var(--nc-divider)}
-#phoneFoot button:not(.mini){flex:1;gap:4px;padding:6px;font-size:13px;min-height:48px}
-#phoneFoot button:disabled{opacity:.45}
 .localFacts bdi{display:block;color:var(--muted);font-size:14px;margin:6px 0}
 .localFacts bdi:first-child{font-size:18px;color:var(--ink);font-weight:bold}
-@media(max-height:520px){dialog.devicePage[open]{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(90px,1fr) auto;gap:3px;overflow:auto;padding:6px 12px}.devicePage #phoneRows,.devicePage #phoneFoot,.phoneHeader{grid-column:1/-1}.devicePage .bar{padding-block:1px}.devicePage .bar input{min-height:36px}}
+@media(max-height:520px){dialog.devicePage[open]{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(90px,1fr) auto;gap:3px;overflow:auto;padding:6px 12px}.devicePage #phoneRows,.phoneHeader{grid-column:1/-1}.devicePage .bar{padding-block:1px}.devicePage .bar input{min-height:36px}}
 @media(max-height:310px){dialog.devicePage[open]{display:flex;flex-direction:column;align-items:stretch}.devicePage #phoneRows{min-height:165px}}
 body:not(.folded) #dock{background:linear-gradient(112deg,#6852ce36,transparent 55%,#3964d319),#0b1429eb;inset-inline:9px;padding:9px 11px 8px;border:1px solid #bbb8ff4a;border-radius:var(--nc-sheet)}
 #dock .dockRow{gap:5px}

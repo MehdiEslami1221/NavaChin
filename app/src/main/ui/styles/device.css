@@ -1,25 +1,19 @@
 /* Local media browser */
-dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:var(--bg)}
-dialog.glassPhone[open]{padding-top:0;animation:none;grid-template-columns:minmax(0,1fr)}
-dialog.glassPhone>header{grid-row:1;justify-self:center;align-self:center;flex-shrink:0;width:calc(min(100vw,680px) - 2 * var(--header-inset))}
-#selectionBar{grid-row:2}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
-.glassPhone .phoneBar{grid-row:2;height:49px;display:flex;align-items:center;padding:3px 11px 3px 4px;border-radius:var(--nc-surface);border:var(--nc-line);background:var(--card)}
-.phoneBar input{background:none;border:none;flex:1;padding:2px;min-height:38px;text-align:start}
-.phoneBar .mini{min-height:38px;height:38px;width:40px;border:none;color:var(--cyan);background:var(--wash);border-radius:var(--nc-radius)}
+dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr);gap:4px;isolation:isolate;background:var(--bg)}
+dialog.glassPhone[open]{padding-top:5px;padding-inline:max(var(--header-inset),calc((100vw - 680px)/2 + var(--header-inset)));animation:none;grid-template-columns:minmax(0,1fr)}
+.glassPhone>.collectionTitle{grid-row:1}
+#selectionBar{grid-row:1;display:flex;align-items:center;gap:var(--nc-gap);min-height:54px}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
+.glassPhone .phoneBar{grid-row:2}
 #deviceModes{grid-row:3}
 #phoneTools{grid-row:4}
 #phoneRows[aria-busy=true]::before{
  content:"";display:block;height:100%;opacity:.5;
  background:repeating-linear-gradient(to bottom,transparent 0 73px,var(--stroke) 73px 74px)
 }
-#phoneTools .chips{margin:0;padding:0;scrollbar-width:none}
 #phoneTools .deviceBack{width:100%;border:0;background:none;color:var(--purple);justify-content:flex-start;padding:1px;min-height:34px}
 .deviceBack bdi,.phoneTile bdi,.phoneTile small,.localPlay bdi,.localPlay small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
-.glassPhone .phoneHeader{grid-row:5;gap:6px;min-height:36px}
-.glassPhone .phoneHeader small{font-size:12px}
-.glassPhone .phoneHeader .mini{background:none;border:0;width:36px;height:36px;min-height:36px;color:var(--muted)}
+.glassPhone .phoneHeader{grid-row:5}
 .glassPhone #phoneRows{grid-row:6;min-height:0;overflow:auto;scrollbar-width:none;position:relative;padding:0}
-.glassPhone #phoneFoot{grid-row:7}
 .folderBand{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start;gap:6px}
 /* The supplied folder and the original embedded logo share one SVG definition. */
 .folderSheet{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}

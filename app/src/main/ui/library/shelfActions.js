@@ -9,7 +9,10 @@ clickHandlers.push(function shelfActions({a,v,i,t,el,e,inSheet,sheetKey}){
   go(i);break;
  case 'artists':case 'artistSearch':artistPicker(a==='artistSearch');break;
  case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
- case 'artistChoice':artistFilter=v;album='';mode='';filter='';if($('#filter'))$('#filter').value='';selected.clear();limit=40;dialog.close();results();break;
+ case 'artistChoice':
+  artistFilter=v;
+  if(tab!==4){album='';mode='';filter=''}
+  selected.clear();limit=40;dialog.close();results();break;
  case 'shelf':shelfMode='all';musicShelf();break;
  case 'files':explainOnce('files',()=>Nava.pick());break;
  case 'later':closeAccess();break;

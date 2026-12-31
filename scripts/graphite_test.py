@@ -94,7 +94,7 @@ def scenario(browser, width, english):
         assert ev("!$('.lyricNotice')&&!requests.length")
         ev("dialog.close();opt.styleMode='carbon';draw();go(0)")
         p.tap("[data-a=phoneMusic]")
-        p.wait_for_selector('.phoneChips')
+        p.tap('[data-a=phoneFilters]')
         p.tap('[data-a=phoneMode][data-v=long]')
         shot("phone")
         p.tap('[data-a=deviceView][data-v=folders]')

@@ -125,16 +125,17 @@ function extraResults(a){
  return a.filter(t=>(!f.source||t.source===f.source)&&(!f.quality||!!t.links[f.quality])&&(!f.saved||done.has(t.key)===(f.saved==='yes')))
 }
 function filterPanel(expand=false){
- const plan=readPlan();
+ const libraryOnly=tab===4&&!expand;
+ const plan=libraryOnly?null:readPlan();
  const rows=tab===4?[...tracks.values()]:[...(scope||[])].map(k=>tracks.get(k)).filter(Boolean);
  const sources=[...new Set(rows.map(r=>customSource15(r.source)).filter(Boolean))].sort();
  const q=[...new Set(rows.flatMap(r=>Object.keys(r.links)).filter(k=>/^\d+$/.test(k)))].sort((a,b)=>a-b);
  const all=L('همه','All');
- pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="novaPanel filters8">'+sourceMenu()+'<label>'+L('منبع نتایج','Result source')+select('source6',[['',all],...sources.map(k=>[k,k])],resultFilters.source)+'</label><label>'+L('کیفیت موجود','Available quality')+select('quality6',[['',all],...q.map(k=>[k,num(k)+' kbps'])],resultFilters.quality)+'</label><label>'+L('دانلود','Downloaded')+select('saved6',[['',all],['yes',L('شده','Yes')],['no',L('نشده','No')]],resultFilters.saved)+'</label><button id="apply6" class="primary">'+L('اعمال فیلتر','Apply')+'</button><button id="clear6">'+L('پاک‌کردن فیلترها','Clear filters')+'</button></section>');
- manageHosts(plan);
+ pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="novaPanel filters8">'+(libraryOnly?'':sourceMenu())+'<label>'+L('منبع نتایج','Result source')+select('source6',[['',all],...sources.map(k=>[k,k])],resultFilters.source)+'</label><label>'+L('کیفیت موجود','Available quality')+select('quality6',[['',all],...q.map(k=>[k,num(k)+' kbps'])],resultFilters.quality)+'</label><label>'+L('دانلود','Downloaded')+select('saved6',[['',all],['yes',L('شده','Yes')],['no',L('نشده','No')]],resultFilters.saved)+'</label><button id="apply6" class="primary">'+L('اعمال فیلتر','Apply')+'</button><button id="clear6">'+L('پاک‌کردن فیلترها','Clear filters')+'</button></section>');
+ if(plan)manageHosts(plan);
  if(expand)$('#pool8').open=true;$('#source6').parentElement.hidden=!sources.length;
  const apply=clear=>{
-  if(!clear){
+  if(!clear&&plan){
    if(!hostList(plan).some(h=>sourceOn(plan,h))){$('#pool8').open=true;$('#hostNotice').textContent=L('حداقل یک منبع انتخاب کن.','Select at least one source.');$('#pool8').scrollIntoView();return}
    const changed=JSON.stringify(plan)!==JSON.stringify(readPlan());
    if(!save('sourcePlan8',plan))return;
@@ -150,7 +151,7 @@ function filterPanel(expand=false){
    }
   }
   for(const k of Object.keys(resultFilters))resultFilters[k]=clear?'':$('#'+k+'6').value;
-  selected.clear();limit=40;dialog.close();results();($('#filter6')||$('[data-a=sourceMenu8]'))?.focus()
+  selected.clear();limit=40;dialog.close();results();(libraryOnly?$('.libraryPage .collectionFilters'):$('#filter6')||$('[data-a=sourceMenu8]'))?.focus()
  };
  $('#apply6').onclick=()=>apply(false);$('#clear6').onclick=()=>apply(true)
 }
