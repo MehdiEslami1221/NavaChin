@@ -78,7 +78,7 @@ html body .collectionTools .collectionPlay.primary{
 .libraryPage #results .song[data-job15=""] .rowStatus{display:none}
 .libraryPage #results .song[data-job15=done] .availability{color:var(--cyan)}
 .libraryPage #results .song .searchSite{font-size:.69rem}
-.libraryPage #results .song[data-job15=done] .track{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.libraryPage #results .song[data-job15=done] .track{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
 .libraryPage #results .song[data-job15=done] .track>:is(.rowName,.searchSite){grid-column:1/-1}
 .libraryPage #results .song[data-job15=done] .track .rowStatus{grid-area:2/2;white-space:nowrap;font-size:.6875rem}
 .libraryPage #results .song[data-job15=done] .track .rowArtist{grid-area:2/1}

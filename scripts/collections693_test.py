@@ -113,7 +113,8 @@ def scenario(browser, width, english, theme):
         check_layout('.libraryTools')
         assert ev("$('.collectionFacets').scrollWidth<=$('.collectionFacets').clientWidth+1")
         if width==320:
-            assert ev("!!$('.libraryPage .searchSite')&&$('.libraryPage .song').offsetHeight<95")
+            assert ev("!!$('.libraryPage .searchSite')")
+            assert ev("$('.libraryPage .song').offsetHeight<95"),ev("$('.libraryPage .song').offsetHeight")
         p.fill('#filter','zz-no-match')
         until("!resultCount&&!!$('[data-a=resetLibrary][data-v=all]')")
         assert p.is_disabled('.libraryTools .collectionPlay')
