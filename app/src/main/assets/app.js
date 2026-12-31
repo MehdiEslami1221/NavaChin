@@ -2632,6 +2632,8 @@ function settings(initial='home'){
  panel('find','<input type="search" dir="auto" id="prefQuery" autocomplete="off" placeholder="'+names.find+'" aria-label="'+names.find+'"><div id="prefMatches" aria-live="polite"></div>')+
  Object.entries(pages).map(([id,html])=>panel(id,(id==='look'?'<div id="heatNotice" aria-live="polite" hidden></div>':'')+html)).join('')+'</div></div>';
  for(const b of dialog.querySelectorAll('[data-a="prefPage"]'))if(!names[b.dataset.v])names[b.dataset.v]=b.querySelector('.prefName').firstChild.textContent;
+ // Ignore unknown routes (including DOM events) instead of hiding every panel.
+ if(typeof initial!=='string'||!Object.prototype.hasOwnProperty.call(pages,initial))initial='home';
  // The modal must already contain a visible title and list at showModal().
  if(initial!=='home')prefNav.stack.push(['home',0]);
  showPref(initial,0,true);
@@ -3444,7 +3446,7 @@ function updateTrackFacts(tags={}){
  updatePart($('#factData'),sections.join(''))
 }
 
-$('#info').onclick=settings;
+$('#info').onclick=()=>settings();
 document.addEventListener('input',e=>{
  const x=e.target;
  if(x.id==='filter'){filter=x.value;limit=40;selected.clear();delayed(x,results)}
