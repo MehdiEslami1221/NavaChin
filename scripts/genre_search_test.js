@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=process.argv[2]||__dirname+'/../app/src/main/assets/';
 const read=n=>fs.readFileSync(root+n+'.js','utf8');
-const reader=read('reader'),app=read('app'),finder=read('finder');
+const reader=read('reader'),app=process.argv[2]?read('app'):require('./ui-source.cjs')('app.js'),finder=read('finder');
 const slice=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const ctx={URL,atob,assert,console,setTimeout:f=>setImmediate(f),clearTimeout:clearImmediate};
 const sources=[read('discovery'),read('finglish-data'),read('finglish'),read('knowledge'),slice(reader,'const defaultSites=','function sourceMenu'),slice(reader,'function manageHosts','const lyricKeys9'),reader.slice(reader.indexOf('function customSource15')),slice(finder,'function matchKey','function featuresScore'),slice(app,'function begin(','function finish(')];

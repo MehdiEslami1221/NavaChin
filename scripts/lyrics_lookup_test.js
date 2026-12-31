@@ -2,7 +2,7 @@
 // Local fixtures only. No WebView, external service, songs or user data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(__dirname+'/../app/src/main/assets/'+name+'.js','utf8');
-const app=read('app');
+const app=require('./ui-source.cjs')('app.js');
 function part(first,next){
  const a=app.indexOf(first),b=app.indexOf(next,a);
  assert(a>=0&&b>a);return app.slice(a,b)

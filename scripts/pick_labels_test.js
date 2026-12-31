@@ -2,7 +2,7 @@
 // Run the production formatter and card builder with synthetic metadata only.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=file=>fs.readFileSync(__dirname+'/../app/src/main/assets/'+file,'utf8');
-const app=read('app.js'),discovery=read('discovery.js');
+const app=require('./ui-source.cjs')('app.js'),discovery=read('discovery.js');
 function section(src,begin,end){
  const start=src.indexOf(begin),limit=src.indexOf(end,start);
  assert(start>=0&&limit>start);
