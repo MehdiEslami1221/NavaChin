@@ -2545,6 +2545,10 @@ function updateHeatNotice(){
  const note=$('#heatHint'),text=extra?hint+' '+extra:hint;
  if(note.textContent!==text)note.textContent=text
 }
+function downloadSummary680(){
+ const network=opt.wifi?L('فقط وای‌فای','Wi-Fi only'):L('همه شبکه‌ها','All networks');
+ return en?opt.quality+' kbps · '+network:network+' · '+num(opt.quality)+' کیلوبیت‌برثانیه'
+}
 let prefNav=null;
 function settings(initial='home'){
  rememberPlayer();
@@ -2553,7 +2557,7 @@ function settings(initial='home'){
   look:['palette',L('ظاهر و شخصی‌سازی','Appearance'),Themes.label(opt)+' · '+(en?'English':'فارسی')],
   player:['play',L('پخش‌کننده','Player'),L('مینی‌پلیر، کاور و ادامه پخش','Mini player, artwork & resume')],
   search:['globe',L('جست‌وجو','Search'),L('منابع، فرمان صوتی و یادگیری','Sources, voice & learning')],
-  downloads:['down',L('دانلود و ذخیره‌سازی','Downloads & storage'),opt.quality+' kbps · '+(opt.wifi?L('فقط وای‌فای','Wi-Fi only'):L('همه شبکه‌ها','All networks'))],
+  downloads:['down',L('دانلود و ذخیره‌سازی','Downloads & storage'),downloadSummary680()],
   widgets:['list',L('ویجت‌ها','Widgets'),L('ابزارک‌های صفحه اصلی گوشی','Home screen widgets')],
   privacy:['lock',L('حریم خصوصی و دسترسی‌ها','Privacy & permissions'),L('حالت خصوصی، سابقه و مجوزها','Private mode, history & permissions')],
   backup:['folder',L('پشتیبان‌گیری','Backup'),L('ذخیره و بازیابی اطلاعات','Export & restore data')],
@@ -2628,38 +2632,53 @@ function settings(initial='home'){
  panel('find','<input type="search" dir="auto" id="prefQuery" autocomplete="off" placeholder="'+names.find+'" aria-label="'+names.find+'"><div id="prefMatches" aria-live="polite"></div>')+
  Object.entries(pages).map(([id,html])=>panel(id,(id==='look'?'<div id="heatNotice" aria-live="polite" hidden></div>':'')+html)).join('')+'</div></div>';
  for(const b of dialog.querySelectorAll('[data-a="prefPage"]'))if(!names[b.dataset.v])names[b.dataset.v]=b.querySelector('.prefName').firstChild.textContent;
+ // The modal must already contain a visible title and list at showModal().
+ if(initial!=='home')prefNav.stack.push(['home',0]);
+ showPref(initial,0,true);
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;lockPage();refreshAccess();refreshPower6();Knowledge5.update();
+ dialog.scrollTop=0;lockPage();
+ dialog.querySelector('.prefTop h1').focus({preventScroll:true});
+ $('#prefQuery').oninput=renderPrefMatches;
+ if(initial!=='home')refreshPrefPage(initial);
  const folder=$('#folder');
  folder.insertAdjacentHTML('beforebegin','<label for="folder">'+L('نام پوشه دلخواه (جایگزین پوشه‌بندی)','Custom folder (overrides grouping)')+'</label>');
  folder.insertAdjacentHTML('afterend','<small role="alert" id="folderError"></small>');
  folder.oninput=()=>$('#folderError').textContent=validFolder(folder.value.trim())?'':L('نام پوشه معتبر نیست','Invalid folder name');
+}
+function indexPrefRows(){
+ if(prefNav.index.length)return;
  for(const p of dialog.querySelectorAll('[data-pref-panel]')){
   const id=p.dataset.prefPanel;
-  if(!pages[id])continue;
+  if(id==='home'||id==='find')continue;
   for(const row of p.querySelectorAll('.pref,.folderField')){
    const label=row.querySelector('.prefName,label')?.firstChild?.textContent;
    if(!label||row.closest('#heatNotice'))continue;
    const key=row.querySelector('input,select')?.id;
    const aliases={wifi:'اینترنت وای فای wifi',hideCover:'جلد کاور cover',mini15:'مینی پلیر mini',privateMode:'سابقه history',depth:'عمق سایت',reactAudio:'افکت',autoLyrics651:'lyrics',parallel:'همزمان',lang:'فارسی english'};
-   prefNav.index.push({id,row,label,terms:norm(label+' '+names[id]+' '+(aliases[key]||''))})
+   prefNav.index.push({id,row,label,terms:norm(label+' '+prefNav.names[id]+' '+(aliases[key]||''))})
   }
  }
- $('#prefQuery').oninput=renderPrefMatches;
- showPref('home');
- if(initial!=='home')openPref(initial)
 }
-function showPref(id,top=0){
+function refreshPrefPage(id){
+ if(id==='player'||id==='access')refreshAccess();
+ if(id==='look')refreshPower6();
+ if(id==='advanced')Knowledge5.update()
+}
+function showPref(id,top=0,opening=false){
  prefNav.id=id;
  for(const p of dialog.querySelectorAll('[data-pref-panel]'))p.hidden=p.dataset.prefPanel!==id;
  const h=dialog.querySelector('.prefTop h1');
- h.textContent=prefNav.names[id];h.focus({preventScroll:true});
+ h.textContent=prefNav.names[id];
+ if(!opening)h.focus({preventScroll:true});
  dialog.querySelector('[data-a="prefFind"]').hidden=id==='find';
  $('#prefScroll').scrollTop=top;
- if(id!=='home')return;
+ if(id!=='home'){
+  if(!opening)refreshPrefPage(id);
+  return
+ }
  const home=dialog.querySelector('[data-pref-panel="home"]');
  home.querySelector('[data-v="look"] small').textContent=Themes.label(opt)+' · '+(en?'English':'فارسی');
- home.querySelector('[data-v="downloads"] small').textContent=opt.quality+' kbps · '+(opt.wifi?L('فقط وای‌فای','Wi-Fi only'):L('همه شبکه‌ها','All networks'));
+ home.querySelector('[data-v="downloads"] small').textContent=downloadSummary680();
  home.querySelector('[data-v="privacy"] small').textContent=nova.privateMode?L('حالت خصوصی روشن است','Private mode is on'):L('حالت خصوصی، سابقه و مجوزها','Private mode, history & permissions');
 }
 function openPref(id){
@@ -2679,6 +2698,7 @@ function renderPrefMatches(){
  const q=norm($('#prefQuery').value).replace(/[\s‌]/g,'');
  const box=$('#prefMatches');box.replaceChildren();
  if(!q)return;
+ indexPrefRows();
  const matches=new Set();
  for(const {id,label,row,terms} of prefNav.index){
   if(!terms.replace(/[\s‌]/g,'').includes(q)||matches.has(label))continue;

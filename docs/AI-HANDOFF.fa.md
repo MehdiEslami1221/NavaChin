@@ -2,6 +2,14 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۰.۴۷ · ساخت ۶۸۰
+
+[انتشار v6.0.47-build680](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.47-build680)
+
+در app.js تابع settings پیش از showModal عنوان و فهرست را نمایش می‌دهد. refreshPrefPage وضعیت‌های لازم را هنگام ورود به زیربخش‌ها به‌روز می‌کند. indexPrefRows هنگام اولین جست‌وجو اجرا می‌شود. در style.css شروع شفاف پنجره و فهرست حذف شد. مسیرها و داده‌های قبلی بدون تغییر هستند.
+
+آزمون scripts/settings680_test.py با CHROME و NAVA_ASSETS روی محتوای APK امضاشده در Chromium اجرا شد. هنگام showModal در ۶۷۹ عنوان خالی و فهرست مخفی بود. در ۶۸۰ عنوان و هشت ردیف از ابتدا دیده شدند. جست‌وجوی فارسی و انگلیسی، بازگشت، ذخیره و عرض‌های ۳۲۰ و ۴۱۲ بررسی شد. ساخت Gradle محلی و نصب و ارتقا روی دستگاه انجام نشد. انتشار بازار جداگانه است.
+
 ## نسخهٔ ۶.۰.۴۶ · ساخت ۶۷۹
 
 [انتشار v6.0.46-build679](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.46-build679) · [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.46-build679/SHA256SUMS)
