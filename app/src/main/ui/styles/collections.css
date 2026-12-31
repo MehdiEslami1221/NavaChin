@@ -1,4 +1,4 @@
-/* Phone and library share one control scale, with no action bar under the list. */
+/* Shared collection actions and controls. */
 .collectionTitle,.collectionTools,#phoneTools{
  display:flex;align-items:center;gap:4px;min-width:0
 }
@@ -51,10 +51,10 @@
 #phoneTools .deviceBack svg{transform:scaleX(-1)}
 [dir=ltr] #phoneTools .deviceBack svg{transform:none}
 #phoneTools .facet{margin-inline-start:auto}
-#deviceModes{background:transparent;padding:0;border-radius:0}
-#deviceModes .modePill{background:none;inset-block:auto 0;inset-inline-start:0;width:50%;height:3px}
-#deviceModes .modePill:before{content:"";display:block;width:40%;height:100%;margin:auto;border-radius:3px;background:var(--purple)}
-#deviceModes button{min-height:46px}
+:is(#deviceModes,#searchModes){background:transparent;padding:0;border-radius:0}
+:is(#deviceModes,#searchModes) .modePill{background:none;inset-block:auto 0;inset-inline-start:0;width:50%;height:3px}
+:is(#deviceModes,#searchModes) .modePill:before{content:"";display:block;width:40%;height:100%;margin:auto;border-radius:3px;background:var(--purple)}
+:is(#deviceModes,#searchModes) button{min-height:46px}
 .collectionTools{min-height:56px;padding-block:4px;gap:2px}
 .collectionTools button:disabled,.collectionTitle button:disabled{opacity:.42}
 .collectionOrder{min-width:0;flex:1;justify-content:flex-start;padding:2px;gap:9px;text-align:start}
@@ -65,8 +65,8 @@
 .collectionCount small:empty{display:none}
 .collectionTools .mini{border-radius:50%;width:var(--nc-touch);height:var(--nc-touch)}
 .collectionTools .mini svg{width:21px;height:21px}
-.collectionTools [data-a=libraryMore] svg{stroke-width:3.5}
-.collectionTools .mini.jumpPlaying,.collectionTools .mini[data-a=phoneMix],.collectionTools .mini[data-a=libraryMix]{color:var(--purple)}
+.collectionTools :is([data-a=libraryMore],[data-a=shelfMore]) svg{stroke-width:3.5}
+.collectionTools .mini.jumpPlaying,.collectionTools .mini[data-a=phoneMix],.collectionTools .mini:is([data-a=libraryMix],[data-a=mixShelf]){color:var(--purple)}
 html body .collectionTools .collectionPlay.primary{
  width:46px;height:46px;min-height:46px;flex:none;padding:0;margin-inline-start:5px;border-radius:50%
 }
@@ -86,17 +86,17 @@ html body .collectionTools .collectionPlay.primary{
 .glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
 .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
 .glassPhone #phoneRows .localPlay .fill small{font-size:var(--nc-secondary)}
-:is(.libraryPage,.glassPhone) .musicRow17 button.rowArrow{color:var(--muted)}
-:is(.libraryPage,.glassPhone) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
+:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog) .musicRow17 button.rowArrow{color:var(--muted)}
+:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
 #choicePane.collectionSheet .wide{padding-block:10px;margin:0;text-align:start}
 #choicePane.collectionSheet .wide[aria-pressed=true]{color:var(--purple);font-weight:600}
-/* The same download and playlist actions also appear as filled buttons in Search. */
+/* Keep group actions in menus visually consistent with other entries. */
 #choicePane.collectionSheet button.wide:is([data-a=batch],[data-a=addGroup]){
  background:none!important;color:var(--ink)!important;font-size:inherit;font-weight:400;
  border:0!important;border-bottom:var(--nc-divider)!important
 }
 #choicePane.collectionSheet button.wide:last-child{border-bottom:0!important}
-#choicePane.collectionSheet .wide[data-a=clearFav]{color:var(--rose)}
+#choicePane.collectionSheet .wide:is([data-a=clearFav],[data-a=removeHits],[data-a=multi]:not([data-v=shelfAdd])){color:var(--rose)}
 #choicePane.collectionSheet .sheetBody button.wide:active{background:var(--wash)!important}
 @media(max-width:365px){
  .collectionTitle :is(h1,h2){font-size:var(--nc-heading)}
@@ -121,8 +121,80 @@ html body .collectionTools .collectionPlay.primary{
  dialog.glassPhone[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px}
  .glassPhone :is(.collectionTitle,#selectionBar){grid-area:1/1}
  .glassPhone .phoneBar{grid-area:1/2}
- .glassPhone #deviceModes{grid-area:2/1}
+ .glassPhone :is(#deviceModes,#searchModes){grid-area:2/1}
  .glassPhone .collectionTools{grid-area:2/2}
  .glassPhone #phoneTools{grid-area:3/1/4/-1}
  .glassPhone #phoneRows{grid-area:4/1/5/-1}
+}
+
+/* Search keeps sources separate from the current result filters. */
+main .findHead.collectionTitle{min-height:48px;margin:0 0 3px}
+main #searchModes{margin-bottom:10px}
+#modeBody .musicAsk{padding-inline:3px;gap:3px}
+#modeBody .musicAsk .mini{border-radius:var(--nc-inner)}
+#modeBody .musicAsk .primary{background:var(--purple);color:var(--bg)}
+#modeBody .musicAsk .askMic{background:none;color:var(--purple)}
+#modeBody .musicAsk input{font-size:var(--nc-text);padding-inline:0}
+#modeBody .resultRail{display:flex;align-items:center;gap:5px;margin-top:8px}
+#modeBody .collectionFacets{padding:0;min-width:0;flex:1}
+#filter6{position:relative;background:none;color:var(--purple);border:0}
+#filter6:active,#filter6[aria-pressed=true]{background:var(--wash)}
+#filter6 svg{width:20px;height:20px}
+#modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{
+ --thumb:50px;min-height:76px;padding:8px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
+}
+#modeBody #results .rowArtist,#shelfRows .track small{font-size:var(--nc-secondary)}
+#modeBody #results .rowStatus,#modeBody #results .searchSite,#shelfRows .searchSite{font-size:var(--nc-caption)}
+#modeBody #results .song[data-job15=""] .rowStatus .availability:empty{display:none}
+#modeBody #results .song[data-job15=done] .availability{color:var(--purple)}
+#modeBody #results .track small:empty{display:none}
+.filters8 select{min-width:0;max-width:60%}
+.filters8 label{font-size:var(--nc-text)}
+.filters8 #clear6{color:var(--purple);background:none;border:0}
+.filters8 #includeRelated{accent-color:var(--purple)}
+
+/* Player collection. Keep the 88px virtual slots and a single scrolling list. */
+dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680px)/2)) 0;overflow:hidden}
+.shelfDialog .collectionTitle{gap:2px;flex:none;margin:0}
+.shelfDialog .collectionTitle .collectionLists{white-space:nowrap;margin-inline-end:4px}
+.shelfDialog .collectionTitle [data-a=drive]{color:var(--purple)}
+.shelfDialog .chips.shelfModes{margin:4px 0 0;gap:5px;flex:none;min-width:0}
+.shelfDialog .shelfModes button[data-a=shelfMode]{
+ padding-inline:7px;min-width:var(--nc-touch);height:var(--nc-touch);
+ min-height:var(--nc-touch);font-size:var(--nc-secondary);flex:1 0 auto;isolation:isolate
+}
+.shelfDialog .shelfModes button[data-a=shelfMode]::before{
+ content:"";position:absolute;inset:5px 0;z-index:-1;background:var(--card);border-radius:20px
+}
+.shelfDialog .shelfModes button[aria-pressed=true]::before{background:var(--wash)}
+.shelfDialog .shelfModes button[aria-pressed=true]::after{border-radius:20px}
+@media(max-width:440px),(max-height:500px){
+ #modeBody .collectionFacets{gap:4px}
+ #modeBody .collectionFacets .facet{padding-inline:6px;gap:3px}
+ #modeBody .collectionFacets [data-a=libraryLikes]{min-width:var(--nc-touch)}
+ #modeBody .collectionFacets [data-a=libraryLikes] bdi{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ .shelfDialog .shelfModes button[data-a=shelfMode]{padding-inline:5px}
+}
+.shelfDialog .shelfTools{flex:none}
+.shelfDialog #shelfRows{min-height:0}
+#shelfRows .track b.rowName{display:flex;align-items:center;min-height:24px;line-height:1.6}
+#shelfRows .rowName>bdi{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#shelfRows .track small{margin:0;line-height:1.6}
+@media(max-width:365px){
+ #modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{--thumb:44px}
+ #modeBody .musicAsk input{font-size:var(--nc-secondary)}
+ #modeBody .resultRail{gap:2px}
+ .shelfDialog .collectionTitle .collectionLists{padding-inline:8px;gap:3px}
+ .shelfDialog .chips.shelfModes button[data-a=shelfMode]{padding-inline:6px;font-size:var(--nc-caption)}
+}
+@media(max-height:500px){
+ dialog.shelfDialog[open]{overflow:auto}
+ .shelfDialog #shelfRows{min-height:135px}
+ .shelfDialog :is(.collectionTitle,.shelfTools){min-height:46px;padding-block:0}
+}
+@media(max-height:500px) and (min-width:600px){
+ dialog.shelfDialog[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;overflow:hidden}
+ .shelfDialog #shelfRows{grid-column:1/-1;min-height:0}
 }

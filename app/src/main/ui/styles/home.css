@@ -35,10 +35,6 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 #dock .text{font-weight:bold}
 .folded #dock .bubble{animation:none}
 @media(prefers-reduced-motion:reduce){.meterBars i{animation:none}}
-.groupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:8px}
-.groupActions button{font-size:13px;padding:8px 4px;line-height:1.55}
-.groupActions .text{grid-column:1/-1}
-.groupActions svg{width:19px;flex:none}
 .songHeading{display:flex;align-items:center;justify-content:center;gap:6px}
 .songHeading h2,#listName{min-width:0}
 #listPlus{display:flex}

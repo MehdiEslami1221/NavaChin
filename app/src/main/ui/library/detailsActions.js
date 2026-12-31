@@ -1,6 +1,6 @@
 clickHandlers.push(function detailsActions({a,v,i,t,el,e,inSheet,sheetKey}){
  switch(a){
- case 'sourceMenu8':filterPanel(true);break;
+ case 'sourceMenu8':sourcePanel();break;
  case 'fullTitle':toast(el.textContent);break;
  case 'lyrics8':openLines();break;
  case 'lyAction':lyricAction(v);break;

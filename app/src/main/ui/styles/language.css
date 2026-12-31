@@ -33,9 +33,6 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
 
 .clipHost{display:block;color:var(--cyan);background:var(--teal);padding:10px 12px;border-radius:var(--nc-radius);margin-top:12px;overflow-wrap:anywhere}
 
-.groupActions:has(.removeHits) .text{grid-column:auto}
-.removeHits{background:transparent;color:#ff98b0;border:0}
-[data-theme=light] .removeHits{color:#ae2349}
 .coverChoices .swatch{display:grid;place-items:center;width:32px;height:32px;--disc:#393952;--petal:#ff99bd;--sun:#ffac59;--tone:70%}
 html[data-theme=light] .coverChoices .swatch{--disc:#dadced;--petal:#c33971;--sun:#dd640e;--tone:40%}
 #fxPreview~.coverChoices .swatch svg{width:100%;height:100%;fill:none;stroke:none;pointer-events:none}

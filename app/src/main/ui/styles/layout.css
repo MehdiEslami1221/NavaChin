@@ -3,7 +3,7 @@ html.dialogOpen,html.dialogOpen body{overflow:hidden;overscroll-behavior:none}
 .shelfDialog[open]{display:flex;flex-direction:column;gap:var(--nc-space);width:min(95%,560px);height:min(88vh,780px);height:min(88dvh,780px);overflow:hidden}
 dialog.shelfDialog>.row:first-child,.shelfDialog .wide{margin:0}
 .shelfDialog .chips{padding:0;flex-shrink:0}
-.shelfDialog .bar,.shelfActions{flex:none}
+.shelfDialog .bar{flex:none}
 .shelfDialog .chips button{font-size:13px;padding:7px 12px}
 #shelfRows{min-height:0;flex:1;display:flex;flex-direction:column;gap:var(--nc-gap)}
 #shelfRows>.wide{flex:none}
@@ -14,7 +14,6 @@ dialog.shelfDialog>.row:first-child,.shelfDialog .wide{margin:0}
 @media(max-height:540px){
  dialog.shelfDialog[open]{height:96vh;max-height:96vh;padding:10px;overflow:auto;gap:7px}
  #shelfRows{min-height:145px}
- .shelfDialog:focus-within .shelfActions{display:none}
 }
 @media(max-width:365px){.shelfDialog[open]{padding:var(--nc-space);gap:9px}.shelfDialog .chips button{font-size:12px;padding:6px 9px}}
 /* The same transport and timeline drive both full-screen layouts. */

@@ -1,5 +1,4 @@
-// Shared controls for the MediaStore browser and the saved online library.
-// Keep the two data sources, playback queues and selection sets independent.
+// Share presentation and touch targets. Each view retains its own queue and selection.
 Object.assign(paths,{
  collectionMore:'M4 12h.01M12 12h.01M20 12h.01',
  selectTracks:'M8 3H6q-3 0-3 3v12q0 3 3 3h12q3 0 3-3v-6M8 11l4 4L21 5',
@@ -14,18 +13,18 @@ function collectionSearch(phone){
   ${mini(phone?'phoneFilters':'libraryFilters','settings',L('فیلتر آهنگ‌ها','Filter tracks'),'','collectionFilters')}
  </div>`
 }
-function collectionToolbar(phone){
+function collectionToolbar(view){
+ const phone=view==='phone',player=view==='shelf';
  const sortLabel=phone?L('مرتب‌سازی و دسته‌بندی','Sort and group'):L('مرتب‌سازی','Sort tracks');
- const count=phone?'phoneCount':'libraryCount';
- const order=`<span class="collectionCount"><b id="${count}" aria-live="polite"></b><small></small></span>`;
- return `<div class="collectionTools ${phone?'phoneHeader':'libraryTools'}">
-  ${btn(phone?'deviceSort':'librarySort',icon('sortPhone')+order,'collectionOrder','',sortLabel)}
-  ${mini(phone?'currentJump':'jumpResult','wave',L('آهنگ در حال پخش','Now playing'),'','jumpPlaying')}
+ const order=`<span class="collectionCount"><b id="${view}Count" aria-live="polite"></b><small></small></span>`;
+ return `<div class="collectionTools ${phone?'phoneHeader':view+'Tools'}">
+  ${btn(phone?'deviceSort':player?'shelfSort':'librarySort',icon('sortPhone')+order,'collectionOrder','',sortLabel)}
+  ${mini(phone||player?'currentJump':'jumpResult','wave',L('آهنگ در حال پخش','Now playing'),'','jumpPlaying')}
   ${phone?mini('startSelect','selectTracks',L('انتخاب چند آهنگ','Select tracks'))+
    mini('phoneSave','plus',L('افزودن انتخاب‌ها به پلی‌لیست','Add selection to playlist'),'','accent'):
-   mini('libraryMore','collectionMore',L('گزینه‌های بیشتر','More actions'))}
-  ${mini(phone?'phoneMix':'libraryMix','shuffle',L('پخش تصادفی','Shuffle'))}
-  ${mini(phone?'phonePlay':'playGroup','play',L('پخش همه','Play all'),'','primary collectionPlay')}
+   mini(player?'shelfMore':'libraryMore','collectionMore',L('گزینه‌های بیشتر','More actions'))}
+  ${mini(phone?'phoneMix':player?'mixShelf':'libraryMix','shuffle',L('پخش تصادفی','Shuffle'))}
+  ${mini(phone?'phonePlay':player?'playShelf':'playGroup','play',L('پخش همه','Play all'),player?'0':'','primary collectionPlay')}
  </div>`
 }
 function collectionOption(action,symbol,label,value='',active=null){
@@ -53,11 +52,16 @@ function library(){
  </section>`
 }
 function librarySorts(){
- return [['new',L('جدیدترین','Newest first'),'clock'],['name',L('نام آهنگ','Track title'),'note'],['size',L('حجم فایل','File size'),'stack']]
+ const r=tab===1&&(run||result);
+ const automatic=!r||r.kind==='latest'||r.info5?.mode==='newest'?L('جدیدترین','Newest first'):
+  r.info5?.mode==='old'?L('قدیمی‌ترین','Oldest first'):r.info5?.mode==='popular'?L('محبوب‌ترین','Popular'):
+  r.intent?.kind==='album'?L('ترتیب آلبوم','Album order'):L('مرتبط‌ترین','Best match');
+ return [['new',automatic,'clock'],['name',L('نام آهنگ','Track title'),'note'],['size',L('حجم فایل','File size'),'stack']]
 }
-function libraryFacets(artists,albums,cats){
+function collectionFacets(artists,albums,cats,search,related){
+ const library=tab===4;
  const chip=(action,label,symbol,active=false,value='')=>{
-  const content=(symbol?icon(symbol):'')+'<bdi>'+esc(label)+'</bdi>'+(action==='libraryLikes'?'':icon(active?'close':'chevron'));
+  const content=(symbol?icon(symbol):'')+'<bdi>'+esc(label)+'</bdi>'+(['libraryLikes','related'].includes(action)?'':icon(active?'close':'chevron'));
   return btn(action,content,'facet'+(active?' applied':''),value)
    .replace('<button','<button aria-pressed="'+active+'"')
  };
@@ -73,8 +77,12 @@ function libraryFacets(artists,albums,cats){
   ['saved',resultFilters.saved==='yes'?L('دانلود شده','Downloaded'):L('دانلود نشده','Not downloaded')],
   ['quality',num(resultFilters.quality)+' kbps'],['source',resultFilters.source]
  ];
+ if(search?.kind)rows.unshift(chip('clearFacet',kindLabels()[search.kind],'',true,'kind'));
+ if(related&&search.strong&&!search.kind)rows.push(chip('related',L('نتایج نزدیک','Related matches'),'search',!!search.showRelated));
  for(const [key,name] of extra)if(resultFilters[key])rows.unshift(chip('clearFacet',name,'',true,key));
- return '<div class="chips collectionFacets" role="group" aria-label="'+L('فیلترهای کتابخانه','Library filters')+'">'+rows.join('')+'</div>'
+ const label=library?L('فیلترهای کتابخانه','Library filters'):L('فیلتر نتایج','Filter results');
+ const rail='<div class="chips collectionFacets" role="group" aria-label="'+label+'">'+rows.join('')+'</div>';
+ return library?rail:'<div class="resultRail"><button type="button" class="mini collectionFilters" id="filter6" aria-label="'+label+'" aria-haspopup="dialog">'+icon('settings')+'</button>'+rail+'</div>'
 }
 function libraryFilters(owner){
  const rows=[['',L('همهٔ آهنگ‌ها','All tracks'),'note'],['yes',L('دانلود شده','Downloaded'),'down'],['no',L('دانلود نشده','Not downloaded'),'globe']];
@@ -89,27 +97,29 @@ function libraryMore(owner){
  const actions=collectionOption('pick','selectTracks',L('انتخاب گروهی','Select multiple'))+
   collectionOption('addGroup','plus',picked?L('افزودن انتخاب‌ها به پلی‌لیست','Add selection to playlist'):L('افزودن همه به پلی‌لیست','Add all to playlist'))+
   collectionOption('batch','down',picked?L('دانلود انتخاب‌ها','Download selected'):L('دانلود همه','Download all'))+
-  (mode==='★'&&fav.size?collectionOption('clearFav','bins',picked?L('حذف انتخاب‌ها از محبوب‌ها','Remove selected favorites'):L('حذف همهٔ محبوب‌ها','Clear all favorites')):'');
+  (tab!==4?collectionOption('removeHits','bins',picked?L('حذف انتخاب‌ها از نتایج','Remove selected results'):L('پاک کردن همهٔ نتایج','Clear all results')):'')+
+  (tab===4&&mode==='★'&&fav.size?collectionOption('clearFav','bins',picked?L('حذف انتخاب‌ها از محبوب‌ها','Remove selected favorites'):L('حذف همهٔ محبوب‌ها','Clear all favorites')):'');
  collectionSheet(owner,num(picked?selected.size:resultCount)+(picked?L(' انتخاب',' selected'):L(' آهنگ',' tracks')),'note',actions)
 }
-function paintLibraryControls(filters,heading,artists,albums,cats){
- const oldX=filters.firstElementChild?.scrollLeft||0;
- if(updatePart(filters,libraryFacets(artists,albums,cats))){
-  const rail=filters.firstElementChild;
+function paintCollectionControls(filters,heading,artists,albums,cats,search,related){
+ const oldX=filters.querySelector('.collectionFacets')?.scrollLeft||0;
+ const partial=related&&!search.strong&&!run?'<p>'+L('تطابق دقیق پیدا نشد. این‌ها نتیجه‌های نزدیک هستن.','No exact match. Showing related results.')+'</p>':'';
+ if(updatePart(filters,collectionFacets(artists,albums,cats,search,related)+partial)){
+  const rail=filters.querySelector('.collectionFacets');
   rail.scrollLeft=oldX;
   if(rail.querySelector('.applied')&&rail.scrollWidth>rail.clientWidth){
    const active=rail.querySelector('.applied'),a=active.getBoundingClientRect(),r=rail.getBoundingClientRect();
    if(a.left<r.left||a.right>r.right)rail.scrollLeft+=a.left-r.left
   }
  }
- const filtered=!!(artistFilter||album||mode||libraryGenre||Object.values(resultFilters).some(Boolean));
- $('.libraryPage .collectionFilters').setAttribute('aria-pressed',String(filtered));
- paintLibraryToolbar(heading)
+ const filtered=!!(search?.kind||search?.showRelated||artistFilter||album||mode||libraryGenre||Object.values(resultFilters).some(Boolean));
+ $('.libraryPage .collectionFilters,#filter6').setAttribute('aria-pressed',String(filtered));
+ paintCollectionToolbar(heading)
 }
-function paintLibraryToolbar(heading){
- updatePart(heading,collectionToolbar(false));
+function paintCollectionToolbar(heading){
+ updatePart(heading,collectionToolbar(tab===4?'library':'search'));
  const n=selected.size;
- const count=$('#libraryCount'),order=count.closest('button');
+ const count=heading.querySelector('.collectionCount b'),order=count.closest('button');
  qText(count,num(n||resultCount)+(n?L(' انتخاب',' selected'):L(' آهنگ',' tracks')));
  const label=librarySorts().find(([v])=>v===sort)?.[1]||'';
  qText(count.nextElementSibling,n?L('لغو انتخاب','Clear selection'):label);
@@ -117,6 +127,7 @@ function paintLibraryToolbar(heading){
  order.setAttribute('aria-label',count.textContent+' · '+(n?count.nextElementSibling.textContent:L('مرتب‌سازی','Sort')+' · '+label));
  order.firstElementChild.innerHTML='<path d="'+paths[n?'close':'sortPhone']+'"/>';
  for(const b of heading.querySelectorAll('.mini'))b.disabled=!resultCount;
+ heading.querySelector('[data-a=libraryMix]').setAttribute('aria-label',n?L('پخش تصادفی انتخاب‌ها','Shuffle selected'):L('پخش تصادفی','Shuffle'));
  heading.querySelector('.collectionPlay').setAttribute('aria-label',n?L('پخش انتخاب‌ها','Play selected'):L('پخش همه','Play all'))
 }
 function libraryEmpty(){

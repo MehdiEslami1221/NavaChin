@@ -36,13 +36,6 @@ function removeFromResults(one){
   updateLive();results()
  })
 }
-function groupActions(){
- const picked=selected.size>0;
- return '<div class="groupActions">'+
- btn('playGroup',icon('play')+(picked?L('پخش انتخاب‌ها','Play selected'):L('پخش همه','Play all')),'primary')+
- btn('batch',icon('down')+(picked?L('دانلود انتخاب‌ها','Download selected'):L('دانلود همه','Download all')),'accent')+
- btn('addGroup',icon('plus')+L('به پلی‌لیست','To playlist')+' · '+num(selected.size||resultCount),'text')+btn('removeHits',icon('bins')+(picked?L('حذف انتخاب‌ها','Remove selected'):L('حذف همه','Clear all')),'removeHits')+'</div>'
-}
 function listMenu(keys=[]){
  pendingKeys=keys;
  const heading=keys.length?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists');

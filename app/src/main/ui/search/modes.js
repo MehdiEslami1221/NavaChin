@@ -4,7 +4,7 @@ function drawSearchPage(){
  let tabs=main.querySelector('#searchModes');
  if(!tabs||tabs.lang!==lang){
   const labels=en?['Search by name','Import from link']:['جست‌وجو با نام','دریافت از لینک'];
-  main.innerHTML=`<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>
+  main.innerHTML=`<div class="collectionTitle findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${btn('sourceMenu8',icon('globe')+L('منابع','Sources'),'collectionLists','',L('منابع جست‌وجو','Search sources'))}</div>
    <div id="searchModes" class="modeRail" lang="${lang}" role="tablist" aria-label="${L('روش جست‌وجو','Search mode')}">
     <span class="modePill" aria-hidden="true"></span>
     ${labels.map((label,k)=>`<button type="button" role="tab" id="mode${k+1}" aria-controls="modeBody" data-a="switchSearch" data-v="${k+1}">${icon(k?'chain':'search')}<span>${label}</span></button>`).join('')}

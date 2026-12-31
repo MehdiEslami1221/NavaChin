@@ -303,7 +303,7 @@ const Knowledge5=(()=>{
   for(const [field,method] of Object.entries(pattern?.rules||{})){
    let value='';
    if(/^json:(name|byArtist|image|datePublished)$/.test(method)){
-    const o=record?.[method.slice(5)];value=o?.name||o?.url||o
+    const o=record?.[method.slice(5)];value=method==='json:byArtist'?recordingArtist(o):o?.name||o?.url||o
    }else if(/^meta:(og:title|og:image|music:musician|article:published_time)$/.test(method)){
     value=doc.querySelector('meta[property="'+method.slice(5)+'"]')?.content
    }else if(selector.test(method)){

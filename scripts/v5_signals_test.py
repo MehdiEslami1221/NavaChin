@@ -54,10 +54,12 @@ with sync_playwright() as pw:
  p.wait_for_selector('body.rendered21')
  p.wait_for_function('Knowledge5.pack().version===14')
  ev=p.evaluate
- ev('settings()')
+ ev("settings('advanced')")
  assert ev("!structure5.checked&&!live5.checked&&contribute5.checked&& !structure5.disabled && !live5.disabled")
  def click(name):
   ev("id=>document.getElementById(id).click()",name)
+  if ev('accessDialog.open'):
+   p.click('#accessDialog [data-a=allowAccess]')
  def page(path,html='',tag='html',error='',expected=True):
   return ev('a=>receivePage(...a)',[path,html,tag,error,expected])
  def track(i,with_audio=True):
@@ -161,7 +163,7 @@ with sync_playwright() as pw:
  assert ev("pages.length===2&&!structure5.checked&&!live5.checked&&structure5.disabled&&live5.disabled")
  for en in [False,True]:
   for theme in ['light','dark']:
-   ev("([lang,theme])=>{en=lang;opt.theme=theme;draw();settings();structure5.scrollIntoView({block:'center',behavior:'instant'})}",[en,theme])
+   ev("([lang,theme])=>{en=lang;opt.theme=theme;draw();settings('advanced');structure5.scrollIntoView({block:'center',behavior:'instant'})}",[en,theme])
    assert ev("dialog.scrollWidth<=dialog.clientWidth+1&&structure5.getAttribute('aria-label').length>10&&live5.getAttribute('aria-label').length>10")
    if os.getenv('SIGNAL_SHOTS'):
     p.wait_for_timeout(250)

@@ -6,7 +6,7 @@ function matchModel(x){
  const z=x.reduce((s,v,i)=>s+v*rankWeights[i],rankWeights[9]);
  return 1/(1+Math.exp(-z))
 }
-const editions=[['remix',/ریمیکس|رمیکس|\bremix\b/i],['live',/زنده|کنسرت|\b(live|concert)\b/i],['instrumental',/بی[\s‌]*کلام|\b(instrumental|karaoke)\b/i]];
+const editions=[['remix',/ریمیکس|رمیکس|\bremix\b/i],['live',/زنده|کنسرت|\b(live|concert)\b/i],['instrumental',/بی[\s‌]*کلام|بدون کلام|\b(instrumental|bi[\s_-]*kalam|karaoke)\b/i]];
 function edition(s){return editions.find(x=>x[1].test(s))?.[0]||'standard'}
 const versionNames=()=>({remix:L('ریمیکس','Remix'),live:L('اجرای زنده','Live'),instrumental:L('بی‌کلام','Instrumental'),standard:L('نسخه عادی','Standard')});
 function matchKey(s){return musicWords(s||'').map(w=>/[a-z]/.test(w)?respell(w):w).join(' ')}
@@ -96,11 +96,14 @@ function classOf(t,k,r){
  default:return k===v
  }
 }
-function facets(r,all){
- if(!r||all.length<2)return '';
+function kindLabels(){
  const names={best:L('بهترین تطابق','Top matches'),artist:L('آثار خواننده','Artist'),latest:L('جدیدترین','Newest'),album:L('آلبوم‌دار','With album'),duet:L('همکاری','Featuring'),...versionNames(),related:L('نتایج نزدیک','Related')};
- const keys=Object.keys(names).filter(k=>k!=='related'&&k!=='best'&&all.some(t=>classOf(t,k,r))&&(k!=='standard'||all.some(t=>edition(t.title)!=='standard')));
- return keys.length?filterStrip('kind6',[['',L('همهٔ نتایج','All results')],...keys.map(k=>[k,names[k]])],r.kind||'',L('نوع نتیجه','Result type'),'findKinds'):''
+ return names
+}
+function resultKinds(r,all){
+ const names=kindLabels();
+ return Object.keys(names).filter(k=>k!=='related'&&k!=='best'&&(r.kind===k||
+  all.some(t=>classOf(t,k,r))&&(k!=='standard'||all.some(t=>edition(t.title)!=='standard')))).map(k=>[k,names[k]])
 }
 function year6(t){return t.year|| (t.date?new Date(t.date).getFullYear():0)}
 let tagRequest=0;

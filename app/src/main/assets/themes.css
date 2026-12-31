@@ -91,7 +91,7 @@ html[data-theme=light]:not(.nccontrast) body #dock{
  background:linear-gradient(125deg,var(--card),var(--wash))!important;
  border:1px solid var(--stroke);color:var(--ink);box-shadow:0 6px 20px #18283a12
 }
-html[data-theme=light]:not(.nccontrast) .deck13 :is(.title13,small,small svg,.studio13),
+html[data-theme=light]:not(.nccontrast) .deck13 :is(.title13,small),
 html[data-theme=light]:not(.nccontrast) #dock .mini:not(.primary){color:var(--ink)}
 html[data-theme=light]:not(.nccontrast) .deck13 .studio13{background:var(--card);border-color:var(--stroke)}
 html[data-theme=light]:not(.nccontrast) .deck13 .action13,
@@ -523,8 +523,9 @@ html:not(.nccontrast) .deck13:before{
  background:repeating-radial-gradient(ellipse at 15% 130%,transparent 0 11px,var(--purple) 12px,transparent 13px);opacity:.16
 }
 html body .deck13 :is(.title13,small){color:var(--ink)}
-html body .deck13 small svg{color:var(--purple)}
-html body .deck13 button.studio13{color:var(--cyan);background:var(--card);border-color:var(--stroke)}
+html{--actionInk:var(--purple)}
+html body .deck13 small svg,html[data-theme=light] body .deck13 small svg{color:var(--actionInk)}
+html body .deck13 button.studio13{color:var(--actionInk);background:var(--card);border-color:var(--stroke)}
 html body .deck13 button.action13{background:var(--purple)!important;color:var(--bg)!important}
 html body dialog.studioPanel #studio>.row:first-child{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px;margin:0 0 18px}
 #studio>.row:nth-child(2){min-height:48px;margin:0 0 10px}
@@ -623,16 +624,16 @@ html.ritualLive[data-palette=muharram] .deck13:after,html.ritualLive[data-palett
 /* Muharram • black cloth, crimson banner and a narrow brass trim. */
 html[data-palette=muharram]:not(.nccontrast){
  --bg:#0c0c0d;--card:#1b1919;--ink:#faf6ee;--muted:#c9c1b7;--stroke:#433a35;
- --wash:#391619;--teal:#162d26;--purple:#ff7772;--cyan:#e2bf82;
+ --wash:#391619;--teal:var(--wash);--purple:#ff7772;--cyan:var(--purple);
  --deep:#321215;--shade:#100f10;--shine:#ff8880;--gem:#a31222;--onGem:#fffaf4;
- --thread:#b88a47;--green:#87c6a9;--glow:#99101e66;--motif:url(muharramKarbala.webp);
+ --thread:#b88a47;--glow:#99101e66;--motif:url(muharramKarbala.webp);
  --banner:linear-gradient(115deg,#37090e,#1e1011 42%,#121212 78%)
 }
 html[data-palette=muharram][data-theme=light]:not(.nccontrast){
  --bg:#eeeae2;--card:#fcfaf5;--ink:#241c19;--muted:#635750;--stroke:#d6cab9;
- --wash:#f3dfda;--teal:#deebe2;--purple:#901322;--cyan:#74531d;
+ --wash:#f3dfda;--teal:var(--wash);--purple:#901322;--cyan:var(--purple);
  --deep:#eadbd1;--shade:#faf6ee;--shine:#901322;--gem:#921321;
- --thread:#966c30;--green:#205c46;--glow:#a3122224;
+ --thread:#966c30;--glow:#a3122224;
  --banner:linear-gradient(115deg,#edd7cb,#f7eee3 45%,#fcfaf5)
 }
 html[data-palette=muharram]:not(.nccontrast) .deck13{
@@ -644,7 +645,6 @@ html[data-palette=muharram]:not(.nccontrast) .deck13:before{
  opacity:.53
 }
 html[data-palette=muharram][data-ornament=""] .deck13:before{background:none}
-html[data-palette=muharram]:not(.nccontrast) .deck13 small svg{color:var(--green)}
 html[data-palette=muharram]:not(.nccontrast) .deck13 button.action13,
 html[data-palette=muharram]:not(.nccontrast) dialog.screen :is(#player,#carPlayer) .transport button.primary{
  background:var(--gem)!important;color:var(--onGem)!important

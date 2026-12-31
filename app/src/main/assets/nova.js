@@ -124,34 +124,62 @@ function extraResults(a){
  const done=new Set(currentJobs().filter(j=>j.state==='done').map(j=>j.key));
  return a.filter(t=>(!f.source||t.source===f.source)&&(!f.quality||!!t.links[f.quality])&&(!f.saved||done.has(t.key)===(f.saved==='yes')))
 }
-function filterPanel(expand=false){
- const libraryOnly=tab===4&&!expand;
- const plan=libraryOnly?null:readPlan();
- const rows=tab===4?[...tracks.values()]:[...(scope||[])].map(k=>tracks.get(k)).filter(Boolean);
+function sourcePanel(){
+ const plan=readPlan();
+ pop(L('منابع جست‌وجو','Search sources'),'<section class="novaPanel filters8">'+sourceMenu()+
+  '<button id="apply6" class="primary">'+L('ذخیرهٔ منابع','Save sources')+'</button></section>');
+ manageHosts(plan);$('#pool8').open=true;
+ $('#apply6').onclick=()=>{
+  if(!hostList(plan).some(h=>sourceOn(plan,h))){$('#pool8').open=true;$('#hostNotice').textContent=L('حداقل یک منبع انتخاب کن.','Select at least one source.');$('#pool8').scrollIntoView();return}
+  const changed=JSON.stringify(plan)!==JSON.stringify(readPlan());
+  if(!save('sourcePlan8',plan))return;
+  if(changed||JSON.stringify([...plan.offers5])!==JSON.stringify(Knowledge5.offers()))Knowledge5.updateOffers(plan);
+  dialog.close();
+  if(changed){
+   cache6.clear();
+   const previous=run||result;
+   if(previous?.query&&tab===1){
+    const q=query.trim()||previous.query;
+    query=q;begin(true,false,q===previous.query?previous.intent:null);return
+   }
+   if(run?.query)stopSearch()
+  }
+  $('[data-a=sourceMenu8]')?.focus()
+ }
+}
+function clearResultsFilters(){
+ const r=tab===1&&(run||result);
+ if(r){r.kind='';r.showRelated=false}
+ reset()
+}
+function filterPanel(){
+ const search=tab===1&&(run||result),rows=collectionTracks();
  const sources=[...new Set(rows.map(r=>customSource15(r.source)).filter(Boolean))].sort();
- const q=[...new Set(rows.flatMap(r=>Object.keys(r.links)).filter(k=>/^\d+$/.test(k)))].sort((a,b)=>a-b);
+ const q=[...new Set(rows.flatMap(r=>Object.keys(r.links||{})).filter(k=>/^\d+$/.test(k)))].sort((a,b)=>a-b);
  const all=L('همه','All');
- pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="novaPanel filters8">'+(libraryOnly?'':sourceMenu())+'<label>'+L('منبع نتایج','Result source')+select('source6',[['',all],...sources.map(k=>[k,k])],resultFilters.source)+'</label><label>'+L('کیفیت موجود','Available quality')+select('quality6',[['',all],...q.map(k=>[k,num(k)+' kbps'])],resultFilters.quality)+'</label><label>'+L('دانلود','Downloaded')+select('saved6',[['',all],['yes',L('شده','Yes')],['no',L('نشده','No')]],resultFilters.saved)+'</label><button id="apply6" class="primary">'+L('اعمال فیلتر','Apply')+'</button><button id="clear6">'+L('پاک‌کردن فیلترها','Clear filters')+'</button></section>');
- if(plan)manageHosts(plan);
- if(expand)$('#pool8').open=true;$('#source6').parentElement.hidden=!sources.length;
+ const field6=(id,label,pairs,value)=>'<label>'+label+select(id,[[ '',all],...pairs],value)+'</label>';
+ const kinds=search?resultKinds(search,rows):[];
+ const related=search?.strong&&rows.some(t=>search.ranks.get(t.key)<80);
+ const controls=[
+  kinds.length?field6('resultKind',L('نوع نتیجه','Result type'),kinds,search.kind):'',
+  related?'<label>'+L('نمایش نتایج نزدیک','Include related matches')+'<input id="includeRelated" type="checkbox" class="markBox" '+(search.showRelated?'checked':'')+'></label>':'',
+  sources.length?field6('source6',L('منبع نتایج','Result source'),sources.map(k=>[k,k]),resultFilters.source):'',
+  field6('quality6',L('کیفیت موجود','Available quality'),q.map(k=>[k,num(k)+' kbps']),resultFilters.quality),
+  field6('saved6',L('دانلود','Downloaded'),[['yes',L('شده','Yes')],['no',L('نشده','No')]],resultFilters.saved)
+ ];
+ pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="novaPanel filters8">'+controls.join('')+
+  '<button id="apply6" class="primary">'+L('اعمال فیلتر','Apply')+'</button><button id="clear6">'+L('پاک‌کردن فیلترها','Clear filters')+'</button></section>');
  const apply=clear=>{
-  if(!clear&&plan){
-   if(!hostList(plan).some(h=>sourceOn(plan,h))){$('#pool8').open=true;$('#hostNotice').textContent=L('حداقل یک منبع انتخاب کن.','Select at least one source.');$('#pool8').scrollIntoView();return}
-   const changed=JSON.stringify(plan)!==JSON.stringify(readPlan());
-   if(!save('sourcePlan8',plan))return;
-   if(changed||JSON.stringify([...plan.offers5])!==JSON.stringify(Knowledge5.offers()))Knowledge5.updateOffers(plan);
-   if(changed){
-    cache6.clear();
-    const previous=run||result;
-    if(previous?.query&&tab===1){
-     const q=query.trim()||previous.query;
-     dialog.close();query=q;begin(true,false,q===previous.query?previous.intent:null);return
-    }
-    if(run?.query)stopSearch()
+  if(clear&&tab!==4)clearResultsFilters();
+  else{
+   for(const k of Object.keys(resultFilters))resultFilters[k]=clear?'':$('#'+k+'6')?.value||'';
+   if(search){
+    search.kind=$('#resultKind')?.value||'';
+    search.showRelated=!!$('#includeRelated')?.checked;
+    if(search.kind==='latest')sort='new'
    }
   }
-  for(const k of Object.keys(resultFilters))resultFilters[k]=clear?'':$('#'+k+'6').value;
-  selected.clear();limit=40;dialog.close();results();(libraryOnly?$('.libraryPage .collectionFilters'):$('#filter6')||$('[data-a=sourceMenu8]'))?.focus()
+  selected.clear();limit=40;dialog.close();results();$('.libraryPage .collectionFilters,#filter6')?.focus({preventScroll:true})
  };
  $('#apply6').onclick=()=>apply(false);$('#clear6').onclick=()=>apply(true)
 }

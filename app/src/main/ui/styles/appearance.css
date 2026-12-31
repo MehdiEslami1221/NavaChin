@@ -25,8 +25,10 @@ dialog.screen .playerHead{grid-template-columns:1fr auto auto 1fr}
 #guardNote{pointer-events:none;text-align:center;padding:11px}
 @media(max-width:415px){.playerHead .switcher svg{display:none}.screen .playerHead .switcher button{min-width:0;padding:4px 6px;font-size:12px}.playerHead .switcher{grid-template-columns:auto auto}}
 @media(max-width:340px){.screen .playerHead .switcher button{padding:3px;font-size:11px}.screen .playerHead{gap:2px}.screen .playerHead>.mini{width:38px}}
-:root{--focus600:rgba(195,184,239,.58)}
-:root[data-theme=light]{--focus600:rgba(100,87,156,.54)}
+:root{--focus600:var(--purple)}
+@supports(color:color-mix(in srgb,red,blue)){
+ :root{--focus600:color-mix(in srgb,var(--purple) 72%,transparent)}
+}
 :focus-visible{outline:1px solid var(--focus600)!important;outline-offset:1px}
 html.nccontrast :focus-visible{outline:2px solid var(--purple)!important}
 html.ncoled:not([data-theme=light]){--bg:#000;--card:#080808}
@@ -46,8 +48,6 @@ html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--mut
 .nclarge .novaPanel small{font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .novaPanel select{max-width:60%;text-overflow:ellipsis}
-#filter6{padding:7px;min-width:42px}
-#filter6[aria-pressed=true]{color:var(--cyan);background:var(--teal)}
 .cueBar{display:flex;gap:6px;justify-content:center}.cueBar button{font-size:13px;flex:auto;min-height:42px}
 @media(max-width:365px){#results .heading{gap:4px;flex-wrap:wrap}#results .heading .fill{min-width:50px}}
 /* Beta 3: scalable reading, device controls and provider directory. */
@@ -81,8 +81,6 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 .heading:has(+.recentGroup){flex-wrap:wrap;gap:6px}
 .heading:has(+.recentGroup) h2{flex:1;font-size:15px}
 
-.findKinds{display:flex;gap:6px;overflow:auto;padding-block:6px}
-.findKinds button{min-height:44px;white-space:nowrap;flex-shrink:0}
 .recordInfo{color:var(--cyan);overflow-wrap:anywhere;line-height:1.8}
 .moreFind{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-block:12px}
 .moreFind button{white-space:normal;line-height:1.7;font-size:13px;border-radius:var(--nc-radius);padding:9px}

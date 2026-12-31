@@ -58,8 +58,8 @@ dialog #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 .fxFlag input[type=checkbox]{flex:none;margin:0}
 #fxPreview .artBox:not([data-fx=plain]) .sleeve{width:min(57cqh,57cqw)}
 .bar.musicAsk{gap:7px;padding-inline:6px}
-.bar.musicAsk .askMic{background:var(--teal);color:var(--cyan);border-color:transparent;border-radius:var(--nc-radius)}
-.bar.musicAsk .askMic:active{transform:scale(.91);box-shadow:0 0 16px #6a8ade47}
+.bar.musicAsk .askMic{background:var(--wash);color:var(--purple);border-color:transparent;border-radius:var(--nc-radius)}
+.bar.musicAsk .askMic:active{transform:scale(.96);box-shadow:0 0 0 2px var(--wash)}
 .heard{display:flex;align-items:center;gap:var(--nc-gap);margin:9px 5px 0;color:var(--cyan);font-size:13px}
 .heard svg{width:17px}
 @media(max-width:355px){.bar.musicAsk input{font-size:11px}}
@@ -115,21 +115,15 @@ body.folded #dock{background:#0d172b;box-shadow:0 6px 18px #0006,0 0 14px #6688d
 .miniStatus{position:absolute;bottom:-1px;right:-1px;display:grid;place-items:center;width:20px;height:20px;color:#0d1828;background:#91a9e7;border:2px solid #0e162a;border-radius:50%}
 .miniStatus svg{height:12px;width:12px;stroke-width:3}
 .shortcuts .quick{justify-content:flex-start;white-space:normal;line-height:1.6}
-dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:none;max-width:none;box-sizing:border-box;border:0;border-radius:0;padding:14px max(16px,calc((100vw - 740px)/2)) 0;gap:10px;background:radial-gradient(ellipse at 0 0,#7454f51c,transparent 45%),var(--bg)}
+dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:none;max-width:none;box-sizing:border-box;border:0;border-radius:0;padding:14px max(16px,calc((100vw - 740px)/2)) 0;gap:10px;background:var(--bg)}
 .shelfDialog .row>h2{font-size:21px;margin:0}
 .shelfDialog .bar{margin:0}
 .shelfDialog .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
 .shelfDialog .chips button{flex:none}
-.shelfSort,.shelfSort label{display:flex;align-items:center;gap:var(--nc-gap);font-size:13px}
-.shelfSort{justify-content:space-between}
-.shelfSort label{color:var(--muted)}
-#shelfOrder{width:auto;padding:5px 10px;min-height:38px;font-size:13px;color:var(--purple)}
-.shelfPlay{flex:none}
-.shelfPlay .primary{background:linear-gradient(112deg,#6744dd,#8053de);color:white}
 #shelfRows .track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 #shelfRows .isCurrent{background:var(--teal);border-radius:var(--nc-radius)}
 #shelfRows .isCurrent b{color:var(--cyan)}
-@media(max-height:560px){dialog.shelfDialog[open]{overflow:auto;gap:5px;padding-top:5px}.shelfDialog .shelfActions{display:none}#shelfRows{min-height:225px}}
+@media(max-height:560px){dialog.shelfDialog[open]{overflow:auto;gap:5px;padding-top:5px}#shelfRows{min-height:225px}}
 body.hasPlayer.folded{padding-bottom:calc(var(--navHeight,84px) + 130px)}
 dialog.shelfDialog[open]{position:fixed;animation:none}
 body:has(>dialog[open]:not(:modal))>:is(header,main,nav:not(.phoneNav),#dock,#live){visibility:hidden}
@@ -137,10 +131,10 @@ body>dialog[open]:not(:modal){z-index:10}
 :root{--rose:#ff9eb2;--roseBg:#ff749116}
 :root[data-theme=light]{--rose:#a82144;--roseBg:#ffe9ef}
 dialog:not(.screen,.shelfDialog,.preferences,.devicePage),#accessDialog,#choicePane{
- background:radial-gradient(ellipse at 12% 0%,#8e72ff17,transparent 58%),var(--card);
+ background:var(--card);
  color:var(--ink);border:var(--nc-line);border-radius:var(--nc-sheet);padding:18px;max-height:90dvh;
  box-shadow:inset 0 1px #ffffff12,0 20px 70px #0005;overscroll-behavior:contain}
-dialog::backdrop,#accessDialog::backdrop{background:#010516ad;backdrop-filter:blur(6px)}
+dialog::backdrop,#accessDialog::backdrop{background:#0009;backdrop-filter:blur(6px)}
 dialog:not([class])>.row:first-child,dialog[class=""]>.row:first-child{padding-bottom:10px;border-bottom:var(--nc-divider);margin-bottom:14px}
 dialog .row h2{font-size:18px;margin:0}
 dialog[class=""] button:not(.jumpKey,.artistRow,.albumItem,.track,.song,.queueButtons button,.primary,.accent,.active,.trashKey,.text,.removeNow,.bulkKey){background-color:var(--bg)}
@@ -150,7 +144,6 @@ button.removeNow{background:linear-gradient(115deg,#cf315a,#ad2850);color:#fff;b
 button.trashKey,.recentGroup button.trashKey{flex:none;width:40px;height:40px;min-height:40px;border-radius:var(--nc-radius);padding:0}
 button.trashKey svg,button.bulkKey svg,.erase svg{width:19px;height:19px}
 button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shrink:0;white-space:nowrap;margin-block:5px}
-#shelfRows .bulkKey{margin:0}
 .savedPanel>.heading{flex-wrap:wrap;gap:5px}
 .savedPanel>.heading h2{font-size:15px}
 #choicePane[open]{display:flex;flex-direction:column;gap:14px;width:min(92vw,420px);height:auto;overflow:auto}
@@ -175,19 +168,19 @@ button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shri
 .bulkTop,.bulkTop label{display:flex;align-items:center;justify-content:space-between;gap:var(--nc-space)}
 .bulkTop{padding:0 14px;color:var(--purple);font-size:14px;min-height:36px}
 button.markTrack{width:37px;padding:0;background:transparent;border:0}
-select,.pref select,#shelfOrder,.phoneMenus select,.qLine select{
+select,.pref select,.phoneMenus select,.qLine select{
  appearance:none;-webkit-appearance:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
  background-color:var(--wash);color:var(--purple);border:var(--nc-line);border-radius:var(--nc-radius);min-height:42px;
  font-size:13px;font-weight:600;padding:7px 12px;padding-inline-end:30px;
  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:12px center,17px center}
 [dir=ltr] select{background-position:calc(100% - 17px) center,calc(100% - 12px) center}
-select.changed,.pref select.changed,#shelfOrder.changed{color:var(--cyan);background-color:var(--teal);border-color:var(--cyan)}
-select:focus,.pref select:focus,#shelfOrder:focus{outline:none!important;border-color:var(--focus600);box-shadow:none}
+select.changed,.pref select.changed{color:var(--cyan);background-color:var(--teal);border-color:var(--cyan)}
+select:focus,.pref select:focus{outline:none!important;border-color:var(--focus600);box-shadow:none}
 .pref:has(select.changed) .prefIcon{background:var(--teal);color:var(--cyan)}
 @media(max-height:500px){#choicePane[open]{gap:7px;padding:var(--nc-space)}.optionRows{max-height:45dvh}}
-@media(max-width:365px){#shelfRows .song,.song{gap:4px}.shelfDialog .shelfActions button{font-size:12px}.pref select{max-width:48%}.savedPanel>.heading h2{font-size:14px}.bulkKey{padding-inline:7px}}
+@media(max-width:365px){#shelfRows .song,.song{gap:4px}.pref select{max-width:48%}.savedPanel>.heading h2{font-size:14px}.bulkKey{padding-inline:7px}}
 #choicePane[open]{height:fit-content;min-height:0;margin:auto;max-height:90dvh}
-html[dir=ltr] body select,#shelfOrder:dir(ltr),body .pref select:dir(ltr),body .phoneMenus select:dir(ltr),body .qLine select:dir(ltr){background-position:calc(100% - 17px) center,calc(100% - 12px) center}
+html[dir=ltr] body select,body .pref select:dir(ltr),body .phoneMenus select:dir(ltr),body .qLine select:dir(ltr){background-position:calc(100% - 17px) center,calc(100% - 12px) center}
 .topPlays b{grid-row:span 2}
 .queuePanel{display:flex;flex-direction:column;min-height:0;gap:10px}
 .queueButtons{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--nc-gap)}
@@ -213,10 +206,10 @@ html[dir=ltr] body select,#shelfOrder:dir(ltr),body .pref select:dir(ltr),body .
 #artistRows .avatar{width:38px;height:38px;flex:none;font-size:15px;background:var(--teal);color:var(--cyan);border-radius:var(--nc-inner)}
 #artistRows .allArtists .avatar{background:var(--wash);color:var(--purple)}
 #artistRows .fill{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.55;font-size:14px}
-#artistRows .fill bdi,#artistRows .fill small,.artistBar .fill bdi{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#artistRows .fill bdi,#artistRows .fill small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #artistRows .fill small{color:var(--muted);font-size:12px;font-weight:400}
-[dir=rtl] .artistBar .fill bdi,[dir=rtl] .artistRow bdi,[dir=rtl] .track bdi{text-align:right}
-[dir=ltr] .artistBar .fill bdi,[dir=ltr] .artistRow bdi,[dir=ltr] .track bdi{text-align:left}
+[dir=rtl] .artistRow bdi,[dir=rtl] .track bdi{text-align:right}
+[dir=ltr] .artistRow bdi,[dir=ltr] .track bdi{text-align:left}
 dialog .bar:has(#findArtist,#findAlbum){margin:0}
 dialog .bar [data-a=resetArtist]{color:var(--muted);border:0}
 @media(max-height:570px){.queuePanel .shelfList,#artistRows,#albumRows{max-height:42dvh}.queueButtons button{min-height:40px}}
