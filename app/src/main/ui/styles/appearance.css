@@ -8,11 +8,11 @@
 .horizon .mixPlay{background:#acbeed;color:#102536}
 .horizon small{color:#dde4f7}.horizon small i{background:#99b0e9}
 .depthBar{display:flex;align-items:center;gap:6px;margin:12px 0}
-.depthBar button,.novaPanel button,.guardKey{min-height:46px;border:1px solid var(--stroke);border-radius:16px;background:var(--card);color:var(--ink);font-size:13px;padding:8px;gap:7px}
+.depthBar button,.novaPanel button,.guardKey{min-height:46px;border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card);color:var(--ink);font-size:13px;padding:8px;gap:7px}
 .depthBar button{flex:1}
 .depthBar button[aria-pressed=true],.novaPanel button.primary{background:var(--cyan);color:var(--bg)}
 .novaPanel{display:grid;gap:9px;padding-block:12px;min-width:0}
-.novaPanel label,.novaTrack{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;min-height:50px;border-bottom:1px solid var(--stroke)}
+.novaPanel label,.novaTrack{display:flex;justify-content:space-between;align-items:center;gap:var(--nc-space);padding:10px 4px;min-height:50px;border-bottom:var(--nc-divider)}
 .novaPanel small{line-height:1.9;color:var(--muted)}
 dialog.screen .playerHead{grid-template-columns:1fr auto auto 1fr}
 .playerHead .guardKey{width:44px;min-height:44px;color:var(--cyan);padding:6px;touch-action:none}
@@ -21,7 +21,7 @@ dialog.screen .playerHead{grid-template-columns:1fr auto auto 1fr}
 .screen[data-guard] .guardKey{background:#ffdf91;color:#30220e;box-shadow:0 0 0 3px #ffd48338}
 .screen[data-guard] .guardKey.holding{box-shadow:0 0 0 8px var(--purple);transition:box-shadow 2s linear}
 .screen[data-guard] .playerHead>[inert]{opacity:.36}
-#guardPick,#guardNote{position:absolute;z-index:90;top:10%;width:min(90%,400px);background:var(--card);color:var(--ink);border:1px solid var(--stroke);padding:18px;border-radius:22px;box-shadow:0 16px 70px #0009;max-height:85%;overflow:auto}
+#guardPick,#guardNote{position:absolute;z-index:90;top:10%;width:min(90%,400px);background:var(--card);color:var(--ink);border:var(--nc-line);padding:18px;border-radius:var(--nc-sheet);box-shadow:0 16px 70px #0009;max-height:85%;overflow:auto}
 #guardNote{pointer-events:none;text-align:center;padding:11px}
 @media(max-width:415px){.playerHead .switcher svg{display:none}.screen .playerHead .switcher button{min-width:0;padding:4px 6px;font-size:12px}.playerHead .switcher{grid-template-columns:auto auto}}
 @media(max-width:340px){.screen .playerHead .switcher button{padding:3px;font-size:11px}.screen .playerHead{gap:2px}.screen .playerHead>.mini{width:38px}}
@@ -35,11 +35,11 @@ html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--mut
 .nccalm *,.nccalm *:after,.nccalm *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .nccalm canvas,.nccalm .halo{visibility:hidden}
 .srOnly{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
-.external{background:var(--card);border-radius:16px;padding:8px 14px;margin-bottom:12px}
+.external{background:var(--card);border-radius:var(--nc-radius);padding:8px 14px;margin-bottom:12px}
 .external summary{line-height:2.5;color:var(--cyan);font-size:14px}
 .external div{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-block:10px}
 .external button{font-size:13px}
-#scanReport p{border-bottom:1px solid var(--stroke);padding-bottom:8px}
+#scanReport p{border-bottom:var(--nc-divider);padding-bottom:8px}
 #novaRate{max-width:48%;font-size:13px}
 .novaPanel button:disabled{opacity:.64}
 .nclarge .novaPanel label{flex-wrap:wrap}
@@ -52,20 +52,20 @@ html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--mut
 @media(max-width:365px){#results .heading{gap:4px;flex-wrap:wrap}#results .heading .fill{min-width:50px}}
 /* Beta 3: scalable reading, device controls and provider directory. */
 .rjBrowse{background:var(--teal);color:var(--cyan);border-color:transparent;margin-top:8px;min-height:50px}
-#artist6form{display:grid;gap:12px}
-#artist6form label{display:grid;grid-template-columns:1fr;gap:8px}
+#artist6form{display:grid;gap:var(--nc-space)}
+#artist6form label{display:grid;grid-template-columns:1fr;gap:var(--nc-gap)}
 #artist6form input,#rjSongs #rjQ{width:100%;margin-block:5px}
-#rjSongs,#rjList{display:grid;gap:8px}
+#rjSongs,#rjList{display:grid;gap:var(--nc-gap)}
 #rjList button{width:100%;justify-content:flex-start;text-align:start}
 #rjList svg{color:var(--cyan)}
 .artistPanel #artist6form input{width:100%;height:46px}
 .artistPanel button{padding:9px 14px;white-space:normal;overflow-wrap:anywhere}
 dialog.screen .playerHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:clamp(4px,1.5vw,10px);align-items:center;width:min(100%,520px)}
-dialog.screen .playerHead>.mini,dialog.screen .playerHead>.guardKey{box-sizing:border-box;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--stroke);border-radius:16px;background:var(--card)}
+dialog.screen .playerHead>.mini,dialog.screen .playerHead>.guardKey{box-sizing:border-box;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card)}
 dialog.screen .playerHead>.guardKey svg,dialog.screen .playerHead>.mini svg{width:22px;height:22px}
 dialog.screen[data-guard] .playerHead>.guardKey{background:#ffdf91;color:#30220e}
-dialog.screen .playerHead .switcher{width:100%;min-width:0;height:44px;box-sizing:border-box;padding:3px;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:16px;gap:2px}
-dialog.screen .playerHead .switcher button{padding:0 2px;min-width:0;min-height:0;height:36px;font-size:clamp(12px,3.55vw,14px);border-radius:12px;line-height:1.3}
+dialog.screen .playerHead .switcher{width:100%;min-width:0;height:44px;box-sizing:border-box;padding:3px;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--nc-radius);gap:2px}
+dialog.screen .playerHead .switcher button{padding:0 2px;min-width:0;min-height:0;height:36px;font-size:clamp(12px,3.55vw,14px);border-radius:var(--nc-inner);line-height:1.3}
 dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 @media(max-width:440px){dialog.screen .playerHead .switcher svg{display:none}}
 /* One focus ring per composite field. Keep a separate ring for its buttons. */
@@ -73,8 +73,8 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 .bar input:focus-visible,.sourceField input#site:focus-visible{outline:none!important;box-shadow:none}
 .bar input,.sourceField input#site{padding-inline:6px;min-width:0;line-height:1.55;border-radius:0}
 .bar .mini:focus-visible,.sourceField button:focus-visible{outline-offset:-3px}
-.recentGroup{gap:8px;align-items:center;margin-bottom:20px}
-.recentGroup>span{min-width:0;border-radius:16px;background:var(--card);padding-inline-end:3px}
+.recentGroup{gap:var(--nc-gap);align-items:center;margin-bottom:20px}
+.recentGroup>span{min-width:0;border-radius:var(--nc-radius);background:var(--card);padding-inline-end:3px}
 .recentGroup .recentItem{padding-inline:12px;overflow:hidden;text-overflow:ellipsis}
 .recentGroup button.trashKey{background:transparent;color:var(--rose);width:44px;height:44px}
 .recentGroup button.trashKey svg{width:18px;height:18px}
@@ -85,8 +85,8 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 .findKinds button{min-height:44px;white-space:nowrap;flex-shrink:0}
 .recordInfo{color:var(--cyan);overflow-wrap:anywhere;line-height:1.8}
 .moreFind{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-block:12px}
-.moreFind button{white-space:normal;line-height:1.7;font-size:13px;border-radius:16px;padding:9px}
-.words6{padding:10px 12px;background:var(--card);border-radius:16px}
+.moreFind button{white-space:normal;line-height:1.7;font-size:13px;border-radius:var(--nc-radius);padding:9px}
+.words6{padding:10px 12px;background:var(--card);border-radius:var(--nc-radius)}
 .words6 p{white-space:pre-line;overflow-wrap:anywhere;line-height:2}
 #tagSummary:not([hidden]){display:flex;align-items:center;gap:14px;padding-block:10px}
-#tagSummary img{border-radius:16px;object-fit:cover}
+#tagSummary img{border-radius:var(--nc-radius);object-fit:cover}

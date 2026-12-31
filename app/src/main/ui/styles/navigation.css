@@ -9,25 +9,33 @@ dialog.glassPhone.fromBottomNav[open]{padding-bottom:calc(var(--navHeight,62px) 
 .glassPhone nav.phoneNav:before{top:6px;bottom:max(6px,env(safe-area-inset-bottom))}
 main .findHead{margin:2px 0 12px}
 main .findHead h1{font-size:var(--nc-heading);margin:0}
-#searchModes{
+:is(#searchModes,#deviceModes){
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
- position:relative;isolation:isolate;padding:4px;background:var(--card);border-radius:17px;margin:0 0 16px
+ position:relative;isolation:isolate;padding:4px;background:var(--card);border-radius:var(--nc-radius);margin:0
 }
-#searchModes .modePill{
- position:absolute;inset-block:4px;inset-inline-start:4px;width:calc(50% - 4px);border-radius:13px;
+:is(#searchModes,#deviceModes) .modePill{
+ position:absolute;inset-block:4px;inset-inline-start:4px;width:calc(50% - 4px);border-radius:var(--nc-inner);
  background:var(--wash);background:color-mix(in srgb,var(--purple) 15%,var(--card));
  z-index:-1;pointer-events:none
 }
-#searchModes[data-mode="2"] .modePill{transform:translateX(-100%)}
-#searchModes[lang=en][data-mode="2"] .modePill{transform:translateX(100%)}
-#searchModes button{
+:is(#searchModes,#deviceModes)[data-mode="2"] .modePill{transform:translateX(-100%)}
+:is(#searchModes,#deviceModes)[lang=en][data-mode="2"] .modePill{transform:translateX(100%)}
+:is(#searchModes,#deviceModes) button{
  min-height:var(--nc-touch);font-size:var(--nc-text);gap:7px;padding:6px 4px;
- background:transparent;border:none;box-shadow:none;color:var(--muted);border-radius:13px;transform:none
+ background:transparent;border:none;box-shadow:none;color:var(--muted);border-radius:var(--nc-inner);transform:none
 }
-#searchModes button[aria-selected=true]{color:var(--purple);font-weight:600}
-#searchModes svg{width:19px;height:19px}
-@media(max-width:359px){#searchModes button{font-size:var(--nc-secondary);gap:4px}#searchModes svg{display:none}}
+:is(#searchModes,#deviceModes) button:is([aria-selected=true],[aria-pressed=true]){color:var(--purple);font-weight:600}
+:is(#searchModes,#deviceModes) svg{width:19px;height:19px}
+@media(max-width:359px){:is(#searchModes,#deviceModes) button{font-size:var(--nc-secondary);gap:4px}:is(#searchModes,#deviceModes) svg{width:16px;height:16px}}
 @media(prefers-reduced-motion:no-preference){
- #searchModes:not(.noSlide) .modePill{transition:transform 260ms cubic-bezier(.22,.78,.26,1)}
- #searchModes:not(.noSlide) button{transition:color 160ms ease}
+ :is(#searchModes,#deviceModes):not(.noSlide) .modePill{transition:transform 260ms cubic-bezier(.22,.78,.26,1)}
+ :is(#searchModes,#deviceModes):not(.noSlide) button{transition:color 160ms ease}
 }
+
+#searchModes{margin-bottom:var(--nc-pad)}
+body nav.navHandoff::before{transition:none!important;transform:var(--nav-start)!important}
+body>nav::before,.glassPhone .phoneNav::before{transition:transform 240ms cubic-bezier(.22,.78,.26,1)}
+@media(prefers-reduced-motion:reduce){.glassPhone .phoneNav::before{transition:none}}
+html:is(.eco6,.nccalm) nav::before{transition:none}
+#modeBody,#phoneRows,.modeRail{overscroll-behavior-x:contain}
+#phoneRows,.modeRail,#recentRows,#savedRows,.songs{touch-action:pan-y pinch-zoom}

@@ -4,7 +4,9 @@
  --nc-caption:.75rem;--nc-secondary:.8125rem;--nc-text:.875rem;--nc-body:.9375rem;
  --nc-section:1.0625rem;--nc-heading:1.125rem;
  --nc-icon:22px;--nc-touch:max(44px,2.75rem);--nc-action:max(48px,3rem);
+ --nc-inner:12px;--nc-surface:18px;--nc-sheet:24px;
+ --nc-gap:8px;--nc-space:12px;--nc-divider:1px solid var(--stroke);
  --nc-radius:16px;--nc-pad:clamp(12px,4vw,16px);
- --nc-line:1px solid var(--stroke);--nc-press:150ms
+ --nc-line:var(--nc-divider);--nc-press:150ms
 }
 @media(prefers-reduced-motion:reduce){:root{--nc-press:0ms}}

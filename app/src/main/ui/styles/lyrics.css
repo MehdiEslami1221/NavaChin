@@ -5,10 +5,10 @@
  padding:clamp(12px,4vw,20px);background:var(--bg);
  background:linear-gradient(165deg,color-mix(in srgb,var(--purple) 9%,var(--bg)),var(--bg) 42%);
 }
-#lyHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#lyHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:var(--nc-gap)}
 #accessDialog #lyHead .mini{
  width:44px;height:44px;min-height:44px;min-width:0;border-radius:50%;padding:0;
- background:var(--card);border:1px solid var(--stroke);color:var(--muted);box-shadow:none
+ background:var(--card);border:var(--nc-line);color:var(--muted);box-shadow:none
 }
 #accessDialog #lyHead .lyPlay{color:var(--purple);background:var(--wash);border-color:transparent}
 #lyHead .mini svg{width:20px;height:20px}
@@ -20,7 +20,7 @@
 #lyHead #lyOrigin:empty,#lyCredit:empty{display:none}
 #accessDialog #lyTools{
  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;
- border:1px solid var(--stroke);background:var(--card);border-radius:18px;
+ border:var(--nc-line);background:var(--card);border-radius:var(--nc-surface);
  margin:14px 0 8px;padding:3px;gap:0;max-width:100%
 }
 #accessDialog #lyTools .lyTool{
@@ -51,7 +51,7 @@
 .lyricNotice.below{top:calc(100% - 2px);bottom:auto;transform-origin:calc(100% - 24px) 0}
 #player .lyricNotice .lyFoundAction{
  position:relative;isolation:isolate;min-height:38px;max-width:100%;padding:8px 13px;
- border:0;border-radius:16px;gap:7px;font-size:13px;font-weight:600;line-height:1.55;
+ border:0;border-radius:var(--nc-radius);gap:7px;font-size:13px;font-weight:600;line-height:1.55;
  background:linear-gradient(105deg,var(--pB),var(--pA) 75%);color:var(--pOn);
  box-shadow:0 6px 22px #09071e30,inset 0 1px #ffffff38
 }

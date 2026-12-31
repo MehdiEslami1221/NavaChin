@@ -7,12 +7,12 @@
 .preferences .prefName{overflow-wrap:anywhere}
 .preferences .prefBrand{display:flex;align-items:center;justify-content:center;gap:7px;direction:ltr;color:var(--muted);font-size:12px;margin:20px auto}
 .prefBrand img{width:26px;height:26px;border-radius:8px}
-#prefQuery{position:sticky;top:0;background:var(--card);border:1px solid var(--stroke);border-radius:16px;margin-block:14px;width:100%;font-size:14px}
+#prefQuery{position:sticky;top:0;background:var(--card);border:var(--nc-line);border-radius:var(--nc-radius);margin-block:14px;width:100%;font-size:14px}
 #prefMatches{padding-inline:8px;font-size:14px}
 /* Search feedback sits behind the row. Preserve control focus and geometry. */
 .preferences .prefHit{position:relative;isolation:isolate}
 .preferences .prefHit::before{
- content:"";position:absolute;inset:4px -6px;border-radius:14px;pointer-events:none;z-index:-1;
+ content:"";position:absolute;inset:4px -6px;border-radius:var(--nc-radius);pointer-events:none;z-index:-1;
  background:var(--accent,var(--purple));opacity:.12
 }
 html.nccontrast .preferences .prefHit::before{opacity:.2}

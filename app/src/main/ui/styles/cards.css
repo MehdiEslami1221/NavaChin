@@ -1,14 +1,14 @@
 /* Home picks. Native scrolling keeps the same reading order in both directions. */
 .house13 #picksHeading{margin:0}
-.picks9{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-block:4px 8px}
+.picks9{display:flex;gap:var(--nc-space);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-block:4px 8px}
 .picks9::-webkit-scrollbar{display:none}
 body .picks9 button.pick9.musicRow17{
  width:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;
- padding:0;gap:7px;border:0;border-radius:16px;text-align:start;
+ padding:0;gap:7px;border:0;border-radius:var(--nc-radius);text-align:start;
  touch-action:manipulation;background:none!important;color:var(--ink)
 }
 .picks9 .pick9:focus-visible{outline-offset:-2px}
-.recordCover{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16px;
+.recordCover{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--nc-radius);
  --a:var(--purple);--b:var(--cyan);background:linear-gradient(var(--tilt),var(--a),var(--b))}
 .recordCover:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 0%,transparent,var(--card) 115%),linear-gradient(125deg,#fff3,transparent 45%,#0004)}
 .pickVinyl{position:absolute;inset:7%;display:grid;place-items:center;border-radius:50%;
@@ -52,7 +52,7 @@ body .picks9 button.pick9.musicRow17{
 .musicRow17,.optionRows{--thumb:44px}
 .recordCover.listCover,.musicRow17 .rowDetails,#results .song.musicRow17 button.markTrack{
  display:grid;place-items:center;flex:0 0 var(--thumb);width:var(--thumb);min-width:0;
- height:var(--thumb);min-height:0;border:0;border-radius:11px;padding:0
+ height:var(--thumb);min-height:0;border:0;border-radius:var(--nc-inner);padding:0
 }
 .musicRow17 .rowDetails{background:none;touch-action:pan-y}
 .musicRow17 .listCover,.musicRow17 .rowDetails{margin-inline-end:5px}
@@ -60,7 +60,7 @@ body .picks9 button.pick9.musicRow17{
 .recordCover:not(.pickCover) .pickVinyl{inset:5%;box-shadow:inset 0 0 0 1px #11131e}
 .recordCover:not(.pickCover) .pickVinyl:before{inset:20%;box-shadow:0 0 0 1px #ffffff30}
 .recordCover:not(.pickCover) .pickVinyl svg{width:48%;height:auto;padding:0;background:none}
-.recordCover.phoneSleeve{border-radius:11px}
+.recordCover.phoneSleeve{border-radius:var(--nc-inner)}
 #downloads654.choosing .qPick .listCover{display:none}
 #qRows .qPick>.fill,.song>.track,.bulkRow .choiceLabel{overflow:hidden;min-width:0}
 .musicRow17 .track>b,.musicRow17 .track>small,.localPlay .fill>bdi,.localPlay .fill>small,.qPick .fill>bdi,.qPick .fill>small{width:100%;text-align:left}
@@ -72,13 +72,13 @@ body .picks9 button.pick9.musicRow17{
  .musicRow17 .rowDetails,.musicRow17>.listCover{margin-inline-end:3px}
 }
 :is(#qFilters,.filterStrip)>button{
- flex:1 0 100px;min-width:100px;height:46px;padding:0 6px;border-radius:12px;justify-content:center
+ flex:1 0 100px;min-width:100px;height:46px;padding:0 6px;border-radius:var(--nc-inner);justify-content:center
 }
-:is(#qFilters,.filterStrip)>button[aria-pressed=true]:before{inset:5px 0;border-radius:12px}
+:is(#qFilters,.filterStrip)>button[aria-pressed=true]:before{inset:5px 0;border-radius:var(--nc-inner)}
 .chips.filterStrip button bdi{min-width:0;max-width:100%}
 :is(.chips,.picks9,.bands,.findKinds,.phoneChips,#qFilters){overscroll-behavior-x:contain;scrollbar-width:none}
 .picks9>.pickCard{position:relative;min-width:0;flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start;scroll-snap-stop:normal}
-.recordCover.detailRecord{width:64px;flex:none;border-radius:14px}
+.recordCover.detailRecord{width:64px;flex:none;border-radius:var(--nc-radius)}
 .recordCover.miniRecord{border-radius:inherit}
 .recordCover.plainRecord{display:none;pointer-events:none;position:absolute;inset:0;border-radius:inherit}
 dialog.screen:not([data-thumb]):not([data-cover]:not([data-cover=""])) .artBox[data-fx=plain] .plainRecord{display:grid}

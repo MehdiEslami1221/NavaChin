@@ -2,22 +2,22 @@
 .phoneButton{margin-block:12px;background:var(--teal);color:var(--cyan);font-weight:bold}
 #phoneRows{height:min(44dvh,445px);overflow:auto;margin-bottom:10px}
 .phoneHeader{justify-content:space-between}
-.deviceSong{width:100%;height:66px;background:transparent;border:0;border-bottom:1px solid var(--stroke);border-radius:0;text-align:start;padding:5px 3px;gap:10px}
+.deviceSong{width:100%;height:66px;background:transparent;border:0;border-bottom:var(--nc-divider);border-radius:0;text-align:start;padding:5px 3px;gap:10px}
 .deviceSong .fill>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .deviceSong>bdi,.deviceSong small{color:var(--muted);font-size:12px}
-#trackBy{display:inline-flex;vertical-align:middle;min-height:34px;max-width:50%;padding:3px 6px;border:0;border-radius:14px;gap:5px;background:transparent;color:var(--cyan);font-weight:bold}
+#trackBy{display:inline-flex;vertical-align:middle;min-height:34px;max-width:50%;padding:3px 6px;border:0;border-radius:var(--nc-radius);gap:5px;background:transparent;color:var(--cyan);font-weight:bold}
 #trackBy svg{width:16px;flex:none}
 #trackBy bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trackInfo #source{font-size:12px;color:var(--muted);vertical-align:middle}
 #carPlayer #trackBy{font-size:16px;min-height:42px}
 #carPlayer .trackInfo #source{font-size:14px}
 .trackFacts{ font-family:IRANSansX,sans-serif;text-align:start}
-.factHero{display:flex;align-items:center;gap:14px;background:linear-gradient(115deg,var(--wash),var(--teal));padding:12px;border-radius:21px;margin-top:16px;font-weight:bold;overflow-wrap:anywhere}
-.factHero img{width:64px;height:64px;object-fit:cover;border-radius:14px}
+.factHero{display:flex;align-items:center;gap:14px;background:linear-gradient(115deg,var(--wash),var(--teal));padding:var(--nc-space);border-radius:var(--nc-surface);margin-top:16px;font-weight:bold;overflow-wrap:anywhere}
+.factHero img{width:64px;height:64px;object-fit:cover;border-radius:var(--nc-radius)}
 .trackFacts h3{margin:18px 4px 8px;font-size:14px;color:var(--cyan)}
-.trackFacts dl{background:var(--bg);border-radius:18px;padding:2px 14px;margin:0 0 16px}
-.trackFacts dl div{display:flex;align-items:baseline;gap:12px;padding:11px 0;font-size:13px;justify-content:space-between}
-.trackFacts dl div+div{border-top:1px solid var(--stroke)}
+.trackFacts dl{background:var(--bg);border-radius:var(--nc-surface);padding:2px 14px;margin:0 0 16px}
+.trackFacts dl div{display:flex;align-items:baseline;gap:var(--nc-space);padding:11px 0;font-size:13px;justify-content:space-between}
+.trackFacts dl div+div{border-top:var(--nc-divider)}
 .trackFacts dt{color:var(--muted);flex:none}
 .trackFacts dd{margin:0;overflow-wrap:anywhere}
 @media(max-height:600px),(max-width:370px){#trackBy,#carPlayer #trackBy{max-width:47%;font-size:13px;min-height:32px}.trackInfo #source,#carPlayer .trackInfo #source{font-size:11px}.trackInfo .playOrder{font-size:10px}}

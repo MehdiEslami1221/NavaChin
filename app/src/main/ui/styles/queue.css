@@ -13,7 +13,7 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #downloads654 .qTop .mini{width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--ink);box-shadow:none}
 #downloads654 .qTop .mini:is([aria-pressed=true],[aria-expanded=true]){color:var(--purple);background:var(--wash)}
 .qTop [data-a=qMore] svg{stroke-width:4}
-#qHero{border-radius:22px;padding:14px 16px 10px;background:var(--card);background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 80%),var(--card)}
+#qHero{border-radius:var(--nc-sheet);padding:14px 16px 10px;background:var(--card);background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 80%),var(--card)}
 #qHero.qEmpty{display:none}
 .qSummary,.qVolume,.qStatLine,.qGraphTime{justify-content:space-between;gap:6px}
 .qSpeed{gap:4px;color:var(--purple);line-height:1.28}
@@ -21,7 +21,7 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #qRate{font-size:28px;color:var(--ink);font-weight:600;letter-spacing:-.7px}
 #qUnit{font-size:13px}
 #qSaved{font-size:12px}
-#qMain .qPrimary{background:var(--purple);color:var(--bg);border:none;min-height:44px;padding:6px 15px;border-radius:26px;font-size:13px;gap:6px;font-weight:600;white-space:nowrap}
+#qMain .qPrimary{background:var(--purple);color:var(--bg);border:none;min-height:44px;padding:6px 15px;border-radius:var(--nc-sheet);font-size:13px;gap:6px;font-weight:600;white-space:nowrap}
 #qMain svg{width:16px;height:16px;stroke-width:2.6}
 #qHero .qWave{display:block;width:100%;min-height:44px;padding:0;border:none;background:transparent;box-shadow:none;border-radius:8px;margin:0;text-align:start}
 #qHero .qComplete{display:flex;align-items:center;gap:7px;line-height:1.75;font-weight:600;color:var(--ink);font-size:16px}
@@ -55,14 +55,14 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #qTime{gap:4px;color:var(--muted)}
 #qTime svg{width:15px;height:15px}
 #qTools{margin-bottom:5px}
-#qTools .bar{border-radius:15px}
+#qTools .bar{border-radius:var(--nc-radius)}
 #qTools .bar:focus-within{box-shadow:inset 0 0 0 2px var(--purple);border-color:transparent}
 #qTools input{outline:none;padding-inline:0;border:none}
 #qSort{max-width:39%}
 #qSelectLine .text{min-height:44px;padding-inline:5px}
 :is(#qFilters,.filterStrip){display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
 :is(#qFilters,.filterStrip)::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
-:is(#qFilters,.filterStrip) button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:18px;border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
+:is(#qFilters,.filterStrip) button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:var(--nc-surface);border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
 :is(#qFilters,.filterStrip) button:active{transform:none}
 html:not(.nccalm):not(.eco6) :is(#qFilters,.filterStrip) button{transition:color .18s ease}
 .chips.filterStrip{margin:7px 0;padding:0;overscroll-behavior-inline:contain}
@@ -73,10 +73,10 @@ html:not(.nccalm):not(.eco6) :is(#qFilters,.filterStrip) button{transition:color
 :is(#qFilters,.filterStrip) button[aria-pressed=true]{color:var(--purple);font-weight:600}
 :is(#qFilters,.filterStrip) button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
 #qRows{scrollbar-width:none;min-height:0;min-width:0}
-#qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent!important}
+#qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:var(--nc-divider);border-radius:0;background:transparent!important}
 
 #qRows .qItem.current16 .fill>bdi{color:var(--purple)}
-#qRows .qPick{gap:8px;box-shadow:none;border-radius:8px;background:transparent!important;align-items:center;justify-content:flex-start}
+#qRows .qPick{gap:var(--nc-gap);box-shadow:none;border-radius:8px;background:transparent!important;align-items:center;justify-content:flex-start}
 #qRows .qPick>.fill>bdi{line-height:1.65;font-size:14px;font-weight:600}
 #qRows .qPick .fill small{line-height:1.55;font-size:12px;margin:1px 0}
 #qRows .qPick .fill .searchSite{color:var(--purple);font-size:11.5px}
@@ -95,7 +95,7 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
 #qRows .mini{width:44px;min-width:44px;color:var(--purple)}
 #qRows .mini svg{width:19px;height:19px}
 #downloads654:not(.choosing) .qPick .deviceTick,#downloads654.choosing .qItem>:not(.qPick){display:none}
-#qMode{border-top:1px solid var(--stroke);font-size:13px;min-height:49px;gap:8px;cursor:pointer}
+#qMode{border-top:var(--nc-divider);font-size:13px;min-height:49px;gap:var(--nc-gap);cursor:pointer}
 #qMode svg{color:var(--muted);width:18px;height:18px}
 #qMode #queueMode{background:none;box-shadow:none;border:0;font-size:13px;appearance:none;color:var(--purple);padding:0 3px;text-align:end;min-width:50px}
 #qFoot{padding:7px 0;background:var(--bg);grid-column:auto;overflow:auto;max-height:114px}

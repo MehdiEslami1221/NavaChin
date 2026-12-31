@@ -19,7 +19,7 @@ body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){
 body .musicRow17 button:is(.track,.qPick,.jumpKey,.localPlay):active{transform:none}
 body .musicRow17 button.rowArrow{
  display:grid;place-items:center;flex:none;width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;
- background:none;border:0;border-radius:14px;color:var(--purple);box-shadow:none
+ background:none;border:0;border-radius:var(--nc-radius);color:var(--purple);box-shadow:none
 }
 body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
 body .musicRow17 .rowArrow:active svg{transform:translateY(2px)}
@@ -39,13 +39,13 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #results .songs .rowName:before,.musicRow17 .nowMark:before{flex:none}
 #results .songs .track>small{margin:0;padding-inline:6px}
 #results .songs .rowArtist{font-size:12px}
-#results .songs .rowStatus{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:var(--nc-caption);flex-wrap:wrap}
+#results .songs .rowStatus{display:flex;align-items:center;gap:var(--nc-gap);color:var(--muted);font-size:var(--nc-caption);flex-wrap:wrap}
 #results .rowStatus .availability{margin:0;line-height:inherit}
 #results .rowStatus bdi{direction:ltr}
 #results .song.chosen .track b{color:var(--purple)}
 #results .song.musicRow17 button.markTrack{margin-inline-end:5px}
 #choicePane.qOptions .sheetHead h2{white-space:normal;overflow-wrap:anywhere;line-height:1.8}
-#choicePane .rowSummary{--thumb:46px;display:flex;align-items:center;gap:12px;color:var(--muted);overflow-wrap:anywhere}
+#choicePane .rowSummary{--thumb:46px;display:flex;align-items:center;gap:var(--nc-space);color:var(--muted);overflow-wrap:anywhere}
 #choicePane .rowFacts summary{display:flex;align-items:center;cursor:pointer;gap:10px;min-height:45px}
 #choicePane .rowFacts p{overflow-wrap:anywhere}
 #choicePane .rowFacts svg{width:19px;color:var(--purple)}
@@ -53,14 +53,14 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #choicePane.trackOptions [data-a^=drop],#choicePane.trackOptions [data-a=removeFile]{color:var(--rose)}
 @media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
 @media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
-#choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--stroke)!important}
+#choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:var(--nc-divider)!important}
 /* Keep separators, snap targets and cover badges stationary during a press. */
 #choicePane.qOptions button.wide,.picks9 .pick9{
  position:relative;transform:none
 }
 .picks9 .pickCard>.rowArrow:active{transform:none}
 #choicePane.qOptions button.wide::after,.picks9 .pick9::after,.filterStrip>button::after{
- content:"";position:absolute;inset:2px 0;border-radius:12px;
+ content:"";position:absolute;inset:2px 0;border-radius:var(--nc-inner);
  pointer-events:none;background:var(--purple);opacity:0
 }
 .picks9 .pick9::after{inset:0;border-radius:inherit}
@@ -109,7 +109,7 @@ body .musicRow17 button.rowArrow,.pickCard>.rowArrow{transition:none!important}
 .trackFacts .factHero,.replaySong{
  display:flex;align-items:center;gap:14px;padding:0;margin:6px 0 0;background:none;min-width:0
 }
-#factCover,#factCover .recordCover,#factCover>img{width:76px;height:76px;flex:none;border-radius:17px;object-fit:cover}
+#factCover,#factCover .recordCover,#factCover>img{width:76px;height:76px;flex:none;border-radius:var(--nc-radius);object-fit:cover}
 .factTitle,.replaySong>div{flex:1;min-width:0;line-height:1.75;overflow-wrap:anywhere}
 .factTitle :is(#factName,#factArtist){display:block;text-align:left}
 html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
@@ -117,13 +117,13 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .factTitle small svg{width:14px;height:14px}
 #factName,.replaySong>div>bdi{display:block;color:var(--ink);font-weight:600;font-size:17px}
 #factArtist,.replaySong small{color:var(--muted);font-size:13px}
-.factStats{display:flex;align-items:stretch;gap:0;border-radius:17px;padding:12px 0;background:var(--bg);margin:16px 0 12px}
+.factStats{display:flex;align-items:stretch;gap:0;border-radius:var(--nc-radius);padding:12px 0;background:var(--bg);margin:16px 0 12px}
 .factStats:empty{display:none}
 .factStats>div{flex:1;min-width:0;display:grid;align-content:center;justify-items:center;gap:2px;text-align:center;padding:0 3px}
 .factStats>div+div{border-inline-start:1px solid var(--stroke)}
 .factStats small{font-size:11px}
 .factStats bdi{font-size:12px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
-.factActions,.factButtons,.factCategory,.replayActions{display:flex;gap:8px;margin-block:12px}
+.factActions,.factButtons,.factCategory,.replayActions{display:flex;gap:var(--nc-gap);margin-block:12px}
 .factActions .primary,.factCategory input,.factButtons button,.replayActions button{flex:1}
 .factActions .factSmall{width:48px;min-height:48px;padding:0;background:var(--wash);border:0;color:var(--purple)}
 .factActions .liked{color:var(--rose);background:var(--roseBg)}
@@ -132,13 +132,13 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .factButtons{flex-wrap:wrap}
 .factButtons button{flex:1 1 43%;padding:8px 4px;line-height:1.65;font-size:12px;gap:5px}
 .factButtons svg,.factOp svg{color:var(--purple)}
-.trackFacts .factGroup{border-radius:18px;background:var(--bg);padding-inline:13px}
+.trackFacts .factGroup{border-radius:var(--nc-surface);background:var(--bg);padding-inline:13px}
 .trackFacts .factOp{display:flex;align-items:center;justify-content:flex-start;background:none;border:0;width:100%;padding:9px 2px;min-height:49px;gap:10px;font-size:13px}
 .trackFacts .factOp.danger2,.trackFacts .danger2 svg{color:var(--rose)}
 .trackFacts .factOp small{margin-inline-start:auto}
-.trackFacts .factOp+.factOp{border-top:1px solid var(--stroke);border-radius:0}
+.trackFacts .factOp+.factOp{border-top:var(--nc-divider);border-radius:0}
 .trackFacts .factQualities{overflow:hidden;padding:0 14px}
-.trackFacts .factQualities .factOp{border-radius:0;padding:10px 0;gap:12px;min-height:52px;color:var(--ink)}
+.trackFacts .factQualities .factOp{border-radius:0;padding:10px 0;gap:var(--nc-space);min-height:52px;color:var(--ink)}
 .trackFacts .factQualities .factOp>svg{flex:none;width:20px;height:20px}
 .trackFacts .factQualities .factOp>bdi{font-size:14px;font-weight:600;white-space:nowrap}
 .trackFacts .factQualities .factOp>small{color:var(--muted);font-size:12px;line-height:1.75;white-space:nowrap}
@@ -148,7 +148,7 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .trackFacts dd{min-width:0;text-align:end;overflow-wrap:anywhere}
 .factCategory button{font-size:13px;color:var(--purple);background:var(--wash);border:0}
 .replaySong .detailRecord{height:64px}
-.replayPosition{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
+.replayPosition{display:flex;align-items:center;gap:var(--nc-space);color:var(--muted);font-size:12px}
 .replayPosition progress{flex:1;min-width:0;height:5px;direction:ltr}
 .replayActions{margin-block:0;align-items:stretch}
 .replayActions button{padding:10px 6px;font-size:14px;min-height:48px}
