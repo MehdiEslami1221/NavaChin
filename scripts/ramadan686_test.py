@@ -1,5 +1,5 @@
 """Offline WebView content checks. Synthetic playback state and native clock."""
-import os
+import json, os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from graphite_test import bridge, player
@@ -7,18 +7,24 @@ from graphite_test import bridge, player
 assets=Path(os.environ['NAVA_ASSETS']).resolve()
 out=Path(os.environ.get('UI_SHOTS_DIR','/tmp/ramadan686'))
 out.mkdir(exist_ok=True,parents=True)
-mock=bridge+"""
+clock=(Path(__file__).resolve().parents[1]/'app/src/main/java/ir/mehdieslami/navachin/RamadanClock.java')
+cities=re.findall(r'(?:iran|add)\("([^"]+)","([^"]+)","([^"]+)",',clock.read_text(encoding="utf-8"))
+assert len(cities)>=59 and len({c[0] for c in cities})==len(cities)
+mock=bridge+'\nNava.ramadanPlaces=()=>JSON.stringify('+json.dumps(cities)+');\n'+"""
 localStorage.lyricGuideSeen='true';
 window.rmTest={date:918,night:false,mask:0};
-Nava.ramadanPlaces=()=>JSON.stringify([['tehran','تهران','Tehran'],['bojnord','بجنورد','Bojnord'],['najaf','نجف','Najaf']]);
 Nava.ramadanInfo=(city,shift)=>{
+ rmTest.lastCity=city;
  const n=Date.now();
  return JSON.stringify({date:rmTest.date+shift,night:rmTest.night,
   set:n+4000000,rise:n-3000000,fajr:n-7100000,maghrib:n+5200000,tomorrow:n+40000000,
   morning:289,evening:1104,nextMorning:288});
 };
 Nava.ramadanAllowed=()=>true;
-Nava.ramadanSet=(city,offset,mask,en)=>mask<0?rmTest.mask:(rmTest.mask=mask);
+Nava.ramadanSet=(city,offset,mask,en)=>{
+ rmTest.configured=city;
+ return mask<0?rmTest.mask:(rmTest.mask=mask);
+};
 """
 def scenario(browser,width,english):
     p=browser.new_page(viewport={'width':width,'height':800 if width>340 else 660},is_mobile=True,has_touch=True)
@@ -48,7 +54,36 @@ def scenario(browser,width,english):
         p.tap('[data-value=najaf]')
         shot('studio')
         assert ev("$('#themeBody').scrollWidth<=$('#themeBody').clientWidth+1")
-        p.select_option('[data-rm-key=ramadanCity]','bojnord')
+        # A programmatic select_option bypasses the application's capturing click handler.
+        city='[data-rm-key=ramadanCity]'
+        shift='[data-rm-key=ramadanShift]'
+        search='.studioPicker .choiceSearch'
+        row='.studioPicker [role=option]'
+        assert p.locator(city+' option').count()==len(cities)
+        p.tap(city)
+        p.wait_for_selector(search)
+        shot('cities')
+        assert ev("$('.studioPicker .optionRows').clientHeight>100")
+        p.fill(search,'xyzzy')
+        assert not p.locator(row).count()
+        p.fill(search,'شيروان' if not english else 'Shirvan')
+        assert p.locator(row).count()==1
+        ev('back()')
+        assert p.input_value(city)=='tehran' and p.locator('#themeApply').is_visible()
+        p.tap(city)
+        p.fill(search,'بجنورد' if english else 'BojNOrd')
+        assert p.locator(row).count()==1
+        p.tap(row)
+        assert p.input_value(city)=='bojnord' and ev("rmTest.lastCity==='bojnord'&&opt.ramadanCity!=='bojnord'")
+        assert p.locator('#rmSample .rmDate span').inner_text()==('Bojnord' if english else 'بجنورد')
+        p.tap(shift)
+        assert p.locator(row).count()==5
+        p.tap('.studioPicker [data-option="3"]')
+        assert p.input_value(shift)=='1' and p.input_value(city)=='bojnord'
+        p.tap(shift)
+        p.tap('.studioPicker [data-option="2"]')
+        assert p.input_value(shift)=='0'
+        shot('chosen')
         p.tap('[data-rm-key=ramadanTimes]')
         p.tap('#rmOptions summary')
         for k in (1,2,4):p.tap('[data-rm-bit="'+str(k)+'"]')
@@ -57,6 +92,23 @@ def scenario(browser,width,english):
         p.tap('[data-wall="7"]')
         ok()
         assert ev("get('wall4','')==='7'&&get('options').styleMode==='ramadan'&&opt.ramadanCity==='bojnord'&&rmTest.mask===7")
+        assert ev("rmTest.configured==='bojnord'&&get('options').ramadanCity==='bojnord'")
+        p.reload()
+        p.wait_for_selector('.rmPlace')
+        assert ev("opt.ramadanCity==='bojnord'&&rmTest.configured==='bojnord'&&rmTest.lastCity==='bojnord'")
+        assert ('Bojnord' if english else 'بجنورد') in p.locator('.rmPlace').inner_text()
+        open_theme()
+        assert p.input_value(city)=='bojnord'
+        p.tap(city)
+        assert p.locator(row+'[aria-selected=true]').count()==1
+        p.tap('#choicePane [data-dismiss]')
+        assert p.input_value(city)=='bojnord'
+        p.tap(city)
+        p.fill(search,'نجف')
+        p.tap(row)
+        assert p.input_value(city)=='najaf'
+        ev('back();dialog.close();go(0)')
+        assert ev("opt.ramadanCity==='bojnord'&&get('options').ramadanCity==='bojnord'")
         shot('home')
         assert ev("document.documentElement.dataset.rmScene==='najaf'&&!!$('.rmSchedule')&&!!$('.deck13 .rmArt')&&!$('#seasonCanvas')")
         assert ev("document.body.scrollWidth<=innerWidth+1&&$('.rmDate').scrollWidth<=$('.rmDate').clientWidth+1")

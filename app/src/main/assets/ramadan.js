@@ -23,7 +23,8 @@ window.Ramadan=(()=>{
  function cities(){
   if(!places){
    try{places=JSON.parse(window.Nava?.ramadanPlaces?.()||'[]')}catch{places=[]}
-   if(!places.length)places=[['tehran','تهران','Tehran']]
+   // A delayed bridge must not leave the editor stuck with a cached single city.
+   if(!Array.isArray(places)||!places.length){places=null;return [['tehran','تهران','Tehran']]}
   }
   return places
  }
@@ -144,13 +145,13 @@ window.Ramadan=(()=>{
  function options(o){
   const cfg=clean(o);
   const select=(name,caption,rows,value)=>'<label class="rmSelect">'+caption+
-   '<select data-rm-key="'+name+'">'+rows.map(([k,label])=>'<option value="'+k+'" '+(value===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
+   '<select data-rm-key="'+name+'" aria-label="'+esc(caption)+'">'+rows.map(([k,label,alias])=>'<option value="'+esc(k)+'" '+(alias?'data-alias="'+esc(alias)+'" ':'')+(value===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
   const toggle=(id,caption,checked)=>'<label class="rmToggle">'+caption+'<input type="checkbox" role="switch" '+id+(checked?' checked':'')+'></label>';
   const shifts=[-2,-1,0,1,2].map(n=>[n,n===0?L('بدون تغییر','No change'):L(digits(Math.abs(n))+' روز '+(n>0?'جلوتر':'عقب‌تر'),(n>0?'+':'')+n+' day'+(Math.abs(n)===2?'s':''))]);
   return '<section id="rmOptions"><h3>'+L('حال‌وهوای رمضان','Ramadan scene')+'</h3>'+
    '<div class="toneRow rmModes">'+manual.map(k=>'<button type="button" data-field="ramadanScene" data-value="'+k+'" aria-pressed="'+(cfg.ramadanScene===k)+'">'+title(k)+'</button>').join('')+'</div>'+
    '<p>'+L('در حالت خودکار، نور آسمان و مناسبت‌ها با وقت شهر انتخابی تغییر می‌کنند.','Automatic follows the city’s daylight and Hijri occasions.')+'</p>'+
-   '<div class="rmFields">'+select('ramadanCity',L('شهر','City'),cities().map(c=>[c[0],c[en?2:1]]),cfg.ramadanCity)+
+   '<div class="rmFields">'+select('ramadanCity',L('شهر','City'),cities().map(c=>[c[0],c[en?2:1],c[en?1:2]]),cfg.ramadanCity)+
    select('ramadanShift',L('اصلاح تاریخ قمری','Hijri adjustment'),shifts,cfg.ramadanShift)+
    '<div id="rmSample"></div>'+toggle('data-rm-key="ramadanTimes"',L('نمایش اوقات و شمارش معکوس در خانه','Times and countdown on Home'),cfg.ramadanTimes)+'</div>'+
    '<p>'+L('اوقات تقریبی بر اساس روش جعفری و مرکز شهر است. تاریخ ام‌القری از غروب تغییر می‌کند. با تقویم و اعلام محلی تطبیق دهید.','Estimates use the Jafari method and city centre. The Umm al-Qura date changes at sunset. Check local announcements.')+'</p>'+

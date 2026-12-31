@@ -1,0 +1,95 @@
+name: Ramadan city picker
+on:
+  push:
+    branches: [preview/ramadan-city-687]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug :app:assembleRelease
+      - name: Prepare unsigned output with the existing bundled font
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          git rev-parse HEAD:app > appsha.txt
+          unzip -q NavaChin.apk assets/IRANSansX-Regular.ttf
+          sha256sum assets/IRANSansX-Regular.ttf | grep -F b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144
+          cp app/build/outputs/apk/release/app-release-unsigned.apk stage.apk
+          zip -q -0 stage.apk assets/IRANSansX-Regular.ttf
+          "$tools/zipalign" -P 16 4 stage.apk unsigned.apk
+          cp "$tools/lib/apksigner.jar" .
+          sha256sum unsigned.apk apksigner.jar > outputs.sha256
+          cat appsha.txt outputs.sha256
+          unzip -oq unsigned.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned687
+          path: |
+            unsigned.apk
+            appsha.txt
+            outputs.sha256
+            apksigner.jar
+      - name: Test clock and scene boundaries
+        run: |
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/rm" app/src/main/java/ir/mehdieslami/navachin/RamadanClock.java scripts/RamadanClockTest.java
+          java -ea -cp "$RUNNER_TEMP/rm" ir.mehdieslami.navachin.RamadanClockTest
+          node scripts/ramadan686_test.cjs
+      - name: Offline interface checks
+        if: always() && !cancelled()
+        run: |
+          python3 -m pip install -q playwright
+          export CHROME="$(command -v google-chrome)" NAVA_ASSETS="$PWD/assets" UI_SHOTS_DIR="$PWD/shots"
+          unzip -oq NavaChin.apk 'assets/*' -d "$RUNNER_TEMP/previous"
+          PYTHONPATH=scripts PREVIOUS="$RUNNER_TEMP/previous/assets" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from ramadan686_test import sync_playwright,mock
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=os.environ["CHROME"])
+              p=b.new_page(viewport={"width":360,"height":750},is_mobile=True,has_touch=True)
+              p.set_default_timeout(4500)
+              p.route("https://**",lambda r:r.abort())
+              p.add_init_script(mock+"""
+              window.intercepted=[];
+              window.addEventListener('click',e=>{
+                const field=e.target.closest('select');
+                if(field)setTimeout(()=>intercepted.push([field.dataset.rmKey,e.defaultPrevented,field.value]),5)
+              },true);
+              """)
+              p.goto((Path(os.environ["PREVIOUS"])/'index.html').as_uri())
+              p.wait_for_selector('body.rendered21')
+              p.evaluate("settings('look')")
+              p.tap('[data-a=themes]')
+              p.tap('[data-value=ramadan]')
+              p.wait_for_timeout(370)
+              assert p.locator('[data-rm-key=ramadanCity] option').count()>=59
+              for key in ['ramadanCity','ramadanShift']:
+                  p.tap('[data-rm-key='+key+']')
+                  p.wait_for_timeout(240)
+                  assert not p.locator('[data-option]').count()
+              print('Original 686 taps, default prevented, value:',p.evaluate('intercepted'))
+              assert p.evaluate('intercepted')==[['ramadanCity',True,'tehran'],['ramadanShift',True,'0']]
+              b.close()
+          PY
+          python3 scripts/ramadan686_test.py
+          unset UI_SHOTS_DIR
+          python3 scripts/graphite_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual687
+          path: shots/*.png

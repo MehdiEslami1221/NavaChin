@@ -12,7 +12,11 @@ function hidePane(){
  paneOwner=null;
  if(refilter)queueMicrotask(()=>{if($('#phoneRows')&&phoneMode==='liked')filterPhone()})
 }
-function dismissPane(){if(paneMotion)paneMotion.dismiss();else hidePane()}
+function dismissPane(){
+ const picker=pane.querySelector('.studioPicker');
+ if(picker)return picker.restore();
+ if(paneMotion)paneMotion.dismiss();else hidePane()
+}
 pane.oncancel=e=>{e.preventDefault();dismissPane()};
 pane.onclick=e=>{if(e.target.closest('[data-dismiss]'))dismissPane()};
 document.addEventListener('visibilitychange',()=>paneMotion?.visibility());
@@ -47,24 +51,55 @@ const optionNames=()=>({
  phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),shelfOrder:L('ترتیب پخش‌کننده','Player order'),
  queueMode:L('دانلود هم‌زمان','Parallel downloads'),qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
 });
+// The theme editor already owns choicePane. Keep its controls and draft alive
+// while the list is visible, including when Android Back cancels the choice.
+function studioOptions(s,name,content){
+ const heading=$('#choiceHeading'),body=$('#themeBody'),title=heading.textContent,y=body.scrollTop;
+ const controls=[pane.querySelector('.studioTabs'),body,$('#themeApply')];
+ const picker=document.createElement('section');
+ picker.className='studioPicker';
+ picker.innerHTML=content;
+ picker.restore=()=>{
+  picker.remove();
+  heading.textContent=title;
+  for(const node of controls)node.hidden=false;
+  body.scrollTop=y;
+  s.focus({preventScroll:true})
+ };
+ for(const node of controls)node.hidden=true;
+ heading.textContent=name;
+ pane.append(picker);
+ heading.focus({preventScroll:true});
+ return picker
+}
 function optionsFor(s){
- if(s.disabled||pane.open)return;
+ const studio=pane.open&&pane.classList.contains('themeStudio')&&s.closest('#themeBody')&&pane.contains(s);
+ if(s.disabled||(pane.open&&!studio)||pane.querySelector('.studioPicker'))return;
  const name=optionNames()[s.id]||s.getAttribute('aria-label')||L('انتخاب','Select');
  const resumeLabels={ask:L('هر بار قبل از ادامه بپرس','Ask before resuming'),auto:L('خودکار از جای قبلی ادامه بده','Resume automatically')};
  const rows=Array.from(s.options,(o,i)=>({i,label:s.id==='autoLong2'?resumeLabels[o.value]:o.textContent,disabled:o.disabled}));
  const symbol={lang:'globe',voiceLang:'mic',theme:'palette',exitMode:'arrow',quality:'quality',parallel:'down',depth:'stack',group:'folder',phoneFolder:'folder',album:'note'}[s.id]||'list';
- openPane(name,symbol,(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
- const list=pane.querySelector('.optionRows');
+ const city=studio&&s.dataset.rmKey==='ramadanCity';
+ const hint=city?L('جست‌وجوی شهر به فارسی یا انگلیسی','Search cities in English or Persian'):L('جست‌وجو در گزینه‌ها','Find an option');
+ const content=(rows.length>9?'<input type="search" class="choiceSearch" autocomplete="off" aria-label="'+hint+'" placeholder="'+hint+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>';
+ const picker=studio?studioOptions(s,name,content):null;
+ if(!picker)openPane(name,symbol,content,s);
+ const host=picker||pane,list=host.querySelector('.optionRows');
+ const cityKey=v=>norm(v).replace(/\s/g,'').replace(/آ/g,'ا');
  const render=(q='')=>{
-  const items=rows.filter(o=>norm(o.label).includes(norm(q)));
+  const key=city?cityKey(q):norm(q);
+  const items=rows.filter(o=>city?
+   [o.label,s.options[o.i].dataset.alias,s.options[o.i].value].some(v=>cityKey(v).includes(key)):
+   norm(o.label).includes(key));
   windowRows(list,items,56,o=>'<button type="button" role="option" aria-selected="'+(s.selectedIndex===o.i)+'" data-option="'+o.i+'" '+(o.disabled?'disabled':'')+'><span class="choiceLabel"><bdi>'+esc(o.label)+'</bdi></span><span class="choiceMark" aria-hidden="true">'+icon('check')+'</span></button>',Math.max(0,items.findIndex(o=>o.i===s.selectedIndex)));
   if(!items.length)list.textContent=L('گزینه‌ای پیدا نشد','No matching options')
  };
  render();
- const filter=pane.querySelector('input');if(filter)filter.oninput=()=>render(filter.value);
+ const filter=host.querySelector('.choiceSearch');if(filter)filter.oninput=()=>render(filter.value);
  list.onclick=e=>{
   const b=e.target.closest('[data-option]');if(!b||!s.isConnected)return;
-  const i=+b.dataset.option;hidePane();
+  const i=+b.dataset.option;
+  if(picker)picker.restore();else hidePane();
   if(s.selectedIndex===i)return;
   s.selectedIndex=i;s.classList.add('changed');
   for(const type of ['input','change'])s.dispatchEvent(new Event(type,{bubbles:true}))

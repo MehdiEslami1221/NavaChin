@@ -14,6 +14,8 @@ for(const [minute,scene] of [[10,'najaf'],[185,'sahar'],[300,'dawn'],[400,'day']
 }
 assert.equal(R.clean({ramadanScene:'invalid'}).ramadanScene,'auto');
 assert.equal(R.clean({ramadanCity:'invalid',ramadanShift:4}).ramadanCity,'tehran');
+context.window.Nava={ramadanPlaces:()=>JSON.stringify([['tehran','تهران','Tehran'],['bojnord','بجنورد','Bojnord']])};
+assert.equal(R.clean({ramadanCity:'bojnord'}).ramadanCity,'bojnord');
 assert.equal(R.clean({ramadanTimes:'true'}).ramadanTimes,false);
 assert.equal(R.clean({ramadanScene:'qadr'}).ramadanScene,'qadr');
 console.log('Ramadan occasions, sky, preferences passed');
