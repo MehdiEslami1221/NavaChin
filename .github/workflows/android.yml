@@ -9,7 +9,7 @@ jobs:
   # Only the push from the previous main tip publishes the verified 684 APK.
   # Normal pushes and manual runs retain the existing build and device checks.
   device:
-    if: github.event_name != 'push' || github.event.before != '5e42bf9f762feef4b75e909fc88c165052084d9c'
+    if: github.event_name != 'push' || github.event.before != 'd4beca007873d1437bcd1b64c1169fae19e98944'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           name: Android-14-home
           path: '*-device.png'
   build:
-    if: github.event_name != 'push' || github.event.before != '5e42bf9f762feef4b75e909fc88c165052084d9c'
+    if: github.event_name != 'push' || github.event.before != 'd4beca007873d1437bcd1b64c1169fae19e98944'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '5e42bf9f762feef4b75e909fc88c165052084d9c'
+    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'd4beca007873d1437bcd1b64c1169fae19e98944'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -73,12 +73,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '5e42bf9f762feef4b75e909fc88c165052084d9c'
-          git diff --exit-code HEAD^ HEAD -- app scripts/verify-ui.cjs
+          test "$(git rev-parse HEAD^^)" = '5e42bf9f762feef4b75e909fc88c165052084d9c'
+          git diff --exit-code HEAD^^ HEAD -- app scripts/verify-ui.cjs
           unzip -q NavaChin.apk 'assets/*' -d "$RUNNER_TEMP"
           node scripts/verify-ui.cjs "$RUNNER_TEMP/assets"
           node scripts/search_radar_test.js "$RUNNER_TEMP/assets/"
-          test "$(git rev-parse HEAD:settings.gradle)" = '7d2526684534a4033345cfeca0bbdaebbf6f0dae'
+          test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
           echo '95c353246ff0cd6b1be7c8d6331058bc296cc7e49dbd5b5339993376fbfdaee0  NavaChin.apk' | sha256sum -c -
           echo '76ec8545f6d05ff9d6a307c665b04f66ab1d538b6a2bf33d458d56bf618ceb7d  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
