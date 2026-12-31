@@ -2666,7 +2666,12 @@ function refreshPrefPage(id){
  if(id==='look')refreshPower6();
  if(id==='advanced')Knowledge5.update()
 }
+function clearPrefHit(){
+ clearTimeout(prefNav.hitTimer);
+ dialog.querySelector('.prefHit')?.classList.remove('prefHit')
+}
 function showPref(id,top=0,opening=false){
+ clearPrefHit();
  prefNav.id=id;
  for(const p of dialog.querySelectorAll('[data-pref-panel]'))p.hidden=p.dataset.prefPanel!==id;
  const h=dialog.querySelector('.prefTop h1');
@@ -2712,7 +2717,8 @@ function renderPrefMatches(){
    openPref(id);
    const target=row.closest('#longOptions2[hidden]')?$('#keepLong2').closest('.pref'):row;
    target.scrollIntoView({block:'center'});
-   target.classList.add('prefHit');setTimeout(()=>target.classList.remove('prefHit'),1700)
+   target.classList.add('prefHit');
+   prefNav.hitTimer=setTimeout(()=>target.classList.remove('prefHit'),1700)
   };
   box.append(b)
  }

@@ -2,6 +2,21 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۰.۴۹ · ساخت ۶۸۲
+
+[انتشار v6.0.49-build682](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.49-build682)
+
+در style.css برای prefHit از پس‌زمینهٔ موقت با رنگ بخش استفاده شده است. در app.js تابع clearPrefHit هنگام جابه‌جایی، زمان‌سنج قبلی را لغو می‌کند. مسیر جست‌وجو و داده‌های ذخیره‌شده تغییری ندارند.
+
+آزمون‌های scripts/settings681_test.py و scripts/settings682_test.py با CHROME و NAVA_ASSETS روی محتوای APK امضاشده در Chromium اجرا شدند. مورد «جست‌وجوی خودکار وب»، تیره و روشن، فارسی و انگلیسی، بازگشت سریع، کاهش حرکت و ثابت ماندن ابعاد بررسی شد. ساخت Gradle محلی و نصب و ارتقا روی دستگاه انجام نشد. انتشار بازار جداگانه است.
+
+مبنا e1cbb8ca8e9ddd255611849d9bd6c0f64f927f07 است. در APK ساخت ۶۸۱ فقط محتوای assets/app.js و assets/style.css و نسخه در AndroidManifest.xml تغییر کرد. هم‌ترازسازی و امضای v2 با گواهی اصلی تأیید شد.
+
+```text
+710f2d53442e8556baf29fc885574b5f18ebc45ebc524340bf6e4d28c7ff2a32  NavaChin.apk
+21cca418e15844d144e1baad5011ce635d58138e451fd4d904f96a563b0323db  NavaChin.zip
+```
+
 ## نسخهٔ ۶.۰.۴۸ · ساخت ۶۸۱
 
 [انتشار v6.0.48-build681](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.48-build681)

@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۰.۴۹ · ساخت ۶۸۲
+
+[انتشار v6.0.49-build682](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.49-build682)
+
+در style.css برای prefHit از پس‌زمینهٔ موقت با رنگ بخش استفاده شده است. در app.js تابع clearPrefHit هنگام جابه‌جایی، زمان‌سنج قبلی را لغو می‌کند. مسیر جست‌وجو و داده‌های ذخیره‌شده تغییری ندارند.
+
+آزمون‌های scripts/settings681_test.py و scripts/settings682_test.py با CHROME و NAVA_ASSETS روی محتوای APK امضاشده در Chromium اجرا شدند. مورد «جست‌وجوی خودکار وب»، تیره و روشن، فارسی و انگلیسی، بازگشت سریع، کاهش حرکت و ثابت ماندن ابعاد بررسی شد. ساخت Gradle محلی و نصب و ارتقا روی دستگاه انجام نشد. انتشار بازار جداگانه است.
+
 ## نسخهٔ ۶.۰.۴۸ · ساخت ۶۸۱
 
 [انتشار v6.0.48-build681](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.48-build681)
