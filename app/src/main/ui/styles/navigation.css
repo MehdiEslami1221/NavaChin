@@ -1,0 +1,33 @@
+/* Identical destinations on the main page and inside the full-screen phone browser. */
+body>nav button,.glassPhone nav.phoneNav button{
+ min-height:48px;min-width:0;line-height:1.4;gap:3px;transform:none!important
+}
+body>nav button span,.phoneNav button span{white-space:normal;text-wrap:balance;overflow-wrap:normal;font-size:clamp(10px,2.95vw,12px)}
+nav button[data-v="2"] span{font-size:clamp(10px,2.82vw,12px);letter-spacing:-.15px}
+dialog.glassPhone.fromBottomNav[open]{padding-bottom:calc(var(--navHeight,62px) + 8px)}
+.glassPhone nav.phoneNav{padding-block:6px max(6px,env(safe-area-inset-bottom));z-index:4;overflow:hidden}
+.glassPhone nav.phoneNav:before{top:6px;bottom:max(6px,env(safe-area-inset-bottom))}
+main .findHead{margin:2px 0 12px}
+main .findHead h1{font-size:var(--nc-heading);margin:0}
+#searchModes{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+ position:relative;isolation:isolate;padding:4px;background:var(--card);border-radius:17px;margin:0 0 16px
+}
+#searchModes .modePill{
+ position:absolute;inset-block:4px;inset-inline-start:4px;width:calc(50% - 4px);border-radius:13px;
+ background:var(--wash);background:color-mix(in srgb,var(--purple) 15%,var(--card));
+ z-index:-1;pointer-events:none
+}
+#searchModes[data-mode="2"] .modePill{transform:translateX(-100%)}
+#searchModes[lang=en][data-mode="2"] .modePill{transform:translateX(100%)}
+#searchModes button{
+ min-height:var(--nc-touch);font-size:var(--nc-text);gap:7px;padding:6px 4px;
+ background:transparent;border:none;box-shadow:none;color:var(--muted);border-radius:13px;transform:none
+}
+#searchModes button[aria-selected=true]{color:var(--purple);font-weight:600}
+#searchModes svg{width:19px;height:19px}
+@media(max-width:359px){#searchModes button{font-size:var(--nc-secondary);gap:4px}#searchModes svg{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #searchModes:not(.noSlide) .modePill{transition:transform 260ms cubic-bezier(.22,.78,.26,1)}
+ #searchModes:not(.noSlide) button{transition:color 160ms ease}
+}

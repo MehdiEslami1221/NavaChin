@@ -28,7 +28,9 @@ function draw(){novaAppearance();refreshPower6();
   save('options',opt)
  }
  const html=document.documentElement;
- html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
+ // Link imports retain their own result route, but share Search in navigation.
+ const activePage=tab===2?1:tab;
+ html.style.setProperty("--nav-x",String((en?1:-1)*100*activePage)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
  const launchKey=html.lang;
  if(draw.launchKey!==launchKey){
@@ -39,17 +41,18 @@ function draw(){novaAppearance();refreshPower6();
  const nav=$('nav');
  if(nav.lang!==html.lang||!nav.children.length){
   nav.lang=html.lang;
-  nav.innerHTML=(en?['Home','Search','Sites','Queue','Library']:['خانه','جستجو','منابع','دانلودها','کتابخانه'])
-   .map((n,i)=>btn('go',icon(tabIcons[i])+n,'',i)).join('')
+  nav.innerHTML=(en?['Home','Search','Phone music','Downloads','Library']:['خانه','جست‌وجو','موسیقی گوشی','دانلودها','کتابخانه'])
+   .map((n,i)=>btn(i===2?'openDeviceTab':'go',icon(tabIcons[i])+'<span>'+n+'</span>','',i)).join('')
  }
  for(const button of nav.children){
-  const active=+button.dataset.v===tab;
+  const active=+button.dataset.v===activePage;
   button.classList.toggle('active',active);
   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
  }
  syncJobs();
  document.body.classList.toggle('downloadsOpen',tab===3);
- main.innerHTML=[home,search,sites,downloads,library][tab]();
+ if(activePage===1)drawSearchPage();
+ else main.innerHTML=[home,null,null,downloads,library][tab]();
  if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()

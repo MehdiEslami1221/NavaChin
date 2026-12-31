@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         assert ev("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.sourcePanel .wide').offsetHeight>=44")
         assert not errors,errors
         page.screenshot(path=f'shots/sources-{w}.png',full_page=True)
-        page.tap('.sourceByName')
+        page.tap('#mode1')
         assert ev('tab===1 && historyList.length===2')
         print('Sources passed',w,en,mode)
         page.close()

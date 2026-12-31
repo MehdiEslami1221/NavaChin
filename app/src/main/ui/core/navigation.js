@@ -103,8 +103,9 @@ function go(i,offerLink=true){if(guardMode)return;
  tab=i;reset();document.body.scrollTop=0;window.scrollTo(0,0);draw();
  clipRequest=null;
  if(offerLink&&i===2&&prev!==2)suggestSite();
+ if((prev===1||prev===2)&&(i===1||i===2))return;
  if(nova.calm||prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const x=Math.sign(i-prev)*(en?1:-1)*10;
+ const x=Math.sign((i===2?1:i)-(prev===2?1:prev))*(en?1:-1)*10;
  main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
 
 }

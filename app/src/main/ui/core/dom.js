@@ -23,7 +23,7 @@ const paths={
  arrow:'M20 12H4m7-7-7 7 7 7',play:'M6 5.2Q6 2 9 3.8l11 6.7q2.4 1.5 0 3L9 20.2Q6 22 6 18.8Z',heart:'M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z',
  close:'M5 5l14 14M5 19 19 5',flash:'M7 8h10v13H7zM9 8V2h6v6M12 14v3'
 };
-const tabIcons=['home','search','globe','down','note'],icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const tabIcons=['home','search','phoneNote','down','note'],icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 const get=(k,f=[])=>Store5.has(k)?Store5.read(k):JSON.parse(localStorage.getItem(k)||'null')??f;
 Object.assign(paths,{

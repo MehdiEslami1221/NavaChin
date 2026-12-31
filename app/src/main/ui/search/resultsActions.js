@@ -1,5 +1,6 @@
 clickHandlers.push(function resultsActions({a,v,i,t,el,e,inSheet,sheetKey}){
  switch(a){
+ case 'switchSearch':if(i!==tab)go(i);break;
  case 'history':if(!accessDialog.open&&historyList[i]){query=historyList[i];begin(true)}break;
  case 'pasteLink':requestSiteClip(true);break;
  case 'clearLink':clipRequest=null;site='';$('#site').value='';$('#site').removeAttribute('aria-invalid');$('#siteWarning').hidden=true;$('#site').focus();break;

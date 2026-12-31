@@ -20,7 +20,7 @@ function explain(symbol,heading,text,label,action){
 }
 const permission=key=>Nava.permissionState?.(key)||'ask';
 function refreshAccess(){
- if(awaitAudio&&permission('audio')==='on')startPhone();
+ if(awaitAudio&&permission('audio')==='on')startPhone(false,awaitDeviceTab);
  const oldNotice=$('#prefsNotice');if(oldNotice)oldNotice.textContent='';
  const mic=permission('mic');
  if(coverRequest&&mic==='on'){

@@ -6,7 +6,7 @@ html[lang=en] input[placeholder]:placeholder-shown,
 html[lang=en] input[placeholder]::placeholder{direction:ltr;text-align:left}
 input[dir=auto]:not(:placeholder-shown){text-align:start}
 input[placeholder]::placeholder{color:var(--muted);opacity:1}
-.sourceHub h1{font-size:var(--nc-heading);margin:0 0 2px;line-height:1.65}
+.sourceHub #sourceTitle{font-weight:600;font-size:var(--nc-heading);margin:0 0 2px;line-height:1.65}
 .sourcePanel{
  border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card);padding:var(--nc-pad)
 }
@@ -23,16 +23,13 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
 .sourceField button svg{width:var(--nc-icon);height:var(--nc-icon)}
 #siteWarning{color:var(--warn);padding:7px 3px 0}
 .sourcePanel .wide{margin:12px 0 4px;min-height:var(--nc-action);border-radius:14px;font-size:var(--nc-body)}
-.sourceGuide summary,.sourceByName{display:flex;gap:8px;align-items:center;min-height:var(--nc-touch);cursor:pointer}
+.sourceGuide summary{display:flex;gap:8px;align-items:center;min-height:var(--nc-touch);cursor:pointer}
 .sourceGuide summary{list-style:none;font-size:var(--nc-secondary);color:var(--muted)}
 .sourceGuide summary::-webkit-details-marker{display:none}
 .sourceGuide summary svg{width:20px;height:20px}
-.sourceGuide summary svg:last-child,.sourceByName svg:last-child{margin-inline-start:auto}
+.sourceGuide summary svg:last-child{margin-inline-start:auto}
 .sourceGuide[open] summary svg:last-child{transform:rotate(180deg)}
 .sourceGuide p{padding:10px 0;line-height:2;border-top:var(--nc-line)}
-.sourceByName{width:100%;background:none;border:0;color:var(--cyan);text-align:start;margin-top:6px;padding:8px 4px}
-html[lang=en] .sourceByName svg:last-child{transform:scaleX(-1)}
-.sourceByName:active{background:var(--wash);transform:none}
 
 .clipHost{display:block;color:var(--cyan);background:var(--teal);padding:10px 12px;border-radius:14px;margin-top:12px;overflow-wrap:anywhere}
 
