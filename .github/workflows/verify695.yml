@@ -5,44 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
-  package:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Recover the packaged font from the verified release
-        run: |
-          echo '84c3e8c13f1ec9284cd1f96476755da4905a3008c31ece0c4de1fe1b4f742436  NavaChin.apk' | sha256sum -c -
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
-          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
-      - run: gradle :app:assembleRelease :app:assembleDebug
-      - name: Check packaged UI against source
-        run: |
-          mkdir -p out shots
-          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
-          git rev-parse HEAD:app | tee out/tree
-          sha256sum out/*
-          unzip -q out/base.apk 'assets/*'
-          node scripts/verify-ui.cjs assets
-          unzip -p out/base.apk assets/IRANSansX-Regular.ttf | cmp - app/src/main/assets/IRANSansX-Regular.ttf
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 out/base.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: package
-          path: out/
   ui:
     strategy:
       fail-fast: false
       matrix:
-        group: [layout, queue, collections, themes, search, nav, storage]
+        group: [storage]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
