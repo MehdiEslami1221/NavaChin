@@ -10,11 +10,16 @@ function slideModeBody(panel,next){
  let drag;
  const passive={capture:true,passive:true};
  const shift=x=>'translate3d('+x+'px,0,0)';
+ function makeInert(view){
+  for(const n of view.querySelectorAll('[id],[data-a]')){
+   n.removeAttribute('id');n.removeAttribute('data-a')
+  }
+ }
  function prepare(g){
   const panel=g.panel=$(g.device?'#phoneRows':'#modeBody');
   panel.motion?.cancel();
   const r=panel.getBoundingClientRect();
-  g.width=r.width;
+  g.width=r.width;g.top=r.top;
   g.pill=$(g.device?'#deviceModes .modePill':'#searchModes .modePill');
   g.pill.style.transition='none';
   const frame=g.frame=document.createElement('div');
@@ -23,9 +28,7 @@ function slideModeBody(panel,next){
    height:Math.max(0,(g.device?r.bottom:$('body>nav').getBoundingClientRect().top)-Math.max(0,r.top))+'px'});
   const preview=g.preview=document.createElement('div');
   preview.innerHTML=g.device?phonePreview(3-g.mode):g.mode===1?sites():search();
-  for(const n of preview.querySelectorAll('[id],[data-a]')){
-   n.removeAttribute('id');n.removeAttribute('data-a')
-  }
+  makeInert(preview);
   frame.append(preview);
   (g.device?dialog:document.body).append(frame)
  }
@@ -40,7 +43,16 @@ function slideModeBody(panel,next){
    pill.style.removeProperty('transform');
    if(commit){
     panel.entryX=x-dir*g.width;
-    frame.remove()
+    // Reuse the outgoing rows for the rest of the slide. Avoid a blank
+    // area at finger-up and avoid duplicating a potentially large result DOM.
+    const y=panel.scrollTop+Math.max(0,-g.top);
+    preview.replaceChildren(...panel.childNodes);
+    makeInert(preview);
+    preview.style.position='relative';preview.style.top=-y+'px';
+    preview.style.transform=shift(dir*g.width);
+    const out=preview.animate([{transform:shift(x)},{transform:shift(dir*g.width)}],
+     {duration:210,easing:tabEase});
+    out.onfinish=out.oncancel=()=>frame.remove()
    }else{
     const opts={duration:155,easing:tabEase};
     panel.motion=panel.animate([{transform:shift(x)},{transform:'none'}],opts);
@@ -85,18 +97,17 @@ function slideModeBody(panel,next){
    g.dir=(g.mode===1?1:-1)*(en?-1:1);
    if(dx*g.dir<0)return cancel();
    g.horizontal=true;
-   if(canSlide())prepare(g)
+   if(canSlide()&&!(g.device&&phoneBusy))prepare(g)
   }
-  if(e.cancelable)e.preventDefault();
   g.progress=Math.max(0,Math.min(1,dx*g.dir/(g.width||innerWidth)));
   if(!g.panel)return;
   g.panel.style.transform=shift(g.dir*g.progress*g.width);
   g.preview.style.transform=shift(g.dir*(g.progress-1)*g.width);
   g.pill.style.transform='translateX('+((g.mode-1)*(en?100:-100)-g.dir*g.progress*100)+'%)'
- },{capture:true,passive:false});
+ },passive);
  document.addEventListener('touchend',e=>{
   const g=drag;
-  if(!g?.horizontal||e.touches.length||!valid(g))return cancel();
+  if(!g?.horizontal||e.touches.length||!valid(g)||g.panel&&g.device&&phoneBusy)return cancel();
   if(e.cancelable)e.preventDefault();
   const dx=(e.changedTouches[0].clientX-g.x)*g.dir;
   finish(g.progress>=.24||dx>=40&&dx/Math.max(1,performance.now()-g.at)>.42)
