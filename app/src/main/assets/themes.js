@@ -273,7 +273,6 @@ const Themes=(()=>{
  };
  function open(owner,fromPlayer=false){
   draft={...clean(opt),theme:opt.theme||'dark'};
-  window.Ramadan?.begin();
   let dirty=false;
   pane.classList.add('themeStudio');
   openPane(L('ظاهر برنامه','Theme'),'palette','<div class="studioTabs"><button aria-pressed="true" id="appTab">'+L('تم برنامه','App theme')+'</button><button aria-pressed="false" id="artTab">'+L('کاور پلیر','Player cover')+'</button><button id="wallTab" aria-pressed="false">'+L('پس‌زمینه','Backdrop')+'</button></div><div id="themeBody"></div><button id="themeApply" class="primary wide">'+icon('check')+L('اعمال در کل برنامه','Apply across app')+'</button>',owner);
@@ -318,17 +317,13 @@ const Themes=(()=>{
   body.onclick=e=>{
    const b=e.target.closest('[data-field]');
    if(b){if(b.getAttribute('aria-pressed')!=='true')dirty=true;selectTheme(b)}
-   if(e.target.closest('#rmPermission'))Nava.managePermission?.('alerts')
-  };
-  body.onchange=e=>{
-   if(e.target.closest('#rmOptions')){dirty=true;Ramadan.change(e,draft,preview)}
   };
 
   $('#themeApply').onclick=()=>{
    if(($('#wallSize')||fromPlayer&&$('#fxPreview'))&&!dirty)return hidePane();
    if(!fromPlayer&&body.querySelector('#fxPreview'))return switchTab(false);
    if(!save('options',{...opt,...draft}))return;
-   Object.assign(opt,draft);window.Ramadan?.commit(opt);apply();
+   Object.assign(opt,draft);apply();
    const labelNode=!fromPlayer&&owner.querySelector('small');
    if(labelNode)labelNode.textContent=label(opt);
    hidePane()

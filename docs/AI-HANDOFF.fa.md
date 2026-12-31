@@ -2,6 +2,18 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۲.۱ · ساخت ۶۸۷
+
+[انتشار v6.2.1-build687](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.1-build687) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.1-build687) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52956410442)
+
+مرجع اندروید `main` است. این تغییر بر اساس `v6.2.0-build686` در `544b91b534fb3ffd4d13268591413ec52a7aa9aa` انجام شد. [کد ساخت](https://github.com/MehdiEslami1221/NavaChin/commit/5babe4336f627b8e16fe34a786334a429d8585bb) در شاخهٔ `preview/ramadan-visual-687` همان درخت برنامهٔ نسخهٔ نهایی را دارد. خروجی امضاشده در تگ انتشار است.
+
+- در ساخت ۶۸۶، مسیر انتخاب گزینه در `ui/sheets.js` هنگام باز بودن پنجرهٔ تم متوقف می‌شد. مالک خواست کل قابلیت اوقات شرعی حذف شود. تغییر آزمایشی انتخاب شهر وارد نسخهٔ نهایی نشد و مسیر عمومی فهرست‌ها حفظ شده است.
+- کارت زمان و انتخاب شهر و اصلاح تاریخ، شمارش معکوس، هشدارها، دسترسی اجرای پس از راه‌اندازی گوشی، مکث در `Player` و چهار متد پل جاوا حذف شدند. کلاس‌های `RamadanClock` و `RamadanAlarms` و آزمون محاسبهٔ اوقات حذف شدند.
+- در `app/src/main/assets/ramadan.js` و `ramadan.css` جلوهٔ خودکار با ساعت گوشی و تقویم قمری محلی و چهار نمای دستی باقی مانده‌اند. طرح غروب همان شناسهٔ قدیمی را دارد. `themes.js` تنها انتخاب‌های بصری رمضان را به پشتیبان می‌دهد.
+- `app/src/main/ui/core/launch.js` سه فیلد قدیمی را حذف می‌کند. `library/tracks.js` کارت اضافی نمی‌سازد. `settings/access.js` به اعلان مناسبتی دسترسی ندارد. `MainActivity.retireReminders686` توکن قبلی را فقط با `FLAG_NO_CREATE` جست‌وجو و لغو می‌کند.
+- تنظیمات پخش، فایل‌های صوتی، تایمر خواب، اعلان رسانه و دانلود، جست‌وجو و قرارداد V5 حفظ شده‌اند. نصب و ارتقا روی اندروید و پاک‌سازی یادآور روی گوشی بررسی نشده‌اند.
+
 ## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
 
 [انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)

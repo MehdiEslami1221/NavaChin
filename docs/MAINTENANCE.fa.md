@@ -2,6 +2,21 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۲.۱ · ساخت ۶۸۷
+
+[انتشار v6.2.1-build687](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.1-build687) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.1-build687) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52956410442)
+
+شاخهٔ مرجع `main` است. نسخهٔ قبلی `v6.2.0-build686` در کامیت `544b91b534fb3ffd4d13268591413ec52a7aa9aa` مبناست. کامیت `5babe4336f627b8e16fe34a786334a429d8585bb` در `preview/ramadan-visual-687` با درخت برنامهٔ `ee364fc94c1e5f62e51b3c8b5a5cbb1bd41a3b73` برای ساخت استفاده شد. [یادداشت انتشار](releases/v6.2.1-build687.md) و [جمع‌های SHA-256](../SHA256SUMS) در مخزن هستند.
+
+| فایل | SHA-256 |
+|---|---|
+| NavaChin.apk | `a27fb6890e6464fb4241ddd64353bcb7f9af9f5935b7d9f4b0866e4c235f6ca4` |
+| NavaChin.zip | `dbaa79672f5b4efb89c49c4a3debe32b84cef314f74cf10b0e5e5253f3ecc064` |
+
+- ساخت Debug و Release و آزمون‌های بدون دستگاه انجام شدند. آزمون مرورگر با پل شبیه‌سازی‌شده، تنظیمات قدیمی، باقی ماندن انتخاب صحنه و کیفیت دانلود پس از بارگذاری مجدد، حذف کارت زمان و نمایش پلیر را در سه عرض ۳۲۰، ۳۶۰ و ۳۹۰ بررسی کرد.
+- آزمون صحنه‌ها ۱۸ شب مناسبتی در شش سال را بررسی کرد. در مانیفست خروجی، گیرندهٔ منسوخ و مجوز اجرای پس از راه‌اندازی گوشی وجود ندارند. گواهی اصلی و محتوای فایل ZIP با APK مطابقت دارند.
+- پاک‌سازی یک‌باره فقط به اعلان و شناسهٔ درخواست ۳۸۶۸۶، کانال و تنظیمات خصوصی `ramadan686` مربوط است. گیرنده از بسته حذف شده است. آزمون نصب، ارتقا و لغو رویداد روی گوشی یا شبیه‌ساز انجام نشده است. ارسال به کافه‌بازار جداست.
+
 ## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
 
 [انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)

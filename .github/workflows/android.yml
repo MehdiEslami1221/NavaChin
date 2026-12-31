@@ -6,10 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
-  # Only the push from the previous main tip publishes the verified 686 APK.
+  # Only the push from the previous main tip publishes the verified 687 APK.
   # Normal pushes and manual runs retain the existing build and device checks.
   device:
-    if: github.event_name != 'push' || github.event.before != 'ba754ad163c48df2f1f46cecd1edf181c0a749a2'
+    if: github.event_name != 'push' || github.event.before != '544b91b534fb3ffd4d13268591413ec52a7aa9aa'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           name: Android-14-home
           path: '*-device.png'
   build:
-    if: github.event_name != 'push' || github.event.before != 'ba754ad163c48df2f1f46cecd1edf181c0a749a2'
+    if: github.event_name != 'push' || github.event.before != '544b91b534fb3ffd4d13268591413ec52a7aa9aa'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'ba754ad163c48df2f1f46cecd1edf181c0a749a2'
+    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '544b91b534fb3ffd4d13268591413ec52a7aa9aa'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -68,24 +68,22 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 3
-      - name: Verify release tree, signature and checksums, then publish build 686 once
+      - name: Verify release tree, signature and checksums, then publish build 687 once
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'ba754ad163c48df2f1f46cecd1edf181c0a749a2'
-          test "$(git rev-parse HEAD:app)" = "71852a7f8697fad24ce829d23633234a907372f6"
+          test "$(git rev-parse HEAD^)" = '544b91b534fb3ffd4d13268591413ec52a7aa9aa'
+          test "$(git rev-parse HEAD:app)" = "ee364fc94c1e5f62e51b3c8b5a5cbb1bd41a3b73"
           git diff --exit-code HEAD^ HEAD -- scripts/verify-ui.cjs
           git diff --check HEAD^ HEAD
           unzip -q NavaChin.apk 'assets/*' -d "$RUNNER_TEMP"
           node scripts/verify-ui.cjs "$RUNNER_TEMP/assets"
-          javac -encoding UTF-8 -d "$RUNNER_TEMP/rm" app/src/main/java/ir/mehdieslami/navachin/RamadanClock.java scripts/RamadanClockTest.java
-          java -ea -cp "$RUNNER_TEMP/rm" ir.mehdieslami.navachin.RamadanClockTest
           node scripts/ramadan686_test.cjs
           node scripts/search_radar_test.js "$RUNNER_TEMP/assets/"
           test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
-          echo '815e5be013077441c39a7e129d86be9f23f81b8ce30b45f5346ad4db774ad1fb  NavaChin.apk' | sha256sum -c -
-          echo 'd14980b7d454d61604511e3c1459bd754f0b3f191f5dd49eb794687aefbe33b4  NavaChin.zip' | sha256sum -c -
+          echo 'a27fb6890e6464fb4241ddd64353bcb7f9af9f5935b7d9f4b0866e4c235f6ca4  NavaChin.apk' | sha256sum -c -
+          echo 'dbaa79672f5b4efb89c49c4a3debe32b84cef314f74cf10b0e5e5253f3ecc064  NavaChin.zip' | sha256sum -c -
           sha256sum -c SHA256SUMS
           javac -d "$RUNNER_TEMP/intro-test" app/src/main/java/ir/mehdieslami/navachin/{HeatState,LaunchMotion}.java scripts/LaunchMotionTest.java
           java -ea -cp "$RUNNER_TEMP/intro-test" ir.mehdieslami.navachin.LaunchMotionTest
@@ -104,21 +102,24 @@ jobs:
           "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
           grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='ir.mehdieslami.navachin' versionCode='686' versionName='6.2.0'" "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump xmltree NavaChin.apk AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          if grep -E 'RamadanAlarms|RECEIVE_BOOT_COMPLETED' "$RUNNER_TEMP/manifest.txt"; then exit 1; fi
+          if grep -E 'RamadanAlarms|RamadanClock|pauseDue' app/src/main/java/ir/mehdieslami/navachin/Player.java; then exit 1; fi
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='687' versionName='6.2.1'" "$RUNNER_TEMP/badging.txt"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
-          test "$(unzip -Z1 NavaChin.zip)" = 'NavaChin-6.2.0-build686.apk'
-          unzip -p NavaChin.zip NavaChin-6.2.0-build686.apk | cmp - NavaChin.apk
+          test "$(unzip -Z1 NavaChin.zip)" = 'NavaChin-6.2.1-build687.apk'
+          unzip -p NavaChin.zip NavaChin-6.2.1-build687.apk | cmp - NavaChin.apk
           for file in app/src/main/assets/*; do
             unzip -p NavaChin.apk "assets/${file##*/}" | cmp - "$file"
           done
           unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf | sha256sum | grep -F 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144'
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          if ! gh release view v6.2.0-build686 >/dev/null 2>&1; then
-            gh release create v6.2.0-build686 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.2.0 (build 686)" --latest --notes-file docs/releases/v6.2.0-build686.md
+          if ! gh release view v6.2.1-build687 >/dev/null 2>&1; then
+            gh release create v6.2.1-build687 NavaChin.apk NavaChin.zip SHA256SUMS --target "$GITHUB_SHA" --title "NavaChin 6.2.1 (build 687)" --latest --notes-file docs/releases/v6.2.1-build687.md
           fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v6.2.0-build686" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release view v6.2.0-build686 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
-          gh release download v6.2.0-build686 --dir "$RUNNER_TEMP/release686"
-          cd "$RUNNER_TEMP/release686"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v6.2.1-build687" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release view v6.2.1-build687 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft == false and .isPrerelease == false and ([.assets[].name] | contains(["NavaChin.apk","NavaChin.zip","SHA256SUMS"])))'
+          gh release download v6.2.1-build687 --dir "$RUNNER_TEMP/release687"
+          cd "$RUNNER_TEMP/release687"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/SHA256SUMS"
           sha256sum -c SHA256SUMS

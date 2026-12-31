@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۲.۱ · ساخت ۶۸۷
+
+[انتشار v6.2.1-build687](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.1-build687) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.1-build687) · [راهنمای رمضان](docs/RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52956410442)
+
+تم رمضان از این نسخه فقط ظاهر برنامه را تغییر می‌دهد. بخش مربوط به ساخت ۶۸۶ در پایین، سابقهٔ تغییرات است. انتخاب شهر، اوقات شرعی، اعلان مناسبتی و مکث خودکار پخش حذف شده‌اند. `ramadan.js` با ساعت گوشی و تقویم قمری WebView طرح را انتخاب می‌کند. فایل‌های محلی و شناسه‌های پیشین طرح‌ها همچنان قابل استفاده‌اند.
+
+در `MainActivity` مسیر `retireReminders686` مخصوص پاک‌سازی نسخهٔ قبلی است. شناسهٔ اعلان رسانه را تغییر ندهید. تنظیمات قدیمی ظاهر، موسیقی و دانلود باید در ارتقا حفظ شوند. در شاخهٔ اصلی از آزمون‌های به‌روز `scripts/ramadan686_test.cjs` و `scripts/ramadan686_test.py` استفاده کنید.
+
 ## نسخهٔ ۶.۲.۰ · ساخت ۶۸۶
 
 [انتشار v6.2.0-build686](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.2.0-build686) · [کد نسخه](https://github.com/MehdiEslami1221/NavaChin/tree/v6.2.0-build686) · [راهنمای رمضان](docs/RAMADAN.fa.md) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52951839546)
