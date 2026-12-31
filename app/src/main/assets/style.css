@@ -2233,3 +2233,22 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 }
 
 #choicePane #choiceHeading:focus{outline:none}
+
+/* Settings navigation shares the current palette and touch feedback. */
+.preferences [hidden]{display:none!important}
+.preferences .prefTop h1{font-size:17px;line-height:1.55;outline:none}
+.preferences .prefTop [data-a=prefFind] svg{transform:none}
+.preferences .prefInner{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.preferences [data-pref-panel=home] .pref{min-height:64px;padding-block:10px}
+.preferences .prefName{overflow-wrap:anywhere}
+.preferences .prefBrand{display:flex;align-items:center;justify-content:center;gap:7px;direction:ltr;color:var(--muted);font-size:12px;margin:20px auto}
+.prefBrand img{width:26px;height:26px;border-radius:8px}
+#prefQuery{position:sticky;top:0;background:var(--card);border:1px solid var(--stroke);border-radius:16px;margin-block:14px;width:100%;font-size:14px}
+#prefMatches{padding-inline:8px;font-size:14px}
+.preferences .prefHit{background:var(--wash);border-radius:12px;outline:2px solid var(--purple)}
+.preferences .folderField label,#folderError{display:block;font-size:12px;color:var(--muted);padding-block:6px}
+.preferences .folderField input{width:100%}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.nccalm) .preferences [data-pref-panel]:not([hidden]){animation:appear .14s ease-out}
+}
+.preferences .prefTop h1:focus{outline:none!important;box-shadow:none!important}

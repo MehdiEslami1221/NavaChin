@@ -9,6 +9,7 @@ const appVersionLabel=(()=>{
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog');
 
 const paths={
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  heat:'M14 13.6V5a3 3 0 0 0-6 0v8.6a5 5 0 1 0 6 0 M11 9v8m0 0a1 1 0 1 0 .01 0M18 5h2m-2 4h1',
  refresh:'M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3M4 13a8 8 0 0 0 15 3',
  bluetooth:'M6 6l12 12-6 4V2l6 4L6 18',
@@ -218,6 +219,7 @@ function returnToPlayer(){
  return true
 }
 function closeTool(){
+ if(prefBack())return;
  // Keep the modal open while replacing player tools to avoid a flash of home.
  if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()
 }
@@ -2438,7 +2440,9 @@ function refreshAccess(){
  const toggle=$('#reactAudio');
  if(toggle&&mic!=='on')toggle.checked=false;
  if(pendingWave&&mic==='on'){
-  if(toggle)toggle.checked=true;
+  if(toggle&&dialog.open&&dialog.classList.contains('preferences')){
+   toggle.checked=true;savePreference(toggle)
+  }
   pendingWave=false
  }
  for(const key of ['mic','alerts','audio']){
@@ -2541,65 +2545,221 @@ function updateHeatNotice(){
  const note=$('#heatHint'),text=extra?hint+' '+extra:hint;
  if(note.textContent!==text)note.textContent=text
 }
-function settings(){
+let prefNav=null;
+function settings(initial='home'){
  rememberPlayer();
  pendingWave=false;
- dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
- dialog.innerHTML=`<div class="prefTop">${mini('close','arrow',L('بازگشت','Back'))}<h1>${L('تنظیمات','Settings')}</h1><span class="prefVersion" dir="ltr">${appVersionLabel}</span></div>
- <div id="prefScroll"><div class="prefInner">
- <div id="heatNotice" aria-live="polite" hidden></div>
- ${section(L('زبان و ظاهر','Language & appearance'),
- check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
- setting('exitMode','arrow',L('هنگام خروج','When leaving'),[['ask',L('هر بار بپرس','Always ask')],['background',L('پس‌زمینه','Background')],['quit',L('خروج کامل','Exit app')]],opt.exitMode||'ask')+
- prefLink('themes','palette',L('ظاهر برنامه','Theme'),'',Themes.label(opt)))}
- ${section(L('پخش و صدا','Playback & sound'),check('keepLong2','clock',L('ادامه شنیدن فایل‌های طولانی','Resume long files'),opt.keepLong2!==false)+
- '<div id="longOptions2" '+(opt.keepLong2===false?'hidden':'')+'>'+setting('minLong2','clock',L('حداقل مدت فایل','Minimum length'),[5,10,15,30].map(m=>[m,num(m)+L(' دقیقه',' min')]),opt.minLong2||10)+
- setting('autoLong2','play',L('رفتار ادامه پخش','Resume mode'),[['ask',L('با تأیید','Ask me')],['auto',L('خودکار','Auto')]],opt.autoLong2||'ask')+'</div>'+
- prefLink('clearLong2','bins',L('پاک‌کردن موقعیت‌های ذخیره‌شده','Clear listening positions'))+check('mini15','play',L('مینی‌پلیر','Mini player'),get('mini15',false),L('خاموشش کنی، موسیقی ادامه داره ولی نوار شناور دیده نمی‌شه.','Hide the floating player without stopping playback.'))+
- check('autoLyrics651','note',L('جست‌وجوی خودکار متن آهنگ','Automatic lyrics lookup'),get('autoLyrics651',false)===true,
-  L('وقتی متن روی گوشی نیست، نام آهنگ و خواننده به منابع متن و در صورت نیاز آلبوم و مدت به LRCLIB فرستاده می‌شه. در حالت خصوصی متوقفه.','If lyrics are missing, send the title and artist to lyrics sources, plus album and duration to LRCLIB when needed. Paused in private mode.'))+
- check('hideCover','note',L('مخفی کردن کاور پلیر','Hide player artwork'),!!opt.hideCover,L('کاور و جلوه‌های دورش پنهان می‌شن. پس‌زمینه و کنترل‌ها باقی می‌مونن.','Keep the background and controls, hide the cover and its effects.'))+
- check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
- setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
- prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))+
- check('reactAudio','wave',L('هماهنگی جلوه‌ها با موسیقی','Audio-reactive effects'),reactAudio,L('واکنش کاور و مینی‌پلیر به صدا','Animate the cover and mini player')),'aqua')}
- ${section(L('ویجت‌های صفحه اصلی','Home screen widgets'),
- prefLink('pinWidget','mic',L('جست‌وجوی صوتی','Voice search'),'voice',L('۳×۱ · اول کتابخانه، بعد جست‌وجوی وب','3×1 · Library first, then web'))+
- prefLink('pinWidget','play',L('پخش‌کنندهٔ موسیقی','Music player'),'deck',L('۴×۲ · روی نوار زمان بزن تا آهنگ جلو یا عقب بره. برای تایمر ارتفاع ویجت رو بیشتر کن.','4×2 · Tap the time bar to seek. Resize taller for the timer.'))+
- prefLink('pinWidget','list',L('پلی‌لیست‌ها','Playlists'),'lists',L('۴×۱ · ورق بزن و پخش کن','4×1 · Browse and play'))+
- check('widgetConsent','globe',L('جست‌وجوی خودکار وب','Automatic web search'),get('widgetVoiceConsent',false),L('فقط برای ویجت صوتی. اگر خاموش باشه، قبل از استفاده دوباره اجازه می‌گیرم.','Voice widget only. When off, ask before using this feature.')),'aqua')}
- ${section(L('دسترسی‌ها','Permissions'),
- prefLink('permission','note',L('آهنگ‌های گوشی','Device music'),'audio')+
- prefLink('permission','bell',L('اعلان‌ها','Notifications'),'alerts')+prefLink('permission','mic',L('میکروفون','Microphone'),'mic')+
- '<small role="status" id="prefsNotice"></small>','gold')}
- ${section(L('دانلود و جست‌وجو','Downloads & search'),
- check('showSources','globe',L('نمایش منبع آهنگ‌ها','Show track sources'),opt.showSources===true,L('نام سایت زیر آهنگ‌ها نمایش داده می‌شود. این گزینه روی جست‌وجو اثری ندارد.','Show the website below each track without changing search.'))+
- check('vpnWarning','globe',L('هشدار اتصال VPN','VPN alert'),opt.vpnWarning!==false,L('هر بار که VPN وصل می‌شه، یک بار هشدار بده.','Warn once per VPN connection.'))+
- setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+
- setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),downloadModes(),opt.parallel)+
- setting('depth','stack',L('حداکثر تعداد صفحات','Pages per scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth)+
- check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('جست‌وجو با اینترنت موبایل هم امکان‌پذیره.','For new downloads. Search uses any connection.')))}
- ${section(L('ذخیره‌سازی','Storage'),
- check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)+
+ const menu={
+  look:['palette',L('ظاهر و شخصی‌سازی','Appearance'),Themes.label(opt)+' · '+(en?'English':'فارسی')],
+  player:['play',L('پخش‌کننده','Player'),L('مینی‌پلیر، کاور و ادامه پخش','Mini player, artwork & resume')],
+  search:['globe',L('جست‌وجو','Search'),L('منابع، فرمان صوتی و یادگیری','Sources, voice & learning')],
+  downloads:['down',L('دانلود و ذخیره‌سازی','Downloads & storage'),opt.quality+' kbps · '+(opt.wifi?L('فقط وای‌فای','Wi-Fi only'):L('همه شبکه‌ها','All networks'))],
+  widgets:['list',L('ویجت‌ها','Widgets'),L('ابزارک‌های صفحه اصلی گوشی','Home screen widgets')],
+  privacy:['lock',L('حریم خصوصی و دسترسی‌ها','Privacy & permissions'),L('حالت خصوصی، سابقه و مجوزها','Private mode, history & permissions')],
+  backup:['folder',L('پشتیبان‌گیری','Backup'),L('ذخیره و بازیابی اطلاعات','Export & restore data')],
+  help:['info',L('درباره و پشتیبانی','About & support'),L('درباره نواچین و گزارش مشکل','About NavaChin & feedback')]
+ };
+ const pages={
+ look:section(L('نمایش و رفتار برنامه','Display & behavior'),
+ prefLink('themes','palette',L('ظاهر برنامه','Theme'),'',Themes.label(opt))+
+  check('calm','wave',L('کاهش حرکت و جلوه‌ها','Reduce motion and effects'),nova.calm)+check('contrast','palette',L('کنتراست بالا','High contrast'),nova.contrast)+setting('lang','globe',L('زبان برنامه','App language'),[[0,'فارسی'],[1,'English']],+en)+
+  setting('exitMode','arrow',L('هنگام خروج','When leaving'),[['ask',L('هر بار بپرس','Always ask')],['background',L('پس‌زمینه','Background')],['quit',L('خروج کامل','Exit app')]],opt.exitMode||'ask')),
+ player:section(L('پلیر','Player'),
+ check('mini15','play',L('مینی‌پلیر','Mini player'),get('mini15',false),L('خاموشش کنی، موسیقی ادامه داره ولی نوار شناور دیده نمی‌شه.','Hide the floating player without stopping playback.'))+
+  check('autoLyrics651','note',L('جست‌وجوی خودکار متن آهنگ','Automatic lyrics lookup'),get('autoLyrics651',false)===true,
+   L('وقتی متن روی گوشی نیست، نام آهنگ و خواننده به منابع متن و در صورت نیاز آلبوم و مدت به LRCLIB فرستاده می‌شه. در حالت خصوصی متوقفه.','If lyrics are missing, send the title and artist to lyrics sources, plus album and duration to LRCLIB when needed. Paused in private mode.'))+
+  check('hideCover','note',L('مخفی کردن کاور پلیر','Hide player artwork'),!!opt.hideCover,L('کاور و جلوه‌های دورش پنهان می‌شن. پس‌زمینه و کنترل‌ها باقی می‌مونن.','Keep the background and controls, hide the cover and its effects.'))+
+  check('keep','clock',L('روشن ماندن صفحه هنگام قفل پلیر','Keep screen awake while player is locked'),nova.keep)+check('keepScreen','clock',L('روشن ماندن صفحه هنگام پخش','Keep screen on during playback'),!!opt.keepScreen,L('فقط وقتی نواچین روی صفحه است','Only while NavaChin is visible'))+
+ check('reactAudio','wave',L('هماهنگی جلوه‌ها با موسیقی','Audio-reactive effects'),reactAudio,L('واکنش کاور و مینی‌پلیر به صدا','Animate the cover and mini player'))+
+ prefLink('prefPage','clock',L('ادامه پخش فایل‌های طولانی','Resume long audio'),'long')),
+ long:section(L('فایل‌های گوشی','Local files'),
+ check('keepLong2','clock',L('ادامه شنیدن فایل‌های طولانی','Resume long files'),opt.keepLong2!==false)+
+  '<div id="longOptions2" '+(opt.keepLong2===false?'hidden':'')+'>'+setting('minLong2','clock',L('حداقل مدت فایل','Minimum length'),[5,10,15,30].map(m=>[m,num(m)+L(' دقیقه',' min')]),opt.minLong2||10)+
+  setting('autoLong2','play',L('رفتار ادامه پخش','Resume mode'),[['ask',L('با تأیید','Ask me')],['auto',L('خودکار','Auto')]],opt.autoLong2||'ask')+
+ prefLink('clearLong2','bins',L('پاک‌کردن موقعیت‌های ذخیره‌شده','Clear listening positions'))+'</div>'),
+ search:section(L('جست‌وجو و اتصال','Search & connection'),
+  check('showSources','globe',L('نمایش منبع آهنگ‌ها','Show track sources'),opt.showSources===true,L('نام سایت زیر آهنگ‌ها نمایش داده می‌شود. این گزینه روی جست‌وجو اثری ندارد.','Show the website below each track without changing search.'))+
+  check('vpnWarning','globe',L('هشدار اتصال VPN','VPN alert'),opt.vpnWarning!==false,L('هر بار که VPN وصل می‌شه، یک بار هشدار بده.','Warn once per VPN connection.'))+prefLink('prefPage','mic',L('فرمان صوتی','Voice commands'),'voice')+
+ prefLink('prefPage','stack',L('تنظیمات پیشرفته جست‌وجو','Advanced search settings'),'advanced')),
+ voice:section(L('فرمان صوتی','Voice commands'),
+  setting('voiceLang','mic',L('زبان فرمان صوتی','Voice commands'),[['en-US','English'],['fa-IR','فارسی']],voiceLang)+
+  prefLink('guide','info',L('راهنمای فرمان صوتی','Voice guide'))),
+ advanced:section(L('بررسی یک سایت','Site scan'),
+ setting('depth','stack',L('حداکثر صفحات هر سایت','Pages per site scan'),[30,100,300,1000].map(i=>[i,num(i)]),opt.depth))+Knowledge5.settings(),
+ downloads:section(L('دریافت آهنگ','Downloads'),
+  setting('quality','quality',L('کیفیت ترجیحی','Preferred quality'),[128,256,320].map(q=>[q,q+' kbps']),opt.quality)+
+  setting('parallel','down',L('دانلود هم‌زمان','Parallel downloads'),downloadModes(),opt.parallel)+
+ check('wifi','wifi',L('دانلود فقط با وای‌فای','Wi-Fi downloads only'),opt.wifi,L('جست‌وجو با اینترنت موبایل هم امکان‌پذیره.','For new downloads. Search uses any connection.')))+
+ section(L('ذخیره‌سازی','Storage'),
  setting('group','folder',L('پوشه‌بندی','Group by'),[['cat',L('سبک','Genre')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],opt.group)+
- '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>','aqua')}
- ${Knowledge5.settings()}
- ${section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('پشتیبان‌گیری انتخابی','Choose what to back up'))+prefLink('restorePrefs','folder',L('بازیابی انتخابی از فایل','Choose what to restore')))}
- ${section(L('حریم خصوصی','Privacy'),check('privateMode','info',L('توقف ثبت سابقه جست‌وجو و پخش','Pause search and play history'),nova.privateMode)+check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history')),'rose')}
- ${section(L('نظر و پشتیبانی','Feedback & support'),prefLink('rateBazaar','star',rateText(),'',L('تجربه‌ات از نواچین رو بنویس','Share your experience with NavaChin'))+prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))}
- </div></div>
- <div class="prefBottom">${btn('save',icon('check')+L('ذخیره تنظیمات','Save changes'),'primary wide')}</div>`;
+ '<div class="folderField">'+field('folder',L('نام پوشهٔ دلخواه به‌جای دسته‌بندی','Optional folder override'),opt.folder)+'</div>'+prefLink('prefPage','flash',L('پیشرفته · فلش','Advanced · USB'),'usb')),
+ usb:section(L('فلش','USB drive'),
+ check('numbered','flash',L('شماره‌گذاری برای فلش','Number files for USB'),opt.numbered)),
+ widgets:section(L('ویجت‌های صفحه اصلی','Home screen widgets'),
+  prefLink('pinWidget','mic',L('جست‌وجوی صوتی','Voice search'),'voice',L('۳×۱ · اول کتابخانه، بعد جست‌وجوی وب','3×1 · Library first, then web'))+
+  prefLink('pinWidget','play',L('پخش‌کنندهٔ موسیقی','Music player'),'deck',L('۴×۲ · روی نوار زمان بزن تا آهنگ جلو یا عقب بره. برای تایمر ارتفاع ویجت رو بیشتر کن.','4×2 · Tap the time bar to seek. Resize taller for the timer.'))+
+  prefLink('pinWidget','list',L('پلی‌لیست‌ها','Playlists'),'lists',L('۴×۱ · ورق بزن و پخش کن','4×1 · Browse and play'))+
+  check('widgetConsent','globe',L('جست‌وجوی خودکار وب','Automatic web search'),get('widgetVoiceConsent',false),L('اگر آهنگ روی گوشی پیدا نشد، ویجت صوتی عبارت جست‌وجو را به سایت‌ها می‌فرستد.','If no local track matches, the voice widget sends the query to websites.')),'aqua'),
+ access:section(L('دسترسی‌ها','Permissions'),
+  prefLink('permission','note',L('آهنگ‌های گوشی','Device music'),'audio')+
+  prefLink('permission','bell',L('اعلان‌ها','Notifications'),'alerts')+prefLink('permission','mic',L('میکروفون','Microphone'),'mic')+
+  '<small role="status" id="prefsNotice"></small>','gold'),
+ privacy:section(L('فعالیت و داده‌ها','Activity & data'),
+ check('privateMode','info',L('حالت خصوصی','Private mode'),nova.privateMode,L('ثبت سابقه جست‌وجو و پخش و جست‌وجوی خودکار متن آهنگ متوقف می‌شود.','Pauses search and play history and automatic lyrics lookup.'))+check('suggestLinks','paste',L('پیشنهاد جای‌گذاری لینک','Suggest copied links'),get('suggestSite',false),L('هنگام ورود به منابع، لینک فعلی کلیپ‌بورد بررسی می‌شه. دکمهٔ جای‌گذاری همیشه در دسترسه.','Check the current clipboard link when opening Sites. Manual paste is always available.'))+prefLink('privacy','info',L('حریم خصوصی و حقوق سازنده','Privacy & credits'))+
+ prefLink('prefPage','mic',L('دسترسی‌ها','Permissions'),'access')+
+ prefLink('prefPage','globe',L('مشارکت در بهبود جست‌وجو','Search contributions'),'advanced')+
+ prefLink('prefPage','clock',L('مدیریت سابقه و آمار','History & statistics'),'history')),
+ history:section(L('پاک‌سازی','Clear data'),
+ prefLink('clearStats','bins',L('پاک‌کردن آمار شنیدن','Clear play counts'))+prefLink('clearHistory','clock',L('پاک‌کردن سابقهٔ جست‌وجو','Clear search history'))),
+ backup:section(L('پشتیبان','Backup'),prefLink('exportPrefs','down',L('پشتیبان‌گیری انتخابی','Choose what to back up'))+prefLink('restorePrefs','folder',L('بازیابی انتخابی از فایل','Choose what to restore'))),
+ help:section(L('نظر و پشتیبانی','Feedback & support'),prefLink('rateBazaar','star',rateText(),'',L('تجربه‌ات از نواچین رو بنویس','Share your experience with NavaChin'))+prefLink('support','paper',L('گزارش مشکل در تلگرام','Report via Telegram'),'','@Mr_MehdiEslami')+prefLink('about','info',L('درباره نواچین','About NavaChin'),'','mage.code'))
+ };
+ const names={home:L('تنظیمات','Settings'),find:L('جست‌وجوی تنظیمات','Find settings')};
+ const home=Object.entries(menu).map(([id,[symbol,title,hint]])=>{
+  names[id]=title;return prefLink('prefPage',symbol,title,id,esc(hint))
+ }).join('');
+ const panel=(id,html)=>'<div data-pref-panel="'+id+'" hidden>'+html+'</div>';
+ prefNav={names,stack:[],id:'home',index:[]};
+ dialog.className='preferences';dialog.dataset.cover='';dialog.style.removeProperty('--art');
+ dialog.innerHTML='<div class="prefTop">'+mini('close','arrow',L('بازگشت','Back'))+
+ '<h1 tabindex="-1"></h1>'+mini('prefFind','search',names.find)+'</div>'+
+ '<div id="prefScroll"><div class="prefInner">'+
+ panel('home','<div class="prefGroup"><div class="prefBox">'+home+'</div></div><div class="prefBrand"><img src="logo.png" alt=""><bdi dir="ltr">'+appVersionLabel+'</bdi></div>')+
+ panel('find','<input type="search" dir="auto" id="prefQuery" autocomplete="off" placeholder="'+names.find+'" aria-label="'+names.find+'"><div id="prefMatches" aria-live="polite"></div>')+
+ Object.entries(pages).map(([id,html])=>panel(id,(id==='look'?'<div id="heatNotice" aria-live="polite" hidden></div>':'')+html)).join('')+'</div></div>';
+ for(const b of dialog.querySelectorAll('[data-a="prefPage"]'))if(!names[b.dataset.v])names[b.dataset.v]=b.querySelector('.prefName').firstChild.textContent;
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;lockPage();refreshAccess();tips15();refreshPower6();Knowledge5.update()
+ dialog.scrollTop=0;lockPage();refreshAccess();refreshPower6();Knowledge5.update();
+ const folder=$('#folder');
+ folder.insertAdjacentHTML('beforebegin','<label for="folder">'+L('نام پوشه دلخواه (جایگزین پوشه‌بندی)','Custom folder (overrides grouping)')+'</label>');
+ folder.insertAdjacentHTML('afterend','<small role="alert" id="folderError"></small>');
+ folder.oninput=()=>$('#folderError').textContent=validFolder(folder.value.trim())?'':L('نام پوشه معتبر نیست','Invalid folder name');
+ for(const p of dialog.querySelectorAll('[data-pref-panel]')){
+  const id=p.dataset.prefPanel;
+  if(!pages[id])continue;
+  for(const row of p.querySelectorAll('.pref,.folderField')){
+   const label=row.querySelector('.prefName,label')?.firstChild?.textContent;
+   if(!label||row.closest('#heatNotice'))continue;
+   const key=row.querySelector('input,select')?.id;
+   const aliases={wifi:'اینترنت وای فای wifi',hideCover:'جلد کاور cover',mini15:'مینی پلیر mini',privateMode:'سابقه history',depth:'عمق سایت',reactAudio:'افکت',autoLyrics651:'lyrics',parallel:'همزمان',lang:'فارسی english'};
+   prefNav.index.push({id,row,label,terms:norm(label+' '+names[id]+' '+(aliases[key]||''))})
+  }
+ }
+ $('#prefQuery').oninput=renderPrefMatches;
+ showPref('home');
+ if(initial!=='home')openPref(initial)
+}
+function showPref(id,top=0){
+ prefNav.id=id;
+ for(const p of dialog.querySelectorAll('[data-pref-panel]'))p.hidden=p.dataset.prefPanel!==id;
+ const h=dialog.querySelector('.prefTop h1');
+ h.textContent=prefNav.names[id];h.focus({preventScroll:true});
+ dialog.querySelector('[data-a="prefFind"]').hidden=id==='find';
+ $('#prefScroll').scrollTop=top;
+ if(id!=='home')return;
+ const home=dialog.querySelector('[data-pref-panel="home"]');
+ home.querySelector('[data-v="look"] small').textContent=Themes.label(opt)+' · '+(en?'English':'فارسی');
+ home.querySelector('[data-v="downloads"] small').textContent=opt.quality+' kbps · '+(opt.wifi?L('فقط وای‌فای','Wi-Fi only'):L('همه شبکه‌ها','All networks'));
+ home.querySelector('[data-v="privacy"] small').textContent=nova.privateMode?L('حالت خصوصی روشن است','Private mode is on'):L('حالت خصوصی، سابقه و مجوزها','Private mode, history & permissions');
+}
+function openPref(id){
+ prefNav.stack.push([prefNav.id,$('#prefScroll').scrollTop]);
+ showPref(id)
+}
+function prefBack(){
+ if(!dialog.open||!dialog.classList.contains('preferences')||!prefNav)return false;
+ if(document.activeElement?.id==='folder')document.activeElement.blur();
+ if(!prefNav.stack.length){prefNav=null;return false}
+ showPref(...prefNav.stack.pop());return true
+}
+function findPref(){
+ openPref('find');$('#prefQuery').value='';renderPrefMatches();$('#prefQuery').focus()
+}
+function renderPrefMatches(){
+ const q=norm($('#prefQuery').value).replace(/[\s‌]/g,'');
+ const box=$('#prefMatches');box.replaceChildren();
+ if(!q)return;
+ const matches=new Set();
+ for(const {id,label,row,terms} of prefNav.index){
+  if(!terms.replace(/[\s‌]/g,'').includes(q)||matches.has(label))continue;
+  matches.add(label);
+  const b=document.createElement('button');b.type='button';b.className='pref';
+  b.innerHTML='<span class="prefName">'+esc(label)+'<small>'+esc(prefNav.names[id])+'</small></span>'+icon('arrow');
+  b.onclick=()=>{
+   if(row.dataset.a==='prefPage')return openPref(row.dataset.v);
+   openPref(id);
+   const target=row.closest('#longOptions2[hidden]')?$('#keepLong2').closest('.pref'):row;
+   target.scrollIntoView({block:'center'});
+   target.classList.add('prefHit');setTimeout(()=>target.classList.remove('prefHit'),1700)
+  };
+  box.append(b)
+ }
+ if(!box.childElementCount)box.textContent=L('گزینه‌ای پیدا نشد','No matching settings')
+}
+function savePreference(field){
+ const key=field.id,checked=field.checked,value=field.value.trim();
+ if(checked&&['autoLyrics651','widgetConsent','suggestLinks'].includes(key)&&!field.dataset.consent){
+  field.checked=false;
+  return explain('globe',field.getAttribute('aria-label'),field.closest('.pref').querySelector('small').textContent,L('فعال کن','Enable'),()=>{
+   field.checked=true;field.dataset.consent='yes';savePreference(field);delete field.dataset.consent
+  })
+ }
+ if(['contribute5','structure5','live5'].includes(key)){
+  const apply=()=>key==='contribute5'?Knowledge5.consent(checked):Knowledge5.optSignal(key.slice(0,-1),checked);
+  if(!checked)return apply();
+  field.checked=false;
+  return explain('globe',field.getAttribute('aria-label'),field.closest('.pref').querySelector('small').textContent,L('موافقم','Allow'),apply)
+ }
+ if(['calm','contrast','privateMode','keep'].includes(key)){
+  if(!save('nova6.options',{...nova,[key]:checked})){field.checked=nova[key];return}
+  nova[key]=checked;novaAppearance();
+  if(key==='keep')syncScreen();
+  if(key==='privateMode'){
+   if(checked){if(run)run.observations=null;cache6.clear();resumePoint=null}
+   Nava.privateHistory?.(checked);Knowledge5.update();queueLyricLookup(true)
+  }
+  return
+ }
+ if(key==='reactAudio'&&checked&&permission('mic')!=='on'){
+  field.checked=false;return askAccess('mic',true)
+ }
+ const direct={autoLyrics651:'autoLyrics651',mini15:'mini15',suggestLinks:'suggestSite',widgetConsent:'widgetVoiceConsent',reactAudio:'reactAudio'};
+ if(direct[key]){
+  if(!save(direct[key],checked)){field.checked=!checked;return}
+  if(key==='mini15'){
+   $('#dock').hidden=!now.title||!checked;document.body.classList.toggle('hasPlayer',!$('#dock').hidden)
+  }
+  if(key==='autoLyrics651')queueLyricLookup(true);
+  if(key==='reactAudio'){reactAudio=checked;syncState()}
+  if(key==='widgetConsent')publishWidgets();
+  return
+ }
+ if(key==='lang'||key==='voiceLang'){
+  if(key==='lang'){
+   if(!save('en',!!+value))return;
+   en=!!+value;draw();settings('look');translateNumbers(document.body)
+  }else if(save('voiceLang',value))voiceLang=value;
+  publishWidgets();return
+ }
+ if(key==='folder'&&!validFolder(value)){
+  field.value=opt.folder||'';
+  $('#folderError').textContent=L('نام نامعتبر بود. پوشه قبلی حفظ شد.','Invalid name. Kept the previous folder.');
+  toast($('#folderError').textContent);return
+ }
+ const flags=['keepLong2','wifi','numbered','keepScreen','vpnWarning','hideCover','showSources'];
+ const numbers=['minLong2','depth','parallel'];
+ if(![...flags,...numbers,'quality','group','folder','exitMode','autoLong2'].includes(key))return;
+ const next=flags.includes(key)?checked:numbers.includes(key)?+value:value;
+ if(!save('options',{...opt,[key]:next})){settings(prefNav.id);return}
+ opt[key]=next;
+ if(key==='folder'){field.value=value;$('#folderError').textContent=''}
+ if(key.endsWith('Long2'))syncLong2();
+ if(key==='parallel')Nava.downloadMode?.(next);
+ if(key==='keepScreen')syncScreen();
+ if(['showSources','hideCover','quality'].includes(key))draw()
 }
 document.addEventListener('change',event=>{
- const field=event.target;
- if(field.id==='contribute5')Knowledge5.consent(field.checked);
- if(field.id==='structure5'||field.id==='live5')Knowledge5.optSignal(field.id.slice(0,-1),field.checked);
- if(field.id==='privateMode')Knowledge5.update();
- if(field.id==='reactAudio'&&field.checked&&permission('mic')!=='on'){
-  field.checked=false;askAccess('mic',true)
- }
+ if(dialog.open&&dialog.classList.contains('preferences')&&event.target.closest('#prefScroll'))savePreference(event.target)
 });
 function about(){
  if(!dialog.open||!dialog.classList.contains('preferences'))return aboutBody(pop);
@@ -3415,7 +3575,7 @@ document.addEventListener('click',e=>{
   Nava.music('loopMark',v);break;
  case 'syncCover':syncCover();break;
  case 'coverStyle':if(save('skin',v)){skin();if(pane.open)paintBeat({power:.21,kick:0,beat:false,bands:quietBands});$('#fxPreview').scrollIntoView({block:'nearest'})}break;
- case 'coverSettings':closeAccess();settings();$('#reactAudio')?.scrollIntoView({block:'center'});break;
+ case 'coverSettings':closeAccess();settings('player');$('#reactAudio')?.scrollIntoView({block:'center'});break;
  case 'studio':if(now.ready)studio();else toast(L('صبر کن آهنگ آماده بشه','Wait for playback to load'));break;
  case 'normal':if(!car)break;car=false;save('car',false);showPlayer();break;
  case 'bluetooth':outputPanel();break;
@@ -3477,22 +3637,10 @@ document.addEventListener('click',e=>{
  }
  case 'expandDock':expandDock();break;
  case 'close':if(selectPhone&&$('#phoneRows'))exitSelect();else closeTool();break;
+ case 'prefPage':openPref(v);break;
+ case 'prefFind':findPref();break;
  case 'profile':settings();break;
  case 'about':about();break;
- case 'save':
-  if(!validFolder($('#folder').value.trim())){explain('folder',L('نام پوشه معتبر نیست','Invalid folder name'),L('یک نام ساده تا ۱۲۸ حرف وارد کن، بدون علامت مسیر.','Choose a single folder name, up to 128 characters.'),L('باشه','OK'),()=>$('#folder').focus());break}
-  for(const key of ['calm','contrast','privateMode','keep'])nova[key]=$('#'+key).checked;save('nova6.options',nova);if(nova.privateMode){if(run)run.observations=null;cache6.clear();resumePoint=null}Nava.privateHistory?.(nova.privateMode);novaAppearance();
-  save('autoLyrics651',$('#autoLyrics651').checked);queueLyricLookup(true);
-  opt.keepLong2=$('#keepLong2').checked;opt.minLong2=+$('#minLong2').value;opt.autoLong2=$('#autoLong2').value;syncLong2();
-  save('mini15',$('#mini15').checked);$('#dock').hidden=!now.title||!get('mini15',false);document.body.classList.toggle('hasPlayer',!$('#dock').hidden);
-  save('suggestSite',$('#suggestLinks').checked);save('widgetVoiceConsent',$('#widgetConsent').checked);voiceLang=$('#voiceLang').value;save('voiceLang',voiceLang);en=!!+$('#lang').value;save('en',en);publishWidgets();
-  for(const k of ['quality','group','folder','exitMode'])opt[k]=$('#'+k).value.trim();
-  for(const k of ['wifi','numbered','keepScreen','vpnWarning','hideCover','showSources'])opt[k]=$('#'+k).checked;
-  for(const k of ['depth','parallel'])opt[k]=+$('#'+k).value;
-  Nava.downloadMode?.(opt.parallel);
-  reactAudio=$('#reactAudio').checked&&permission('mic')==='on';
-  save('reactAudio',reactAudio);pendingWave=false;
-  save('options',opt);syncScreen();dialog.close();reset();draw();translateNumbers(document.body);break;
  case 'rateBazaar':Nava.rateBazaar();break;
  case 'link':Nava.open(['https://instagram.com/mage.code','https://mehdieslami.ir'][i]);break;
  case 'share':Nava.share();break;
@@ -4193,6 +4341,7 @@ function bindGrip(grip){
 }
 dialog.addEventListener('close',resetGrip);
 dialog.addEventListener('cancel',e=>{
+ if(prefBack()){e.preventDefault();return}
  if(playerOrigin){e.preventDefault();closeTool();return}
  if($('.homeGrip')&&!guardMode){e.preventDefault();dismissPlayer()}
 });
@@ -5122,41 +5271,6 @@ function downloadLabel15(j,pct){
  return pct==null?(bytes(Math.max(0,+j.bytes||0))||L('در انتظار حجم','Size pending')):pctLabel(pct)
 }
 function coverTip15(){return L('برای باز کردن تنظیمات کاور، تصویر آهنگ رو سه ثانیه نگه دار.','Hold the artwork for 3 seconds to change effects.')}
-function tips15(){
- const notes={
- lang:['زبان نوشته‌ها و جهت نمایش برنامه رو انتخاب کن.','Choose the interface language and reading direction.'],
- keepLong2:['برای فایل‌های گوشی مثل پادکست، آخرین جایی رو که شنیدی نگه می‌داره.','Remember where you stopped in long audio files on your phone.'],
- minLong2:['فقط برای فایل‌هایی با این مدت یا بیشتر، جای پخش ذخیره می‌شه.','Save the position only for files at least this long.'],
- autoLong2:['«با تأیید» قبل از ادامه ازت می‌پرسه. «خودکار» از همون جایی که بودی پخش می‌کنه.','Ask me lets you choose each time. Auto resumes where you stopped.'],
- clearLong2:['جای پخش قبلی پاک می‌شه. آهنگ‌ها و پلی‌لیست‌ها باقی می‌مونن.','Forget saved positions. Your files and playlists stay intact.'],
- guide:['نمونه فرمان‌های پخش، مکث و عوض کردن آهنگ رو ببین.','See example commands for playback, pause and skipping tracks.'],
- devicePrefs:['نمای پوشه‌ها، حداقل زمان و حجم و نمایش صداهای ضبط‌شده رو تنظیم کن.','Choose a folder layout, duration and size limits, and which recordings to show.'],
- privacy:['ببین چه داده‌هایی روی گوشی می‌مونن و چه اطلاعاتی برای جست‌وجو فرستاده می‌شه.','See what stays on your phone and what online searches share.'],
- clearStats:['تعداد دفعات پخش آهنگ‌ها رو از صفر شروع می‌کنه.','Reset the play counts used for your most-played tracks.'],
- clearHistory:['عبارت‌های اخیر رو از فهرست جست‌وجو پاک می‌کنه.','Remove recent search terms from the list.'],
- calm:['اگه حرکت‌ها اذیتت می‌کنن، این گزینه رو روشن کن.','Reduce moving effects and transitions.'],
- contrast:['رنگ نوشته‌ها از پس‌زمینه بیشتر متمایز می‌شه.','Makes text stand out from its background.'],
- exitMode:['با حالت پس‌زمینه، بعد از خروج هم آهنگ پخش می‌شه.','Background keeps music playing when you leave.'],
- theme:['«مثل گوشی» با حالت روشن و تیرهٔ گوشی تغییر می‌کنه.','System follows your phone’s dark mode.'],
- keep:['وقتی دکمه‌های پلیر رو قفل می‌کنی، صفحه خاموش نمی‌شه.','Keep the display on with player controls locked.'],
- voiceLang:['زبانی رو انتخاب کن که باهاش اسم آهنگ رو می‌گی.','Choose the language you speak when searching.'],
- quality:['عدد بالاتر معمولاً صدای بهتر و حجم بیشتری داره.','Higher quality usually needs more storage.'],
- parallel:['حالت هوشمند تعداد دانلودها رو با سرعت و خطای اتصال تنظیم می‌کنه.','Smart adapts to connection speed and errors.'],
- depth:['برای بررسی یک سایت، عدد بیشتر یعنی صفحه‌های بیشتر و مصرف اینترنت بالاتر.','Scanning more pages uses more data.'],
- numbered:['اول اسم فایل‌ها شماره می‌ذاره تا مرتب‌کردنشون راحت‌تر باشه.','Adds a number to the start of each file name.'],
- group:['آهنگ‌های جدید توی پوشه‌های جدا ذخیره می‌شن.','Choose how to organize new downloads.'],
- privateMode:['سابقهٔ جست‌وجو، تعداد پخش و موقعیت‌ها ذخیره نمی‌شن. یادگیری و گزارش‌ها متوقف می‌شن. آهنگ‌های تأییدشده همچنان در کتابخانهٔ گوشی ذخیره می‌شن.','Pauses search history, play counts, listening positions, learning and reports. Verified results are still saved in the local library.'],
- audio:['برای انتخاب چند آهنگ از حافظهٔ گوشی.','Browse and select music stored on your phone.'],
- mic:['برای فرمان صوتی و جلوه‌های هماهنگ با صدا.','Used for voice commands and audio effects.'],
- alerts:['پیشرفت دانلود و کنترل پخش رو در اعلان‌ها ببین.','See download progress and playback controls.'],
- exportPrefs:['بخش‌های دلخواه را انتخاب کن. فایل آهنگ‌ها ذخیره نمی‌شود.','Select the sections to save. Audio files are excluded.'],
- restorePrefs:['فایل پشتیبان قبلی نواچین رو انتخاب کن.','Select a previous NavaChin backup.']
- };
- for(const el of dialog.querySelectorAll('.pref')){
-  const pair=notes[el.querySelector('input,select')?.id||el.dataset.v||el.dataset.a],name=el.querySelector('.prefName');
-  if(name&&pair&&!name.querySelector('small'))name.insertAdjacentHTML('beforeend','<small>'+L(...pair)+'</small>')
- }
-}
 function design15(){
  const current=get('design15','auto');
  pop(L('طرح پخش در خانه','Home player design'),'<p class="tip15">'+L('برای تغییر طرح، کارت پخش رو ۲ ثانیه نگه دار. حرکت با مکث آهنگ متوقف می‌شه.','Hold the player card for 2 seconds. Motion pauses with playback.')+'</p><div class="themes15">'+[

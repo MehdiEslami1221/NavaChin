@@ -2,6 +2,14 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۰.۴۶ · ساخت ۶۷۹
+
+[انتشار v6.0.46-build679](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.46-build679) · [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.46-build679/SHA256SUMS)
+
+در app.js مسیرهای settings، showPref، prefBack و savePreference و در style.css چیدمان تنظیمات را ببینید. فهرست هشت‌بخشی و جست‌وجوی آفلاین جایگزین فرم بلند شدند. کلیدهای ذخیره‌سازی تغییر نکرده‌اند. گزینه‌ها جداگانه ذخیره می‌شوند. برای پوشه، پایان ویرایش ملاک است. تغییر زبان رابط را بازسازی می‌کند. مسیر دسترسی از پلیر و بازگشت از جست‌وجو را حفظ کنید.
+
+آزمون scripts/settings679_test.py از محیط آفلاین search678_test.py استفاده می‌کند. با CHROME و NAVA_ASSETS روی محتوای APK امضاشده در Chromium با عرض ۳۲۰ و ۴۱۲، فارسی و انگلیسی اجرا شد. نصب و ارتقا روی دستگاه و ساخت Gradle محلی انجام نشد. انتشار بازار جداگانه است.
+
 ## نسخهٔ ۶.۰.۴۵ با کد ساخت ۶۷۸ در شاخهٔ اصلی
 
 [ریلیز v6.0.45-build678](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.45-build678) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.45-build678) · [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.45-build678/SHA256SUMS)
