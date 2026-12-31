@@ -249,7 +249,7 @@ public class MainActivity extends Activity {
                         }
                         return new WebResourceResponse("image/png",null,getResources().openRawResource(image));
                     }
-                    if(name.matches("genres[.]webp|wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp"))try{
+                    if(name.matches("genres[.]webp|wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp|najaf[.]webp"))try{
                         return new WebResourceResponse("image/webp",null,getAssets().open(name));
                     }catch(IOException ignored){}
                     if(name.matches("wall[0-5][.]jpg"))try{
@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
                             return response;
                         }
                     }
-                    if(name.matches("index[.]html|knowledge[.]js|backup[.]js|themes[.]js|themes[.]css|reader[.]js|finder[.]js|nova[.]js|app[.]js|pulse[.]js|discovery[.]js|finglish[.]js|finglish-data[.]js|style[.]css|logo[.]png|IRANSansX-Regular[.]ttf")) try{
+                    if(name.matches("index[.]html|knowledge[.]js|backup[.]js|themes[.]js|themes[.]css|ramadan[.]js|ramadan[.]css|reader[.]js|finder[.]js|nova[.]js|app[.]js|pulse[.]js|discovery[.]js|finglish[.]js|finglish-data[.]js|style[.]css|logo[.]png|IRANSansX-Regular[.]ttf")) try{
                         String mime=name.endsWith("ttf")?"font/ttf":name.endsWith("png")?"image/png":name.endsWith("js")?"application/javascript":name.endsWith("css")?"text/css":"text/html";
                         return new WebResourceResponse(mime,name.endsWith("ttf")?null:"UTF-8",getAssets().open(name));
                     }catch(Exception ignored){}
@@ -898,6 +898,12 @@ public class MainActivity extends Activity {
                     }catch(Exception e){launch(details);}
                 }
             });
+        }
+        @JavascriptInterface public String ramadanPlaces(){return RamadanAlarms.places();}
+        @JavascriptInterface public String ramadanInfo(String city,int offset){return RamadanAlarms.info(city,offset);}
+        @JavascriptInterface public boolean ramadanAllowed(){return RamadanAlarms.allowed(MainActivity.this);}
+        @JavascriptInterface public int ramadanSet(String city,int offset,int mask,boolean english){
+            return RamadanAlarms.configure(MainActivity.this,city,offset,mask,english);
         }
         @JavascriptInterface public void playerPalette(int surface,int ink,int accent){
             SharedPreferences prefs=getSharedPreferences("playerPalette",MODE_PRIVATE);

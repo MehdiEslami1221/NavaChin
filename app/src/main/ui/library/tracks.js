@@ -75,7 +75,7 @@ function horizon(){
  const label=previous?L('آخرین آهنگ','Last track')+' · '+clock(resumePoint.ms):live?(now.playing?L('در حال پخش','Now playing'):L('مکث','Paused')):L('پخش سریع','Quick play');
  const art=get('design15','auto')==='auto'&&/^[a-f0-9-]{36}$/.test(now.cover||'')?'<img class="sleeve13" alt="" src="cover/'+now.cover+'">':'<div aria-hidden="true" class="tape13"><i></i><div class="paper13"><em>NAVA MIX</em><div><b></b><span></span><b></b></div></div></div>';
  const design=get('design15','auto');
- return '<section '+(live?'data-a="fullPlayer" ':'')+'class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+btn(live?'fullPlayer':'theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',live?L('پخش‌کننده','Player'):L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
+ return '<section '+(live?'data-a="fullPlayer" ':'')+'class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+(opt.styleMode==='ramadan'?Ramadan.art():'')+btn(live?'fullPlayer':'theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',live?L('پخش‌کننده','Player'):L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
  btn(live?'fullPlayer':'shelf','<bdi>'+esc(previous?playingName(previous):live?playingName(now):L('موسیقی من','My music'))+'</bdi>','title13')+
  '<div class="row">'+(live?btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'))+mini('studio','wave',L('تنظیم صدا','Sound settings'),'','studio13'):
  previous?btn('continue600',icon('play')+L('ادامهٔ پخش','Resume'),'action13')+mini('shelf','list',L('انتخاب آهنگ','Choose music'),'','studio13'):
@@ -85,7 +85,7 @@ function home(){
  const rows=songList(true).slice(0,4);
  const shortcuts=[['phoneMusic','phoneNote',L('موسیقی گوشی','Phone music'),''],['lists','list',L('پلی‌لیست','Playlists'),''],['topShelf','star',L('پُرپخش‌ها','Top plays'),''],['go','chain',L('از لینک','By URL'),'2']];
  const genres=[['پاپ ایرانی','Persian pop','پاپ جدید'],['بی‌کلام','Instrumental','موسیقی بی کلام'],['محلی','Folk','آهنگ محلی'],['سنتی','Classical','موسیقی سنتی'],['ریمیکس','Remix','ریمیکس'],['مداحی','Maddahi','مداحی']];
- return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
+ return '<div class="house13">'+searchBar()+'<div id="homeMix">'+horizon()+'</div><div id="rmSlot" hidden></div><div class="tools13">'+shortcuts.map(([a,k,n,v])=>btn(a,icon(k)+'<span>'+n+'</span>','',v)).join('')+'</div>'+
  (rows.length?'<div class="row"><h2 class="fill" id="picksHeading">'+L('منتخب من','My music picks')+'</h2>'+btn('shelf',L('مشاهده همه','See all'),'text')+'</div><div class="picks9" role="group" aria-labelledby="picksHeading">'+rows.map(row13).join('')+'</div>':'')+
  '<h2>'+L('کدوم سبک رو دوست داری؟','Explore by genre')+'</h2><div class="covers13">'+genres.map(([fa,eng,term],i)=>btn('discover11','<span aria-hidden="true"></span><b>'+L(fa,eng)+'</b>','genre13 g'+i,L(term,eng))).join('')+'</div>'+
  recent()+

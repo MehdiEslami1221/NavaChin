@@ -1,0 +1,210 @@
+/* The architecture is a local transparent WebP. Colour, sky and ornament motion
+   have independent layers so a change of scene never replaces a playback control. */
+html[data-palette=ramadan]:not(.nccontrast){
+ --bg:#061c1a;--card:#0e302b;--stroke:#36584f;--wash:#183f37;--teal:#12382f;
+ --ink:#faf5e8;--muted:#bad2c8;--purple:#f1cd83;--cyan:#92dbc1;
+ --deep:#0f3d33;--shade:#041d1b;--shine:#f8d895;--rmLine:#c7a263;
+ --gem:var(--purple);--onGem:#14241e
+}
+html[data-palette=ramadan]:is([data-rm-sky=sahar],[data-rm-sky=dawn],[data-rm-scene=qadr]):not(.nccontrast){
+ --bg:#0b172a;--card:#152a42;--stroke:#364f66;--wash:#1c3852;--teal:#1c3744;
+ --ink:#faf8f2;--muted:#bfcede;--cyan:#a8e3dc;--deep:#182f4b;--shade:#0b1528
+}
+html[data-palette=ramadan][data-rm-scene=qadr]:not(.nccontrast){
+ --purple:#e3e5ff;--shine:#e7eaff;--rmLine:#b7c9eb;--cyan:#90d9ea
+}
+html[data-palette=ramadan]:is([data-rm-sky=dusk],[data-rm-sky=iftar]):not(.nccontrast){
+ --bg:#201724;--card:#382435;--stroke:#68485a;--wash:#522f40;--teal:#3a2540;
+ --purple:#ffcf8b;--cyan:#ffc1ac;--muted:#dfc4ce;--deep:#4d2a3e;--shade:#211523
+}
+html[data-palette=ramadan]:is([data-rm-scene=kufa],[data-rm-scene=ali],[data-rm-scene=mourning]):not(.nccontrast){
+ --bg:#090f0e;--card:#151e1c;--stroke:#34423e;--wash:#22312d;--teal:#182c26;
+ --purple:#e0c393;--cyan:#a0cdb7;--muted:#c0c9c4;--deep:#192724;--shade:#070d0c;--shine:#d6bd93
+}
+html[data-palette=ramadan]:is([data-rm-scene=hasan],[data-rm-scene=eid]):not(.nccontrast){
+ --bg:#062422;--card:#0d3935;--stroke:#426962;--wash:#1a4c46;--purple:#ffe29e;--cyan:#b5f5d6
+}
+html[data-palette=ramadan][data-theme=light]:not(.nccontrast){
+ --bg:#f4f1e7;--card:#fffdf6;--ink:#172e29;--muted:#48635a;--wash:#dfede3;
+ --teal:#e8e7d8;--stroke:#c6d4c7;--purple:#075443;--cyan:#755012;
+ --deep:#dbeae2;--shade:#f7f2e5;--shine:#125845;--gem:#075443;--onGem:#fffdf5;--rmLine:#95723b
+}
+html[data-palette=ramadan][data-theme=light]:is([data-rm-scene=kufa],[data-rm-scene=ali],[data-rm-scene=mourning]):not(.nccontrast){
+ --bg:#e6e9e5;--card:#f5f6f1;--ink:#14241e;--wash:#d8e3dd;--purple:#24473e;--gem:#24473e
+}
+html[data-palette=ramadan][data-theme=light][data-rm-scene=qadr]:not(.nccontrast){
+ --bg:#edf0f7;--card:#fcfbff;--wash:#dde6f1;--purple:#274369;--gem:#274369;--muted:#485b72;--cyan:#285764
+}
+html[data-palette=ramadan]:not(.nccontrast) body button.primary:not(:disabled),
+html[data-palette=ramadan]:not(.nccontrast) dialog.screen :is(#player,#carPlayer) .transport button.primary{
+ background:var(--gem)!important;color:var(--onGem)!important
+}
+html[data-palette=ramadan]:not(.nccontrast) dialog.screen{
+ --pA:var(--purple);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--pEdge:var(--stroke)
+}
+html[data-palette=ramadan]:not(.nccontrast) .screen #player .timeline{--progress:var(--purple)}
+/* All day phases use the same skyline. A second gradient keeps text legible. */
+[data-rm-sky]{--sky:#071d30;--horizon:#08746b;--star:#fff2c8;--gold:#ffdf98;--mist:.88;--rmDepth:.94;--rmMoon:#ffe5aa}
+[data-rm-sky=sahar]{--sky:#101d4a;--horizon:#426996;--star:#e2eeff;--mist:.85}
+[data-rm-sky=dawn]{--sky:#364d7d;--horizon:#f7c28d;--mist:.23}
+[data-rm-sky=day]{--sky:#377c85;--horizon:#f9ddaf;--mist:0}
+[data-rm-sky=dusk]{--sky:#563559;--horizon:#f08d57;--mist:.2}
+[data-rm-sky=iftar]{--sky:#281e48;--horizon:#d06040;--mist:.7}
+[data-rm-scene=first]{--sky:#092947;--horizon:#157768}
+[data-rm-scene=hasan]{--sky:#056158;--horizon:#c8df8e;--gold:#ffedac;--mist:.72}
+[data-rm-scene=qadr]{--sky:#081238;--horizon:#455d99;--star:#f1f8ff;--rmMoon:#f7f8ff;--gold:#ddeaff;--mist:1}
+:is([data-rm-scene=kufa],[data-rm-scene=ali],[data-rm-scene=mourning]){
+ --sky:#050e11;--horizon:#22413b;--gold:#dcb879;--rmMoon:#dec391;--mist:.34;--rmDepth:.68
+}
+[data-rm-scene=eid]{--sky:#0b6d7f;--horizon:#ffe594;--mist:.45;--gold:#fff1b1}
+html[dir=rtl]{--rmDir:to right}
+html[dir=ltr]{--rmDir:to left}
+html[data-palette=ramadan]:not(.nccontrast) body .deck13,
+#paletteDemo[data-occasion=ramadan]{
+ --rmPanel:#092c29;--rmTitle:#fff8df;--rmKey:#f6d48f;--rmOnKey:#19291e;--rmEdge:#b39158;
+ background:var(--rmPanel)!important;color:var(--rmTitle);
+ border:1px solid var(--rmEdge);isolation:isolate
+}
+html[data-palette=ramadan][data-theme=light]:not(.nccontrast) body .deck13,
+#paletteDemo.day[data-occasion=ramadan]{
+ --rmPanel:#fff9e9;--rmTitle:#15382f;--rmKey:#075443;--rmOnKey:#fffaf0;--rmEdge:#bda678
+}
+html[data-palette=ramadan][data-theme=dark]:is([data-rm-scene=kufa],[data-rm-scene=ali],[data-rm-scene=mourning]) body .deck13,
+#paletteDemo:not(.day):is([data-rm-scene=kufa],[data-rm-scene=ali],[data-rm-scene=mourning]){--rmPanel:#101816;--rmKey:#dcbf91}
+html[data-palette=ramadan][data-theme=dark][data-rm-scene=qadr] body .deck13,
+#paletteDemo:not(.day)[data-rm-scene=qadr]{--rmPanel:#101e3d;--rmKey:#e6eaff;--rmEdge:#99add4}
+html[data-palette=ramadan]:not(.nccontrast) .deck13:before{content:none}
+html[data-palette=ramadan]:not(.nccontrast) .deck13 :is(.title13,small,small svg){color:var(--rmTitle)}
+html[data-palette=ramadan]:not(.nccontrast) body .deck13 button.action13{
+ background:var(--rmKey)!important;color:var(--rmOnKey)!important
+}
+html[data-palette=ramadan]:not(.nccontrast) .deck13 button.studio13{background:var(--rmPanel);color:var(--rmKey);border-color:var(--rmEdge)}
+html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .tape13{display:none}
+html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .theme15 :is(.bars15,.record15,.sleeve13){
+ position:absolute;width:37%;height:auto;max-height:52%;inset-inline-end:0;top:auto;bottom:8%;
+ transform:none;animation:none;border:2px solid var(--rmEdge);border-radius:11px
+}
+html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .theme15 .bars15{height:28%;padding:5px;gap:2px;background:var(--rmPanel)}
+html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .theme15 .record15{border-radius:50%}
+.rmArt{display:none}
+html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .rmArt,
+#paletteDemo[data-occasion=ramadan]:not([data-rm-level="0"]) .rmArt{
+ display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+ background-color:var(--sky);isolation:isolate
+}
+.rmArt:before,.rmArt:after,.rmArt i{display:block;position:absolute;pointer-events:none}
+.rmArt:before{content:"";inset:0;background:linear-gradient(transparent 8%,var(--horizon) 95%);opacity:.86}
+.rmArt:after{content:"";inset:0;background:linear-gradient(var(--rmDir),transparent 29%,var(--rmPanel) 56%)}
+.rmArt .rmShrine{
+ bottom:-1px;inset-inline-end:-3%;width:55%;height:78%;
+ background:url(najaf.webp) center bottom/contain no-repeat;opacity:var(--rmDepth)
+}
+.rmStars{inset:0;opacity:var(--mist);background:
+ radial-gradient(1.3px 1.3px at 14% 42%,var(--star),transparent) 0 0/47px 39px,
+ radial-gradient(1px 1px at 60% 19%,var(--star),transparent) 0 0/33px 31px,
+ radial-gradient(1.7px 1.7px at 55% 32%,var(--star),transparent) 0 0/91px 83px}
+.rmMoon{top:9%;inset-inline-end:21%;width:21px;height:21px;transform:rotate(-25deg);
+ border-radius:50%;box-shadow:-5px 3px 0 0 var(--rmMoon);filter:drop-shadow(0 0 6px #ffda7c98)}
+:is([data-rm-sky=dawn],[data-rm-sky=day],[data-rm-sky=dusk],[data-rm-scene=eid])>.rmArt .rmMoon,
+html:is([data-rm-sky=dawn],[data-rm-sky=day],[data-rm-sky=dusk],[data-rm-scene=eid]) .deck13 .rmMoon{
+ background:#ffedb9;box-shadow:0 0 14px #ffe4a3;top:15%;width:17px;height:17px
+}
+.rmArt svg.rmLantern{position:absolute;inset-inline-end:3%;top:-4px;width:18px;height:56px;color:var(--gold);stroke-width:1.35;transform-origin:50% 0}
+.rmLamp{width:7px;height:7px;top:32px;inset-inline-end:calc(3% + 5.5px);border-radius:50%;box-shadow:0 0 11px 3px #ffd47aba;background:#ffedbe}
+.rmArt .rmSpark{inset-inline-end:38%;top:12%;width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--gold)}
+.rmArt svg.rmKufa{display:none}
+html[data-rm-scene=kufa] .deck13 .rmShrine,#paletteDemo[data-rm-scene=kufa] .rmShrine{display:none}
+html[data-rm-scene=kufa] .deck13 svg.rmKufa,#paletteDemo[data-rm-scene=kufa] svg.rmKufa{
+ display:block;position:absolute;inset-inline-end:1%;width:44%;bottom:0;height:67%;color:#e4c487;stroke-width:1.3
+}
+html:is([data-rm-scene=ali],[data-rm-scene=mourning]) .deck13 .rmShrine,
+#paletteDemo:is([data-rm-scene=ali],[data-rm-scene=mourning]) .rmShrine{filter:saturate(.38)}
+html[data-rm-scene=qadr] .deck13 .rmStars,#paletteDemo[data-rm-scene=qadr] .rmStars{background-size:35px 31px,23px 26px,64px 60px}
+html:is([data-rm-scene=eid],[data-rm-scene=hasan]) .deck13 .rmSpark,
+#paletteDemo:is([data-rm-scene=eid],[data-rm-scene=hasan]) .rmSpark{
+ width:6px;height:6px;background:#fff2b0;border-radius:50%;box-shadow:0 -6px 0 #fffceb,0 6px 0 #fffceb,6px 0 0 #fffceb,-6px 0 0 #fffceb
+}
+html[data-ornament="2"] .deck13 .rmArt,#paletteDemo[data-rm-level="2"] .rmArt{--rmDepth:1;--rmAmp:1}
+html[data-ornament="1"] .deck13 .rmArt,#paletteDemo[data-rm-level="1"] .rmArt{--rmAmp:.55}
+.rmArt .rmStars{opacity:calc(var(--mist) * var(--rmAmp,1))}
+#paletteDemo[data-occasion=ramadan]{min-height:132px;padding-inline-end:46%;gap:8px}
+#paletteDemo[data-occasion=ramadan] span,#paletteDemo[data-occasion=ramadan]>svg{display:none}
+#paletteDemo[data-occasion=ramadan]>div:not(.rmArt){z-index:1}
+#paletteDemo[data-occasion=ramadan] small{color:inherit;font-size:12px}
+#paletteDemo[data-occasion=ramadan] b{font-size:15px}
+#paletteDemo[data-occasion=ramadan] .rmMoon{top:6%;width:16px;height:16px}
+#paletteDemo[data-occasion=ramadan] .rmShrine{width:52%;height:75%;inset-inline-end:-2%}
+/* Settings and the optional, separately updated schedule beneath quick play. */
+#themeBody .rmModes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#themeBody .rmModes button:first-child{grid-column:1/-1}
+#themeBody .rmModes button{line-height:1.5;min-width:0;font-size:13px}
+.rmFields,#rmSlot{padding:9px 14px;background:var(--card);border:1px solid var(--stroke);border-radius:19px}
+#rmSlot{margin-top:9px}
+#rmSlot[hidden]{display:none}
+#rmOptions .rmFields summary{font-size:14px;cursor:pointer;line-height:1.75;padding-block:9px;color:var(--purple)}
+#themeBody .rmFields label{display:flex;align-items:center;justify-content:space-between;margin:0;min-height:46px;font-size:13px;gap:8px;padding:5px 0;line-height:1.75}
+#themeBody .rmFields select{width:53%;min-height:44px;background:var(--bg);color:var(--ink);padding:5px 7px;font-size:13px}
+#themeBody .rmFields label+label{border-top:1px solid var(--stroke)}
+#themeBody #rmPermission{width:100%;margin-bottom:6px;background:var(--wash);color:var(--purple)}
+#rmSample{background:var(--bg);border-radius:14px;margin:6px -4px;padding:10px}
+.rmDate,.rmCount,.rmPair{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:12px}
+.rmDate{justify-content:flex-start;line-height:1.85}
+.rmDate b{font-size:13px;font-weight:600}
+.rmDate span{margin-inline-start:auto;color:var(--muted)}
+.rmDate svg{width:19px;height:19px;color:var(--purple)}
+.rmCount{margin:4px 0}
+.rmCount strong{margin:0;letter-spacing:normal;font-size:14px;font-weight:500;direction:inherit}
+.rmCount bdi{font-variant-numeric:tabular-nums;font-size:21px;line-height:1.55;color:var(--purple);font-weight:bold}
+.rmPair,.rmPlace,.rmUnavailable{color:var(--muted);font-size:12px}
+.rmPair bdi{color:var(--ink);margin-inline-start:4px}
+.rmPlace{border-top:1px solid var(--stroke);margin-top:7px;padding-top:7px}
+/* The still architecture never responds to audio. The outer light follows the
+   existing signal only with microphone consent, and independently of the cover. */
+.rmFrame{display:none}
+html[data-palette=ramadan]:not(.nccontrast,.hasWall) dialog.screen:not(.driving){
+ background:radial-gradient(ellipse at 50% 24%,var(--wash),transparent 58%),var(--bg)!important
+}
+html[data-palette=ramadan]:not(.nccontrast,.hasWall,[data-ornament=""]) dialog.screen:not(.driving)::after{
+ content:"";position:absolute;inset:7% 0 42%;z-index:-1;pointer-events:none;
+ background:url(najaf.webp) center bottom/contain no-repeat;opacity:.16;
+ -webkit-mask-image:linear-gradient(black 42%,transparent 100%);mask-image:linear-gradient(black 42%,transparent 100%)
+}
+html[data-palette=ramadan]:not(.nccontrast,.hasWall,[data-ornament=""]) dialog.screen.noCover603:not(.driving)::after{opacity:.55}
+html[data-palette=ramadan][data-rm-scene=kufa]:not(.hasWall) dialog.screen:not(.driving)::after{background-image:none}
+html[data-palette=ramadan]:not(.nccontrast,[data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox{
+ position:relative;--rmRadius:min(62vw,28vh,90cqh,295px);--rimAlpha:.48
+}
+html[data-palette=ramadan][data-ornament="2"] dialog.screen:not(.driving,.noCover603) #player .artBox{--rimAlpha:.78}
+html[data-palette=ramadan]:not(.nccontrast,[data-ornament=""]) dialog.screen:not(.driving,.noCover603) #player .rmFrame{
+ display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;color:var(--rmLine);opacity:var(--rimAlpha)
+}
+.rmFrame svg{height:100%;width:100%;stroke-width:.9}
+.rmFrame::before,.rmFrame::after{
+ content:"";position:absolute;inset:0;margin:auto;aspect-ratio:1;width:var(--rmRadius);border-radius:50%
+}
+.rmFrame::before{box-shadow:-5px 3px 0 -1px var(--purple),-8px 6px 21px -4px var(--rmLine);transform:rotate(-25deg)}
+.rmFrame::after{background:radial-gradient(closest-side,var(--purple) 35%,transparent);opacity:.2}
+html.ritualLive[data-palette=ramadan] #player.spinning .rmFrame:after{opacity:calc(.2 + .75 * var(--rmBeat,0))}
+.rmFrame i,.rmFrame i:before,.rmFrame i:after{
+ content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:var(--purple)
+}
+.rmFrame i{top:26%;left:13%;box-shadow:4px 19px var(--rmLine),2vw 15vh var(--cyan),60vw 1vh var(--rmLine),63vw 13vh var(--rmLine)}
+.rmFrame i:before{top:6vh;left:62vw}
+.rmFrame i:after{top:16vh;left:3vw}
+@media (orientation:landscape),(max-height:650px){
+ .rmFrame i,html[data-palette=ramadan] dialog.screen:not(.driving)::after{display:none}
+}
+@keyframes rmSwing{0%{transform:rotate(-4deg)}100%{transform:rotate(4deg)}}
+@keyframes rmShimmer{from{opacity:calc(var(--mist)*var(--rmAmp)*.45)}to{opacity:calc(var(--mist)*var(--rmAmp))}}
+@keyframes rmLight{from{opacity:.62}to{opacity:1}}
+@keyframes rmDrift{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(-7px)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm,.nccontrast) .rmArt{transition:background-color 1.8s ease}
+ html:not(.eco6,.nccalm,.nccontrast) .rmArt .rmShrine{transition:opacity 1.5s ease}
+ html.rmHomeMotion .deck13 .rmLantern,#paletteDemo.softMotion .rmLantern{animation:rmSwing 5.2s ease-in-out infinite alternate}
+ html.rmHomeMotion .deck13 .rmLamp,#paletteDemo.softMotion .rmLamp{animation:rmLight 3s ease-in-out infinite alternate}
+ html.rmHomeMotion .deck13 .rmStars,#paletteDemo.softMotion .rmStars{animation:rmShimmer 4.8s ease-in-out infinite alternate}
+ html.ritualLive[data-palette=ramadan] #player .rmFrame i{animation:rmDrift 5s ease-in-out infinite alternate}
+ html.ritualLive[data-palette=ramadan] #player .rmFrame:after{transition:opacity .16s linear}
+}
+html:is(.eco6,.nccalm,.nccontrast) .rmArt *{animation:none!important}

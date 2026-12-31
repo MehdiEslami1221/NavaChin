@@ -307,6 +307,7 @@ public final class Player extends Service {
     }
     public void onCreate(){
         super.onCreate();
+        RamadanAlarms.preparePlayer(this);
         palette=getSharedPreferences("playerPalette",MODE_PRIVATE);
         palette.registerOnSharedPreferenceChangeListener(paletteChanged);
         try{sound=new JSONObject(getSharedPreferences("audio",0).getString("mix","{}"));}catch(Exception ignored){}
@@ -350,6 +351,9 @@ public final class Player extends Service {
     private boolean loopingBack;
     private final Runnable pulse=new Runnable(){
         public void run(){if(!closed){checkTimer();
+            if(RamadanAlarms.pauseDue(Player.this)&&ready&&mp!=null){
+                try{if(mp.isPlaying()||resumeAfterFocus)pause(false);}catch(IllegalStateException ignored){}
+            }
             if(pointB>=0&&ready&&mp!=null&&!loopingBack)try{
                 if(mp.isPlaying()&&mp.getCurrentPosition()>=pointB){
                     loopingBack=true;seek(pointA);

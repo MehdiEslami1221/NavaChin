@@ -94,7 +94,7 @@ function showPlayer(){if(guardMode||!now.title)return;
  ${guardButton()}
  </div>
  <section id="${car?'carPlayer':'player'}" class="playerBody">
- <div class="artBox${car?' roadArt':''}"><div class="sleeve"><div class="disc"></div>${recordCover(null,'plainRecord')}</div></div>
+ <div class="artBox${car?' roadArt':''}"><div class="sleeve"><div class="disc"></div>${recordCover(null,'plainRecord')}</div>${car?'':window.Ramadan?.frame()||''}</div>
  <div class="trackInfo"><div class="songHeading">${car?ab:""}${car?'':lyricsButton()}<h2 aria-live="polite"><button type="button" data-a="fullTitle" id="songtitle" dir="auto"></button></h2><span id="listPlus"></span></div><button type="button" data-a="infoTrack" id="trackBy"><bdi></bdi>${icon("info")}</button><span class="sourceGroup"><small id="source"></small> <span class="playOrder" dir="ltr"></span></span></div>
  ${timeline('seek')}${controls}${tools}
  <small class="voiceHint"></small><button type="button" class="homeGrip" aria-label="${L('بازگشت به صفحهٔ قبل','Back to previous screen')}"></button></section>`;

@@ -161,7 +161,7 @@ function drawCover630(canvas,fx,t,level,bands){
  const css=getComputedStyle(canvas),light=document.documentElement.dataset.theme==='light';
  const ink=css.getPropertyValue('--purple').trim(),sky=css.getPropertyValue('--cyan').trim();
  const a=(fxPrefs.auto&&!['muharram','ramadan'].includes(opt.styleMode)&&document.documentElement.dataset.theme!=='light'&&artHue)||Themes.accent()||ink,b=Themes.accent(20)||sky;
- const c=light?'#81518b':'#ffbee1',white=light?'#382a63':'#fff7ee';
+ const c=opt.styleMode==='ramadan'?b:light?'#81518b':'#ffbee1',white=opt.styleMode==='ramadan'?a:light?'#382a63':'#fff7ee';
  const palette=[a,b,c,white],sin=Math.sin,cos=Math.cos;
  const gradient=ctx.createLinearGradient(-94,-92,90,104);
  gradient.addColorStop(0,b);gradient.addColorStop(.5,a);gradient.addColorStop(1,c);
