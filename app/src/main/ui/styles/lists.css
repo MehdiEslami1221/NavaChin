@@ -14,7 +14,7 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
 .full15 .queuePanel{display:flex;flex-direction:column;height:calc(100dvh - 100px);min-height:400px}
 .full15 .queuePanel .shelfList{overflow:auto}
 .full15 #listName{flex:1;width:0}
-#studio>.row:first-child{display:grid;grid-template-columns:1fr auto auto;background:var(--card);border-radius:18px;padding:7px;gap:6px}
+#studio>.row:first-child{display:grid;grid-template-columns:1fr auto auto;background:var(--card);border-radius:var(--nc-surface);padding:7px;gap:6px}
 #studio>.row:first-child button{font-size:12px;padding:7px 10px}
 #studio h3{margin:15px 0 9px}
 .tip15,.preferences .prefName small{display:block;font-size:11.5px;line-height:1.9;color:var(--muted);font-weight:400;margin:4px 0 9px;white-space:normal}
@@ -23,14 +23,14 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
 .preferences .prefName{min-width:0;white-space:normal}
 .preferences .pref select{max-width:min(36vw,170px)}
 #filters14 summary::marker,#pool8 summary::marker{content:''}
-#filters14 summary,#pool8 summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#filters14 summary,#pool8 summary{display:flex;align-items:center;justify-content:space-between;gap:var(--nc-space)}
 #filters14 summary:after,#pool8 summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 6px}
 #filters14[open] summary:after,#pool8[open] summary:after{transform:rotate(225deg)}
-#pool8 .addHost{display:flex;gap:8px}#pool8 input#host8{min-width:0;flex:1;width:0}
+#pool8 .addHost{display:flex;gap:var(--nc-gap)}#pool8 input#host8{min-width:0;flex:1;width:0}
 #pool8 #hostList{max-height:30dvh;overflow:auto}
-button:is([data-a=one],[data-a=batch],[data-a=savePlaying]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:1px solid var(--stroke)!important;box-shadow:none}
+button:is([data-a=one],[data-a=batch],[data-a=savePlaying]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:var(--nc-line)!important;box-shadow:none}
 .song .markTrack:not(.chosen):not([aria-checked=true]){background:transparent!important;color:var(--muted)!important}
-.song[data-job15=running]{background:linear-gradient(110deg,var(--wash),var(--card))!important;border-radius:17px;border-inline-start:3px solid var(--purple);padding-inline:7px}
+.song[data-job15=running]{background:linear-gradient(110deg,var(--wash),var(--card))!important;border-radius:var(--nc-radius);border-inline-start:3px solid var(--purple);padding-inline:7px}
 .song[data-job15=running] .availability{color:var(--purple);display:block;font-weight:700}
 .song progress{accent-color:var(--purple);height:5px;width:100%;display:block;margin:6px 0;border:none;border-radius:5px;overflow:hidden}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#7453ef,#bdabff)!important}
@@ -44,12 +44,12 @@ progress::-webkit-progress-bar{background:var(--stroke)}
 .deck13 button.theme15{position:absolute;inset-inline-end:2%;top:0;width:43%;height:100%;border:0;background:transparent;padding:0;overflow:visible}
 .theme15 .tape13,.theme15 .sleeve13{width:88%;inset-inline-end:6%;max-width:165px}
 .theme15 .sleeve13{width:min(79%,120px);inset-inline-end:12%}
-.themes15{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes15{display:grid;grid-template-columns:1fr 1fr;gap:var(--nc-gap)}
 .themes15 button{min-height:88px;flex-direction:column;font-size:12px}
 .themes15 .active{color:var(--purple);background:var(--wash);border-color:var(--purple)}
 .record15{width:min(83%,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1e1737 3%,#fa988b 4% 18%,transparent 19%),conic-gradient(transparent,#c4b1f53d,transparent 30%,transparent 50%,#8479e666,transparent 80%),repeating-radial-gradient(#12121c 0 2px,#2a223d 3px 4px);box-shadow:0 8px 18px #131022aa}
 .bars15{width:88%;height:58%;display:flex;align-items:center;gap:4px}
-.bars15 em{flex:1;height:80%;background:linear-gradient(#9eb3ea,#ad99ff,#ff9bbc);border-radius:18px;transform:scaleY(.5)}
+.bars15 em{flex:1;height:80%;background:linear-gradient(#9eb3ea,#ad99ff,#ff9bbc);border-radius:var(--nc-surface);transform:scaleY(.5)}
 .bars15 em:nth-child(odd){height:48%}
 .moving15 .record15,.moving15 .paper13 b{animation:spin15 6s linear infinite}
 .moving15 .paper13 b{animation-duration:2.4s}
@@ -58,7 +58,7 @@ progress::-webkit-progress-bar{background:var(--stroke)}
 @keyframes spin15{to{transform:rotate(360deg)}}
 @keyframes levels15{from{transform:scaleY(.23)}to{transform:scaleY(1.12)}}
 @keyframes sway15{to{transform:translateY(-53%) rotate(5deg)}}
-#repeat15 #loopReadout{padding:12px;text-align:center;color:var(--purple);font-size:16px}
+#repeat15 #loopReadout{padding:var(--nc-space);text-align:center;color:var(--purple);font-size:16px}
 #repeat15 .row button{padding:7px;font-size:12px}
 #fxPreview{max-height:148px}
 .fx-prism,[data-fx=prism]{--ring15:conic-gradient(#4eeaff,#9a5dfd,#ffb37b,#4eeaff)}
@@ -101,7 +101,7 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
 .song .track,.jumpKey,.pick9,.transfer .fill,.qPick .fill{touch-action:pan-y;-webkit-touch-callout:none}
 .song button.mini.markTrack[aria-checked]{background:none!important;box-shadow:none!important;border:none;width:36px;min-width:32px}
 .song button.mini:not(.markTrack),.transfer .mini,.qItem .mini,.deviceLine .mini{
- width:40px;height:42px;min-height:42px;min-width:0;padding:0;border:0;border-radius:14px;box-shadow:none;position:relative
+ width:40px;height:42px;min-height:42px;min-width:0;padding:0;border:0;border-radius:var(--nc-radius);box-shadow:none;position:relative
 }
 :is(.song,.transfer,.deviceLine,.qItem) button.mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=phoneNow]),.pick9 .disc9{
  background:none!important;color:var(--bg)!important
@@ -133,7 +133,7 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
 
 /* Common row styling covers virtual lists and ordinary results. */
 body .musicRow17:not(.bulkRow){
- border:0;border-bottom:1px solid var(--stroke);border-radius:0;
+ border:0;border-bottom:var(--nc-divider);border-radius:0;
  background:transparent!important;box-shadow:none;padding-inline:0;gap:4px
 }
 body .musicRow17.current16:not(.bulkRow),body .bulkRow.current16{

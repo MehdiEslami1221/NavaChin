@@ -54,6 +54,7 @@ app.js
 ui/panels.js
 ui/press.js
 ui/scroll.js
+ui/swipeModes.js
 ui/feedback.js
 styles/system.css
 styles/base.css

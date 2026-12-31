@@ -1,15 +1,15 @@
 /* Playlist composer and membership badges */
 #accessDialog.full15,dialog.full15:has(#listName){inset:0;border:0!important;border-radius:0!important;padding:0 16px 24px!important;background:var(--bg);box-shadow:none;text-align:start}
-.full15 .create17{display:flex;align-items:center;gap:8px;margin:12px 0;background:var(--card);border-radius:16px;padding:5px}
+.full15 .create17{display:flex;align-items:center;gap:var(--nc-gap);margin:12px 0;background:var(--card);border-radius:var(--nc-radius);padding:5px}
 .full15 .create17 #listName,.full15 .create17 #listName:focus-visible{
  min-width:0;height:45px;padding:0 10px;border:none!important;background:transparent;outline:none!important;box-shadow:none!important;caret-color:var(--purple)
 }
 .full15 .create17:focus-within{background:var(--wash)}
-.full15 .create17 [data-a=createList]{margin:0;min-height:44px;padding:0 20px;border-radius:12px}
+.full15 .create17 [data-a=createList]{margin:0;min-height:44px;padding:0 20px;border-radius:var(--nc-inner)}
 #listError:empty{display:none}
 .listChoices17{margin:12px 0}
-.listChoices17 .choice17{width:100%;margin:0;padding:13px 3px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:none;text-align:start;gap:12px;box-shadow:none}
-.choice17 .badge{height:40px;width:40px;border-radius:13px;color:var(--purple);background:var(--wash);display:grid;place-items:center}
+.listChoices17 .choice17{width:100%;margin:0;padding:13px 3px;border:0;border-bottom:var(--nc-divider);border-radius:0;background:none;text-align:start;gap:var(--nc-space);box-shadow:none}
+.choice17 .badge{height:40px;width:40px;border-radius:var(--nc-inner);color:var(--purple);background:var(--wash);display:grid;place-items:center}
 .choice17 small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
 .choice17>svg{width:19px;color:var(--muted)}
 .shelfDialog .chips{gap:4px}
@@ -19,7 +19,7 @@
 
 .deck13 button.action13[data-v=toggle],.deck13 button.studio13,.deck13 button.action13:is([data-a=mixPlay],[data-a=continue600]){
  width:44px;height:44px;min-height:44px;flex:none;padding:0;display:grid;place-items:center;
- border:0;border-radius:15px;background:rgba(255,255,255,.16);color:#fff;
+ border:0;border-radius:var(--nc-radius);background:rgba(255,255,255,.16);color:#fff;
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transition:background-color .15s
 }
 .deck13 button:is(.action13,.studio13):active{background:rgba(255,255,255,.26)}
@@ -36,13 +36,13 @@
 }
 
 #lyTools,#lyShift{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-block:8px}
-#accessDialog .lyTool{background:var(--wash);color:var(--purple);padding:7px 10px;font-size:13px;border:0;border-radius:14px;min-height:44px}
+#accessDialog .lyTool{background:var(--wash);color:var(--purple);padding:7px 10px;font-size:13px;border:0;border-radius:var(--nc-radius);min-height:44px}
 #lyShift bdi{min-width:76px;font-variant-numeric:tabular-nums}
 #lyLines.lyForm{gap:10px;padding-block:6px}
 #lyLines.lyForm>*{flex:none}
 #lyLines.lyForm :is(input,textarea){
- width:100%;text-align:start;font:inherit;background:var(--card);border:1px solid var(--stroke);
- border-radius:14px;color:var(--ink);caret-color:var(--purple);padding:12px
+ width:100%;text-align:start;font:inherit;background:var(--card);border:var(--nc-line);
+ border-radius:var(--nc-radius);color:var(--ink);caret-color:var(--purple);padding:12px
 }
 /* Keep the focus indicator inside the scrollable lyrics panel. Trade one
    pixel of padding for the wider border so neither the text nor the field moves. */

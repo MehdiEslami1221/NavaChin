@@ -71,7 +71,19 @@ function returnToPlayer(){
  if(origin.action)dialog.querySelector('[data-a="'+CSS.escape(origin.action)+'"]')?.focus({preventScroll:true});
  return true
 }
+// Start the next indicator at the visible position, even mid-transition.
+function handoffNav(from,to){
+ if(!from||!to||!canSlide())return;
+ const matrix=getComputedStyle(from,'::before').transform;
+ if(matrix==='none')return;
+ to.classList.add('navHandoff');
+ to.style.setProperty('--nav-start',matrix);
+ void getComputedStyle(to,'::before').transform;
+ to.classList.remove('navHandoff');
+ to.style.removeProperty('--nav-start')
+}
 function closeTool(){
+ if(dialog.classList.contains('fromBottomNav'))handoffNav(dialog.querySelector('.phoneNav'),$('body>nav'));
  if(prefBack())return;
  // Keep the modal open while replacing player tools to avoid a flash of home.
  if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()

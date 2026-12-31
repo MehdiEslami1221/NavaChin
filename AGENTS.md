@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۴.۱ · ساخت ۶۹۱
+
+[انتشار v6.4.1-build691](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.1-build691) · [ساخت و آزمون رابط](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52983365696)
+
+در `app/src/main/ui` قواعد گوشه‌ها، فاصله‌ها و حاشیه‌ها در `styles/system.css` و ظاهر دو گروه تب در `styles/navigation.css` مشترک است. رفتار کشیدن افقی در `ui/swipeModes.js` و انتقال نشانگر منو در `core/navigation.js` قرار دارد. فهرست مرتب و گروه‌های ریشه را در `library/device.js` فقط طی همان اسکن نگه دارید. با تغییر تنظیمات یا اسکن دوباره، phoneOrder باید باطل شود. هنگام ارسال داده از اندروید فیلد uri به WebView منتقل نشود. آزمون `scripts/navigation691_test.py` از ورودی لمسی مرورگر و پل شبیه‌سازی‌شده استفاده می‌کند. درخت برنامه `fb41bf5887649c9bda274e15c2c8d938b028097b` است.
+
 ## نسخهٔ ۶.۴.۰ · ساخت ۶۹۰
 
 [انتشار v6.4.0-build690](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.0-build690) · [ساخت و آزمون رابط](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52980231317)

@@ -11,19 +11,19 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
  border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card);padding:var(--nc-pad)
 }
 .sourcePanel{padding-bottom:4px;background:linear-gradient(165deg,var(--wash),transparent 55%),var(--card)}
-.sourceIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--teal);color:var(--cyan)}
+.sourceIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--nc-radius);background:var(--teal);color:var(--cyan)}
 .sourcePanel small,.savedPanel small{font-size:var(--nc-caption)}
-.sourceField{display:flex;align-items:center;margin-top:16px;padding:4px;padding-inline-start:12px;background:var(--bg);border:var(--nc-line);border-radius:14px}
+.sourceField{display:flex;align-items:center;margin-top:16px;padding:4px;padding-inline-start:12px;background:var(--bg);border:var(--nc-line);border-radius:var(--nc-radius)}
 .sourceField:focus-within{border-color:var(--cyan)}
 .sourceField input#site{min-width:0;flex:1;background:none;outline:none;border:none;padding:0;font-size:var(--nc-text)}
 #site:not(:placeholder-shown){direction:ltr;text-align:left;unicode-bidi:isolate}
 #site:placeholder-shown+button{display:none}
 .sourceField button.mini{min-width:var(--nc-touch);min-height:var(--nc-touch);color:var(--muted);padding:0;border:0;background:none}
-.sourceField button.pasteKey{color:var(--cyan);background:var(--teal);border-radius:11px}
+.sourceField button.pasteKey{color:var(--cyan);background:var(--teal);border-radius:var(--nc-inner)}
 .sourceField button svg{width:var(--nc-icon);height:var(--nc-icon)}
 #siteWarning{color:var(--warn);padding:7px 3px 0}
-.sourcePanel .wide{margin:12px 0 4px;min-height:var(--nc-action);border-radius:14px;font-size:var(--nc-body)}
-.sourceGuide summary{display:flex;gap:8px;align-items:center;min-height:var(--nc-touch);cursor:pointer}
+.sourcePanel .wide{margin:12px 0 4px;min-height:var(--nc-action);border-radius:var(--nc-radius);font-size:var(--nc-body)}
+.sourceGuide summary{display:flex;gap:var(--nc-gap);align-items:center;min-height:var(--nc-touch);cursor:pointer}
 .sourceGuide summary{list-style:none;font-size:var(--nc-secondary);color:var(--muted)}
 .sourceGuide summary::-webkit-details-marker{display:none}
 .sourceGuide summary svg{width:20px;height:20px}
@@ -31,7 +31,7 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
 .sourceGuide[open] summary svg:last-child{transform:rotate(180deg)}
 .sourceGuide p{padding:10px 0;line-height:2;border-top:var(--nc-line)}
 
-.clipHost{display:block;color:var(--cyan);background:var(--teal);padding:10px 12px;border-radius:14px;margin-top:12px;overflow-wrap:anywhere}
+.clipHost{display:block;color:var(--cyan);background:var(--teal);padding:10px 12px;border-radius:var(--nc-radius);margin-top:12px;overflow-wrap:anywhere}
 
 .groupActions:has(.removeHits) .text{grid-column:auto}
 .removeHits{background:transparent;color:#ff98b0;border:0}
@@ -39,8 +39,8 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
 .coverChoices .swatch{display:grid;place-items:center;width:32px;height:32px;--disc:#393952;--petal:#ff99bd;--sun:#ffac59;--tone:70%}
 html[data-theme=light] .coverChoices .swatch{--disc:#dadced;--petal:#c33971;--sun:#dd640e;--tone:40%}
 #fxPreview~.coverChoices .swatch svg{width:100%;height:100%;fill:none;stroke:none;pointer-events:none}
-.coverChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
-.coverChoices button{flex-direction:column;gap:8px;min-height:77px;padding:10px 3px;background:var(--bg);font-size:13px}
+.coverChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--nc-gap);margin:17px 0}
+.coverChoices button{flex-direction:column;gap:var(--nc-gap);min-height:77px;padding:10px 3px;background:var(--bg);font-size:13px}
 .coverChoices .active{border-color:var(--purple);background:var(--wash);color:var(--purple)}
 :is(#player,#carPlayer,#fxPreview) .artBox .sleeve{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 :is(#player,#carPlayer,#fxPreview) .artBox .sleeve:focus-visible{outline:2px solid var(--cyan)}

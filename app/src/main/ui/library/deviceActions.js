@@ -4,12 +4,12 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'multi':bulkEdit(v);break;
  case 'infoTrack':trackDetails(el);break;
  case 'openDeviceTab':if(!guardMode){phoneIntent='';phoneTarget=-1;phoneAccess(false,true)}break;
- case 'leaveDeviceTab':if(i!==2){dialog.close();lockPage();go(i)}break;
+ case 'leaveDeviceTab':if(i!==2){handoffNav(el.closest('nav'),$('body>nav'));dialog.close();lockPage();go(i)}break;
  case 'phoneMusic':phoneIntent='';phoneTarget=v===''?-1:i;phoneAccess();break;
  case 'phoneRefresh':startPhone(true);break;
  case 'jumpResult':{
   const idx=visible().findIndex(s=>s.key===now.key);if(idx>=0){limit=Math.max(limit,idx+1);results();[...document.querySelectorAll('#results [data-song16]')].find(x=>x.dataset.song16===now.key)?.scrollIntoView({block:'center'})}break}
- case 'deviceView':phoneNavigate(v);break;
+ case 'deviceView':if(v!==phoneCfg.view||phoneFolder||phoneMode!=='all'||$('#phoneSearch').value)phoneNavigate(v);break;
  case 'deviceBack':phoneUp();break;
  case 'deviceOpen':phoneNavigate('folders',phoneGroups[i].path);break;
  case 'deviceFolderMenu':folderMenu(i);break;

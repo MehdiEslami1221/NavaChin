@@ -355,7 +355,12 @@ public class MainActivity extends Activity {
             JSONArray page=new JSONArray();
             for(JSONObject full:items.values()){
                 if(seq!=scanId.get())return;
-                JSONObject item=new JSONObject(full.toString());item.remove("uri");
+                // Copy public fields directly without serializing and parsing every track.
+                JSONObject item=new JSONObject();
+                for(java.util.Iterator<String> it=full.keys();it.hasNext();){
+                    String key=it.next();
+                    if(!"uri".equals(key))item.put(key,full.get(key));
+                }
                 page.put(item);
                 if(page.length()==200){sendPage(seq,page,false);page=new JSONArray();}
             }
