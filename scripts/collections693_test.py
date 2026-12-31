@@ -37,6 +37,14 @@ def scenario(browser, width, english, theme):
     p.add_init_script(bridge+data+"localStorage.en='"+str(english).lower()+"';localStorage.options=JSON.stringify({styleMode:'carbon',theme:'"+theme+"'})")
     ev = p.evaluate
 
+    # Poll through the automation API. Inline eval is forbidden by the app's CSP.
+    def until(expr):
+        for _ in range(60):
+            if ev(expr):
+                return
+            p.wait_for_timeout(40)
+        raise AssertionError(expr)
+
     def shot(name):
         p.wait_for_timeout(340)
         p.screenshot(path=str(shots/f"{name}-{width}.png"))
@@ -68,9 +76,9 @@ def scenario(browser, width, english, theme):
         p.tap('#phoneTools [data-a=phoneMode]')
         assert ev('deviceFiltered.length===96')
         p.fill('#phoneSearch','Dawn')
-        p.wait_for_function('deviceFiltered.length===12')
+        until('deviceFiltered.length===12')
         p.tap('.phoneBar .clearCollection')
-        p.wait_for_function('deviceFiltered.length===96')
+        until('deviceFiltered.length===96')
         p.tap('[data-a=startSelect]')
         p.locator('[data-a=phoneOne]').first.tap()
         assert ev("chosenPhone.size===1&&!$('[data-a=phoneSave]').disabled")
@@ -91,6 +99,7 @@ def scenario(browser, width, english, theme):
         p.tap('[data-a=phonePlay]')
         p.wait_for_selector('.screen')
         assert ev("saved.join()==='file:1'&&payload.songs[0].key==='file:1'")
+        p.wait_for_timeout(400)
         ev("back()")
         p.wait_for_selector('.phoneNav .active')
         assert ev("phoneMode==='liked'&&deviceFiltered.length===1")
@@ -111,11 +120,12 @@ def scenario(browser, width, english, theme):
         p.tap('[data-a=sortLibrary][data-v=name]')
         assert ev("sort==='name'&&resultCount===1903")
         p.fill('#filter','Dawn')
-        p.wait_for_function('resultCount===238')
+        until('resultCount===238')
         p.tap('[data-a=artists]')
         p.tap('[data-a=artistChoice][data-v=Nava]')
         assert ev("artistFilter==='Nava'&&filter==='Dawn'&&resultCount===238")
         p.tap('.libraryPage .clearCollection')
+        until("!filter&&artistFilter==='Nava'")
         p.tap('[data-a=clearFacet][data-v=artist]')
         p.tap('[data-a=albums]')
         p.tap('[data-a=chooseAlbum][data-v="Album 0"]')
@@ -123,7 +133,10 @@ def scenario(browser, width, english, theme):
         p.tap('[data-a=clearFacet][data-v=album]')
         p.tap('[data-a=libraryGenres]')
         p.locator('[data-a=chooseGenre]').first.tap()
-        assert ev("mode&&visible().every(t=>cat(t)===mode)")
+        assert ev("libraryGenre&&visible().every(t=>cat(t)===libraryGenre)")
+        p.tap('[data-a=libraryLikes]')
+        assert ev("libraryGenre&&mode==='★'&&visible().every(t=>cat(t)===libraryGenre&&fav.has(t.key))")
+        p.tap('[data-a=libraryLikes]')
         p.tap('[data-a=clearFacet][data-v=genre]')
         p.tap('[data-a=libraryMore]')
         shot('library-options')
@@ -141,6 +154,7 @@ def scenario(browser, width, english, theme):
         assert not errors,errors
         print("Collections passed",width,english,theme)
     except Exception:
+        print("At failure",ev("({tab,filter,mode,resultCount,libraryGenre,album,artistFilter,phoneMode,phone:deviceFiltered.length,view:dialog.className,selected:selected.size,chosen:chosenPhone.size})"))
         shot("failed")
         raise
     finally:

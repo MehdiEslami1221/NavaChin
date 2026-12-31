@@ -102,7 +102,7 @@ function network(){
  Themes.network(n);
  qText($('#net'),n==='VPN'?'● VPN':n==='offline'?L('آفلاین','Offline'):L('● آنلاین','● Online'))
 }
-function reset(){resultFilters={source:"",quality:"",saved:""};artistFilter='';mode='';filter='';album='';selected.clear();limit=40}
+function reset(){resultFilters={source:"",quality:"",saved:""};artistFilter='';libraryGenre='';mode='';filter='';album='';selected.clear();limit=40}
 function go(i,offerLink=true){if(guardMode)return;
  forgetRoute();
  playerOrigin=null;

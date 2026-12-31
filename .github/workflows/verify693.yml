@@ -39,7 +39,22 @@ jobs:
         with:
           name: package
           path: out/
-      - name: Check release assets in Chrome with an offline test bridge
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble the same UI from the ordered inputs
+        run: |
+          echo '0ef5917fef84b5ddcf65aa536f1a241293a4944584b61fadc2dbfe230d20b3ef  NavaChin.apk' | sha256sum -c -
+          mkdir -p shots
+          cp -a app/src/main/assets assets
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > assets/IRANSansX-Regular.ttf
+          (cd app/src/main/ui && grep '\.js$' order.txt | xargs cat) > assets/app.js
+          (cd app/src/main/ui && grep '\.css$' order.txt | xargs cat) > assets/style.css
+          node scripts/verify-ui.cjs assets
+      - name: Check UI in Chrome with an offline test bridge
         run: |
           pip install playwright
           export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/assets

@@ -17,19 +17,19 @@ clickHandlers.push(function collectionsActions({a,v,el}){
   const genres=[...new Set([...tracks.values()].map(cat))].sort(new Intl.Collator(en?'en':'fa').compare);
   collectionSheet(el,L('سبک موسیقی','Genre'),'disc',genres.map(name=>collectionOption('chooseGenre','note',name,name)).join(''));return
  }
- case 'chooseGenre':mode=v;break;
+ case 'chooseGenre':libraryGenre=v;break;
  case 'libraryLikes':mode=mode==='★'?'':'★';break;
  case 'librarySaved':resultFilters.saved=v;break;
  case 'clearFacet':
   if(v==='artist')artistFilter='';
   else if(v==='album')album='';
-  else if(v==='genre')mode='';
+  else if(v==='genre')libraryGenre='';
   else if(Object.hasOwn(resultFilters,v))resultFilters[v]='';
   break;
  case 'cancelLibrarySelection':selected.clear();results();return;
  case 'resetLibrary':
   if(v==='all')$('#filter').value=filter='';
-  artistFilter=album=mode='';resultFilters={source:'',quality:'',saved:''};break;
+  artistFilter=album=libraryGenre=mode='';resultFilters={source:'',quality:'',saved:''};break;
  default:return false;
  }
  selected.clear();limit=40;results();revealPanel($('#results .songs'))

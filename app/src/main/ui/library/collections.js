@@ -61,13 +61,13 @@ function libraryFacets(artists,albums,cats){
   return btn(action,content,'facet'+(active?' applied':''),value)
    .replace('<button','<button aria-pressed="'+active+'"')
  };
- const byGenre=mode&&mode!=='★';
+ const byGenre=!!libraryGenre;
  const liked=mode==='★';
  const rows=[
   chip('libraryLikes',L('محبوب‌ها','Favorites'),'heart',liked),
   artists.length||artistFilter?chip(artistFilter?'clearFacet':'artists',artistFilter||L('خواننده','Artist'),'',!!artistFilter,'artist'):'',
   albums.length||album?chip(album?'clearFacet':'albums',album||L('آلبوم','Album'),'',!!album,'album'):'',
-  cats.length||byGenre?chip(byGenre?'clearFacet':'libraryGenres',byGenre?mode:L('سبک','Genre'),'',!!byGenre,'genre'):''
+  cats.length||byGenre?chip(byGenre?'clearFacet':'libraryGenres',byGenre?libraryGenre:L('سبک','Genre'),'',!!byGenre,'genre'):''
  ];
  const extra=[
   ['saved',resultFilters.saved==='yes'?L('دانلود شده','Downloaded'):L('دانلود نشده','Not downloaded')],
@@ -102,7 +102,7 @@ function paintLibraryControls(filters,heading,artists,albums,cats){
    if(a.left<r.left||a.right>r.right)rail.scrollLeft+=a.left-r.left
   }
  }
- const filtered=!!(artistFilter||album||mode||Object.values(resultFilters).some(Boolean));
+ const filtered=!!(artistFilter||album||mode||libraryGenre||Object.values(resultFilters).some(Boolean));
  $('.libraryPage .collectionFilters').setAttribute('aria-pressed',String(filtered));
  paintLibraryToolbar(heading)
 }
