@@ -1,7 +1,12 @@
 clickHandlers.push(function shelfActions({a,v,i,t,el,e,inSheet,sheetKey}){
  switch(a){
  case 'pinWidget':previewWidget(el);break;
- case 'go':go(i);break;
+ case 'go':
+  if(el.closest('.phoneNav')){
+   dialog.close();lockPage();
+   if(i===(tab===2?1:tab))break
+  }
+  go(i);break;
  case 'artists':case 'artistSearch':artistPicker(a==='artistSearch');break;
  case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
  case 'artistChoice':artistFilter=v;album='';mode='';filter='';if($('#filter'))$('#filter').value='';selected.clear();limit=40;dialog.close();results();break;

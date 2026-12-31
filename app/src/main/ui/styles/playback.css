@@ -137,7 +137,7 @@ dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:no
 @media(max-height:560px){dialog.shelfDialog[open]{overflow:auto;gap:5px;padding-top:5px}.shelfDialog .shelfActions{display:none}#shelfRows{min-height:225px}}
 body.hasPlayer.folded{padding-bottom:calc(var(--navHeight,84px) + 130px)}
 dialog.shelfDialog[open]{position:fixed;animation:none}
-body:has(>dialog[open]:not(:modal))>:is(header,main,nav,#dock,#live){visibility:hidden}
+body:has(>dialog[open]:not(:modal))>:is(header,main,nav:not(.phoneNav),#dock,#live){visibility:hidden}
 body>dialog[open]:not(:modal){z-index:10}
 :root{--rose:#ff9eb2;--roseBg:#ff749116}
 :root[data-theme=light]{--rose:#a82144;--roseBg:#ffe9ef}

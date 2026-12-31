@@ -33,6 +33,8 @@ with sync_playwright() as pw:
             for i in range(7):
                 t={'x':x+(0 if vertical else sign*(i-3)*20),'y':y-i*14 if vertical else y}
                 cdp.send('Input.dispatchTouchEvent',{'type':'touchMove' if i else 'touchStart','touchPoints':[t]})
+            if not vertical and ev('canSlide()'):
+                assert ev("!!$('.modePreview') && !!$('.modePill[style*=transform]')")
             cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
             page.wait_for_timeout(340)
         shot('name')
@@ -94,8 +96,10 @@ with sync_playwright() as pw:
         page.tap('.clearSourceFilter')
         page.tap('#mode1')
         assert ev('tab===1 && historyList.length===2')
+        ev("window.navBefore=$('body>nav');window.navY=navBefore.getBoundingClientRect().top")
         page.tap('body>nav [data-a=openDeviceTab]')
-        page.wait_for_selector('dialog[open] .phoneNav .active')
+        page.wait_for_selector('body>nav.phoneNav .active')
+        assert ev("navBefore===$('body>nav') && navY===navBefore.getBoundingClientRect().top && !$('.phoneNav .active').textContent && !!$('.phoneNav .active').ariaLabel")
         shot('device')
         assert ev("$('#phoneRows').clientHeight>0&&$('.phoneNav .active').dataset.v==='2'")
         ev("window.cachedIndex=phoneOrder.ordered")

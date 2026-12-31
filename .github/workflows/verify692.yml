@@ -1,0 +1,41 @@
+name: Navigation 692
+on:
+  push:
+    branches: [verify/navigation-692]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleRelease :app:assembleDebug
+      - run: |
+          mkdir -p out shots
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" out/
+          git rev-parse HEAD:app | tee out/tree
+          sha256sum out/*
+          unzip -q out/base.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: out/
+      - run: |
+          pip install playwright
+          CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/assets python scripts/navigation691_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/

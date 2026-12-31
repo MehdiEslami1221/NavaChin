@@ -71,30 +71,28 @@ function returnToPlayer(){
  if(origin.action)dialog.querySelector('[data-a="'+CSS.escape(origin.action)+'"]')?.focus({preventScroll:true});
  return true
 }
-// Start the next indicator at the visible position, even mid-transition.
-function handoffNav(from,to){
- if(!from||!to||!canSlide())return;
- const matrix=getComputedStyle(from,'::before').transform;
- if(matrix==='none')return;
- to.classList.add('navHandoff');
- to.style.setProperty('--nav-start',matrix);
- void getComputedStyle(to,'::before').transform;
- to.classList.remove('navHandoff');
- to.style.removeProperty('--nav-start')
+// A non-modal phone page shares the actual navigation surface with main.
+function syncPhoneNav(){
+ const active=dialog.open&&dialog.classList.contains('fromBottomNav');
+ const nav=$('body>nav');
+ if(active===nav.classList.contains('phoneNav'))return;
+ nav.classList.toggle('phoneNav',active);
+ for(const node of document.querySelectorAll('body>header,body>main,#live,#dock'))node.inert=active;
+ paintNav(active?2:tab===2?1:tab)
 }
+new MutationObserver(syncPhoneNav).observe(dialog,{attributes:true,attributeFilter:['open','class']});
 function closeTool(){
- if(dialog.classList.contains('fromBottomNav'))handoffNav(dialog.querySelector('.phoneNav'),$('body>nav'));
  if(prefBack())return;
  // Keep the modal open while replacing player tools to avoid a flash of home.
  if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()
 }
-function pop(t,body){
+function pop(t,body,inline=false){
  dialog.removeAttribute('data-resumed');
  rememberPlayer();
  dialog.removeAttribute("aria-label");
  dialog.dataset.cover='';dialog.style.removeProperty('--art');dialog.className=body.includes('id="shelfRows"')?'shelfDialog':'';
  dialog.innerHTML=`<div class="row"><h2>${t}</h2>${mini('close','close',L('بستن','Close'))}</div>${body}`;
- const page=dialog.classList.contains('shelfDialog');
+ const page=inline||dialog.classList.contains('shelfDialog');
  if(dialog.open&&dialog.matches(':modal')===page)dialog.close();
  if(!dialog.open){if(page)dialog.show();else dialog.showModal()}
  dialog.scrollTop=0;lockPage()
@@ -117,8 +115,9 @@ function go(i,offerLink=true){if(guardMode)return;
  if(offerLink&&i===2&&prev!==2)suggestSite();
  if((prev===1||prev===2)&&(i===1||i===2))return;
  if(nova.calm||prev===i||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const x=Math.sign((i===2?1:i)-(prev===2?1:prev))*(en?1:-1)*10;
- main.animate([{opacity:.32,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.8,.2,1)'});
+
+ main.pageMotion?.cancel();
+ main.pageMotion=main.animate([{opacity:.85},{opacity:1}],{duration:145,easing:'ease-out'});
 
 }
 function back(){
