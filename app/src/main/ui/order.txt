@@ -7,6 +7,7 @@ library/tracks.js
 player/cover.js
 player/effects.js
 search/recent.js
+search/modes.js
 search/sources.js
 search/filters.js
 ui/sheetMotion.js
@@ -77,3 +78,4 @@ styles/cards.css
 styles/rows.css
 styles/settings.css
 styles/savedSources.css
+styles/navigation.css

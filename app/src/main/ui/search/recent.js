@@ -65,8 +65,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Delete'&&e.target.matches('.recentItem')){e.preventDefault();removeRecent(e.target)}
 });
 function search(){
- return `<div class="row findHead"><h1 class="fill">${L('جستجوی موسیقی','Find music')}</h1>${mini('sourceMenu8','settings',L('فیلتر و منابع جست‌وجو','Filter and search sources'))}</div>${searchBar()}${heardLabel()}
- <div id="results"></div>${!scope&&!run?recent()||empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
+ return `${searchBar()}${heardLabel()}
+ <div id="results"></div>${(!scope&&!run||(run||result)?.tab===2)?recent()||empty('search',L('آهنگت رو پیدا کن','Start with an artist'),L('اسم آهنگ، خواننده، آلبوم یا بخشی از متن آهنگ رو بنویس یا بگو.','Type or say a song, artist, album or a line of lyrics.')):''}`
 }
 Object.assign(paths,{
  paste:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6',

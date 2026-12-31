@@ -81,7 +81,7 @@ function forgetSavedLink(index){
 function sites(){
  const hint=L('آدرس سایت یا لینک مستقیم','Website or direct link');
  return '<div class="sourceHub"><section class="sourcePanel" aria-labelledby="sourceTitle">'+
- '<div class="row"><span class="sourceIcon" aria-hidden="true">'+icon('chain')+'</span><div class="fill"><h1 id="sourceTitle"><label for="site">'+L('دریافت از لینک','Import from a link')+'</label></h1><small>'+L('آهنگ، آلبوم یا صفحهٔ سایت','Enter a song, album or website link.')+'</small></div></div>'+
+ '<div class="row"><span class="sourceIcon" aria-hidden="true">'+icon('chain')+'</span><div class="fill"><div id="sourceTitle"><label for="site">'+L('لینک آهنگ یا سایت','Song or website link')+'</label></div><small>'+L('صفحهٔ آلبوم و فایل صوتی هم پشتیبانی می‌شن.','Album pages and direct audio files also work.')+'</small></div></div>'+
  '<div class="sourceField"><input id="site" type="url" inputmode="url" enterkeyhint="go" dir="ltr" spellcheck="false" autocapitalize="none" autocomplete="off" aria-label="'+hint+'" aria-describedby="siteWarning" placeholder="'+L('لینک رو اینجا بذار','Paste a link')+'" value="'+esc(site)+'">'+
  mini('clearLink','close',L('پاک کردن آدرس','Clear address'),'','text')+
  mini('pasteLink','paste',L('جای‌گذاری لینک','Paste link'),'','pasteKey')+'</div>'+
@@ -90,7 +90,7 @@ function sites(){
  '<details class="sourceGuide"><summary>'+icon('info')+L('راهنمای لینک‌ها','Which links work?')+icon('chevron')+'</summary><p>'+
  L('آدرس سایت رو مثل <bdi dir="ltr">https://example.com</bdi> بنویس. لینک مستقیم فایل صوتی هم پذیرفته می‌شه. برای ذخیرهٔ صدای <bdi dir="ltr">AAC</bdi> از لینک مستقیم <bdi data-url dir="ltr">MP4</bdi>، کل ویدیو دانلود می‌شه.',
  'Enter a site such as https://example.com or a direct audio link. Saving AAC audio from a direct MP4 link downloads the entire video.')+'</p></details></section>'+
- btn('go',icon('search')+'<span>'+L('جست‌وجو با نام آهنگ یا خواننده','Search by song or artist')+'</span>'+icon('arrow'),'sourceByName',1)+'</div>'+
+ '</div>'+
  '<div id="results"></div><section class="savedPanel">'+title(L('منابع من','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?btn('multi',L('انتخاب','Select'),'selectSources','sites',L('انتخاب و حذف منابع','Select and remove sources')):'')+
  (sources.length?'<div class="sourceSearch">'+icon('search')+
  '<input type="text" id="sourceFilter" dir="auto" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="savedRows" aria-label="'+L('جست‌وجو در منابع','Search saved sources')+'" placeholder="'+L('جست‌وجو در منابع','Search saved sources')+'">'+

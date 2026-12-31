@@ -2,13 +2,14 @@ let resultCount=0;
 // Store stable keys only. Re-resolve download IDs and stream links at playback.
 const phoneButton=(target='')=>btn('phoneMusic',icon('note')+L('آهنگ‌های گوشی','Phone music'),'wide phoneButton',target);
 let deviceRows=[],deviceFiltered=[],chosenPhone=new Set(),phoneTarget=-1,awaitAudio=false;
-function phoneAccess(fromSettings=false){
+let awaitDeviceTab=false;
+function phoneAccess(fromSettings=false,fromNav=false){
  const state=permission('audio');
- if(!fromSettings&&state==='on'){startPhone();return}
+ if(!fromSettings&&state==='on'){startPhone(false,fromNav);return}
  explain('note',L('موسیقی‌های گوشی','Music on this phone'),
  L('برای دیدن و انتخاب همهٔ آهنگ‌ها، نواچین فهرست صوتی اندروید رو روی همین گوشی می‌خونه. چیزی آپلود نمی‌شه. بدون این مجوز هم از «از گوشی» در پلیر می‌تونی فایل انتخاب کنی.','Browse Android’s music index on this device. Nothing is uploaded. You can still use Add files in Player without granting library access.'),
  state==='ask'?L('درخواست دسترسی','Request access'):L('تنظیمات اندروید','Android settings'),()=>{
-  awaitAudio=!fromSettings;Nava.managePermission('audio')
+  awaitDeviceTab=fromNav;awaitAudio=!fromSettings;Nava.managePermission('audio')
  })
 }
 function clearPhone(){
@@ -106,7 +107,7 @@ function phoneClean(t){
  s.words=musicText([s.title,s.artist,s.album,s.filename,s.folder].join(' '));
  return s
 }
-function startPhone(force=false){
+function startPhone(force=false,fromNav=force&&!!dialog.querySelector('.phoneNav')){
  clearPhone();phoneStage=[];phoneAction=null;phoneMode='all';phoneScores=historyStats();phoneBusy=true;
  phoneCfg=phonePrefs();phoneFolder='';if(phoneIntent==='similar')phoneMode='duplicate';phoneRecent=JSON.parse(Nava.deviceRecent?.()||'{}');
  pop(L('آهنگ‌های گوشی','Phone music'),`
@@ -131,6 +132,19 @@ function startPhone(force=false){
  $('#phoneCount').textContent=L('در حال پیدا کردن آهنگ‌ها…','Finding music…');
  $('[data-a=phoneAll]').hidden=$('#phoneFoot').hidden=true;
  for(const b of dialog.querySelectorAll('button:not([data-a=close]),input'))b.disabled=true;
+ if(fromNav){
+  const bar=$('body>nav').cloneNode(true);
+  bar.className='phoneNav';
+  bar.style.setProperty('--nav-x',en?'200%':'-200%');
+  for(const b of bar.children){
+   b.dataset.a='leaveDeviceTab';
+   const active=+b.dataset.v===2;
+   b.classList.toggle('active',active);
+   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+  }
+  dialog.classList.add('fromBottomNav');
+  dialog.append(bar)
+ }
  phoneTools();
  if(force&&Nava.refreshPhone)Nava.refreshPhone();else Nava.scanPhone()
 }

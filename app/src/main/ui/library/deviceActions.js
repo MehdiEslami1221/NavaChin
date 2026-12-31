@@ -3,6 +3,8 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'discover11':query=v;begin(true);break;
  case 'multi':bulkEdit(v);break;
  case 'infoTrack':trackDetails(el);break;
+ case 'openDeviceTab':if(!guardMode){phoneIntent='';phoneTarget=-1;phoneAccess(false,true)}break;
+ case 'leaveDeviceTab':if(i!==2){dialog.close();lockPage();go(i)}break;
  case 'phoneMusic':phoneIntent='';phoneTarget=v===''?-1:i;phoneAccess();break;
  case 'phoneRefresh':startPhone(true);break;
  case 'jumpResult':{

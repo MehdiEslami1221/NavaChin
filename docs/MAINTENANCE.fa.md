@@ -2,6 +2,12 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۴.۰ · ساخت ۶۹۰
+
+[انتشار v6.4.0-build690](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.0-build690) · [ساخت و آزمون رابط](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52980231317)
+
+مسیرهای داخلی ۱ و ۲ برای نتایج نام و لینک حفظ شده‌اند و هر دو جایگاه جست‌وجو را در نوار پایین فعال می‌کنند. برای دریافت لینک اشتراکی و میان‌بر خانه از مسیر ۲ استفاده کنید. جایگاه سوم نوار پایین با عمل openDeviceTab به مرورگر فایل‌های گوشی می‌رود. در `app/src/main/ui/search/modes.js` ظرف تب‌ها بین دو حالت حفظ می‌شود. اندازه‌ها و حرکت در `styles/navigation.css` هستند. در حالت کاهش حرکت، انیمیشن تب‌ها اجرا نمی‌شود. آزمون `scripts/sources689_test.py` مسیرها و بازگشت را با پل شبیه‌سازی‌شده بررسی می‌کند. درخت برنامه `e2494f75e51b0c5d2b31d27650e887f8923cc92b` است.
+
 ## نسخهٔ ۶.۳.۱ · ساخت ۶۸۹
 
 [انتشار v6.3.1-build689](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.3.1-build689) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52978100462)
