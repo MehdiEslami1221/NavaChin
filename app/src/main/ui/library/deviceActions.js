@@ -16,6 +16,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'deviceOpen':phoneNavigate('folders',phoneGroups[i].path);break;
  case 'deviceFolderMenu':folderMenu(i);break;
  case 'deviceSort':phoneSettings(true);break;
+ case 'phoneLayout':setPhoneLayout(v);break;
  case 'devicePrefs':phoneSettings();break;
  case 'unhideLocal':phoneCfg.hidden.splice(i,1);phoneCommit();phoneSettings();if($('#phoneRows')){phoneTools();filterPhone()}break;
  case 'localApply':{

@@ -2,6 +2,21 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۷.۰ · ساخت ۶۹۵
+
+[انتشار v6.7.0-build695](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.7.0-build695) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.7.0-build695) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53037720878/job/164229337074) · [آزمون بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53038247512)
+
+مبنا [۶.۶.۰ با کد ۶۹۴](https://github.com/MehdiEslami1221/NavaChin/commit/54a1befe0baf65219602d99f4c1495e932640277) است. درخت `app` با شناسهٔ `a1581ec88952265f125931e488b08fa25c62eafd` در [ساخت آزمایشی](https://github.com/MehdiEslami1221/NavaChin/commit/72c3229a1c1ccb9e3bb6f8d0056715bd101411f5) و نسخهٔ رسمی یکسان است.
+
+شاخهٔ مرجع `main` و نسخهٔ رسمی `versionName=6.7.0` با `versionCode=695` است. در شاخهٔ `verify/filters-layouts-695` خروجی و آزمون‌های پیش از انتشار نگهداری شده‌اند. نسخهٔ آزمایشی جداگانه برای نصب عمومی منتشر نشد.
+
+- جست‌وجو در `ui/search/modes.js` و `ui/styles/collections.css` برای برچسب‌های بلند و صفحهٔ افقی تنظیم شد. `filterPanel` و `sourcePanel` در `assets/nova.js` از پنل مشترک و دکمه‌های ثابت استفاده می‌کنند. پاک کردن فیلتر، عبارت جست‌وجو را نگه می‌دارد.
+- در `ui/core/navigation.js` پنجره‌های معمولی با `pop` و صفحه‌های مستقل با `pagePop` ساخته می‌شوند. `detailsPanel` برای پنجرهٔ روی صفحهٔ گوشی از همان `formSheet` استفاده می‌کند. کنترل بستن و کشیدن پنل در `ui/ui/sheets.js` قرار دارد. صفحه‌های اختصاصی پلیر و تأییدهای دسترسی روند خود را دارند.
+- `phoneFilters` در `ui/library/collections.js` سه نمای فهرستی، جدولی و فشرده دارد. تغییر نما در `ui/library/device.js` آهنگ ابتدای قسمت قابل‌مشاهده را مبنا قرار می‌دهد. ترتیب و انتخاب‌ها مستقل از تعداد ستون‌های جدول هستند. پشتیبان‌های قبلی بدون فیلد `layout` به نمای فهرستی برمی‌گردند.
+- در `ui/downloads/manager.js` هر شش وضعیت حتی وقتی شمارنده صفر است نمایش داده می‌شوند. چیدمان در `ui/styles/queue.css` و `ui/styles/dialogs.css` تعریف شده است. در حالت افقی کوتاه، انتخاب گروهی و کنترل دانلود هم‌زمان در ستون خلاصه قرار می‌گیرند.
+
+مسیرها نسبت به `app/src/main` هستند. رابط جاوا، قرارداد سرور، مجوزهای اندروید و منطق دریافت آهنگ تغییری نکرده‌اند. بررسی روی دستگاه واقعی و نصب روی نسخهٔ قبلی انجام نشد. [یادداشت انتشار](releases/v6.7.0-build695.md) و [دستور آزمون](MAINTENANCE.fa.md) جزئیات را دارند.
+
 ## نسخهٔ ۶.۶.۰ · ساخت ۶۹۴
 
 [انتشار v6.6.0-build694](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.6.0-build694) · [کامیت انتشار](https://github.com/MehdiEslami1221/NavaChin/commit/v6.6.0-build694) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53022712608)

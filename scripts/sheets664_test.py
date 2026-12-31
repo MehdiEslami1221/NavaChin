@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         ev("toggleResult('s1');startPhone()")
         page.locator('[data-a=phoneInfo]').first.tap()
         assert ev("pane.open&&reads[0][1].startsWith('file:')&&reads[0][2]===''")
-        assert ev("!pane.querySelector('[data-dismiss] svg')&&!!pane.querySelector('.trackFacts')")
+        assert ev("!!pane.querySelector('button[data-dismiss][aria-label] svg')&&!!pane.querySelector('.trackFacts')")
         ev("renderTags(JSON.stringify({request:reads[0][0],composer:'Test A',sampleRate:44100}))")
         assert 'Test A' in page.inner_text('#factData')
         ev('back()')

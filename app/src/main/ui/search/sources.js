@@ -135,7 +135,7 @@ function windowRows(box,rows,height,render,focus=0,bands=0,offsets=null,keyFor=n
  space.className='rowSpace';
  space.style.height=y(rows.length)+'px';
  if(space.parentNode!==box)box.replaceChildren(space);
- box.scrollTop=Math.max(0,(focus-2)*height);
+ box.scrollTop=y(Math.max(0,focus-2));
  let start=-1,end=-1,frame=0;
  function fill(){
   frame=0;

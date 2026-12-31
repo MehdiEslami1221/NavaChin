@@ -2,6 +2,45 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۷.۰ · ساخت ۶۹۵
+
+[انتشار v6.7.0-build695](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.7.0-build695) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.7.0-build695) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53037720878/job/164229337074) · [آزمون بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53038247512)
+
+مبنا [۶.۶.۰ با کد ۶۹۴](https://github.com/MehdiEslami1221/NavaChin/commit/54a1befe0baf65219602d99f4c1495e932640277) است. درخت `app` با شناسهٔ `a1581ec88952265f125931e488b08fa25c62eafd` در [ساخت آزمایشی](https://github.com/MehdiEslami1221/NavaChin/commit/72c3229a1c1ccb9e3bb6f8d0056715bd101411f5) و نسخهٔ رسمی یکسان است.
+
+شناسهٔ برنامه `ir.mehdieslami.navachin` است. نسخهٔ `6.7.0` با `versionCode=695` روی شاخهٔ `verify/filters-layouts-695` با Gradle 8.9 و JDK 17 در دو حالت Release و Debug ساخته شد. در زمان ساخت، فونت IRANSansX از APK نسخهٔ ۶۹۴ پس از کنترل هش فایل‌ها خوانده شد. امضای APK در محیط خصوصی انجام شد. ZIP فقط شامل `NavaChin-6.7.0-build695.apk` است.
+
+- هش SHA-256 فایل APK برابر `14de850ce97c856c32564a100b2c8da207e7da7772ed192755a8710c8ffb55b3` است.
+- هش SHA-256 فایل ZIP برابر `3ead423c8692190e569e20ffbd3f1de7a793e5afc00ea4afde93fe304ef10bda` است.
+- اثر انگشت SHA-256 گواهی `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` با نسخهٔ ۶۹۴ یکسان است.
+
+### نما و ذخیره‌سازی
+
+تنظیم `layout` در اولین عضو `offlineFolders` مقادیر `list`، `grid` و `compact` را می‌پذیرد. مقدار پیش‌فرض `list` است. تغییر نما به اسکن یا مرتب‌سازی دوباره احتیاج ندارد. `renderPhoneRows` برای فهرست ساده و فشرده از ارتفاع ثابت استفاده می‌کند و موقعیت ردیف‌های جدول، پوشه‌های درختی و تیترهای شباهت را به `windowRows` می‌دهد. `phoneMetrics` و `trackBand` باید با فاصله و ابعاد `.trackBand` و `.shortBand` هم‌خوان بمانند. ستون‌های پوشه‌ها از `columns` خوانده می‌شوند و تغییر نمی‌کنند.
+
+### آزمایش
+
+آزمون‌های مرورگر از داده‌های ساختگی و پل شبیه‌سازی‌شده استفاده می‌کنند. برای تکرار روی دارایی‌های خود بسته، با Chrome و Playwright نصب‌شده از ریشهٔ مخزن اجرا کنید.
+
+</div>
+
+```bash
+set -e
+sha256sum -c SHA256SUMS
+testdir=$(mktemp -d)
+unzip -q NavaChin.apk 'assets/*' -d "$testdir"
+export NAVA_ASSETS="$testdir/assets"
+export CHROME="$(command -v google-chrome || command -v chromium)"
+node scripts/verify-ui.cjs "$NAVA_ASSETS"
+for test in layouts695 downloads sheets664 backup; do
+  python3 "scripts/${test}_test.py"
+done
+```
+
+<div dir="rtl">
+
+آزمون چیدمان، ۵۰۱ آهنگ و ۱٬۲۳۴ دانلود را با چهار اندازهٔ صفحه، فارسی و انگلیسی بررسی می‌کند. آزمون دانلود شامل انتخاب گروهی در ۶۴۰×۳۲۰ است. در اجرای اولیهٔ ساخت، آزمون قدیمی پشتیبان انتخابگرهای صفحهٔ تنظیمات قبلی را به‌کار می‌برد. مسیر آزمون به‌روز شد و بررسی بازگشت نمای فشرده پس از بازیابی و رد مقدار نامعتبر به آن اضافه شد. آزمون‌های انتخاب، پیمایش، جست‌وجو، پنل‌ها و تم با دادهٔ آزمایشی اجرا شدند. اعتبارسنجی امضا با `apksigner`، بررسی شناسه و نسخه با `aapt` و تطبیق محتوای ZIP و فایل‌های رابط در گردش‌کار انجام می‌شود. نصب روی دستگاه یا شبیه‌ساز و ارتقای عملی از ۶۹۴ آزمایش نشدند. انتشار محدود به GitHub است.
+
 ## نسخهٔ ۶.۶.۰ · ساخت ۶۹۴
 
 [انتشار v6.6.0-build694](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.6.0-build694) · [کامیت انتشار](https://github.com/MehdiEslami1221/NavaChin/commit/v6.6.0-build694) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53022712608)

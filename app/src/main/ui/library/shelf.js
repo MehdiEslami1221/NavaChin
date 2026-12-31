@@ -6,7 +6,7 @@ function artistPicker(focus){
  for(const t of rows)if(t.artist)counts.set(t.artist,(counts.get(t.artist)||0)+1);
  const cmp=new Intl.Collator(en?'en':'fa',{sensitivity:'base'}).compare;
  artistRows=[...counts].sort((a,b)=>cmp(a[0],b[0]));
- pop(L('انتخاب خواننده','Choose artist'),`<div class="bar">${icon('search')}${field('findArtist',L('جست‌وجوی خواننده','Search artists'))}${mini('resetArtist','close',L('پاک‌کردن','Clear'))}</div><div id="artistRows"></div>`);
+ pop(L('انتخاب خواننده','Choose artist'),`<div class="bar">${icon('search')}${field('findArtist',L('جست‌وجوی خواننده','Search artists'))}${mini('resetArtist','close',L('پاک‌کردن','Clear'))}</div><div id="artistRows"></div>`,'mic');
  paintArtists('');
  if(focus)$('#findArtist').focus()
 }
@@ -50,7 +50,7 @@ function musicShelf(){
  readShelf();
  const modes=[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],
   ['fav',L('محبوب','Favorites')],['hits',L('پرپخش','Top plays')]];
- pop(L('پخش‌کننده','Player'),`<div class="bar collectionSearch">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}
+ pagePop(L('پخش‌کننده','Player'),`<div class="bar collectionSearch">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}
   ${mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')}
   ${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','collectionFilters')}</div>
   ${filterStrip('shelfMode',modes,shelfMode,L('فیلتر پخش‌کننده','Player filters'),'shelfModes')}

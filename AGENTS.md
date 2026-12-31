@@ -2,6 +2,16 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۷.۰ · ساخت ۶۹۵
+
+[انتشار v6.7.0-build695](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.7.0-build695) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.7.0-build695) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53037720878/job/164229337074) · [آزمون بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53038247512)
+
+مبنا [۶.۶.۰ با کد ۶۹۴](https://github.com/MehdiEslami1221/NavaChin/commit/54a1befe0baf65219602d99f4c1495e932640277) است. درخت `app` با شناسهٔ `a1581ec88952265f125931e488b08fa25c62eafd` در [ساخت آزمایشی](https://github.com/MehdiEslami1221/NavaChin/commit/72c3229a1c1ccb9e3bb6f8d0056715bd101411f5) و نسخهٔ رسمی یکسان است.
+
+در موسیقی گوشی، نمای آهنگ‌ها مستقل از تعداد ستون‌های پوشه‌هاست. `phonePrefs` و `setPhoneLayout` در `app/src/main/ui/library/device.js` و اعتبارسنجی `offline` در `app/src/main/assets/backup.js` را هم‌زمان بررسی کنید. اندیس پخش، منو و انتخاب باید به آرایهٔ آهنگ‌ها اشاره کند. در نمای جدولی هر ردیف ممکن است چند آهنگ داشته باشد.
+
+برای فرم‌های عادی از `formSheet` در `ui/sheets.js` و برای صفحات مستقل از `pagePop` در `core/navigation.js` استفاده شده است. فیلترهای دانلود باید در هر جهت بدون اسکرول افقی در دسترس باشند. [آزمون چیدمان](scripts/layouts695_test.py) و [آزمون دانلود](scripts/downloads_test.py) را روی دارایی‌های تجمیع‌شده اجرا کنید. [راهنمای نگهداری](docs/MAINTENANCE.fa.md) جزئیات آزمون و امضا را دارد.
+
 ## نسخهٔ ۶.۶.۰ · ساخت ۶۹۴
 
 [انتشار v6.6.0-build694](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.6.0-build694) · [کامیت انتشار](https://github.com/MehdiEslami1221/NavaChin/commit/v6.6.0-build694) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53022712608)

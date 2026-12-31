@@ -198,6 +198,7 @@ const SettingsArchive=(()=>{
      for(const k of ['tree','sub','records','voice','reverse'])if(p[k]!==undefined)c[k]=bool(p[k]);
      for(const k of ['hidden','pinned'])if(p[k]!==undefined)c[k]=strings(p[k],3000);
      if(p.columns!==undefined)c.columns=one(p.columns,[2,3]);
+     if(p.layout!==undefined)c.layout=one(p.layout,['list','grid','compact']);
      if(p.view!==undefined)c.view=one(p.view,['folders','songs']);
      if(p.group!==undefined)c.group=one(p.group,['folder','artist','album']);
      if(p.sort!==undefined)c.sort=one(p.sort,['artist','title','album','added','modified','size','duration','plays','recent']);

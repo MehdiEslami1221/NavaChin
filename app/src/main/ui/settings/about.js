@@ -1,10 +1,7 @@
 function about(){
  if(!dialog.open||!dialog.classList.contains('preferences'))return aboutBody(pop);
- aboutBody((t,body)=>{
-  acceptAction=null;
-  accessDialog.innerHTML=`<h2 id="accessHeading">${t}</h2>${body}${btn('later',L('بازگشت','Back'),'wide')}`;
-  accessDialog.showModal();accessDialog.scrollTop=0
- })
+ acceptAction=null;
+ aboutBody(detailsPanel)
 }
 function rateText(){return L('امتیاز و نظر در بازار','Rate on Cafe Bazaar')}
 function bazaarUnavailable(url){
