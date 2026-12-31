@@ -2,9 +2,15 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
-## نسخهٔ اصلی ۶.۰.۴۴ با کد ساخت ۶۷۷
+## نسخهٔ اصلی ۶.۰.۴۵ با کد ساخت ۶۷۸
 
-برای توسعه از آخرین `main` شروع کن. نسخه را با [تگ رسمی](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.44-build677)، [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.44-build677) و [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.44-build677/SHA256SUMS) تطبیق بده. پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+[ریلیز v6.0.45-build678](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.0.45-build678) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.0.45-build678) · [هش فایل‌ها](https://github.com/MehdiEslami1221/NavaChin/blob/v6.0.45-build678/SHA256SUMS)
+
+برای ادامه، وضعیت `main` را با تگ بالا تطبیق بده. [یادداشت ساخت ۶۷۸](docs/releases/v6.0.45-build678.md)، [نتایج آزمون و بازسازی](docs/SEARCH-678.fa.md) و [راهنمای نگهداری](docs/MAINTENANCE.fa.md) را بخوان. تغییرات جست‌وجوی خواننده، آلبوم، عبارت‌های تکراری، رتبه‌بندی و انتخاب صوتی در `scripts/search678_test.py` و `scripts/search_rank_train.py` پوشش دارند. آزمون‌های مرورگر با پاسخ‌های ساختگی انجام شده‌اند.
+
+پیش از تغییر مدیریت دانلود [راهنمای صف](docs/DOWNLOADS.fa.md) و [آزمون رابط](scripts/downloads_test.py) و [آزمون زمان‌بندی و سقف مصرف](scripts/downloads_native_test.py) را ببین. مقدار صفر در `parallel` حالت هوشمند است. انتخاب دستی و اطلاعات قبلی صف و دانلود نیمه‌کاره را حفظ کن. فونت رابط `IRANSansX-Regular.ttf` است و فقط در بسته قرار می‌گیرد.
+
+## نسخهٔ قبلی ۶.۰.۴۴ با کد ساخت ۶۷۷
 
 در ساخت ۶۷۷ مسیرهای نوا و واعظین در جست‌وجوی اصلی ادغام شدند. [راهنمای نگهداری](docs/MAINTENANCE.fa.md) و [آزمون مسیرها](scripts/routes677.cjs) را ببینید. نسخه‌های قبلی بستهٔ V5 و مسیرهای اختیاری امضاشده باید هر دو معتبر بمانند.
 

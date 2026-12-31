@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 assets=Path(os.environ.get("NAVA_ASSETS","app/src/main/assets")).resolve()
 base=json.loads((assets/"knowledge-base.json").read_text())
-assert len(base["hosts"])==34
+assert len(set(base["hosts"]))==len(base["hosts"])==35
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
  p=b.new_page(viewport={'width':320,'height':660},is_mobile=True,has_touch=True)

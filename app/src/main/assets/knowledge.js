@@ -92,7 +92,9 @@ const Knowledge5=(()=>{
   const style=category>=0?(['pop','remix','other','other','traditional','religious','rap','other','classic'][category]||'other'):
    (/رپ|\brap\b/i.test(q)?'rap':/نوحه|مداح|محرم|روضه|سخنران|حاج آقا|حاج اقا|حجت الاسلام/.test(q)?'religious':/ریمیکس|remix/i.test(q)?'remix':
     /سنتی|traditional/i.test(q)?'traditional':/کلاسیک|classical/i.test(q)?'classic':/پاپ|\bpop\b/i.test(q)?'pop':!faScript.test(q)?'international':'other');
-  return {q,category,style,mode,intent,download,order}
+  const artistStyle=intent?.artist&&typeof artistGenres!=='undefined'?artistGenres.get(artistId(intent.artist)):'';
+  const inferred=(style==='other'||style==='international')&&artistStyle?artistStyle:style;
+  return {q,category,style:inferred,mode,intent,download,order}
  }
  function average(record,prior=50){
   if(!record?.n)return prior;
@@ -434,12 +436,13 @@ const Knowledge5=(()=>{
      else a.miss=Math.min(1e9,(a.miss||0)+1);
      a.duplicates=Math.min(1e9,(a.duplicates||0)+(o.duplicates||0));
      a.irrelevant=Math.min(1e9,(a.irrelevant||0)+(o.irrelevant||0));
-     const values={fast:a.ms<1800,relevant:o.rank>=80,structured:!!o.structured,unique:ok&&(o.duplicates||0)<(o.valid||0)};
+     const {precision,factor}=observationQuality(o);
+     const values={fast:a.ms<1800,relevant:o.rank>=80&&precision>=.5,structured:!!o.structured,unique:ok&&(o.duplicates||0)<(o.valid||0)};
      if(o.valid||o.failed)values.playable=!!o.valid;
      if(ok){values.dateTrust=!!o.trusted;if(o.trusted)values.timely=o.recent===true}
      const available=Object.keys(values);
-     for(const k of available)add(a.metrics||={},k,values[k]?100:0);
-     const credit=.65*Math.min(100,o.rank)+.35*100*available.filter(k=>values[k]).length/available.length;
+     for(const k of available)add(a.metrics||={},k,k==='relevant'&&o.rank>=80?precision*100:values[k]?100:0);
+     const credit=(.65*Math.min(100,o.rank)+.35*100*available.filter(k=>values[k]).length/available.length)*(ok?factor:1);
      add(a,'history',credit);add(a.styles||={},r.info5.style,credit);
      if(h!=='itunes.apple.com'){
       row.genre=r.info5.style;row.hit=ok&&o.rank>=80;
@@ -462,9 +465,25 @@ const Knowledge5=(()=>{
   if(nova.privateMode)return;
   const t=tracks.get(s.key);if(!t?.source)return;
   try{
-   const host=provider4(t),id=profile(pack(),host)?.id||host,a=records()[id];
-   if(!a)return;
+   const q=s.url&&Object.keys(t.links||{}).find(key=>t.links[key]===s.url);
+   if(s.url&&!q)return;
+   const host=provider4({source:t.origins?.[q]||t.source,url:s.url});
+   const id=profile(pack(),host)?.id||host,a=records()[id];
+   if(!a||a.host!==host)return;
    add(a.metrics||={},'playable',100);a.plays=Math.min(1e9,(a.plays||0)+1);persistLocal()
+  }catch{}
+ }
+ // Only credit a completed transfer when its active host can be tied to
+ // the verified URL of the selected quality. Unknown mirrors get no credit.
+ function downloaded(j){
+  if(nova.privateMode||!j.downloadHost||j.state!=='done')return;
+  try{
+   const t=tracks.get(j.key),url=t?.links?.[j.quality];
+   if(!url||new URL(url).hostname!==j.downloadHost)return;
+   const host=provider4({source:t.origins?.[j.quality]||t.source,url});
+   const a=records()[profile(pack(),host)?.id||host];
+   if(!a||a.host!==host)return;
+   add(a.metrics||={},'playable',100);persistLocal()
   }catch{}
  }
  function evidence(row,t,source){
@@ -524,6 +543,23 @@ const Knowledge5=(()=>{
    items.sort((a,b)=>a.lane===b.lane&&a.when.day===b.when.day?a.repeat-b.repeat:0)
   }
   return items.map(x=>x.t)
+ }
+ function popular(rows,r){
+  // Rank only against the same source. Page order and missing statistics
+  // must never be treated as evidence of popularity.
+  const values=new Map(),keys=new Set(rows.map(t=>t.key));
+  for(const counts of r.listens?.values()||[]){
+   const list=[...counts].filter(([key])=>keys.has(key)).sort((a,b)=>a[1]-b[1]);
+   if(list.length<2)continue;
+   let start=0;
+   for(let i=0;i<list.length;i++){
+    if(i&&list[i][1]!==list[i-1][1])start=i;
+    const k=list[i][0],v=values.get(k)||[0,0];
+    v[0]+=start/(list.length-1);v[1]++;values.set(k,v)
+   }
+  }
+  const score=t=>{const v=values.get(t.key);return v?v[0]/v[1]:-1};
+  return rows.sort((a,b)=>score(b)-score(a)||(r.ranks.get(b.key)||0)-(r.ranks.get(a.key)||0)||a.key.localeCompare(b.key))
  }
  function cached(r){
   const allowedHosts=new Set(hostList(r.plan));
@@ -682,6 +718,6 @@ const Knowledge5=(()=>{
    ' · '+(state.version?L('دانش ذخیره‌شده، نسخهٔ ','Saved knowledge, version ')+num(state.version):L('دانش همراه برنامه','Built-in knowledge'))+'\n'+
    L('برای دریافت اصلاحات تازه همگام کن. جست‌وجو مستقیم از گوشی انجام می‌شه.','Sync to get new fixes. Searches run directly from your phone.')
  }
- return {boot,defer,sync,consent,optSignal,playbackSource,note,refused,realTitle,offers,updateOffers,settings,update,pack,domain,pin,publicHost,allowed,analyze,order,select,searchUrl,inspect,failure,learn,played,evidence,resolve,rank,future,cached,corrected,
+ return {boot,defer,sync,consent,optSignal,playbackSource,note,refused,realTitle,offers,updateOffers,settings,update,pack,domain,pin,publicHost,allowed,analyze,order,select,searchUrl,inspect,failure,learn,played,downloaded,evidence,resolve,rank,future,popular,cached,corrected,
   transfer,backup,restore,reset:()=>{learning=null},epoch:()=>state.consent?consentEpoch:0}
 })();

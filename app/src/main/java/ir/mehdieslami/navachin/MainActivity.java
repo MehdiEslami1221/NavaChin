@@ -212,6 +212,7 @@ public class MainActivity extends Activity {
         // Retire only private copies managed by the previous beta.
         deleteFile("nava-qwen25-q8.gguf");
         deleteFile("nava-model.part");
+        getSharedPreferences(FILES,MODE_PRIVATE).registerOnSharedPreferenceChangeListener(localObserver);
         SharedPreferences limits=getSharedPreferences("limits6",0);
         if(!limits.getBoolean("lite604",false)){
             limits.edit().clear().putBoolean("private",limits.getBoolean("private",false)).putBoolean("lite604",true).apply();
@@ -369,6 +370,10 @@ public class MainActivity extends Activity {
     }
     private static final int PICK_AUDIO=181,VOICE=182;
     private static final String FILES="pickedAudio";
+    // Invalidate the WebView's search index after imports, removals or restore.
+    private final java.util.concurrent.atomic.AtomicLong localRevision = new java.util.concurrent.atomic.AtomicLong();
+    private final SharedPreferences.OnSharedPreferenceChangeListener localObserver =
+            (prefs, key) -> localRevision.incrementAndGet();
     private void callback(String fn,String arg){
         if(!isDestroyed())web.evaluateJavascript(fn+"("+JSONObject.quote(arg)+")",null);
     }
@@ -1121,6 +1126,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(()->{if(seq==scanId.get())callback("phoneSaved",result);});
             });
         }
+        @JavascriptInterface public long localRevision(){return localRevision.get();}
         @JavascriptInterface public String local(){
             JSONArray a=new JSONArray();
             for(Object entry:getSharedPreferences(FILES,MODE_PRIVATE).getAll().values())try{
@@ -1440,5 +1446,7 @@ public class MainActivity extends Activity {
         private void launch(Intent i){runOnUiThread(()->{try{startActivity(i);}catch(Exception e){callback("launchFailed","");}});}
     }
     @Override public void onBackPressed(){if(launch!=null)return;web.evaluateJavascript("back()",v->{if(!"true".equals(v))finish();});}
-    @Override protected void onDestroy(){updates.close();watchTemperature(false);web.removeCallbacks(refreshHeat);web.removeCallbacks(launchTimeout);removeLaunch();labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){
+        getSharedPreferences(FILES,MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(localObserver);
+        updates.close();watchTemperature(false);web.removeCallbacks(refreshHeat);web.removeCallbacks(launchTimeout);removeLaunch();labels.shutdownNow();releaseSpeech();if(current.get()==this)current.clear();pool.shutdownNow();web.destroy();super.onDestroy();}
 }

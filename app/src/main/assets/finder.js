@@ -1,30 +1,25 @@
 'use strict';
-// Pair features: lexical score, artist agreement, title agreement, version fit,
-// catalog confirmation, conflicting performer, and lyrics evidence.
-// Small, manually labelled examples. No listening history or telemetry.
-const matchModel=(()=>{
- const samples=[
- [1,1,1,1,1,0,0,1],[.94,1,1,1,0,0,0,1],[.8,1,0,1,0,0,0,1],
- [.6,1,1,1,0,0,0,1],[.62,0,1,1,1,0,0,1],[1,0,1,1,0,0,0,1],
- [.45,0,0,1,1,0,1,1],[.5,0,0,1,0,0,1,1],[.72,1,0,1,1,0,0,1],
- [.35,0,0,1,0,0,0,0],[.7,0,1,1,0,1,0,0],[.62,0,0,0,0,0,0,0],
- [.94,1,1,0,0,0,0,0],[.4,0,0,1,1,0,0,0],[.8,0,0,1,0,1,0,0],
- [.8,1,0,0,1,0,0,0],[.4,0,0,0,0,0,1,0],[.6,0,0,1,0,0,0,0]];
- const w=Array(8).fill(0);
- const predict=x=>1/(1+Math.exp(-w.reduce((s,v,i)=>s+v*(i===7?1:x[i]),0)));
- for(let n=0;n<100;n++)for(const x of samples){
-  const delta=.12*(x[7]-predict(x));
-  for(let i=0;i<8;i++)w[i]+=delta*(i===7?1:x[i])
- }
- return predict
-})();
+// Trained offline on synthetic judgments. See scripts/search_rank_train.py.
+// The model breaks ties among verified results. It cannot authorize playback.
+const rankWeights=[0.6594577,0.7512646,2.8500006,3.8655319,0.2717192,-3.3591131,1.6589997,-2.1521588,0.4960788,-6.2494029];
+function matchModel(x){
+ const z=x.reduce((s,v,i)=>s+v*rankWeights[i],rankWeights[9]);
+ return 1/(1+Math.exp(-z))
+}
 const editions=[['remix',/ریمیکس|رمیکس|\bremix\b/i],['live',/زنده|کنسرت|\b(live|concert)\b/i],['instrumental',/بی[\s‌]*کلام|\b(instrumental|karaoke)\b/i]];
 function edition(s){return editions.find(x=>x[1].test(s))?.[0]||'standard'}
 const versionNames=()=>({remix:L('ریمیکس','Remix'),live:L('اجرای زنده','Live'),instrumental:L('بی‌کلام','Instrumental'),standard:L('نسخه عادی','Standard')});
 function matchKey(s){return musicWords(s||'').map(w=>/[a-z]/.test(w)?respell(w):w).join(' ')}
 function featuresScore(r,t){
- const k=r.ranks.get(t.key)||0,i=r.intent||{},a=matchKey(i.artist),b=matchKey(t.artist);
- return matchModel([Math.min(1,k/100),+(!!a&&a===b),+(!!i.title&&matchKey(i.title)===matchKey(t.title)),+(edition(r.query)===edition(t.title)),+!!t.catalog,+(!!a&&!!b&&a!==b),+(!!t.lyrics&&k===76)])
+ const k=r.ranks.get(t.key)||0,i=r.intent||{},a=artistId(i.artist),b=artistId(t.artist);
+ const wanted=i.title||(!i.artist&&r.info5?.category<0?r.term:'');
+ const target=i.kind==='album'?t.album:t.title;
+ const grade=wanted?titleAffinity(wanted,target):0;
+ const orderConflict=wanted&&!grade&&[73,78].includes(k);
+ return matchModel([Math.min(1,k/100),+(!!a&&a===b),[0,.5,.75,1][grade],
+  +(recordingVariant(r.query)===recordingVariant(t.title)),+!!t.catalog,
+  +!!(a&&b&&a!==b&&!featuredArtist(t.artist,i.artist)),+(!!t.lyrics&&k===76),
+  +!!orderConflict,+(r.confirmed5?.get(t.key)?.size>=2)])
 }
 const cache6=new Map();
 function stopSearch(){
@@ -45,7 +40,7 @@ function publicQuery(u){
  return ''
 }
 let nextApple=0;
-function metaKey(t){return matchKey(t.artist)+'|'+matchKey(t.title)}
+function metaKey(t){return recordingId(t.artist,t.title)}
 function enrich(r,t){
  const m=r.meta?.get(metaKey(t));
  if(!m||!t.artist||!t.title)return;
@@ -97,7 +92,7 @@ function classOf(t,k,r){
  case 'latest':return !!newest4(t);
  case 'album':return !!t.album;
  case 'duet':return /(?:feat\.?|\bft\.?| & | و |با همکاری)/i.test(t.artist+' '+t.title);
- case 'artist':return !!t.artist&&matchKey(t.artist)===matchKey(r?.intent?.artist||r?.query);
+ case 'artist':return !!t.artist&&artistId(t.artist)===artistId(r?.intent?.artist||r?.query);
  default:return k===v
  }
 }

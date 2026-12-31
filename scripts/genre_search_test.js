@@ -15,7 +15,7 @@ async function test(){
    return doc
   }
  }});
- assert.equal(hostList(readPlan()).length,35);
+ assert.equal(hostList(readPlan()).length,defaultSites.length+1);
  manageHosts(readPlan());
  const html=$('#hostList').innerHTML;
  assert(html.includes('my.example.org')&&!defaultSites.some(h=>html.includes(h)));

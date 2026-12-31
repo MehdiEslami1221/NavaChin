@@ -38,6 +38,7 @@ const tracks=new Map();
 for(const t of get('tracks')){
  const key=t.key||norm(t.artist+' '+t.title);
  if(!t.links||!Object.values(t.links).some(x=>cleanURL(x)))continue;
+ if(t.order)rememberAlbum(t);
  tracks.set(key,{...t,key,sizes:t.sizes||{},cat:typeof t.cat==='number'?t.cat:genre(t.cat),source:t.source||''})
 }
 const opt=get('options',{parallel:0,wifi:get('wifi',false),quality:get('quality','128'),numbered:get('numbered',false),folder:get('folder',''),depth:100,theme:'dark',styleMode:'carbon',group:'cat'});
@@ -273,13 +274,22 @@ function syncJobs(){
  if(!raw)return false;
  const [stamp,full,changed]=JSON.parse(raw);
  jobsRevision=stamp;
- if(full)jobs=changed;
- else{
+ if(full){
+  if(jobsRevision&&jobs.length&&changed.some(j=>j.state==='done')){
+   const active=new Set(jobs.filter(j=>j.state!=='done').map(j=>j.id));
+   for(const j of changed)if(j.state==='done'&&active.has(j.id))Knowledge5.downloaded(j)
+  }
+  jobs=changed
+ }else{
   progressOnly=changed.every(row=>{
    const j=jobs[row.position];
    return j&&j.id===row.id&&j.state===row.state&&j.size===row.size&&j.error===row.error&&j.downloadHost===row.downloadHost
   });
-  for(const row of changed)Object.assign(jobs[row.position],row)
+  for(const row of changed){
+   const old=jobs[row.position];
+   if(row.state==='done'&&old.state!=='done'&&row.id===old.id)Knowledge5.downloaded({...old,...row});
+   Object.assign(old,row)
+  }
  }
  if(full||!progressOnly)queueDirty=true;
  return full||changed.length>0
@@ -352,7 +362,7 @@ function heardMusic(raw){
  if(tab!==1&&tab!==0)return;
  if(raw==='#missing')return toast(L('سرویس گفتار در دسترس نیست. اسم آهنگ رو تایپ کن.','Speech unavailable. Type the music name.'));
  if(!raw)return;
- const intent=spokenMusic(raw);
+ const intent=spokenMusic(Knowledge5.corrected(raw));
  if(!intent)return toast(L('اسم آهنگ یا خواننده رو بگو، مثلاً «نقاب از سیاوش قمیشی».','Say the title or artist, for example “Neghab by Siavash Ghomayshi”.'));
  if(run)stopSearch();
  query=intent.text;begin(true,false,intent)
@@ -1281,13 +1291,13 @@ function rankedResults(){
  a=a.filter(t=>(!artistFilter||artistFilter===t.artist)&&(!mode||(mode==='★'?fav.has(t.key):cat(t)===mode))&&(!album||album===t.album)&&test(t));
  a=extraResults(a);
  const search=tab===1&&(run||result);
- const orderedAlbum=a.length&&a[0].album&&a.every(t=>t.album===a[0].album&&t.artist===a[0].artist&&t.order!=null);
  if(search&&search.strong&&!search.showRelated&&!search.kind)a=a.filter(t=>search.ranks.get(t.key)>=80);
  if(search?.kind)a=a.filter(t=>classOf(t,search.kind,search));
+ const orderedAlbum=a.length&&a[0].album&&a.every(t=>t.order!=null&&titleId(t.album)===titleId(a[0].album)&&artistId(t.artist)===artistId(a[0].artist));
  if(search?.info5){
   const time=search.info5.mode;
   if(search.kind==='latest'||sort==='new'&&['newest','old'].includes(time))return Knowledge5.rank(a,search,time);
-  if(time==='popular'&&sort==='new')return a.sort((x,y)=>(y.popularity||0)-(x.popularity||0)||search.ranks.get(y.key)-search.ranks.get(x.key))
+  if(time==='popular'&&sort==='new')return Knowledge5.popular(a,search)
  }
  if(search?.genre14!==undefined&&sort==='new'){
   const dates=new Map(a.map(t=>[t.key,newest4(t)]));
@@ -1296,7 +1306,7 @@ function rankedResults(){
  }
  if(search&&sort==='new'&&!orderedAlbum){
   const scores=new Map(a.map(t=>[t.key,(search.ranks.get(t.key)||0)+12*featuresScore(search,t)]));
-  return a.sort((x,y)=>(search.latest&&(year6(y)-year6(x)||y.date-x.date))||scores.get(y.key)-scores.get(x.key)||y.date-x.date)
+  return a.sort((x,y)=>(search.latest&&(year6(y)-year6(x)||y.date-x.date))||scores.get(y.key)-scores.get(x.key)||y.date-x.date||x.key.localeCompare(y.key))
  }
  return a.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title):sort==='size'?(a.sizes[best(a)]||0)-(b.sizes[best(b)]||0):orderedAlbum?a.order-b.order:(search?search.ranks.get(b.key)-search.ranks.get(a.key):0)||b.date-a.date)
 }
@@ -2957,10 +2967,10 @@ function queueResult(raw){
  if(tab===3)paintManager();
  toast(n<0?L('تغییر ثبت نشد. دوباره امتحان کن.','Update failed. Try again.'):num(n)+L(' مورد تغییر کرد',' items updated'))
 }
-function begin(isSearch,more=false,intent=null,skipExisting6=false){
+function begin(isSearch,more=false,intent=null,skipExisting6=false,voiceQuery=null){
  ++resolveTicket;
  const ticket5=resolveTicket;
- if(isSearch&&!more&&Knowledge5.defer(()=>{if(resolveTicket===ticket5)begin(true,false,intent,skipExisting6)}))return;
+ if(isSearch&&!more&&Knowledge5.defer(()=>{if(resolveTicket===ticket5)begin(true,false,intent,skipExisting6,voiceQuery)}))return;
  let raw=(isSearch?query:site).trim().slice(0,isSearch?480:2048),direct=null;
  if(!more){
   let link;
@@ -2990,7 +3000,10 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
   if(rawFallback)plan.variants.unshift(q);
   const hosts=priority4.filter(h=>sourceOn(sourcePlan,h));
   seeds=hosts.filter(h=>!(h in directories)).map(h=>'https://'+h);
-  const primary=intent?.artist&&intent.title?[intent.artist,intent.title].join(' '):term;
+  // An album index can omit the artist or use a different stage name.
+  // Search by the album title, then verify both fields in intentRank.
+  const primary=intent?.kind==='album'&&intent.title?intent.title:
+   intent?.artist&&intent.title?[intent.artist,intent.title].join(' '):term;
   // For a known URL layout use the likely song page in the host's own
   // priority slot. Keep site search available even if that page is absent.
   const paths=plan.pages.filter(u=>seeds.includes(new URL(u).origin)&&!sourcePlan.extractors[new URL(u).hostname]?.search);
@@ -3011,7 +3024,11 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  }
  if(run)stopSearch();
  const r={query:more?result.query:q,tab:isSearch?1:2,todo,continuing:more,seeds:new Set(seeds),pages:0,errors:0,dead:0,fresh:0,urls:new Set(),depth:nova.depth,max:isSearch?searchBudget(nova.depth):opt.depth,probes:more?result.probes.slice():[],visited:more?result.visited:new Set(),queued:new Set(todo),hits:more?result.hits:new Set()};
- if(more){r.routeWords677=result.routeWords677;r.vaezTerm=result.vaezTerm;r.routeStats677=result.routeStats677}
+ if(more){
+  r.albumSizes=result.albumSizes;r.listens=result.listens;r.providers=result.providers;
+  r.verified5=result.verified5;r.confirmed5=result.confirmed5;
+  r.routeWords677=result.routeWords677;r.vaezTerm=result.vaezTerm;r.routeStats677=result.routeStats677
+ }
  r.directPages=more?result.directPages:plan?.directPages;
  r.details5=more?result.details5:new Set();
  r.plan=sourcePlan;r.info5=info5;r.consent5=Knowledge5.epoch();r.todo=r.todo.filter(u=>allowedSearch(r,u));
@@ -3032,17 +3049,18 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
  r.alternates=more?result.alternates:new Set();
  r.strong=more&&result.strong;r.exact=more&&result.exact;
  if(isSearch){
-  r.local13=more?result.local13:local13(r);
+  r.local13=more?result.local13:[];
   if(!more){
    if(plan.focused)focusSearch(r);
    else plan13(r,plan.finglish);
    sort='new';
    r.todo=[...new Set(r.todo.map(u=>Knowledge5.searchUrl(r.plan,u)))];
-   plan677(r);
+   plan677(r);spreadRequests(r);
    r.queued=new Set(r.todo);
    if(!economy6)r.max=Math.max(r.max,Math.min(42,r.priority.length+8))
   }else{r.forms13=result.forms13;r.feeds14=result.feeds14;r.genre14=result.genre14;r.genreChildren=result.genreChildren;r.genreDates=result.genreDates}
   if(Nava.network()==='offline'||!priority4.length){r.todo=[];r.probes=[];r.offline13=true;Knowledge5.cached(r)}
+  else if(voiceQuery===q&&genreIndex<0&&(!r.intent||r.intent.kind==='song'))r.autoSong=true
  }
  r.radar=new SearchActivity(r,more?result.radar:null);
  run=r;
@@ -3057,6 +3075,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false){
 }
 function finish(r,stopped=false){
  if(stopped?run||result||!r.cancelled5:run!==r)return;
+ const chosen=r.autoSong&&!stopped?widgetChoice(r):null;
  r.radar.seal(r);
  if(r.query)Knowledge5.learn(r);
  learn4(r);
@@ -3065,7 +3084,11 @@ function finish(r,stopped=false){
   (r.local13?.length?' · '+num(r.local13.length)+L(' روی گوشی',' on device'):'');
  
  result=r;run=null;persist();updateLive();
- if(r.autoSong)toast(L('آهنگ مرتبط پیدا نشد. نتیجه‌ها رو ببین.','No matching track. Check the results.'));
+ if(r.autoSong&&!chosen)toast(L('آهنگ را از بین نتیجه‌ها انتخاب کن.','Choose a track from the results.'));
+ if(chosen){
+  r.autoSong=false;
+  launchList([{key:chosen.key,title:[chosen.artist,chosen.title].filter(Boolean).join(' – '),url:chosen.links[best(chosen)]}],0,false,true)
+ }
  if(tab===r.tab||tab===4)results(true)
 }
 function submit(list,chosen=''){
@@ -3621,32 +3644,46 @@ function widgetOpen(action){
  showPlayer();
  if(action==='timer')openTimer()
 }
-function voiceMatches(term,rows){
- const words=musicWords(term);
- return rows.map(t=>({t,score:musicRank(words,t)})).filter(a=>a.score>=94)
- .sort((a,b)=>b.score-a.score||Number(!!b.t.id)-Number(!!a.t.id)).map(a=>a.t)
+function voiceMatches(term,rows,info=Knowledge5.analyze(term)){
+ const i=info.intent;
+ if(info.category>=0||i&&i.kind!=='song')return [];
+ const wanted=i?.title||info.q,r={term:info.q,words:musicWords(info.q),info5:info,intent:i};
+ const choices=[];
+ for(const raw of rows){
+  const t=searchLabels(raw);
+  if(i?.artist&&artistId(t.artist)!==artistId(i.artist))continue;
+  if(recordingVariant(wanted)!==recordingVariant(t.title)||titleAffinity(wanted,t.title)!==3)continue;
+  const score=intentRank(r,t);
+  if(score>=94)choices.push({raw,score,id:recordingId(t.artist,t.title)})
+ }
+ choices.sort((a,b)=>b.score-a.score||Number(!!b.raw.id)-Number(!!a.raw.id));
+ // Multiple copies are safe, different performers for the same title are not.
+ if(choices.some(x=>x.id!==choices[0].id))return [];
+ return choices.map(x=>x.raw)
 }
 function widgetVoiceResult(raw){
  widgetListening=false;
  if(!raw||raw==='#missing'){toast(raw==='#missing'?L('تشخیص گفتار در دسترس نیست','Speech unavailable'):L('دوباره امتحان کن','Try again'));return}
  const q=raw.trim().replace(/^(?:play |search for |پخش کن |جستجو کن )/i,'').replace(/ (?:رو |را )?پخش کن$/,'').trim();
  if(!q||!norm(q)||q.includes('://')){toast(L('فقط اسم آهنگ رو بگو','Say a song title'));return}
- const online=Nava.network()!=='offline';
- readShelf();
- const broad=genreIndex14(q)>=0||spokenMusic(q)?.kind==='artist';
- const matches=broad?[]:voiceMatches(q,shelfSource.filter(t=>online||t.id));
- if(matches.length){launchList(matches,0,false,true);return}
- if(!online){toast(L('توی گوشی پیدا نشد. اینترنت رو بررسی کن.','No offline match. Check your connection.'));return}
  if(run)stopSearch();
- query=q;begin(true);
- if(run&&run.query===q&&run.genre14===undefined&&run.intent?.kind!=='artist')run.autoSong=true
+ const online=Nava.network()!=='offline',info=Knowledge5.analyze(q);
+ const broad=info.category>=0||info.intent&&info.intent.kind!=='song';
+ const local=broad?[]:localVoiceRows(online);
+ const matches=voiceMatches(q,local,info);
+ if(matches.length){launchList(matches,0,false,true);return}
+ // Keep local ambiguity visible instead of resolving it by network arrival order.
+ const ambiguous=!broad&&!info.intent?.artist&&local.some(t=>titleAffinity(info.intent?.title||info.q,searchLabels(t).title)===3);
+ query=q;begin(true,false,null,false,online&&!broad&&!ambiguous?q:null)
 }
-function widgetHit(r,row){
- if(!r.autoSong||r!==run||musicRank(r.words,row)<94)return;
- r.autoSong=false;
- if(document.hidden||tab!==1||dialog.open||accessDialog.open||query!==r.query)return;
- finish(r);
- launchList([{key:row.key,title:[row.artist,row.title].filter(Boolean).join(' – '),url:row.links[best(row)]}],0,false,true)
+function localVoiceRows(online){
+ readShelf();
+ return shelfSource.filter(t=>online||t.id)
+}
+function widgetChoice(r){
+ if(!r.autoSong||r!==run||document.hidden||tab!==1||dialog.open||accessDialog.open||query!==r.query)return null;
+ const rows=[...r.hits].map(key=>tracks.get(key)).filter(t=>t&&!r.hiddenKeys?.has(t.key));
+ return voiceMatches(r.query,rows,r.info5)[0]
 }
 
 function receive(){if(guardMode)return;
@@ -5108,7 +5145,7 @@ function tips15(){
  depth:['برای بررسی یک سایت، عدد بیشتر یعنی صفحه‌های بیشتر و مصرف اینترنت بالاتر.','Scanning more pages uses more data.'],
  numbered:['اول اسم فایل‌ها شماره می‌ذاره تا مرتب‌کردنشون راحت‌تر باشه.','Adds a number to the start of each file name.'],
  group:['آهنگ‌های جدید توی پوشه‌های جدا ذخیره می‌شن.','Choose how to organize new downloads.'],
- privateMode:['جست‌وجوها، تعداد پخش و موقعیت‌ها ذخیره نمی‌شن. یادگیری و ارسال گزارش هم متوقف می‌شه.','Pause new history, play counts, listening positions, learning and sharing.'],
+ privateMode:['سابقهٔ جست‌وجو، تعداد پخش و موقعیت‌ها ذخیره نمی‌شن. یادگیری و گزارش‌ها متوقف می‌شن. آهنگ‌های تأییدشده همچنان در کتابخانهٔ گوشی ذخیره می‌شن.','Pauses search history, play counts, listening positions, learning and reports. Verified results are still saved in the local library.'],
  audio:['برای انتخاب چند آهنگ از حافظهٔ گوشی.','Browse and select music stored on your phone.'],
  mic:['برای فرمان صوتی و جلوه‌های هماهنگ با صدا.','Used for voice commands and audio effects.'],
  alerts:['پیشرفت دانلود و کنترل پخش رو در اعلان‌ها ببین.','See download progress and playback controls.'],

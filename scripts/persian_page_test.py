@@ -16,6 +16,7 @@ with sync_playwright() as pw:
  setTimeout(()=>answer(id,hit?window.fixture:probe?'mp3|20943767':'',hit||probe?'':'network'),5)
  }}""")
  p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  ev('s=>{window.fixture=s;go(1);webListening=true;voiceResult("آهنگ بوی گندم از داریوش")}',fixture)
  for _ in range(80):

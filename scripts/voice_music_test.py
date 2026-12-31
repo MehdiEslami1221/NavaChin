@@ -1,6 +1,6 @@
 """End-to-end search in Chromium using deterministic, synthetic provider replies."""
 from pathlib import Path
-import os
+import os, time
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
@@ -34,7 +34,10 @@ with sync_playwright() as pw:
  p.click('[data-a=allowAccess]')
  assert ev("spoken==='fa-IR'")
  ev("voiceResult('لطفاً آهنگ نقاب از سیاوش قمیشی رو برام پیدا کن')")
- p.wait_for_timeout(1300)
+ deadline=time.monotonic()+12
+ while not ev("!run&&result!==null"):
+  assert time.monotonic()<deadline, "Voice search did not finish"
+  p.wait_for_timeout(75)
  assert ev("query==='نقاب سیاوش قمیشی'&&visible().length===1&&!plays.length&&!!$('.heard')")
  if os.getenv('PREVIEW'):p.screenshot(path='voice493.png')
  for text,want in [('آلبوم نقاب از سیاوش قمیشی','album'),('آهنگ‌های داریوش','artist'),('Find the album Neghab by Siavash Ghomayshi','album'),('آهنگ سیاوش قمیشی به نام نقاب','song')]:

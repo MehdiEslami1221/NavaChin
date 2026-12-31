@@ -19,7 +19,7 @@ const modules=[read('discovery'),read('finglish-data'),read('finglish'),
  part('app','function heardMusic(','function heardLabel('),part('app','function voiceMatches(','function widgetVoiceResult(')];
 vm.runInNewContext(modules.join('\n')+'\n('+test.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});
 async function test(){
- let receiver,offline=false,n=34;
+ let receiver,offline=false,n=bundled.hosts.length;
  const writes=[],calls=[],ops=[];
  const doc={title:'',body:{textContent:'',matches:()=>false},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null};
  Object.assign(globalThis,{
@@ -54,7 +54,7 @@ async function test(){
  assert.equal(assisted,1);makePinglishReader=reader;
  Knowledge5.boot();await sleep(5);
  assert.equal(Knowledge5.pack().schema,5);
- async function search(raw,{voice=false,eco=false,count=34,privateMode=false,airplane=false}={}){
+ async function search(raw,{voice=false,eco=false,count=bundled.hosts.length,privateMode=false,airplane=false}={}){
   calls.length=writes.length=0;cache6.clear();nextApple=0;result=null;
   economy6=eco;n=count;nova.privateMode=privateMode;offline=airplane;
   if(voice)heardMusic(raw);else{query=raw;begin(true)}
@@ -83,7 +83,7 @@ async function test(){
   if(q.endsWith('معین')){
    assert.equal(result.intent.kind,'artist');assert.equal(result.intent.title,'');
    assert(first.includes('آلبوم معین')&&first.includes('آهنگ های معین'));
-   assert(!first.some(x=>x.startsWith('/')))
+   assert(!calls.some(c=>c.q.startsWith('/')&&!['vaezin.com','navaapp.com'].includes(c.host)))
   }
   console.log(q,first.slice(0,4).join(' | '),calls.length);
   for(const settings of [{voice:true},{eco:true,count:1,privateMode:true}]){

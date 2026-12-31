@@ -33,6 +33,7 @@ with sync_playwright() as pw:
  }}""")
  for source in [True,False]:
   p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+  p.wait_for_selector('body.rendered21')
   ev=p.evaluate
   ev("""args=>{[window.albumURL,window.page,window.searchPage,window.sizes,window.useFallback]=args;tracks.clear();if(useFallback){site=albumURL;begin(false)}else{go(1);webListening=true;voiceResult('آلبوم جنگل آسفالت از هیچکس')}}""",[url,page,search,sizes,source])
   for _ in range(130):
