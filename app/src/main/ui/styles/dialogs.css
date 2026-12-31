@@ -78,9 +78,8 @@
  #qMode{grid-area:3/1;min-width:0;font-size:var(--nc-caption);gap:4px}
  #qMode #queueMode{min-width:36px}
  #qFilters{grid-area:1/2}
- #qFoot{grid-area:3/2;padding-block:0}
+ #qFoot{grid-area:3/1;padding-block:0}
  #qRows{grid-area:2/2/4/3}
- #downloads654.choosing #qRows{grid-row-end:3}
  #qRate{font-size:21px}
  #qUnit,#qSaved{font-size:11px}
  .qVolume{font-size:11px}
@@ -90,7 +89,7 @@
  #qSaved{font-size:11px}
  .qTop h1{font-size:16px}
  #qFilters button{font-size:12px}
- #qFoot .qOps{flex-wrap:nowrap;overflow:auto}
+ #qFoot .qOps{flex-wrap:wrap}
 }
 
 /* Standard tools share the option sheet geometry and a pinned action area. */

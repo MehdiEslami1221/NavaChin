@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [layout, queue, collections, themes, search]
+        group: [layout, queue, collections, themes, search, nav, storage]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,9 +63,11 @@ jobs:
           export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/assets
           export UI_SHOTS_DIR="$PWD/shots"
           case "${{ matrix.group }}" in
+            nav) suites="navigation691" ;;
+            storage) suites="backup" ;;
             layout) suites="layouts695" ;;
             queue) suites="downloads sheets664" ;;
-            collections) suites="collections693 collections694 navigation691" ;;
+            collections) suites="collections693 collections694" ;;
             themes) suites="graphite device_music ramadan686 shelf510" ;;
             search) suites="search678 search_priority search recordings694 cover_results search_radar v5_signals v5_search" ;;
           esac

@@ -140,6 +140,10 @@ with sync_playwright() as pw:
         p.wait_for_timeout(400);p.mouse.up()
         assert ev("selectingDownloads&&managerPicked.size===1&&!pane.open")
         shot('select')
+        assert ev("""()=>{
+          const r=$('#qRows').getBoundingClientRect(), f=$('#qFoot').getBoundingClientRect();
+          return r.height>=78 && (r.bottom<=f.top+1 || r.right<=f.left+1 || f.right<=r.left+1)
+        }"""),(w,ev("$('#qRows').clientHeight"))
         ev('back()')
         assert ev('tab===3&&!selectingDownloads')
         check_saved_queue(p)
