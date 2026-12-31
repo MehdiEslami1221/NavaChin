@@ -43,13 +43,40 @@ function siteWarning(message){
  if(!box||!input)return toast(message);
  input.setAttribute('aria-invalid','true');box.textContent=message;box.hidden=false;input.focus()
 }
+function savedLinkInfo(raw){
+ const url=new URL(raw);
+ const host=url.hostname.replace(/^www\./i,'');
+ const path=decode(url.pathname).replace(/[\u202a-\u202e\u2066-\u2069]/g,'');
+ const leaf=path.split('/').filter(Boolean).pop()||'';
+ const label=/[\u0600-\u06ff]/.test(leaf)||/[a-z]{2,}[-_][a-z]{2,}/i.test(leaf)
+  ?leaf.replace(/[-_]+/g,' '):path==='/'?L('صفحهٔ اصلی','Homepage'):path;
+ return {host,path,label}
+}
 function siteRow(raw,index){
- let u;
- try{u=new URL(raw)}catch{return ''}
- const host=esc(u.hostname),path=esc(u.pathname==='/'?'':decode(u.pathname).replace(/[\u202a-\u202e\u2066-\u2069]/g,''));
- const heading='<span class="sourceIcon">'+icon(audio.test(raw)?'note':'globe')+'</span><span class="sourceName"><bdi data-url dir="ltr">'+host+'</bdi>'+
- (path?'<small data-url dir="ltr">'+path+'</small>':'<small>'+L('صفحهٔ اصلی','Homepage')+'</small>')+'</span>';
- return '<div class="savedSource">'+btn('source',heading,'openSource',index,L('بررسی دوبارهٔ ','Scan again ')+u.hostname)+mini('forget','bins',L('حذف ','Remove ')+u.hostname,index,'text')+'</div>'
+ let item;
+ try{item=savedLinkInfo(raw)}catch{return ''}
+ const {host,label,path}=item;
+ const mark=audio.test(raw)?icon('note'):esc(host.charAt(0).toUpperCase());
+ const name=host+' '+label;
+ const heading='<span class="siteInitial" dir="ltr" aria-hidden="true">'+mark+'</span>'+
+  '<span class="sourceName"><bdi data-url dir="ltr">'+esc(host)+'</bdi><small><bdi dir="auto">'+esc(label)+'</bdi></small></span>';
+ return '<div class="savedSource" data-match="'+esc(norm(host+' '+path+' '+label))+'">'+
+  btn('source',heading,'openSource',index,L('بررسی دوبارهٔ ','Scan again ')+name)+
+  btn('forget',icon('bins'),'removeSource',index,L('حذف ','Remove ')+name)+'</div>'
+}
+function forgetSavedLink(index){
+ const raw=sources[index];
+ if(!raw)return;
+ const {host,label}=savedLinkInfo(raw);
+ explain('bins',L('لینک از منابع من حذف بشه؟','Remove saved link?'),
+  '<bdi dir="ltr">'+esc(host)+'</bdi><br><bdi dir="auto">'+esc(label)+'</bdi>',L('حذف','Remove'),()=>{
+   const term=$('#sourceFilter')?.value;
+   const next=sources.filter(link=>link!==raw);
+   if(!save('sources',next))return;
+   sources=next;draw();
+   const input=$('#sourceFilter');
+   if(input&&term){input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  })
 }
 function sites(){
  const hint=L('آدرس سایت یا لینک مستقیم','Website or direct link');
@@ -64,9 +91,11 @@ function sites(){
  L('آدرس سایت رو مثل <bdi dir="ltr">https://example.com</bdi> بنویس. لینک مستقیم فایل صوتی هم پذیرفته می‌شه. برای ذخیرهٔ صدای <bdi dir="ltr">AAC</bdi> از لینک مستقیم <bdi data-url dir="ltr">MP4</bdi>، کل ویدیو دانلود می‌شه.',
  'Enter a site such as https://example.com or a direct audio link. Saving AAC audio from a direct MP4 link downloads the entire video.')+'</p></details></section>'+
  btn('go',icon('search')+'<span>'+L('جست‌وجو با نام آهنگ یا خواننده','Search by song or artist')+'</span>'+icon('arrow'),'sourceByName',1)+'</div>'+
- '<div id="results"></div><section class="savedPanel">'+title(L('منابع من','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?multiButton('sites'):'')+
- (sources.length?(sources.length>4?'<div class="bar">'+icon('search')+field('sourceFilter',L('جست‌وجو در منابع','Search sources'))+'</div>':'')+
- '<div id="savedRows">'+sources.map(siteRow).join('')+'</div>'+moreRecent('savedRows')+'<p hidden id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
+ '<div id="results"></div><section class="savedPanel">'+title(L('منابع من','Saved sources')+' <span class="sourceCount">'+num(sources.length)+'</span>',sources.length?btn('multi',L('انتخاب','Select'),'selectSources','sites',L('انتخاب و حذف منابع','Select and remove sources')):'')+
+ (sources.length?'<div class="sourceSearch">'+icon('search')+
+ '<input type="text" id="sourceFilter" dir="auto" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="savedRows" aria-label="'+L('جست‌وجو در منابع','Search saved sources')+'" placeholder="'+L('جست‌وجو در منابع','Search saved sources')+'">'+
+ btn('clearSourceFilter',icon('close'),'clearSourceFilter','',L('پاک کردن جست‌وجو','Clear search'))+'</div>'+
+ '<div id="savedRows">'+sources.map(siteRow).join('')+'</div>'+moreRecent('savedRows')+'<p hidden role="status" id="noSources">'+L('منبعی با این نام پیدا نشد.','No matching sources.')+'</p>':
  '<div class="noSources"><span class="sourceIcon">'+icon('bookmark')+'</span><div><b>'+L('هنوز لینکی ذخیره نشده','No links saved yet')+'</b><small>'+L('برای دسترسی سریع، لینک‌های بررسی‌شده اینجا نمایش داده می‌شن.','Sites you scan will appear here for quick access.')+'</small></div></div>')+'</section>'
 }
 function library(){return `<h1>${L('کتابخانه','Library')}</h1>${listsButton()}<div class="bar">${icon('search')}${field('filter',L('بین آهنگ‌ها بگرد','Filter your music'),filter)}</div><div id="results"></div>`}

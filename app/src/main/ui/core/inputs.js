@@ -10,10 +10,12 @@ document.addEventListener('input',e=>{
   const key=norm(x.value);
   let count=0;
   for(const row of document.querySelectorAll('#savedRows .savedSource')){
-   row.hidden=!norm(row.querySelector('.sourceName').textContent).includes(key);
+   row.hidden=!row.dataset.match.includes(key);
    if(!row.hidden)count++
   }
   $('#noSources').hidden=count>0;
+  $('.sourceCount').textContent=num(count);
+  $('.selectSources').disabled=!count;
   recentExpanded=false;syncRecentRows()
  }
  if(x.id==='findArtist')delayed(x,()=>paintArtists(x.value));

@@ -1,0 +1,42 @@
+/* Saved links are a flat list. Keep search and row controls independent of global bar and trash styles. */
+main .savedPanel{margin-block:16px 20px}
+main .savedPanel>.heading{margin:0 0 8px;gap:8px;min-height:var(--nc-touch)}
+main .savedPanel>.heading h2{display:flex;align-items:center;gap:9px;font-size:var(--nc-section);margin:0}
+.savedPanel .sourceCount{font-size:var(--nc-caption);font-weight:400;color:var(--muted);background:var(--card);padding:1px 8px;border-radius:20px}
+.savedPanel :is(.selectSources,.clearSourceFilter,.removeSource,.openSource,.moreRecent){
+ background:transparent;border:0;box-shadow:none;min-height:var(--nc-touch);padding:0;border-radius:12px
+}
+.savedPanel button.selectSources{color:var(--cyan);padding-inline:8px;font-size:var(--nc-text);min-width:var(--nc-touch)}
+.savedPanel .selectSources:disabled{opacity:.45}
+.savedPanel .sourceSearch{
+ display:flex;align-items:center;gap:8px;padding-inline:13px 3px;margin-bottom:10px;
+ background:var(--card);border:1px solid transparent;border-radius:14px;color:var(--muted)
+}
+.savedPanel .sourceSearch:focus-within{border-color:var(--cyan)}
+.sourceSearch>svg{width:20px;height:20px}
+.sourceSearch #sourceFilter{
+ flex:1;min-width:0;background:transparent;border:0;box-shadow:none;outline:none!important;
+ color:var(--ink);font-size:var(--nc-text);padding:6px 0;min-height:var(--nc-touch);line-height:1.65
+}
+.sourceSearch #sourceFilter:placeholder-shown+.clearSourceFilter{visibility:hidden;pointer-events:none}
+.savedPanel :is(.removeSource,.clearSourceFilter){width:var(--nc-touch);flex:none;min-height:var(--nc-touch);color:var(--muted)}
+.savedPanel :is(.removeSource,.clearSourceFilter) svg{width:20px;height:20px;stroke-width:1.6}
+.savedPanel .savedSource{display:flex;align-items:center;gap:6px;position:relative}
+.savedPanel .savedSource:not([hidden])~.savedSource::before{
+ content:"";position:absolute;inset-inline:52px 4px;top:0;height:1px;background:var(--stroke);opacity:.55
+}
+.savedPanel button.openSource{flex:1;min-width:0;justify-content:flex-start;gap:12px;padding-block:10px;text-align:start}
+.siteInitial{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;color:var(--cyan);background:var(--teal);font-size:var(--nc-section);font-weight:600}
+.siteInitial svg{width:20px;height:20px}
+.sourceName{min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;font-size:var(--nc-text);color:var(--ink);line-height:1.75}
+.savedPanel .sourceName small{font-size:var(--nc-secondary)}
+.sourceName bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=fa] .sourceName bdi{text-align:right}
+html[lang=en] .sourceName bdi{text-align:left}
+main .savedPanel button.moreRecent{width:100%;color:var(--cyan);margin:4px 0 0;background:transparent;font-size:var(--nc-secondary)}
+.savedPanel :is(.selectSources,.openSource,.moreRecent,.clearSourceFilter,.removeSource):active{background:var(--wash);transform:none}
+.savedPanel button.removeSource:active{color:var(--rose)}
+.noSources{display:flex;align-items:center;gap:12px;padding:var(--nc-pad);background:var(--card);border-radius:var(--nc-radius)}
+.noSources b{font-size:var(--nc-text)}
+.noSources small{margin-top:4px}
+#noSources{text-align:center;padding:16px 0;color:var(--muted)}
