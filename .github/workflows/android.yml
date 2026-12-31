@@ -53,7 +53,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle :app:assembleDebug
+      - run: gradle :app:assembleDebug :app:assembleRelease
+      - name: Package unsigned output and Android signing tool for offline signing
+        run: |
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" .
+          sha256sum unsigned.apk apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned684
+          path: |
+            unsigned.apk
+            apksigner.jar
       - uses: actions/upload-artifact@v4
         with:
           name: NavaChin-debug

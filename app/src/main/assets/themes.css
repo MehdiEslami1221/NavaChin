@@ -646,23 +646,37 @@ html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 }
 .phoneSwitch button[aria-pressed=true]::before{background:linear-gradient(110deg,var(--purple),var(--cyan))}
 .studioTabs button[aria-pressed=true]::before{background:var(--card);box-shadow:0 1px 5px #14213517}
-/* Graphite keeps charcoal surfaces neutral and reserves ice blue for actions. */
+/* Graphite • matte surfaces. Keep wallpaper and cover effects independent. */
 html[data-palette=carbon][data-theme=dark]:not(.nccontrast){
- --bg:#111316;--card:#1c1f24;--ink:#f2f4f7;--muted:#b3bbc6;--stroke:#383e48;
- --wash:#263647;--teal:#243739;--purple:#a4d3ff;--cyan:#99e1d9;--shine:#b0d7ff;
- --deep:#293443;--shade:#181d23
+ --bg:#101216;--card:#20242b;--ink:#f2f4f7;--muted:#b3bbc6;--stroke:#393f49;
+ --wash:#293a4c;--teal:#243739;--purple:#a8d8ff;--cyan:#91d5ce;--shine:#b0d7ff;
+ --deep:#293443;--shade:#181d23;
+ --metal:linear-gradient(128deg,#303e4d,#292f38 42%,#1d2128 84%);
+ --glint:#e1eeff12;--ice:#86c5ff30
 }
-html[data-palette=carbon][data-theme=light]:not(.nccontrast){--purple:#23527e;--cyan:#17605e;--wash:#dce8f4;--teal:#daeceb}
-html[data-palette=carbon][data-theme=dark]:not(.hasWall) dialog.screen:not(.driving){
- background:radial-gradient(ellipse at 50% 24%,#26323f,transparent 58%),var(--bg)!important
+html[data-palette=carbon][data-theme=light]:not(.nccontrast){
+ --bg:#e9edf2;--card:#f8fafc;--stroke:#d2d9e2;--purple:#285b85;--cyan:#276b68;
+ --wash:#dce8f4;--teal:#daeceb;
+ --metal:linear-gradient(128deg,#d7e4f0,#f6f8fb 42%,#dfe5ec 84%);
+ --glint:#ffffff85;--ice:#659ed342
 }
-html[data-palette=carbon][data-theme=dark] .start9{
- background:radial-gradient(ellipse at 0 0,#a4d3ff0e,transparent 76%),var(--card)
+html[data-palette=carbon]:not(.nccontrast) .start9{
+ background:linear-gradient(135deg,var(--glint),transparent 54%),var(--card)
 }
-html[data-palette=carbon][data-theme=dark] .deck13{
- background:radial-gradient(at 15% 0%,#344557,transparent 64%),linear-gradient(130deg,#232933,#191c21)!important;
- border:1px solid var(--stroke)
+html[data-palette=carbon]:not(.nccontrast) .deck13{
+ background:var(--metal)!important;border:1px solid var(--stroke);box-shadow:inset 0 1px var(--glint)
 }
+html[data-palette=carbon]:not(.nccontrast) .deck13:before{opacity:.09}
+html[data-palette=carbon]:not(.nccontrast,.hasWall) dialog.screen{
+ background:linear-gradient(155deg,var(--glint),transparent 55%),var(--bg)!important
+}
+html[data-palette=carbon]:not(.nccontrast,.hasWall) dialog.screen:not(.noCover603) :is(#player .artBox,#carPlayer .roadArt){
+ background:radial-gradient(closest-side,var(--ice) 22%,transparent 100%)
+}
+html[data-palette=carbon]:not(.nccontrast) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{
+ background:linear-gradient(105deg,var(--purple),transparent 145%)
+}
+#paletteDemo.day[data-mode=carbon]{background:linear-gradient(128deg,#d7e4f0,#f6f8fb 42%,#dfe5ec 84%)}
 #themeBody{overflow-anchor:none;overscroll-behavior:contain}
 #themeOptions{display:flow-root;overflow:hidden;overflow:clip}
 #themeBody :is(.toneRow,.seasonChoices){gap:6px;isolation:isolate;border-radius:0;overflow:clip}
@@ -679,7 +693,7 @@ html[data-palette=carbon][data-theme=dark] .deck13{
 #themeBody .modes [data-value=carbon]{grid-column:1/-1;justify-content:flex-start;padding:4px 14px;gap:9px}
 #themeBody .modes [data-value=carbon] small{font-size:12px;margin-inline-start:auto;color:inherit}
 #themeBody .modes i{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #ffffff42}
-.modes [data-value=carbon] i{background:linear-gradient(135deg,#303641 54%,#a4d3ff 55%)}
+.modes [data-value=carbon] i{background:linear-gradient(135deg,#303641 54%,#a8d8ff 55%)}
 .modes [data-value=classic] i{background:linear-gradient(135deg,#9b75ff,#5fd0ff)}
 .modes [data-value=seasonal] i{background:conic-gradient(#84ce99 25%,#ffd85d 0 50%,#fa9957 0 75%,#9ecfff 0)}
 .modes [data-value=cover] i{background:linear-gradient(135deg,#fbb4af,#ac8aff)}
@@ -687,8 +701,9 @@ html[data-palette=carbon][data-theme=dark] .deck13{
 .modes [data-value=muharram] i{background:#bd4158}
 .modes [data-value=ramadan] i{background:linear-gradient(135deg,#1d846d 54%,#ebc578 55%)}
 #paletteDemo{margin:12px 0;isolation:isolate}
-#paletteDemo[data-mode=carbon]:not(.day){background:linear-gradient(130deg,#344354,#1c2128 64%,#141618)}
-#paletteDemo[data-mode=carbon] span{background-color:#a4d3ff;color:#151c24;box-shadow:0 0 0 3px #a4d3ff50,0 0 0 7px #a4d3ff18}
+#paletteDemo[data-mode=carbon]:not(.day){background:linear-gradient(130deg,#303e4d,#292f38 42%,#1d2128 84%)}
+#paletteDemo.day[data-mode=carbon] span{background-color:#285b85;color:#f8fafc;box-shadow:0 0 0 4px #285b8518}
+#paletteDemo[data-mode=carbon]:not(.day) span{background-color:#a8d8ff;color:#151c24;box-shadow:0 0 0 3px #a4d3ff50,0 0 0 7px #a4d3ff18}
 #paletteDemo .paletteFade{position:absolute;inset:0;pointer-events:none;z-index:-1}
 @media(prefers-reduced-motion:no-preference){
  html:not(.eco6,.nccalm,.nccontrast) #paletteDemo span{transition:box-shadow .25s,background-color .25s}
