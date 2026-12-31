@@ -1,0 +1,28 @@
+name: Modular Android verification
+on:
+  push:
+    branches: [refactor/modular-architecture]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          sha256sum -c SHA256SUMS
+          gradle :app:assembleDebug :app:assembleRelease
+          cp app/build/outputs/apk/release/*unsigned.apk unsigned.apk
+          sha256sum unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-683
+          path: unsigned.apk
+          retention-days: 1
