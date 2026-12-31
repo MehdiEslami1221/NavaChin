@@ -1,4 +1,4 @@
-"""Offline regression checks for the 659 UI with a simulated Android bridge."""
+"""Offline regression checks for the Graphite UI with a simulated Android bridge."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -52,7 +52,7 @@ def scenario(browser, width, english):
         boot()
         assert ev("document.documentElement.dataset.palette==='carbon' && document.documentElement.dataset.theme==='dark'")
         shot('home')
-        ev("settings()")
+        ev("settings('look')")
         p.tap("[data-a=themes]")
         p.wait_for_selector("#paletteDemo")
         shot("graphite")
@@ -77,7 +77,7 @@ def scenario(browser, width, english):
         assert ev("!pane.open && get('options',{}).styleMode==='classic'")
         boot()
         assert ev("opt.styleMode==='classic' && !document.documentElement.dataset.palette"), ev("[opt,localStorage.options,document.documentElement.dataset.palette]")
-        ev("opt.styleMode='carbon';draw();flags=9;settings()")
+        ev("opt.styleMode='carbon';draw();flags=9;settings('look')")
         p.tap('#heatLimit')
         assert ev("heatActive&&!economy6&&canSlide()&&searchBudget()===28&&localStorage.limit==='false'")
         boot()

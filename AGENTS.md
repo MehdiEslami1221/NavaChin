@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۱.۱ · ساخت ۶۸۴
+
+[یادداشت انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.1-build684) · [ساخت Gradle](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52926775077)
+
+رنگ‌های گرافیت در app/src/main/assets/themes.css با شناسهٔ carbon تعریف می‌شوند. هاله به جایگاه کاور در هر دو پلیر وابسته است و در حالت تصویر زمینهٔ شخصی یا کاور مخفی اعمال نمی‌شود. آزمون scripts/graphite_test.py اکنون از بخش ظاهر وارد انتخاب تم می‌شود. در Chromium با پل شبیه‌سازی‌شده و محتوای APK امضاشده در عرض‌های ۳۲۰، ۳۶۰ و ۳۹۰ اجرا شد. فونت از بستهٔ ۶۸۳ با همان هش اضافه شد. نصب و ارتقای این بسته روی گوشی واقعی بررسی نشده است.
+
 ## نسخهٔ ۶.۱.۰ · ساخت ۶۸۳
 
 [راهنمای ماژول‌ها](docs/UI-MODULES.fa.md) · [انتشار v6.1.0-build683](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.0-build683)
