@@ -45,6 +45,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
   break
  }
 
+ case 'phoneLayout':setPhoneLayout(v);break;
  case 'phoneMode':
   phoneMode=v;phoneTools();filterPhone();revealPanel($('#phoneRows'));break;
  case 'phonePlay':phonePlay(null,false);break;

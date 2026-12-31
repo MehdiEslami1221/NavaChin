@@ -99,9 +99,9 @@ function sites(){
  '<div class="noSources"><span class="sourceIcon">'+icon('bookmark')+'</span><div><b>'+L('هنوز لینکی ذخیره نشده','No links saved yet')+'</b><small>'+L('برای دسترسی سریع، لینک‌های بررسی‌شده اینجا نمایش داده می‌شن.','Sites you scan will appear here for quick access.')+'</small></div></div>')+'</section>'
 }
 // Only mount a viewport plus overscan. Retain the overlapping rows during scroll.
-function windowRows(box,rows,height,render,focus=0,bands=0,offsets=null,keyFor=null){
- const y=i=>offsets?offsets[i]:bands&&i>bands?bands*height+(i-bands)*74:i*height;
- const at=p=>{if(offsets){let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi+1)>>1;if(offsets[mid]<=p)lo=mid;else hi=mid-1}return lo}return bands&&p>bands*height?bands+(p-bands*height)/74:p/height};
+function windowRows(box,rows,height,render,focus=0,initialTop=0,offsets=null,keyFor=null){
+ const y=i=>offsets?offsets[i]:i*height;
+ const at=p=>{if(offsets){let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi+1)>>1;if(offsets[mid]<=p)lo=mid;else hi=mid-1}return lo}return p/height};
  box.jumpIndex=()=>box.closest('.queuePanel')?now.index:rows.findIndex(x=>x&&(x.key||x)===now.key);
  box.jumpTo=i=>{box.scrollTop=Math.max(0,y(i)-box.clientHeight/3)};
  queueMicrotask(updateJump);
@@ -128,14 +128,14 @@ function windowRows(box,rows,height,render,focus=0,bands=0,offsets=null,keyFor=n
  if(rows.length<=36){
   if(keyFor)reconcile(box,0,rows.length);
   else box.innerHTML=rows.map(render).join('');
-  if(!keyFor)box.scrollTop=focus?Math.max(0,box.children[focus]?.offsetTop-box.offsetTop-70):0;
+  if(!keyFor)box.scrollTop=focus?Math.max(0,box.children[focus]?.offsetTop-box.offsetTop-70):initialTop;
   return
  }
  const space=keyFor&&box.querySelector('.rowSpace')||document.createElement('div');
  space.className='rowSpace';
  space.style.height=y(rows.length)+'px';
  if(space.parentNode!==box)box.replaceChildren(space);
- box.scrollTop=Math.max(0,(focus-2)*height);
+ box.scrollTop=focus?Math.max(0,(focus-2)*height):initialTop;
  let start=-1,end=-1,frame=0;
  function fill(){
   frame=0;

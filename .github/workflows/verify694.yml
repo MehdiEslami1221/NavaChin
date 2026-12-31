@@ -1,0 +1,76 @@
+name: Phone layouts 694
+on:
+  push:
+    branches: [verify/phone-layouts-694]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Recover the packaged font from the verified release
+        run: |
+          echo '9b0bdfbfab0fe8919d638f4adb83a8704e7a404273da2c8da7a8caeac696e233  NavaChin.apk' | sha256sum -c -
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+      - run: gradle :app:assembleRelease :app:assembleDebug
+      - name: Check packaged UI against source
+        run: |
+          mkdir -p out shots
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" out/
+          git rev-parse HEAD:app | tee out/tree
+          sha256sum out/*
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/base.apk > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='694' versionName='6.6.0'" "$RUNNER_TEMP/package.txt"
+          unzip -q out/base.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+          unzip -p out/base.apk assets/IRANSansX-Regular.ttf | cmp - app/src/main/assets/IRANSansX-Regular.ttf
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 out/base.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: out/
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble the same UI from the ordered inputs
+        run: |
+          echo '9b0bdfbfab0fe8919d638f4adb83a8704e7a404273da2c8da7a8caeac696e233  NavaChin.apk' | sha256sum -c -
+          mkdir -p shots
+          cp -a app/src/main/assets assets
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > assets/IRANSansX-Regular.ttf
+          (cd app/src/main/ui && grep '\.js$' order.txt | xargs cat) > assets/app.js
+          (cd app/src/main/ui && grep '\.css$' order.txt | xargs cat) > assets/style.css
+          node scripts/verify-ui.cjs assets
+      - name: Check UI in Chrome with an offline test bridge
+        run: |
+          pip install playwright
+          export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/assets
+          fail=0
+          node scripts/offline_transfer_test.js
+          for suite in phone_layouts collections693 navigation691 device_music graphite; do
+            python -u scripts/${suite}_test.py >shots/"$suite".log 2>&1 &
+            pids="$pids $!"
+          done
+          for pid in $pids; do wait "$pid" || fail=1; done
+          cat shots/*.log
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/

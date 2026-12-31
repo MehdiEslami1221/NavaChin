@@ -11,7 +11,7 @@ function collectionSearch(phone){
  return `<div class="bar collectionSearch ${phone?'phoneBar':''}">
   ${icon('search')}${field(id,hint,phone?'':filter)}
   ${mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')}
-  ${mini(phone?'phoneFilters':'libraryFilters','settings',L('فیلتر آهنگ‌ها','Filter tracks'),'','collectionFilters')}
+  ${mini(phone?'phoneFilters':'libraryFilters','settings',phone?L('فیلتر و نمایش آهنگ‌ها','Filter and display tracks'):L('فیلتر آهنگ‌ها','Filter tracks'),'','collectionFilters')}
  </div>`
 }
 function collectionToolbar(phone){
@@ -41,7 +41,8 @@ function phoneFilters(owner){
  const available=phoneCfg.view==='songs'||phoneFolder;
  const choices=available?phoneFilterOptions().map(([value,label,symbol])=>
   collectionOption('phoneMode',symbol,label,value,phoneMode===value)).join(''):'';
- collectionSheet(owner,L('فیلتر آهنگ‌های گوشی','Filter device music'),'settings',choices+
+ collectionSheet(owner,available?L('فیلتر و نمایش آهنگ‌ها','Track filters and layout'):L('تنظیمات پوشه‌ها','Folder settings'),'settings',
+  (available?phoneLayoutPicker():'')+choices+
   collectionOption('deviceSort','sortPhone',L('مرتب‌سازی و دسته‌بندی','Sort and group'))+
   collectionOption('devicePrefs','settings',L('مدت، حجم و تنظیمات پوشه‌ها','Duration, size and folder settings')))
 }

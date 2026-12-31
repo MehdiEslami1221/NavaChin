@@ -13,6 +13,7 @@ search/filters.js
 ui/sheetMotion.js
 search/radar.js
 library/collections.js
+library/phoneLayouts.js
 library/device.js
 library/playlists.js
 search/results.js
@@ -83,3 +84,4 @@ styles/settings.css
 styles/savedSources.css
 styles/navigation.css
 styles/collections.css
+styles/phoneLayouts.css

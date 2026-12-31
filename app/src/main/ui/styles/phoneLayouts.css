@@ -1,0 +1,98 @@
+/* Four small, directional previews in the existing filter sheet. */
+.layoutPicker{padding:3px 0 15px;border-bottom:var(--nc-divider)}
+.layoutPicker h3{margin:0 0 10px;font-size:var(--nc-secondary);font-weight:550;color:var(--muted)}
+.layoutPicker [role=group]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.layoutChoice{
+ position:relative;flex-direction:column;gap:7px;min-height:80px;padding:10px 0 6px;
+ color:var(--muted);background:var(--bg);border:var(--nc-line);border-radius:var(--nc-inner);
+ font-size:var(--nc-secondary);line-height:1.55
+}
+.layoutChoice .layoutSample{width:37px;height:26px;stroke-width:2.6}
+.layoutSample rect{stroke:none;fill:currentColor}
+[dir=rtl] .layoutChoice .layoutSample{transform:scaleX(-1)}
+.layoutChoice[aria-pressed=true]{
+ color:var(--purple);font-weight:600;background:var(--wash);border-color:currentColor;
+ box-shadow:inset 0 0 0 .5px currentColor
+}
+.layoutChoice svg+svg{
+ position:absolute;top:-5px;inset-inline-end:-4px;width:18px;height:18px;
+ border:2px solid var(--card);border-radius:50%;padding:2px;background:var(--purple);stroke-width:3.5;color:var(--bg)
+}
+@media(max-width:365px){
+ .layoutPicker [role=group]{gap:6px}
+ .layoutChoice{min-height:73px;font-size:var(--nc-caption)}
+ .layoutChoice .layoutSample{width:33px;height:24px}
+}
+@media(max-height:460px){
+ .layoutPicker h3{margin-bottom:6px}
+ .layoutChoice{min-height:57px;gap:4px;padding-block:5px}
+ .layoutChoice .layoutSample{height:20px}
+}
+/* Every row height matches phoneBands, including the inert swipe preview. */
+.glassPhone :is(#phoneRows,.modePreview) .track-compact{height:52px}
+.glassPhone :is(#phoneRows,.modePreview) .track-compact .localPlay{padding-block:1px;gap:4px}
+.track-compact .trackNumber{
+ min-width:28px;max-width:23%;text-align:center;flex:none;color:var(--muted);
+ font-variant-numeric:tabular-nums;font-size:var(--nc-caption);direction:ltr
+}
+.glassPhone.selecting .trackNumber{display:none}
+.glassPhone :is(#phoneRows,.modePreview) .track-compact .localPlay .fill>*{line-height:1.52}
+.glassPhone :is(#phoneRows,.modePreview) .track-compact .localPlay .fill small{font-size:var(--nc-caption)}
+.glassPhone .trackTime{font-variant-numeric:tabular-nums;flex:none}
+.glassPhone .localLine .localCheck{flex-basis:44px;width:44px;justify-content:center}
+.glassPhone .localLine button:focus-visible{outline-offset:-2px}
+
+/* Larger art and a dedicated metadata line for the card view. */
+.glassPhone :is(#phoneRows,.modePreview) .track-cards{
+ position:relative;height:114px;padding-inline:10px 3px;border:0;border-radius:var(--nc-surface);gap:0
+}
+.glassPhone .track-cards::before,.glassPhone .track-cards.musicRow17::after{
+ position:absolute;inset:5px 0;border-radius:var(--nc-surface);pointer-events:none;z-index:-1
+}
+.glassPhone .track-cards::before{content:"";background:var(--card);border:var(--nc-line)}
+.glassPhone :is(#phoneRows,.modePreview) .track-cards .localPlay{padding:0;gap:7px}
+.glassPhone :is(#phoneRows,.modePreview) .track-cards .phoneSleeve{flex:0 0 84px;height:84px}
+.glassPhone .track-cards .localPlay .fill>bdi{font-size:var(--nc-body);font-weight:600}
+.glassPhone .cardFacts{
+ margin:6px 3px 0;display:flex;align-items:center;gap:5px;
+ color:var(--muted);font-size:var(--nc-caption);line-height:1.5;white-space:nowrap;overflow:hidden
+}
+.glassPhone .cardFacts svg{width:15px;height:15px;color:var(--purple)}
+.glassPhone .cardFacts .trackTime{font-size:inherit;color:var(--muted)}
+.glassPhone .cardFacts span{padding-inline:7px;border-left:var(--nc-line);overflow:hidden;text-overflow:ellipsis}
+[dir=rtl] .glassPhone .cardFacts span{border-left:0;border-right:var(--nc-line)}
+@media(max-width:365px){
+ .glassPhone :is(#phoneRows,.modePreview) .track-cards .phoneSleeve{flex-basis:72px;height:72px}
+ .glassPhone :is(#phoneRows,.modePreview) .track-cards .localPlay{gap:4px}
+ .glassPhone .cardFacts{font-size:.69rem}
+}
+
+/* Overlay time and actions on the artwork so titles keep the whole tile width. */
+.coverBand{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px;padding-top:5px}
+.glassPhone :is(#phoneRows,.modePreview) .coverBand .track-grid{
+ display:block;position:relative;min-width:0;height:calc(var(--cover-side) + 52px);
+ padding:0;border:0;border-radius:var(--nc-radius)
+}
+.glassPhone .coverBand .track-grid::after{inset:0}
+.glassPhone :is(#phoneRows,.modePreview) .track-grid .localPlay{
+ flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;width:100%;padding:0
+}
+.glassPhone :is(#phoneRows,.modePreview) .track-grid .localPlay .phoneSleeve{
+ flex:0 0 var(--cover-side);width:100%;height:var(--cover-side);border-radius:var(--nc-radius)
+}
+.glassPhone .track-grid .localPlay .fill{padding-inline:1px;flex:auto;width:100%}
+.glassPhone .track-grid .localPlay .fill>*{padding-inline:2px;line-height:1.55}
+.glassPhone .track-grid .localPlay .trackTime{
+ position:absolute;inset-inline-start:8px;top:calc(var(--cover-side) - 30px);height:22px;
+ padding:1px 7px;line-height:20px;font-size:var(--nc-caption);color:#fff;background:#080e1dc9;border-radius:8px
+}
+.glassPhone .track-grid button:is(.rowArrow,.localCheck){
+ position:absolute;inset-inline-end:0;top:0;width:44px;height:44px;border:0;border-radius:50%;padding:0
+}
+.glassPhone .track-grid.musicRow17 button.rowArrow svg,.glassPhone .track-grid .localCheck .deviceTick{
+ width:28px;height:28px;padding:5px;background:#080e1dbd;color:#fff;border-radius:50%
+}
+.glassPhone .track-grid .localCheck .deviceTick{border-radius:9px;border:1.5px solid white;padding:4px}
+.glassPhone .track-grid .localCheck.picked .deviceTick{background:var(--purple);border-color:var(--purple);color:var(--bg)}
+.glassPhone .track-grid:is(.current16,:has(.picked)) .phoneSleeve::after{box-shadow:inset 0 0 0 2px var(--purple)}
+.glassPhone .track-grid:active .phoneSleeve{opacity:.84}
