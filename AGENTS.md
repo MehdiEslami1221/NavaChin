@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۴.۲ · ساخت ۶۹۲
+
+[انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.2-build692) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52987043471)
+
+درخت برنامه `7c17b320c86c6c627c815983535c9095eb46a4ed` است. در مسیر نوار پایین، `library/device.js` صفحهٔ گوشی را با show باز می‌کند. در `core/navigation.js` و `core/launch.js` تنها نوار بدنه فعال می‌ماند و پس‌زمینه inert است. مسیر انتخاب آهنگ از پلیر همچنان مودال است. در `ui/swipeModes.js` پیش‌نمایش غیرفعال است و فقط در پایان حرکت، مسیر تغییر می‌کند. در `search/radar.js` کارت بین مسیرهای ۱ و ۲ مشترک است و دادهٔ نتیجه به مسیر خودش تعلق دارد. قالب ذخیره‌سازی و پل اندروید تغییری نکرده‌اند. آزمون لمسی `scripts/navigation691_test.py` را با دارایی‌های APK و پل شبیه‌سازی‌شده اجرا کنید. عملکرد روی دستگاه فیزیکی جداگانه بررسی شود.
+
 ## نسخهٔ ۶.۴.۱ · ساخت ۶۹۱
 
 [انتشار v6.4.1-build691](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.4.1-build691) · [ساخت و آزمون رابط](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52983365696)

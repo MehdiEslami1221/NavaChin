@@ -1,12 +1,11 @@
 /* Identical destinations on the main page and inside the full-screen phone browser. */
-body>nav button,.glassPhone nav.phoneNav button{
+body>nav button{
  min-height:48px;min-width:0;line-height:1.4;gap:3px;transform:none!important
 }
-body>nav button span,.phoneNav button span{white-space:normal;text-wrap:balance;overflow-wrap:normal;font-size:clamp(10px,2.95vw,12px)}
-nav button[data-v="2"] span{font-size:clamp(10px,2.82vw,12px);letter-spacing:-.15px}
+body>nav button span{white-space:normal;text-wrap:balance;overflow-wrap:normal;font-size:clamp(10px,2.95vw,12px)}
+body>nav button[data-v="2"] svg{width:28px;height:28px;flex:none}
+body>nav.phoneNav{z-index:25}
 dialog.glassPhone.fromBottomNav[open]{padding-bottom:calc(var(--navHeight,62px) + 8px)}
-.glassPhone nav.phoneNav{padding-block:6px max(6px,env(safe-area-inset-bottom));z-index:4;overflow:hidden}
-.glassPhone nav.phoneNav:before{top:6px;bottom:max(6px,env(safe-area-inset-bottom))}
 main .findHead{margin:2px 0 12px}
 main .findHead h1{font-size:var(--nc-heading);margin:0}
 :is(#searchModes,#deviceModes){
@@ -33,9 +32,17 @@ main .findHead h1{font-size:var(--nc-heading);margin:0}
 }
 
 #searchModes{margin-bottom:var(--nc-pad)}
-body nav.navHandoff::before{transition:none!important;transform:var(--nav-start)!important}
-body>nav::before,.glassPhone .phoneNav::before{transition:transform 240ms cubic-bezier(.22,.78,.26,1)}
-@media(prefers-reduced-motion:reduce){.glassPhone .phoneNav::before{transition:none}}
-html:is(.eco6,.nccalm) nav::before{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6):not(.nccalm) body>nav::before{transition:transform 230ms cubic-bezier(.22,.78,.26,1);will-change:transform}
+}
+html:is(.eco6,.nccalm) body>nav::before{transition:none}
 #modeBody,#phoneRows,.modeRail{overscroll-behavior-x:contain}
 #phoneRows,.modeRail,#recentRows,#savedRows,.songs{touch-action:pan-y pinch-zoom}
+.modePreview{position:fixed;overflow:hidden;pointer-events:none;z-index:2;contain:strict;--folder-height:62px}
+.modePreview>div{will-change:transform}
+main:has(#modeBody){overflow-x:clip}
+#phoneRows[aria-busy=true]::before{
+ background:radial-gradient(circle at center,var(--wash) 0 21px,transparent 22px) right top/54px 74px repeat-y,
+ repeating-linear-gradient(to bottom,transparent 0 73px,var(--stroke) 73px 74px)
+}
+[dir=ltr] #phoneRows[aria-busy=true]::before{background-position:left top}

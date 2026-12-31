@@ -54,7 +54,7 @@ const liveRadar=(()=>{
  function update(){
   const r=run||result;
   // A standalone V5 check can have a request owner without a search UI.
-  hide(card,!r?.radar||(!run&&tab!==r.tab));
+  hide(card,!r?.radar||(!run&&tab!==r.tab&&!([1,2].includes(tab)&&[1,2].includes(r.tab))));
   if(!r?.radar){closeNow();return}
   if(sheet.open&&session!==r.radar)closeNow();
   if(card.hidden&&!sheet.open)return;

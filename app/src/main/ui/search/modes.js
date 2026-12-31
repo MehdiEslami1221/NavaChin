@@ -28,9 +28,5 @@ function drawSearchPage(){
  const panel=$('#modeBody');
  panel.setAttribute('aria-labelledby','mode'+tab);
  panel.innerHTML=tab===1?search():sites();
- panel.motion?.cancel();
- if(changed&&canSlide()){
-  const dx=(tab===2?1:-1)*(en?1:-1)*12;
-  panel.motion=panel.animate([{transform:'translateX('+dx+'px)',opacity:.55},{transform:'none',opacity:1}],{duration:200,easing:tabEase})
- }
+ if(changed)slideModeBody(panel,tab)
 }

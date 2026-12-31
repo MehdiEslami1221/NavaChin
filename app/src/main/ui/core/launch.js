@@ -30,7 +30,6 @@ function draw(){novaAppearance();refreshPower6();
  const html=document.documentElement;
  // Link imports retain their own result route, but share Search in navigation.
  const activePage=tab===2?1:tab;
- html.style.setProperty("--nav-x",String((en?1:-1)*100*activePage)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
  const launchKey=html.lang;
  if(draw.launchKey!==launchKey){
@@ -42,13 +41,9 @@ function draw(){novaAppearance();refreshPower6();
  if(nav.lang!==html.lang||!nav.children.length){
   nav.lang=html.lang;
   nav.innerHTML=(en?['Home','Search','Phone music','Downloads','Library']:['خانه','جست‌وجو','موسیقی گوشی','دانلودها','کتابخانه'])
-   .map((n,i)=>btn(i===2?'openDeviceTab':'go',icon(tabIcons[i])+'<span>'+n+'</span>','',i)).join('')
+   .map((n,i)=>i===2?btn('openDeviceTab',icon(tabIcons[i]),'',i,n):btn('go',icon(tabIcons[i])+'<span>'+n+'</span>','',i)).join('')
  }
- for(const button of nav.children){
-  const active=+button.dataset.v===activePage;
-  button.classList.toggle('active',active);
-  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
- }
+ paintNav(nav.classList.contains('phoneNav')?2:activePage);
  syncJobs();
  document.body.classList.toggle('downloadsOpen',tab===3);
  if(activePage===1)drawSearchPage();
@@ -84,3 +79,12 @@ function searchBar(){
  return '<div class="bar musicAsk">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+mini('search','arrow',L('جستجو','Search'),'','primary')+'</div>'
 }
 // Reuse the job objects updated in place by syncJobs during progress changes.
+function paintNav(activePage){
+ const nav=$('body>nav');
+ nav.style.setProperty('--nav-x',(en?1:-1)*100*activePage+'%');
+ for(const button of nav.children){
+  const active=+button.dataset.v===activePage;
+  button.classList.toggle('active',active);
+  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
+ }
+}
