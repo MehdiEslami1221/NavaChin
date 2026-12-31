@@ -20,7 +20,6 @@ function explain(symbol,heading,text,label,action){
 }
 const permission=key=>Nava.permissionState?.(key)||'ask';
 function refreshAccess(){
- window.Ramadan?.syncAccess()
  if(awaitAudio&&permission('audio')==='on')startPhone();
  const oldNotice=$('#prefsNotice');if(oldNotice)oldNotice.textContent='';
  const mic=permission('mic');

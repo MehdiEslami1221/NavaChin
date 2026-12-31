@@ -134,30 +134,10 @@ html[data-ornament="1"] .deck13 .rmArt,#paletteDemo[data-rm-level="1"] .rmArt{--
 #paletteDemo[data-occasion=ramadan] b{font-size:15px}
 #paletteDemo[data-occasion=ramadan] .rmMoon{top:6%;width:16px;height:16px}
 #paletteDemo[data-occasion=ramadan] .rmShrine{width:52%;height:75%;inset-inline-end:-2%}
-/* Settings and the optional, separately updated schedule beneath quick play. */
+/* Scene choices */
 #themeBody .rmModes{grid-template-columns:repeat(2,minmax(0,1fr))}
 #themeBody .rmModes button:first-child{grid-column:1/-1}
 #themeBody .rmModes button{line-height:1.5;min-width:0;font-size:13px}
-.rmFields,#rmSlot{padding:9px 14px;background:var(--card);border:1px solid var(--stroke);border-radius:19px}
-#rmSlot{margin-top:9px}
-#rmSlot[hidden]{display:none}
-#rmOptions .rmFields summary{font-size:14px;cursor:pointer;line-height:1.75;padding-block:9px;color:var(--purple)}
-#themeBody .rmFields label{display:flex;align-items:center;justify-content:space-between;margin:0;min-height:46px;font-size:13px;gap:8px;padding:5px 0;line-height:1.75}
-#themeBody .rmFields select{width:53%;min-height:44px;background:var(--bg);color:var(--ink);padding:5px 7px;font-size:13px}
-#themeBody .rmFields label+label{border-top:1px solid var(--stroke)}
-#themeBody #rmPermission{width:100%;margin-bottom:6px;background:var(--wash);color:var(--purple)}
-#rmSample{background:var(--bg);border-radius:14px;margin:6px -4px;padding:10px}
-.rmDate,.rmCount,.rmPair{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:12px}
-.rmDate{justify-content:flex-start;line-height:1.85}
-.rmDate b{font-size:13px;font-weight:600}
-.rmDate span{margin-inline-start:auto;color:var(--muted)}
-.rmDate svg{width:19px;height:19px;color:var(--purple)}
-.rmCount{margin:4px 0}
-.rmCount strong{margin:0;letter-spacing:normal;font-size:14px;font-weight:500;direction:inherit}
-.rmCount bdi{font-variant-numeric:tabular-nums;font-size:21px;line-height:1.55;color:var(--purple);font-weight:bold}
-.rmPair,.rmPlace,.rmUnavailable{color:var(--muted);font-size:12px}
-.rmPair bdi{color:var(--ink);margin-inline-start:4px}
-.rmPlace{border-top:1px solid var(--stroke);margin-top:7px;padding-top:7px}
 /* The still architecture never responds to audio. The outer light follows the
    existing signal only with microphone consent, and independently of the cover. */
 .rmFrame{display:none}

@@ -1,4 +1,4 @@
-"""Offline WebView content checks. Synthetic playback state and native clock."""
+"""Offline WebView content checks. Visual theme upgrade and synthetic playback state."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -9,16 +9,14 @@ out=Path(os.environ.get('UI_SHOTS_DIR','/tmp/ramadan686'))
 out.mkdir(exist_ok=True,parents=True)
 mock=bridge+"""
 localStorage.lyricGuideSeen='true';
-window.rmTest={date:918,night:false,mask:0};
-Nava.ramadanPlaces=()=>JSON.stringify([['tehran','تهران','Tehran'],['bojnord','بجنورد','Bojnord'],['najaf','نجف','Najaf']]);
-Nava.ramadanInfo=(city,shift)=>{
- const n=Date.now();
- return JSON.stringify({date:rmTest.date+shift,night:rmTest.night,
-  set:n+4000000,rise:n-3000000,fajr:n-7100000,maghrib:n+5200000,tomorrow:n+40000000,
-  morning:289,evening:1104,nextMorning:288});
-};
-Nava.ramadanAllowed=()=>true;
-Nava.ramadanSet=(city,offset,mask,en)=>mask<0?rmTest.mask:(rmTest.mask=mask);
+window.obsolete=[];
+for(const key of ['ramadanPlaces','ramadanInfo','ramadanAllowed','ramadanSet']){
+ Nava[key]=()=>{obsolete.push(key);throw Error('Retired bridge accessed')}
+}
+if(!localStorage.options)localStorage.options=JSON.stringify({
+  styleMode:'ramadan',ramadanScene:'sahar',theme:'dark',intensity:1,parallel:2,
+  ramadanCity:'bojnord',ramadanTimes:true,ramadanShift:-1,quality:'320',wifi:true
+});
 """
 def scenario(browser,width,english):
     p=browser.new_page(viewport={'width':width,'height':800 if width>340 else 660},is_mobile=True,has_touch=True)
@@ -42,24 +40,31 @@ def scenario(browser,width,english):
     try:
         p.goto((assets/'index.html').as_uri())
         p.wait_for_selector('body.rendered21')
+        assert ev("opt.ramadanScene==='sahar'&&document.documentElement.dataset.rmScene==='sahar'")
+        assert ev("opt.quality==='320'&&opt.wifi&&opt.parallel===2")
+        assert ev("['ramadanCity','ramadanTimes','ramadanShift'].every(k=>!(k in opt)&&!(k in get('options')))")
+        assert ev("!$('#rmSlot')&&!$('.rmSchedule')&&$('#homeMix').nextElementSibling.classList.contains('tools13')")
         open_theme()
-        p.tap('[data-value=ramadan]')
         p.wait_for_selector('#rmOptions')
-        p.tap('[data-value=najaf]')
-        shot('studio')
+        assert ev("!$('#rmOptions select, #rmOptions input, #rmOptions details, #rmSample, #rmPermission')")
+        assert ev("!(/اذان|اوقات شرعی|شمارش معکوس|یادآوری|شهر|Maghrib|Suhoor|Fajr|countdown|reminders/i.test($('#rmOptions').textContent))")
         assert ev("$('#themeBody').scrollWidth<=$('#themeBody').clientWidth+1")
-        p.select_option('[data-rm-key=ramadanCity]','bojnord')
-        p.tap('[data-rm-key=ramadanTimes]')
-        p.tap('#rmOptions summary')
-        for k in (1,2,4):p.tap('[data-rm-bit="'+str(k)+'"]')
-        assert ev('rmTest.mask===0')
+        for scene in ['auto','iftar','qadr','sahar','najaf']:
+            p.tap('[data-field=ramadanScene][data-value='+scene+']')
+            if scene!='auto':assert ev("$('#paletteDemo').dataset.rmScene")==scene
+        assert ev("opt.ramadanScene==='sahar'")
+        shot('studio')
         p.tap('#wallTab')
         p.tap('[data-wall="7"]')
         ok()
-        assert ev("get('wall4','')==='7'&&get('options').styleMode==='ramadan'&&opt.ramadanCity==='bojnord'&&rmTest.mask===7")
+        assert ev("get('wall4','')==='7'&&get('options').styleMode==='ramadan'&&opt.ramadanScene==='najaf'&&opt.quality==='320'&&opt.wifi")
+        assert ev('!obsolete.length')
+        p.reload()
+        p.wait_for_selector('body.rendered21')
+        assert ev("opt.ramadanScene==='najaf'&&!$('#rmSlot, .rmSchedule, .rmPlace')&&opt.quality==='320'&&opt.wifi")
         shot('home')
-        assert ev("document.documentElement.dataset.rmScene==='najaf'&&!!$('.rmSchedule')&&!!$('.deck13 .rmArt')&&!$('#seasonCanvas')")
-        assert ev("document.body.scrollWidth<=innerWidth+1&&$('.rmDate').scrollWidth<=$('.rmDate').clientWidth+1")
+        assert ev("document.documentElement.dataset.rmScene==='najaf'&&!$('.rmSchedule')&&!!$('.deck13 .rmArt')&&!$('#seasonCanvas')")
+        assert ev("document.body.scrollWidth<=innerWidth+1")
         assert ev("""async()=>{const i=new Image();i.src='najaf.webp';await i.decode();return i.naturalWidth===960}""")
         ev(player)
         shot('personal')
@@ -78,11 +83,11 @@ def scenario(browser,width,english):
         ev("nova.calm=false;opt.intensity=2;opt.theme='light';opt.ramadanScene='iftar';draw()")
         shot('light')
         assert ev("document.documentElement.dataset.rmScene==='iftar'&&getComputedStyle($('.rmArt')).getPropertyValue('--rmAmp').trim()==='1'")
-        ev("opt.ramadanScene='auto';opt.theme='dark';rmTest.night=true;rmTest.date=919;document.dispatchEvent(new Event('visibilitychange'));draw()")
-        assert ev("document.documentElement.dataset.rmScene==='kufa'")
-        shot('kufa')
-        ev("opt.ramadanShift=2;draw()")
-        assert ev("document.documentElement.dataset.rmScene==='ali'")
+        ev("opt.ramadanScene='qadr';opt.theme='dark';draw()")
+        assert ev("document.documentElement.dataset.rmScene==='qadr'&&now.playing")
+        shot('qadr')
+        ev("opt.ramadanScene='auto';document.dispatchEvent(new Event('visibilitychange'));draw()")
+        assert ev("!!document.documentElement.dataset.rmScene&&now.playing&&!$('#rmSlot')")
         ev("opt.intensity=0;draw()")
         assert ev("getComputedStyle($('.deck13 .rmArt')).display==='none'")
         ev("opt.intensity=2;nova.contrast=true;draw()")
@@ -91,7 +96,7 @@ def scenario(browser,width,english):
         open_theme()
         p.tap('[data-value=classic]')
         ok()
-        assert ev("rmTest.mask===0&&!document.documentElement.dataset.rmScene&&!$('.deck13 .rmArt')&&$('#rmSlot').hidden")
+        assert ev("!obsolete.length&&!document.documentElement.dataset.rmScene&&!$('.deck13 .rmArt')&&!$('#rmSlot')")
         assert not errors,errors
     finally:
         if errors:print('Page errors',errors)

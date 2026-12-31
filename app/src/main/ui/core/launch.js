@@ -22,6 +22,11 @@ function animateBrand(event){
   {duration:520,easing:'ease-in-out'})
 };
 function draw(){novaAppearance();refreshPower6();
+ // Remove retired build 686 fields from stored preferences without resetting the theme.
+ if(!draw.launchKey&&('ramadanCity' in opt||'ramadanShift' in opt||'ramadanTimes' in opt)){
+  delete opt.ramadanCity;delete opt.ramadanShift;delete opt.ramadanTimes;
+  save('options',opt)
+ }
  const html=document.documentElement;
  html.style.setProperty("--nav-x",String((en?1:-1)*100*tab)+"%");
  html.lang=en?'en':'fa';html.dir=en?'ltr':'rtl';Themes.apply();
@@ -45,7 +50,6 @@ function draw(){novaAppearance();refreshPower6();
  syncJobs();
  document.body.classList.toggle('downloadsOpen',tab===3);
  main.innerHTML=[home,search,sites,downloads,library][tab]();
- if(tab===0&&opt.styleMode==='ramadan')Ramadan.home();
  if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()

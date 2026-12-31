@@ -197,6 +197,28 @@ public class MainActivity extends Activity {
         }catch(RuntimeException ignored){}
     }
 
+    // One-time upgrade cleanup only. Never create a pending intent or clear media notifications.
+    private void retireReminders686(SharedPreferences limits) {
+        final String channel="ramadan686";
+        final int request=38686;
+        try{
+            Intent old=new Intent("ir.mehdieslami.navachin.RAMADAN")
+                .setClassName(this,"ir.mehdieslami.navachin.RamadanAlarms");
+            PendingIntent token=PendingIntent.getBroadcast(this,request,old,
+                PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_NO_CREATE);
+            if(token!=null){
+                getSystemService(AlarmManager.class).cancel(token);
+                token.cancel();
+            }
+            NotificationManager notifications=getSystemService(NotificationManager.class);
+            if(notifications.getNotificationChannel(channel)!=null){
+                notifications.cancel(request);
+                notifications.deleteNotificationChannel(channel);
+            }
+            if(deleteSharedPreferences(channel))limits.edit().putBoolean("retired686",true).apply();
+        }catch(RuntimeException ignored){ /* Retry on next launch. The receiver has been removed. */ }
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);current=new java.lang.ref.WeakReference<>(this);
 
@@ -217,6 +239,7 @@ public class MainActivity extends Activity {
         if(!limits.getBoolean("lite604",false)){
             limits.edit().clear().putBoolean("private",limits.getBoolean("private",false)).putBoolean("lite604",true).apply();
         }
+        if(!limits.getBoolean("retired686",false))pool.execute(()->retireReminders686(limits));
         dm=getSystemService(DownloadManager.class);
         updates=new AppUpdate(this,pool,this::showHome);
         web=new WebView(this);
@@ -898,12 +921,6 @@ public class MainActivity extends Activity {
                     }catch(Exception e){launch(details);}
                 }
             });
-        }
-        @JavascriptInterface public String ramadanPlaces(){return RamadanAlarms.places();}
-        @JavascriptInterface public String ramadanInfo(String city,int offset){return RamadanAlarms.info(city,offset);}
-        @JavascriptInterface public boolean ramadanAllowed(){return RamadanAlarms.allowed(MainActivity.this);}
-        @JavascriptInterface public int ramadanSet(String city,int offset,int mask,boolean english){
-            return RamadanAlarms.configure(MainActivity.this,city,offset,mask,english);
         }
         @JavascriptInterface public void playerPalette(int surface,int ink,int accent){
             SharedPreferences prefs=getSharedPreferences("playerPalette",MODE_PRIVATE);

@@ -1,0 +1,68 @@
+name: Ramadan visual theme
+on:
+  push:
+    branches: [preview/ramadan-visual-687]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug :app:assembleRelease
+      - name: Prepare unsigned output with the existing bundled font
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          git rev-parse HEAD:app > appsha.txt
+          unzip -q NavaChin.apk assets/IRANSansX-Regular.ttf
+          sha256sum assets/IRANSansX-Regular.ttf | grep -F b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144
+          cp app/build/outputs/apk/release/app-release-unsigned.apk stage.apk
+          zip -q -0 stage.apk assets/IRANSansX-Regular.ttf
+          "$tools/zipalign" -P 16 4 stage.apk unsigned.apk
+          cp "$tools/lib/apksigner.jar" .
+          sha256sum unsigned.apk apksigner.jar > outputs.sha256
+          cat appsha.txt outputs.sha256
+          unzip -oq unsigned.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-only-unsigned687
+          path: |
+            unsigned.apk
+            appsha.txt
+            outputs.sha256
+            apksigner.jar
+      - name: Check visual theme, manifest and playback
+        run: |
+          set -euo pipefail
+          node scripts/ramadan686_test.cjs
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree unsigned.apk AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          if grep -E 'RamadanAlarms|RECEIVE_BOOT_COMPLETED' "$RUNNER_TEMP/manifest.txt"; then exit 1; fi
+          if grep -E 'RamadanAlarms|RamadanClock|pauseDue' app/src/main/java/ir/mehdieslami/navachin/Player.java; then exit 1; fi
+          if grep -E 'ramadanPlaces|ramadanInfo|ramadanSet|ramadanAllowed|rmSlot|rmSchedule|rmPermission' assets/{app,ramadan,themes}.js; then exit 1; fi
+          test ! -f app/src/main/java/ir/mehdieslami/navachin/RamadanAlarms.java
+          test ! -f app/src/main/java/ir/mehdieslami/navachin/RamadanClock.java
+      - name: Offline interface checks
+        if: always() && !cancelled()
+        run: |
+          python3 -m pip install -q playwright
+          export CHROME="$(command -v google-chrome)" NAVA_ASSETS="$PWD/assets" UI_SHOTS_DIR="$PWD/shots"
+          python3 scripts/ramadan686_test.py
+          unset UI_SHOTS_DIR
+          python3 scripts/graphite_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ramadan-ui687
+          path: shots/*.png
