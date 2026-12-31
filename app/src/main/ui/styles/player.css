@@ -1,0 +1,57 @@
+/* A compact transport stays above navigation and inside the app. */
+#dock{background:rgba(16,24,44,.84);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);border-color:#a9c1ff40}
+[data-theme=light] #dock{background:rgba(254,254,255,.86);border-color:#63589c40}
+.railWrap{position:relative}
+.scrubber{position:relative}
+#dock .bubble{display:none}
+.folded #dock{inset-inline-start:auto;inset-inline-end:12px;width:57px;height:57px;border-radius:50%;padding:0;box-shadow:0 6px 20px #0004}
+.folded #dock .dockRow,.folded #dock .timeline{display:none}
+.folded #dock .bubble{display:flex;position:relative;width:100%;height:100%;border-radius:50%;padding:0;background:transparent;border:0;animation:foldIn .26s ease-out}
+.bubble::before{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(var(--cyan),var(--purple) var(--played),#808ab244 var(--played));-webkit-mask:radial-gradient(closest-side,transparent 87%,black 90%)}
+.meterBars{display:flex;align-items:center;gap:3px;direction:ltr}
+.meterBars i{background:var(--cyan);width:3px;height:21px;border-radius:5px;animation:bounceBar .68s ease-in-out infinite alternate}
+.meterBars i:nth-child(even){animation-delay:-.43s;height:17px;background:var(--purple)}
+.meterBars i:nth-child(3){animation-delay:-.25s;height:27px}
+.meterBars i:last-child{animation-delay:-.54s;height:13px}
+@keyframes bounceBar{to{transform:scaleY(.28)}}
+@keyframes foldIn{from{transform:scale(.7);opacity:.25}}
+body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
+body.folded > #toast{bottom:calc(var(--navHeight,84px) + 72px)}
+@media(prefers-reduced-motion:reduce){.meterBars i,.folded #dock .bubble{animation:none}}
+
+.shelfDialog [data-a=voiceSearch]{width:40px;height:40px;min-height:40px;padding:8px;flex-shrink:0}
+dialog.screen[data-cover]:not([data-cover=""]){isolation:isolate}
+dialog.screen[data-cover]:not([data-cover=""])::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--art) center/cover no-repeat;opacity:.29;filter:blur(24px) saturate(1.2)
+}
+dialog.screen.driving[data-cover]:not([data-cover=""])::before{opacity:.17}
+dialog.screen[data-cover]:not([data-cover=""]) .sleeve{background:var(--art) center/cover no-repeat;border-radius:12%}
+dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}
+.playerHead>.mini[data-a=bluetooth]{justify-self:end;background:var(--card);border:1px solid var(--stroke);color:var(--muted);width:46px;height:46px;border-radius:50%}
+.playerHead>.mini[data-a=bluetooth].linked{color:var(--cyan);background:var(--teal);border-color:var(--cyan)}
+.driving .playerHead>.mini{width:53px;height:53px}
+.trackInfo #source{display:inline}
+.playOrder{display:inline-block;margin-inline:4px}
+@media(max-width:375px),(max-height:430px){
+ .playerHead>.mini,.driving .playerHead>.mini{width:42px;height:42px;min-height:42px;padding:7px}
+ .switcher button,.driving .switcher button{padding-inline:6px;gap:3px}
+ #carPlayer .trackInfo small{font-size:14px}
+}
+@media(max-width:345px){.switcher svg{display:none}}
+.rowSpace{position:relative;width:100%;overflow-anchor:none}
+.windowRow{position:absolute;inset-inline:0;overflow:hidden}
+.windowRow>.wide,.windowRow>.song,.windowRow>.artistRow{margin:0;height:100%;min-height:0}
+.windowRow>.wide{overflow:hidden;padding-block:6px;border-radius:12px;border:3px solid var(--bg)}
+.windowRow>.wide bdi,.windowRow .artistRow bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#albumRows{max-height:54vh;overflow:auto;overscroll-behavior:contain}
+.albumItem{width:100%;height:56px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pages{margin:14px 0}
+.songs,.transfer{scroll-margin-top:12px}
+
+#dock.placed{inset:auto;left:var(--dockX);top:var(--dockY);margin:0;width:min(640px,calc(100% - 20px))}
+.folded #dock.placed{width:57px}
+#dock .bubble,#dock [data-a=fullPlayer]{touch-action:none;user-select:none;cursor:grab}
+#dock.moving{will-change:top,left;box-shadow:0 10px 24px #04092359,0 0 0 2px var(--cyan)}
+#dock.moving button{cursor:grabbing}
+

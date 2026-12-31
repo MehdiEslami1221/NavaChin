@@ -21,6 +21,10 @@ jobs:
           gradle :app:assembleDebug :app:assembleRelease
           cp app/build/outputs/apk/release/*unsigned.apk unsigned.apk
           sha256sum unsigned.apk
+          unzip -q unsigned.apk 'assets/*' -d "$RUNNER_TEMP"
+          node scripts/verify-ui.cjs "$RUNNER_TEMP/assets"
+          cmp <(unzip -p NavaChin.apk assets/style.css) "$RUNNER_TEMP/assets/style.css"
+          node scripts/search_radar_test.js "$RUNNER_TEMP/assets/"
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-683

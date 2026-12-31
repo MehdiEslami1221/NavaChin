@@ -1,0 +1,87 @@
+/* Local media browser */
+dialog.glassPhone[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:7px;isolation:isolate;background:var(--bg)}
+dialog.glassPhone[open]{padding-top:0;animation:none;grid-template-columns:minmax(0,1fr)}
+dialog.glassPhone>header{grid-row:1;justify-self:center;align-self:center;flex-shrink:0;width:calc(min(100vw,680px) - 2 * var(--header-inset))}
+#selectionBar{grid-row:2}.glassPhone:not(.selecting) .localCheck,.glassPhone.selecting [data-a=phoneInfo],.glassPhone.selecting [data-a=deviceFolderMenu]{display:none}
+.glassPhone .phoneBar{grid-row:2;height:49px;display:flex;align-items:center;padding:3px 11px 3px 4px;border-radius:19px;border:1px solid var(--stroke);background:var(--card)}
+.phoneBar input{background:none;border:none;flex:1;padding:2px;min-height:38px;text-align:start}
+.phoneBar .mini{min-height:38px;height:38px;width:40px;border:none;color:var(--cyan);background:var(--wash);border-radius:14px}
+.phoneSwitch{grid-row:3;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--stroke);background:var(--card);border-radius:19px;padding:3px}
+.phoneSwitch button{background:none;border:0;border-radius:16px;min-height:40px;color:var(--muted);gap:8px;padding:5px;font-weight:600}
+.phoneSwitch button[aria-pressed=true]{color:var(--bg)}
+.phoneSwitch svg{width:19px;height:19px}
+#phoneTools{grid-row:4}
+#phoneTools .chips{margin:0;padding:0;scrollbar-width:none}
+#phoneTools .deviceBack{width:100%;border:0;background:none;color:var(--purple);justify-content:flex-start;padding:1px;min-height:34px}
+.deviceBack bdi,.phoneTile bdi,.phoneTile small,.localPlay bdi,.localPlay small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.glassPhone .phoneHeader{grid-row:5;gap:6px;min-height:36px}
+.glassPhone .phoneHeader small{font-size:12px}
+.glassPhone .phoneHeader .mini{background:none;border:0;width:36px;height:36px;min-height:36px;color:var(--muted)}
+.glassPhone #phoneRows{grid-row:6;min-height:0;overflow:auto;scrollbar-width:none;position:relative;padding:0}
+.glassPhone #phoneFoot{grid-row:7}
+.folderBand{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start;gap:6px}
+/* The supplied folder and the original embedded logo share one SVG definition. */
+.folderSheet{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}
+@supports (color:color-mix(in srgb,red,blue)){
+ #folderRear stop:first-child{stop-color:color-mix(in srgb,var(--purple) 72%,#6473a4)}
+ #folderRear stop:nth-child(2){stop-color:color-mix(in srgb,var(--purple) 55%,#283a65)}
+ #folderRear stop:last-child{stop-color:color-mix(in srgb,var(--cyan) 24%,#111b39)}
+ #folderFront stop:first-child{stop-color:color-mix(in srgb,var(--purple) 46%,#344568)}
+ #folderFront stop:nth-child(2){stop-color:color-mix(in srgb,var(--purple) 21%,#202e4a)}
+ #folderFront stop:last-child{stop-color:color-mix(in srgb,var(--cyan) 14%,#0d162e)}
+ [data-theme=light] #folderFront stop:first-child{stop-color:color-mix(in srgb,var(--purple) 56%,var(--card))}
+ [data-theme=light] #folderFront stop:nth-child(2){stop-color:color-mix(in srgb,var(--purple) 70%,var(--card))}
+ [data-theme=light] #folderFront stop:last-child{stop-color:color-mix(in srgb,var(--cyan) 82%,#101934)}
+}
+.phoneTile{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;height:100%}
+.phoneTile :is(.tileMain,.tileMore){background:none;border:none;min-height:0;padding:0;min-width:0;gap:0}
+.phoneTile .tileMain{flex:1;flex-direction:column;justify-content:flex-start;width:100%;color:var(--ink);padding-top:4px}
+.folderArt{position:relative;display:block;height:var(--folder-height);width:min(86%,calc(var(--folder-height) * 1.25));margin:0 auto 2px}
+.folderArt>svg{display:block;width:100%;height:100%;stroke:none}
+.phonePin{position:absolute;inset-inline-start:-3px;top:0;display:grid;place-items:center;
+ width:18px;height:18px;border:2px solid var(--bg);border-radius:50%;background:var(--purple);color:var(--bg)}
+.phonePin svg{width:11px;height:11px;fill:currentColor}
+.phoneTile bdi{font-size:13px;font-weight:600;line-height:20px;width:100%;padding-inline:2px}
+.phoneTile small[dir]{max-width:96%;font-size:10px;line-height:15px}
+.phoneTile .tileMore{flex:none;min-width:64px;max-width:100%;height:38px;align-items:flex-start;padding:2px 2px 0}
+.folderMeta{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:23px;padding-inline:8px;
+ gap:6px;border-radius:12px;background:var(--card);color:var(--purple);border:1px solid var(--stroke)}
+.folderMeta small{min-width:0;line-height:18px;font-size:11px;color:var(--muted)}
+.folderMeta svg{width:15px;height:15px;stroke-width:3.5;transform:rotate(90deg)}
+.phoneTile .tileMore:active .folderMeta{background:var(--wash);border-color:var(--purple)}
+.localLine [data-a=phoneInfo]{background:transparent;color:var(--muted);width:32px;height:40px;min-height:40px;padding:0;border:0}
+.glassPhone [data-a=phoneInfo] svg{stroke-width:3.6;stroke-linecap:round;width:18px}
+.phoneSleeve{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--wash);color:var(--purple);border-radius:20%;width:48px;height:48px;flex:none}
+.phoneSleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.action2{width:100%;display:flex;gap:12px;justify-content:flex-start;background:none;border:0;border-radius:0;border-bottom:1px solid var(--stroke)}
+.danger2{color:var(--rose)}
+.brief2{overflow-wrap:anywhere;line-height:1.8}
+#rename2{min-width:0}
+#accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
+.glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:1px solid var(--stroke);gap:1px}
+.glassPhone .localPlay,.glassPhone .localCheck{background:none!important;color:var(--ink);border:0;display:flex;align-items:center;text-align:start;gap:9px;min-width:0;padding:4px;box-shadow:none}
+.glassPhone .localPlay{flex:1;height:100%}
+.glassPhone .localCheck{flex:0 0 32px;width:32px;min-height:44px}
+.glassPhone .localPlay .phoneSleeve{flex:0 0 52px;height:52px}
+.glassPhone .localPlay .fill{min-width:0;overflow:hidden}
+.glassPhone .localPlay small{font-size:11px;color:var(--muted)}
+.localOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phoneOption{display:flex;justify-content:space-between;align-items:center;margin-block:8px;gap:12px}
+.phoneOption select{max-width:55%;font-size:14px}
+@media(max-width:365px){.glassPhone .localPlay{gap:5px}.glassPhone .localPlay .phoneSleeve{flex-basis:40px;height:40px}.phoneTile bdi{font-size:12px}.folderMeta{gap:4px;padding-inline:6px}.glassPhone .phoneHeader{gap:3px}.glassPhone .phoneHeader small{font-size:11px}}
+@media(max-height:520px){dialog.glassPhone[open]{display:flex;flex-direction:column;overflow:auto}.glassPhone #phoneRows{flex:1 0 180px}}
+.similarTitle{height:30px;line-height:30px;padding-inline:10px;font-size:12px;background:var(--wash);color:var(--ink);border-radius:10px 10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phoneRows .localPlay bdi{unicode-bidi:isolate}
+
+/* Only draw dividers between adjacent rows. Virtual windows are recycled. */
+body :is(.song,.musicRow17,.artistRow,.deviceLine,.deviceSong,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label,#scanReport p):last-child:not(.windowRow>*),
+body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.deviceSong){border-bottom:0!important}
+@supports selector(:has(+ *)){
+ body :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label):not(.windowRow>*):not(:has(+ :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label))){border-bottom:0!important}
+}
+.glassPhone .localLine .localPlay .fill small{font-size:12px}
+@keyframes revealPhoneChecks{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.nccalm):not(.eco6) .glassPhone.enterChecks .localCheck .deviceTick{animation:revealPhoneChecks .18s ease-out}
+}
+

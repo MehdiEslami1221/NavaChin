@@ -1,0 +1,163 @@
+/* Each row has a separate text area, selection surface and action target. */
+body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
+body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){background:none!important}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem)::after{
+ content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:15px;
+ background:var(--purple);opacity:0
+}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem).current16::after{opacity:.055}
+.musicRow17:is(.song.chosen,.qItem.marked,.localLine:has(.picked))::after{opacity:.105}
+.musicRow17:is(.song,.localLine,.playEntry,.qItem):active::after{opacity:.14}
+@media(hover:hover){
+ .musicRow17:is(.song,.localLine,.playEntry,.qItem):not(.marked,.chosen):hover::after{opacity:.07}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) .musicRow17::after{transition:opacity .19s ease-out}
+ html:not(.eco6,.nccalm) .rowArrow svg{transition:transform .18s ease-out}
+ html:not(.eco6,.nccalm) .pickCover{transition:opacity .18s ease-out}
+}
+body .musicRow17 button:is(.track,.qPick,.jumpKey,.localPlay):active{transform:none}
+body .musicRow17 button.rowArrow{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;
+ background:none;border:0;border-radius:14px;color:var(--purple);box-shadow:none
+}
+body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
+body .musicRow17 .rowArrow:active svg{transform:translateY(2px)}
+body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
+#qRows .qItem{padding-inline:6px 0;gap:2px}
+#qRows .qPick{gap:6px}
+#qRows .qPick>.fill,.localLine .localPlay>.fill,.musicRow17 .track,.musicRow17 .qTitle{padding-inline:4px;min-width:0}
+#qRows .qPick .fill>bdi,.localLine .localPlay bdi,.localLine .localPlay .fill small,.musicRow17 .track>b,.musicRow17 .track>small{
+ padding-inline:3px;line-height:1.75;min-width:0;max-width:100%
+}
+#results .songs .song{padding-block:10px}
+#results .songs .rowName{display:flex;align-items:center;min-height:26px;white-space:normal;overflow:visible}
+#results .songs .rowName>bdi{
+ min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ overflow:hidden;overflow-wrap:anywhere;padding-inline:3px
+}
+#results .songs .rowName:before,.musicRow17 .nowMark:before{flex:none}
+#results .songs .track>small{margin:0;padding-inline:6px}
+#results .songs .rowArtist{font-size:12px}
+#results .songs .rowStatus{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+#results .rowStatus .availability{margin:0;line-height:inherit}
+#results .rowStatus bdi{direction:ltr}
+#results .song.chosen .track b{color:var(--purple)}
+#results .song.musicRow17 button.markTrack{margin-inline-end:5px}
+#choicePane.qOptions .sheetHead h2{white-space:normal;overflow-wrap:anywhere;line-height:1.8}
+#choicePane .rowSummary{--thumb:46px;display:flex;align-items:center;gap:12px;color:var(--muted);overflow-wrap:anywhere}
+#choicePane .rowFacts summary{display:flex;align-items:center;cursor:pointer;gap:10px;min-height:45px}
+#choicePane .rowFacts p{overflow-wrap:anywhere}
+#choicePane .rowFacts svg{width:19px;color:var(--purple)}
+#choicePane.trackOptions .wide{flex:none;min-height:46px}
+#choicePane.trackOptions [data-a^=drop],#choicePane.trackOptions [data-a=removeFile]{color:var(--rose)}
+@media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
+@media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
+#choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--stroke)!important}
+/* Keep separators, snap targets and cover badges stationary during a press. */
+#choicePane.qOptions button.wide,.picks9 .pick9{
+ position:relative;transform:none
+}
+.picks9 .pickCard>.rowArrow:active{transform:none}
+#choicePane.qOptions button.wide::after,.picks9 .pick9::after,.filterStrip>button::after{
+ content:"";position:absolute;inset:2px 0;border-radius:12px;
+ pointer-events:none;background:var(--purple);opacity:0
+}
+.picks9 .pick9::after{inset:0;border-radius:inherit}
+.filterStrip>button::after{inset:5px 0}
+#choicePane.qOptions button.wide.held675::after,.picks9 .pick9.held675::after,.filterStrip>button.held675::after{opacity:.13}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{transition:opacity .2s ease-out}
+ html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button).held675::after{transition-duration:.12s}
+ html:not(.eco6,.nccalm) .pickCard>.rowArrow svg{transition:background-color .18s ease-out}
+}
+#downloads654.choosing #qRows .qItem{padding-inline:10px}
+#qRows .qNumbers{padding-inline:3px}
+#qRows .qNumbers bdi{padding-inline:2px}
+#qRows .qPick>.fill>bdi{line-height:1.75}
+#results .songs .availability{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Keep the meter tied to the text column, independent of status label length. */
+#results .songs [data-job15=running] .rowStatus{
+ position:relative;justify-content:space-between;gap:0 6px;padding-block-end:8px;
+ white-space:normal;overflow:visible
+}
+#results .songs [data-job15=running] .availability{overflow:visible;color:var(--purple);font-weight:500}
+#results .songs .availability progress{
+ position:absolute;inset-inline:6px;bottom:1px;width:calc(100% - 12px);height:3px;
+ margin:0;appearance:none;-webkit-appearance:none;border-radius:4px;background:var(--stroke)
+}
+#results .songs .availability progress::-webkit-progress-bar{background:var(--stroke);border-radius:4px}
+#results .songs .availability progress::-webkit-progress-value{background:linear-gradient(90deg,var(--purple),var(--cyan))!important;border-radius:4px}
+@media(prefers-reduced-motion:reduce){#results .songs .availability progress::-webkit-progress-value{transition:none}}
+html:is(.nccalm,.eco6) #results .songs .availability progress::-webkit-progress-value{transition:none}
+#results .songs .availability progress:indeterminate{background:var(--wash)}
+#results .songs .rowPercent{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pickCard>.rowArrow{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;touch-action:manipulation}
+.pickCard>.rowArrow svg{width:20px;height:20px;border-radius:50%;background:#0b0f19a8;color:white;padding:3px;stroke-width:2.2}
+.pickCard>.rowArrow:active svg{background:#0b0f19e0}
+.pickCard .pickCover{pointer-events:none}
+.pickCard .pickControl{inset-inline-end:auto;right:8px;bottom:8px}
+
+/* Live list rows have their final styles before any observer runs. */
+#qRows .windowRow.qItem{position:absolute}
+body .musicRow17 button.rowArrow,.pickCard>.rowArrow{transition:none!important}
+#results :is(.resultIntro,.resultFilters,.resultHeading,.resultActions,.resultPager):empty{display:none}
+
+/* The same detail view is used on the phone, online and from the player. */
+#choicePane.trackSheet .sheetPanel{height:90vh;height:90dvh}
+#choicePane.trackSheet .sheetBody{flex:1}
+.trackFacts .factHero,.replaySong{
+ display:flex;align-items:center;gap:14px;padding:0;margin:6px 0 0;background:none;min-width:0
+}
+#factCover,#factCover .recordCover,#factCover>img{width:76px;height:76px;flex:none;border-radius:17px;object-fit:cover}
+.factTitle,.replaySong>div{flex:1;min-width:0;line-height:1.75;overflow-wrap:anywhere}
+.factTitle :is(#factName,#factArtist){display:block;text-align:left}
+html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
+.factTitle small{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--cyan)}
+.factTitle small svg{width:14px;height:14px}
+#factName,.replaySong>div>bdi{display:block;color:var(--ink);font-weight:600;font-size:17px}
+#factArtist,.replaySong small{color:var(--muted);font-size:13px}
+.factStats{display:flex;align-items:stretch;gap:0;border-radius:17px;padding:12px 0;background:var(--bg);margin:16px 0 12px}
+.factStats:empty{display:none}
+.factStats>div{flex:1;min-width:0;display:grid;align-content:center;justify-items:center;gap:2px;text-align:center;padding:0 3px}
+.factStats>div+div{border-inline-start:1px solid var(--stroke)}
+.factStats small{font-size:11px}
+.factStats bdi{font-size:12px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.factActions,.factButtons,.factCategory,.replayActions{display:flex;gap:8px;margin-block:12px}
+.factActions .primary,.factCategory input,.factButtons button,.replayActions button{flex:1}
+.factActions .factSmall{width:48px;min-height:48px;padding:0;background:var(--wash);border:0;color:var(--purple)}
+.factActions .liked{color:var(--rose);background:var(--roseBg)}
+.factActions button svg,.factButtons svg,.factCategory svg,.factOp svg,.replayActions svg{width:19px;height:19px}
+.factActions .primary svg,.replayActions .primary svg{fill:currentColor}
+.factButtons{flex-wrap:wrap}
+.factButtons button{flex:1 1 43%;padding:8px 4px;line-height:1.65;font-size:12px;gap:5px}
+.factButtons svg,.factOp svg{color:var(--purple)}
+.trackFacts .factGroup{border-radius:18px;background:var(--bg);padding-inline:13px}
+.trackFacts .factOp{display:flex;align-items:center;justify-content:flex-start;background:none;border:0;width:100%;padding:9px 2px;min-height:49px;gap:10px;font-size:13px}
+.trackFacts .factOp.danger2,.trackFacts .danger2 svg{color:var(--rose)}
+.trackFacts .factOp small{margin-inline-start:auto}
+.trackFacts .factOp+.factOp{border-top:1px solid var(--stroke);border-radius:0}
+.trackFacts .factQualities{overflow:hidden;padding:0 14px}
+.trackFacts .factQualities .factOp{border-radius:0;padding:10px 0;gap:12px;min-height:52px;color:var(--ink)}
+.trackFacts .factQualities .factOp>svg{flex:none;width:20px;height:20px}
+.trackFacts .factQualities .factOp>bdi{font-size:14px;font-weight:600;white-space:nowrap}
+.trackFacts .factQualities .factOp>small{color:var(--muted);font-size:12px;line-height:1.75;white-space:nowrap}
+.trackFacts .factQualities .factOp:focus-visible{outline-offset:-2px}
+.trackFacts .factOp:active{background:var(--wash);transform:none}
+.trackFacts dt{flex:0 1 auto;max-width:45%}
+.trackFacts dd{min-width:0;text-align:end;overflow-wrap:anywhere}
+.factCategory button{font-size:13px;color:var(--purple);background:var(--wash);border:0}
+.replaySong .detailRecord{height:64px}
+.replayPosition{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
+.replayPosition progress{flex:1;min-width:0;height:5px;direction:ltr}
+.replayActions{margin-block:0;align-items:stretch}
+.replayActions button{padding:10px 6px;font-size:14px;min-height:48px}
+@media(max-width:355px){
+ .factStats bdi{font-size:11px}
+ .factStats small{font-size:10px}
+ #factCover,#factCover .recordCover,#factCover>img{width:64px;height:64px}
+ .factActions button,.replayActions button{font-size:13px;gap:6px}
+}
+
+#choicePane #choiceHeading:focus{outline:none}
+

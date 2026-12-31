@@ -1,0 +1,94 @@
+/* Playlist composer and membership badges */
+#accessDialog.full15,dialog.full15:has(#listName){inset:0;border:0!important;border-radius:0!important;padding:0 16px 24px!important;background:var(--bg);box-shadow:none;text-align:start}
+.full15 .create17{display:flex;align-items:center;gap:8px;margin:12px 0;background:var(--card);border-radius:16px;padding:5px}
+.full15 .create17 #listName,.full15 .create17 #listName:focus-visible{
+ min-width:0;height:45px;padding:0 10px;border:none!important;background:transparent;outline:none!important;box-shadow:none!important;caret-color:var(--purple)
+}
+.full15 .create17:focus-within{background:var(--wash)}
+.full15 .create17 [data-a=createList]{margin:0;min-height:44px;padding:0 20px;border-radius:12px}
+#listError:empty{display:none}
+.listChoices17{margin:12px 0}
+.listChoices17 .choice17{width:100%;margin:0;padding:13px 3px;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:none;text-align:start;gap:12px;box-shadow:none}
+.choice17 .badge{height:40px;width:40px;border-radius:13px;color:var(--purple);background:var(--wash);display:grid;place-items:center}
+.choice17 small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.choice17>svg{width:19px;color:var(--muted)}
+.shelfDialog .chips{gap:4px}
+.shelfDialog .chips button[data-a=shelfMode]{padding-inline:clamp(5px,1.9vw,11px);font-size:clamp(12px,3.35vw,13px);flex:1 0 auto}
+.shelfDialog .chips button.active{font-weight:600}
+#shelfRows .musicRow17 .mini[data-a=addSong]:not(.saved17) svg{width:19px;height:19px;padding:2px;border-width:1px}
+
+.deck13 button.action13[data-v=toggle],.deck13 button.studio13,.deck13 button.action13:is([data-a=mixPlay],[data-a=continue600]){
+ width:44px;height:44px;min-height:44px;flex:none;padding:0;display:grid;place-items:center;
+ border:0;border-radius:15px;background:rgba(255,255,255,.16);color:#fff;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transition:background-color .15s
+}
+.deck13 button:is(.action13,.studio13):active{background:rgba(255,255,255,.26)}
+.deck13 .action13.pause22 svg{width:21px;height:21px;stroke-width:3.3;stroke-linecap:round}
+.deck13 .action13.play22 svg{width:20px;height:20px;fill:currentColor;stroke-width:1}
+
+.deck13 button.action13:is([data-a=mixPlay],[data-a=continue600]){
+ display:flex;gap:7px;padding:0 12px;width:auto;max-width:100%;font-size:12px;font-weight:500
+}
+.deck13 button.action13:is([data-a=mixPlay],[data-a=continue600]) svg{width:17px;height:17px;fill:currentColor;stroke-width:1}
+.deck13 button.action13[data-v=toggle] svg,.deck13 button.studio13 svg{width:22px;height:22px}
+@media(max-width:365px){
+ .deck13 button.action13[data-a=continue600]{padding-inline:7px;gap:4px;font-size:11px}
+}
+
+#lyTools,#lyShift{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-block:8px}
+#accessDialog .lyTool{background:var(--wash);color:var(--purple);padding:7px 10px;font-size:13px;border:0;border-radius:14px;min-height:44px}
+#lyShift bdi{min-width:76px;font-variant-numeric:tabular-nums}
+#lyLines.lyForm{gap:10px;padding-block:6px}
+#lyLines.lyForm>*{flex:none}
+#lyLines.lyForm :is(input,textarea){
+ width:100%;text-align:start;font:inherit;background:var(--card);border:1px solid var(--stroke);
+ border-radius:14px;color:var(--ink);caret-color:var(--purple);padding:12px
+}
+/* Keep the focus indicator inside the scrollable lyrics panel. Trade one
+   pixel of padding for the wider border so neither the text nor the field moves. */
+#lyLines.lyForm :is(input,textarea):focus{
+ outline:none!important;border:2px solid var(--purple);padding:11px;
+ background-color:color-mix(in srgb,var(--purple) 5%,var(--card))
+}
+@media(forced-colors:active){
+ #lyLines.lyForm :is(input,textarea):focus{border-color:Highlight}
+}
+#lyLines.lyForm textarea{height:65%;resize:none;line-height:2}
+#lyLines.lyForm .lyTool{width:100%;flex-direction:column;overflow-wrap:anywhere;gap:4px}
+#lyLines.lyForm .row button{flex:1}
+#lyLines.lyForm small{color:var(--muted);margin:0;font-size:12px}
+#lyLines.lyForm bdi:last-child{color:var(--ink);font-size:12px}
+#accessDialog:has(#lyTools) #lyLines{height:min(45dvh,445px)}
+
+/* Keep title actions symmetrical without changing the button or title widths. */
+#player .songHeading .lyrics8{background:none;border:0;box-shadow:none;color:var(--cyan)}
+#player .songHeading :is(.lyrics8,#listPlus button) svg{width:19px;height:19px;flex:none;padding:0;stroke-width:1.6}
+.playerBody .songHeading{min-width:0;max-width:100%;gap:2px}
+.playerBody .songHeading h2{display:block;min-width:0;margin:0}
+.playerBody #songtitle{display:block;max-width:100%;min-height:40px;height:auto;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.playerBody #listPlus{flex:none}
+.flag9.textFlag:not([hidden]){font:500 10px/1.35 Arial,sans-serif;letter-spacing:.1px;padding:1px 4px;border-radius:5px;color:var(--purple);background:color-mix(in srgb,currentColor 9%,transparent)}
+/* Player controls retain their original hit areas. */
+#player #trackBy svg{width:16px;height:16px;flex:none;padding:0;stroke-width:1.55}
+.savedPanel>.heading button.bulkKey[data-v=sites]{padding:6px 12px}
+body .musicRow17 .searchSite,#results .searchSite{
+ display:block;min-width:0;max-width:100%;margin:1px 0 0;color:var(--purple);
+ font:normal 11px/15px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+body .musicRow17 .searchSite>bdi{display:inline;font:inherit;color:inherit}
+body .musicRow17 :is(.qTitle,.choiceLabel):has(.searchSite)>bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.windowRow>.song:has(.searchSite){padding-block:3px}
+#shelfRows .windowRow .track:has(.searchSite) b{line-height:1.45}
+
+/* Only the page content scrolls. Leave the measured dock/nav inset intact. */
+html{overflow:hidden;overscroll-behavior:none}
+html body{height:100vh;height:100dvh;overflow:auto;overflow-x:hidden;overscroll-behavior:none;scrollbar-width:none}
+body::-webkit-scrollbar,body>nav::-webkit-scrollbar{display:none}
+body>nav{overflow:hidden;touch-action:manipulation;overscroll-behavior:none;transform:translateZ(0);padding-block:6px max(6px,env(safe-area-inset-bottom))}
+body>nav:before{top:6px;bottom:max(6px,env(safe-area-inset-bottom))}
+body>nav button{transition:color .2s ease}
+@media(prefers-reduced-motion:reduce){
+ body>nav:before,html body>nav button,.recentItem bdi{transition:none!important}
+}
+body>nav button{min-height:48px;line-height:1.35;gap:3px;transform:none!important}
+body>nav button svg{animation:none!important}

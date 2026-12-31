@@ -21,3 +21,31 @@ android {
         versionName '6.1.0'
     }
 }
+
+// Keep the two WebView URLs and the original evaluation/cascade order.
+def uiDir = file('src/main/ui')
+def uiAssets = layout.buildDirectory.dir('generated/navachinAssets')
+def bundleUi = tasks.register('bundleUi') {
+    inputs.dir(uiDir)
+    outputs.dir(uiAssets)
+    doLast {
+        def order = new File(uiDir, 'order.txt').readLines('UTF-8')
+        def sources = fileTree(uiDir) { include '**/*.js', '**/*.css' }
+        if (order.size() != order.toSet().size() ||
+                order.collect { new File(uiDir, it) }.toSet() != sources.files) {
+            throw new GradleException('List every UI source exactly once in ui/order.txt')
+        }
+        def dir = uiAssets.get().asFile
+        dir.mkdirs()
+        ['app.js', 'style.css'].each { name ->
+            def suffix = name.substring(name.lastIndexOf('.'))
+            new File(dir, name).withOutputStream { out ->
+                order.findAll { it.endsWith(suffix) }.each { path ->
+                    out.write(new File(uiDir, path).bytes)
+                }
+            }
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(uiAssets)
+tasks.named('preBuild').configure { dependsOn(bundleUi) }
