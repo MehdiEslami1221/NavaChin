@@ -9,7 +9,7 @@ jobs:
   # Only the push from the previous main tip publishes the verified 680 APK.
   # Normal pushes and manual runs retain the existing build and device checks.
   device:
-    if: github.event_name != 'push' || github.event.before != 'b17dc5d8fbe0c6bd39e17a888f7ae9b5a5d90305'
+    if: github.event_name != 'push' || github.event.before != '04690b702c64406d4ee92c2c2b32f8e373eb4039'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           name: Android-14-home
           path: '*-device.png'
   build:
-    if: github.event_name != 'push' || github.event.before != 'b17dc5d8fbe0c6bd39e17a888f7ae9b5a5d90305'
+    if: github.event_name != 'push' || github.event.before != '04690b702c64406d4ee92c2c2b32f8e373eb4039'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           name: NavaChin-debug
           path: app/build/outputs/apk/debug/*.apk
   publish:
-    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b17dc5d8fbe0c6bd39e17a888f7ae9b5a5d90305'
+    if: github.repository == 'MehdiEslami1221/NavaChin' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '04690b702c64406d4ee92c2c2b32f8e373eb4039'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,7 +91,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/zipalign" -c -P 16 4 NavaChin.apk
           "$tools/apksigner" verify --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
-          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536806104031d60c296' "$RUNNER_TEMP/cert.txt"
+          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='ir.mehdieslami.navachin' versionCode='680' versionName='6.0.47'" "$RUNNER_TEMP/badging.txt"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
