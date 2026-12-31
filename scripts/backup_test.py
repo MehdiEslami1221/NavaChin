@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         p.click('[data-a=later]')
     p.evaluate("openPref('help')")
     p.click('[data-pref-panel=help] [data-a=about]')
-    p.click('[data-a=privacy]')
+    p.click('#accessDialog [data-a=privacy]')
     assert 'mage.code' in p.inner_text('#accessDialog')
     p.click('[data-a=later]')
     p.evaluate("openPref('backup');save('offlineFolders',[JSON.stringify({layout:'compact',columns:3})])")
