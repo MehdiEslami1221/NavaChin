@@ -78,6 +78,10 @@ html body .collectionTools .collectionPlay.primary{
 .libraryPage #results .song[data-job15=""] .rowStatus{display:none}
 .libraryPage #results .song[data-job15=done] .availability{color:var(--cyan)}
 .libraryPage #results .song .searchSite{font-size:.69rem}
+.libraryPage #results .song[data-job15=done] .track{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.libraryPage #results .song[data-job15=done] .track>:is(.rowName,.searchSite){grid-column:1/-1}
+.libraryPage #results .song[data-job15=done] .track .rowStatus{grid-area:2/2;white-space:nowrap;font-size:.6875rem}
+.libraryPage #results .song[data-job15=done] .track .rowArtist{grid-area:2/1}
 .libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:1px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
 .glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
 .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
@@ -86,14 +90,20 @@ html body .collectionTools .collectionPlay.primary{
 :is(.libraryPage,.glassPhone) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
 #choicePane.collectionSheet .wide{padding-block:10px;margin:0;text-align:start}
 #choicePane.collectionSheet .wide[aria-pressed=true]{color:var(--purple);font-weight:600}
-#choicePane.collectionSheet .wide:last-child{border-bottom:0}
+/* The same download and playlist actions also appear as filled buttons in Search. */
+#choicePane.collectionSheet button.wide:is([data-a=batch],[data-a=addGroup]){
+ background:none!important;color:var(--ink)!important;font-size:inherit;font-weight:400;
+ border:0!important;border-bottom:var(--nc-divider)!important
+}
+#choicePane.collectionSheet button.wide:last-child{border-bottom:0!important}
 #choicePane.collectionSheet .wide[data-a=clearFav]{color:var(--rose)}
-#choicePane.collectionSheet .wide:active{background:var(--wash)}
+#choicePane.collectionSheet .sheetBody button.wide:active{background:var(--wash)!important}
 @media(max-width:365px){
  .collectionTitle :is(h1,h2){font-size:var(--nc-heading)}
  .collectionSearch{gap:1px;padding-inline-start:9px}
  .collectionOrder{gap:4px}
- .collectionFacets .facet{padding-inline:9px}
+ .collectionFacets.chips{gap:4px}
+ .collectionFacets .facet{padding-inline:6px;gap:3px}
  .collectionCount b{font-size:var(--nc-secondary)}
  .collectionCount small{font-size:.7rem}
  .collectionTools{gap:0}

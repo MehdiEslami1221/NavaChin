@@ -8,11 +8,12 @@ assets = Path(os.environ["NAVA_ASSETS"]).resolve()
 shots = Path("shots")
 shots.mkdir(exist_ok=True)
 data = """
+localStorage.offlineFolders=JSON.stringify([JSON.stringify({sort:'added'})]);
 window.folders=Array.from({length:96},(_,i)=>({
- key:'file:'+i,folder:['Download/','Music/','Audio/','Radio/','سفر/','پاپ/'][i%6],
+ key:'file:'+i,added:10000-i,folder:['Download/','Music/','Audio/','Radio/','سفر/','پاپ/'][i%6],
  title:['راه باران','کوچه‌های شهر','روزهای آفتابی','بهار','سفر','آخرین ایستگاه','Dawn','شب آرام'][i%8],
  artist:['آوای بهار','نسیم','نواچین','آسمان','نسیم','ندا','Nava','نواچین'][i%8],
- size:1234567,filename:i+'.mp3',duration:i%3===0?30000:190000+i*1000,volume:'external_primary'
+ size:1234567,filename:i+'.mp3',duration:i%3===2?30000:190000+i*21000,volume:'external_primary'
 }));
 Nava.savePhone=keys=>{window.saved=JSON.parse(keys);phoneSaved('ok')};
 Nava.music=(cmd,info)=>{if(cmd==='start')window.payload=JSON.parse(info)};
@@ -60,6 +61,8 @@ def scenario(browser, width, english, theme):
         p.goto((assets/"index.html").as_uri())
         p.wait_for_selector('body.rendered21')
         ev(library)
+        if width==320:
+            ev("opt.showSources=true;tracks.get('song1').title='کوچه‌های شهر '.repeat(10)")
         ev("window.bar=$('body>nav');window.y=bar.getBoundingClientRect().y")
         p.tap('.tools13 [data-a=phoneMusic]')
         p.wait_for_selector('#phoneRows .localLine')
@@ -108,6 +111,14 @@ def scenario(browser, width, english, theme):
         shot('library')
         assert ev("!dialog.open&&!main.inert&&tab===4&&resultCount===1903&&!$('.groupActions')&&document.querySelectorAll('.songs .song').length===40")
         check_layout('.libraryTools')
+        assert ev("$('.collectionFacets').scrollWidth<=$('.collectionFacets').clientWidth+1")
+        if width==320:
+            assert ev("!!$('.libraryPage .searchSite')&&$('.libraryPage .song').offsetHeight<95")
+        p.fill('#filter','zz-no-match')
+        until("!resultCount&&!!$('[data-a=resetLibrary][data-v=all]')")
+        assert p.is_disabled('.libraryTools .collectionPlay')
+        p.tap('[data-a=resetLibrary][data-v=all]')
+        assert ev("!filter&&resultCount===1903")
         assert ev("$('.songs').getBoundingClientRect().top<innerHeight*0.49")
         p.tap('[data-a=libraryLikes]')
         assert ev("resultCount===2")
@@ -138,6 +149,13 @@ def scenario(browser, width, english, theme):
         assert ev("libraryGenre&&mode==='★'&&visible().every(t=>cat(t)===libraryGenre&&fav.has(t.key))")
         p.tap('[data-a=libraryLikes]')
         p.tap('[data-a=clearFacet][data-v=genre]')
+        p.tap('[data-a=libraryFilters]')
+        p.tap('[data-a=moreFilters]')
+        assert not p.locator('#pool8').count()
+        p.select_option('#quality6','128')
+        p.tap('#apply6')
+        assert ev("resultFilters.quality==='128'&&resultCount===1903")
+        p.tap('[data-a=clearFacet][data-v=quality]')
         p.tap('[data-a=libraryMore]')
         shot('library-options')
         p.tap('[data-a=pick]')

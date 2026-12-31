@@ -81,7 +81,7 @@ function libraryFilters(owner){
  const state=resultFilters.saved;
  const choices=rows.map(([value,label,symbol])=>collectionOption('librarySaved',symbol,label,value,state===value)).join('');
  collectionSheet(owner,L('فیلتر کتابخانه','Filter library'),'settings',choices+
-  collectionOption('moreFilters','quality',L('کیفیت و منبع','Quality and source'))+
+  collectionOption('moreFilters','quality',L('فیلترهای بیشتر','More filters'))+
   collectionOption('resetLibrary','resetMix',L('پاک کردن همهٔ فیلترها','Clear all filters')))
 }
 function libraryMore(owner){
