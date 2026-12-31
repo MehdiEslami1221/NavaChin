@@ -2,6 +2,16 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۶.۰ · ساخت ۶۹۴
+
+[انتشار v6.6.0-build694](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.6.0-build694) · [کامیت انتشار](https://github.com/MehdiEslami1221/NavaChin/commit/v6.6.0-build694) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53022712608)
+
+مبنای این نسخه [۶.۵.۰ با کد ۶۹۳](https://github.com/MehdiEslami1221/NavaChin/commit/639657c6a02ab83e571ee1da4a955eb3fb592590) است. شناسهٔ درخت `app` در [کامیت آزمون](https://github.com/MehdiEslami1221/NavaChin/commit/7181edb290423981f7dad627c6da10be26bf4eab) و نسخهٔ رسمی `69aff2b8ae1705460948438b4379833007fbea0f` است.
+
+در `app/src/main/assets/discovery.js`، تابع `embeddedRecordings` اطلاعات ضبط را به نشانی صفحه یا فایل همان قطعه پیوند می‌دهد. صف سراسری سایت نباید عنوان صفحه را به ارث ببرد. پیش از تغییر تشخیص قطعه یا معیار بی‌کلام بودن، آزمون `scripts/recordings694_test.py` را روی دارایی‌های تجمیع‌شده اجرا کنید.
+
+نوار ابزار جست‌وجو، فهرست پخش‌کننده، کتابخانه و موسیقی گوشی در `ui/library/collections.js` و `ui/styles/collections.css` مشترک است. انتخاب‌ها، ترتیب و منبع دادهٔ هر نما مستقل‌اند. رنگ کنترل‌ها در حالت روشن و تیره و تعامل‌های فهرست در `scripts/collections694_test.py` بررسی می‌شوند. [راهنمای نگهداری](docs/MAINTENANCE.fa.md) جزئیات ساخت و آزمون را دارد. قرارداد اندروید، پخش تمام‌صفحه، حالت ماشین و سرور تغییری نکرده‌اند.
+
 ## نسخهٔ ۶.۵.۰ · ساخت ۶۹۳
 
 [انتشار v6.5.0-build693](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.5.0-build693) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52995301910)

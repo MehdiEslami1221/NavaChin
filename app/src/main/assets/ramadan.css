@@ -74,11 +74,11 @@ html[data-palette=ramadan][data-theme=dark]:is([data-rm-scene=kufa],[data-rm-sce
 html[data-palette=ramadan][data-theme=dark][data-rm-scene=qadr] body .deck13,
 #paletteDemo:not(.day)[data-rm-scene=qadr]{--rmPanel:#101e3d;--rmKey:#e6eaff;--rmEdge:#99add4}
 html[data-palette=ramadan]:not(.nccontrast) .deck13:before{content:none}
-html[data-palette=ramadan]:not(.nccontrast) .deck13 :is(.title13,small,small svg){color:var(--rmTitle)}
+html[data-palette=ramadan]:not(.nccontrast) .deck13 :is(.title13,small){color:var(--rmTitle)}
 html[data-palette=ramadan]:not(.nccontrast) body .deck13 button.action13{
  background:var(--rmKey)!important;color:var(--rmOnKey)!important
 }
-html[data-palette=ramadan]:not(.nccontrast) .deck13 button.studio13{background:var(--rmPanel);color:var(--rmKey);border-color:var(--rmEdge)}
+html[data-palette=ramadan]:not(.nccontrast) .deck13 button.studio13{background:var(--rmPanel);color:var(--actionInk);border-color:var(--rmEdge)}
 html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .tape13{display:none}
 html[data-palette=ramadan]:not([data-ornament=""]) .deck13 .theme15 :is(.bars15,.record15,.sleeve13){
  position:absolute;width:37%;height:auto;max-height:52%;inset-inline-end:0;top:auto;bottom:8%;

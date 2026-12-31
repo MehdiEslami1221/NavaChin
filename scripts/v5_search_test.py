@@ -96,7 +96,7 @@ with sync_playwright() as pw:
  assert ev("events5.filter(x=>x[0]==='manual').length")==1
  for lang in [False,True]:
   for theme in ['light','dark']:
-   ev("([lang,theme])=>{en=lang;opt.theme=theme;draw();settings();document.querySelector('#knowledgeStatus').scrollIntoView({block:'center',behavior:'instant'})}",[lang,theme])
+   ev("([lang,theme])=>{en=lang;opt.theme=theme;draw();settings('advanced');document.querySelector('#knowledgeStatus').scrollIntoView({block:'center',behavior:'instant'})}",[lang,theme])
    p.wait_for_timeout(350)
    assert ev("""()=>{let b=document.querySelector('[data-a=syncKnowledge]');return b.scrollWidth<=b.clientWidth+1&&dialog.scrollWidth<=dialog.clientWidth+1&&document.getElementById('knowledgeLocal').textContent.length>10}""")
    if os.getenv('V5_SHOTS'):p.screenshot(path=os.getenv('V5_SHOTS')+'/ui-'+str(lang)+theme+'.png')

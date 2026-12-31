@@ -120,7 +120,7 @@ function startPhone(force=false,fromNav=force&&dialog.classList.contains('fromBo
  ${collectionSearch(true)}
  <div id="deviceModes" class="modeRail" lang="${en?'en':'fa'}" role="group" aria-label="${L('نمای موسیقی گوشی','Device music view')}"><span class="modePill" aria-hidden="true"></span>${btn('deviceView',icon('list')+L('آهنگ‌ها','Tracks'),'','songs')}${btn('deviceView',icon('folderPhone')+L('پوشه‌ها','Folders'),'','folders')}</div>
  <div id="phoneTools" hidden></div>
- ${collectionToolbar(true)}
+ ${collectionToolbar('phone')}
  <div id="phoneRows" class="shelfList"></div>`,fromNav);
  dialog.className='devicePage glassPhone';
  const row=dialog.firstElementChild;

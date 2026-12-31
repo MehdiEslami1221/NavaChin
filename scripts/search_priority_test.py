@@ -53,7 +53,7 @@ with sync_playwright() as pw:
   assert search(q,1,'',song)==['شب'],q
  assert ev("spokenMusic('یه روز از کیان').title==='یه روز'&&spokenMusic('یک لحظه از کیان').title==='یک لحظه'")
  assert search('باران عشق',1,'','<a href="/کیان - عشق باران.mp3"></a><a href="/کیان - باران عشق.mp3"></a>')==['باران عشق']
- ev("""save('sourcePlan8',{custom:['www.behmusics.com','teh-music.com','www.bing.com','music.example.org'],off:['www.behmusics.com'],removed:[]});filterPanel(true)""")
+ ev("""save('sourcePlan8',{custom:['www.behmusics.com','teh-music.com','www.bing.com','music.example.org'],off:['www.behmusics.com'],removed:[]});sourcePanel()""")
  assert ev("hostList(readPlan()).length===defaultSites.length+1&&document.querySelectorAll('.hostRow').length===1&&document.querySelector('[data-host=\"0\"]').checked")
  assert ev("document.documentElement.scrollWidth<=innerWidth")
  assert ev("""lyricPhrase13("گل سفید پنجره","گل سفید کنار پنجره")&&!lyricPhrase13("گل سفید","گل سفید کنار پنجره")""")

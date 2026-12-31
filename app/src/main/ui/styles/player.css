@@ -19,7 +19,6 @@ body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
 body.folded > #toast{bottom:calc(var(--navHeight,84px) + 72px)}
 @media(prefers-reduced-motion:reduce){.meterBars i,.folded #dock .bubble{animation:none}}
 
-.shelfDialog [data-a=voiceSearch]{width:40px;height:40px;min-height:40px;padding:8px;flex-shrink:0}
 dialog.screen[data-cover]:not([data-cover=""]){isolation:isolate}
 dialog.screen[data-cover]:not([data-cover=""])::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;

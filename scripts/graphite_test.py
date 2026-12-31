@@ -24,7 +24,7 @@ scope=new Set(rows.map(t=>t.key));
 result={query,tab:1,hits:scope,ranks:new Map(rows.map(t=>[t.key,99])),meta:new Map(),
  forms13:['Reza Narimani Hossein Agham','   Reza Narimani   Hossein Agham  ','پیشنهاد فارسی','<img src=x>','A very long search suggestion '.repeat(5)],
  pages:3,todo:[],probes:[],strong:false,local13:[]};
-results();$('#filters14').open=true
+results()
 """
 player = """car=false;mount({key:'file:0',title:'شب آرام',artist:'نواچین',duration:180000,ms:4400,
  playing:true,local:true,count:1,ready:true,index:0,pointA:-1,pointB:-1});showPlayer()"""
@@ -108,23 +108,21 @@ def scenario(browser, width, english):
             rows.every(b=>b.scrollWidth<=b.clientWidth+1)&&document.body.scrollWidth<=innerWidth
         }""")
         shot('suggestions')
-        assert ev("""()=>{
-          $('#filters14').scrollIntoView({block:'start'});
-          const genre=cat(tracks.get('s0'));
-          $('.genreStrip [data-v="'+genre+'"]').click();
-          const chosen=$('.genreStrip [aria-pressed=true]');
-          return mode===genre&&chosen.dataset.v===mode&&chosen.tabMotion?.effect.pseudoElement==='::before'&&
-            $('#filters14').open&&visible().length===6
-        }""")
+        p.tap('[data-a=libraryGenres]')
+        p.tap('[data-a=chooseGenre]')
+        assert ev("libraryGenre===cat(tracks.get('s0'))&&visible().length===6")
         shot('filters')
-        assert ev("""()=>{
-          $('.findKinds [data-v=album]').click();
-          return result.kind==='album'&&$('.findKinds [aria-pressed=true]').tabMotion?.playState==='running'&&
-            document.body.scrollWidth<=innerWidth&&$('#filters14').scrollWidth<=$('#filters14').clientWidth+1
-        }""")
+        p.tap('#filter6')
+        p.select_option('#resultKind','album')
+        p.tap('#apply6')
+        assert ev("""result.kind==='album'&&visible().length===6&&
+            document.body.scrollWidth<=innerWidth&&$('.resultRail').scrollWidth<=$('.resultRail').clientWidth+1""")
         p.emulate_media(reduced_motion="reduce")
-        ev("$('.genreStrip [data-v=\"\"]').click()")
-        assert ev("!$('.genreStrip [aria-pressed=true]').tabMotion && mode===''")
+        p.tap('[data-a=clearFacet][data-v=genre]')
+        assert ev("!libraryGenre&&result.kind==='album'")
+        ev("musicShelf()")
+        p.tap('[data-a=shelfMode][data-v=offline]')
+        assert ev("shelfMode==='offline'&&!$('.shelfModes [aria-pressed=true]').tabMotion")
         assert not errors, errors
     finally:
         if errors:

@@ -2,6 +2,50 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۶.۰ · ساخت ۶۹۴
+
+[انتشار v6.6.0-build694](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.6.0-build694) · [کامیت انتشار](https://github.com/MehdiEslami1221/NavaChin/commit/v6.6.0-build694) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53022712608)
+
+مبنای این نسخه [۶.۵.۰ با کد ۶۹۳](https://github.com/MehdiEslami1221/NavaChin/commit/639657c6a02ab83e571ee1da4a955eb3fb592590) است. شناسهٔ درخت `app` در [کامیت آزمون](https://github.com/MehdiEslami1221/NavaChin/commit/7181edb290423981f7dad627c6da10be26bf4eab) و نسخهٔ رسمی `69aff2b8ae1705460948438b4379833007fbea0f` است.
+
+برای `ir.mehdieslami.navachin` مقدار `versionName=6.6.0` و `versionCode=694` ثبت شد. ساخت Debug و Release روی `verify/search-player-694` با Gradle 8.9 انجام شد. پس از تطبیق SHA-256 بستهٔ ۶۹۳، فونت IRANSansX در مرحلهٔ ساخت از آن خوانده شد. امضای بستهٔ نهایی در محیط خصوصی انجام شد. فایل ZIP فقط `NavaChin-6.6.0-build694.apk` را در خود دارد.
+
+- هش SHA-256 فایل APK برابر `84c3e8c13f1ec9284cd1f96476755da4905a3008c31ece0c4de1fe1b4f742436` است.
+- هش SHA-256 فایل ZIP برابر `dc25c6f000bca6b6a3b4abca87080de36440ef7df4c56e59b802f0ced598bd21` است.
+- اثر انگشت SHA-256 گواهی `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` با ساخت ۶۹۳ یکسان است.
+
+### شناسایی قطعه و فیلتر بی‌کلام
+
+در `discovery.js`، صف `bm-player-data` در صفحهٔ فهرست کنار گذاشته می‌شود. در صفحهٔ جزئیات، نشانی قطعه یا فایل صوتی ثبت‌شده در JSON-LD برای تشخیص عضو مربوط به صفحه به کار می‌رود. قبل از نسبت دادن عنوان صفحه به یک فایل، پیوندهای دادهٔ ساخت‌یافته و عناصر HTML بررسی می‌شوند تا صفحات چندقطعه‌ای با نسخه‌های کیفی یک قطعه اشتباه نشوند. `knowledge.js` خوانندهٔ آرایه‌ای را هم می‌خواند. در تشخیص بی‌کلام بودن، شواهد هر قطعه جدا سنجیده می‌شوند. بازنویسی کتابخانهٔ قبلی یا تغییر سرور در این نسخه انجام نشده است.
+
+### کنترل‌های مشترک و رنگ تم
+
+در `ui/library/collections.js` و `collectionsActions.js` شمارندهٔ قابل لمس، ترتیب، پخش، پخش تصادفی و منوی گروهی مشترک‌اند. در جست‌وجو، فیلترهای سریع با هم ترکیب می‌شوند و فیلتر جزئیات کنار آن‌ها قرار دارد. دکمهٔ منابع در هر دو تب دیده می‌شود. در `shelf.js` پنج فیلتر زیر جست‌وجو و افزودن از گوشی و ماشین در سربرگ قرار دارند. وضعیت و ترتیب هر فهرست مستقل است. رنگ تأکیدی کنترل‌ها در خانه، جست‌وجو و فهرست پخش‌کننده از تم فعال می‌آید. رنگ کاور و تزئینات تم مستقل است.
+
+### اجرای آزمون روی بستهٔ امضاشده
+
+از ریشهٔ مخزن، با نصب Playwright پایتون و تنظیم `CHROME` به مسیر Chrome، دارایی‌های خود APK را بررسی کنید.
+
+```bash
+set -e
+sha256sum -c SHA256SUMS
+test "$(unzip -Z1 NavaChin.zip)" = NavaChin-6.6.0-build694.apk
+unzip -p NavaChin.zip NavaChin-6.6.0-build694.apk | cmp - NavaChin.apk
+work=$(mktemp -d)
+unzip -q NavaChin.apk 'assets/*' -d "$work"
+export NAVA_ASSETS="$work/assets"
+mkdir -p shots
+node scripts/verify-ui.cjs "$NAVA_ASSETS"
+node scripts/song_retrieval_test.js "$NAVA_ASSETS/"
+node scripts/genre_search_test.js
+for suite in recordings694 collections694 collections693 graphite search678 navigation691 search_priority shelf510 search cover_results device_music search_radar v5_signals v5_search ramadan686
+do
+  python3 "scripts/${suite}_test.py"
+done
+```
+
+۱۵ مجموعهٔ آزمون رابط روی دارایی‌های APK با پل ارتباطی شبیه‌سازی‌شده موفق بودند. آزمون رنگ ۱۰ طرح را در هر دو حالت روشن و تیره می‌سنجد. در اجرای نخست گیت‌هاب یک بررسی راهنمای متن آهنگ در `graphite_test.py` خطا داد. اجرای مجدد همان کار بدون تغییر کد و آزمون محلی در سه عرض موفق بودند. نصب روی تلفن واقعی و انتشار در فروشگاه انجام نشد.
+
 ## نسخهٔ ۶.۵.۰ · ساخت ۶۹۳
 
 [انتشار v6.5.0-build693](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.5.0-build693) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.5.0-build693) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52995301910)

@@ -22,10 +22,10 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
 .preferences .pref{height:auto;min-height:58px;padding-block:12px}
 .preferences .prefName{min-width:0;white-space:normal}
 .preferences .pref select{max-width:min(36vw,170px)}
-#filters14 summary::marker,#pool8 summary::marker{content:''}
-#filters14 summary,#pool8 summary{display:flex;align-items:center;justify-content:space-between;gap:var(--nc-space)}
-#filters14 summary:after,#pool8 summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 6px}
-#filters14[open] summary:after,#pool8[open] summary:after{transform:rotate(225deg)}
+#pool8 summary::marker{content:''}
+#pool8 summary{display:flex;align-items:center;justify-content:space-between;gap:var(--nc-space)}
+#pool8 summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 6px}
+#pool8[open] summary:after{transform:rotate(225deg)}
 #pool8 .addHost{display:flex;gap:var(--nc-gap)}#pool8 input#host8{min-width:0;flex:1;width:0}
 #pool8 #hostList{max-height:30dvh;overflow:auto}
 button:is([data-a=one],[data-a=batch],[data-a=savePlaying]),.song [data-a=go][data-v="3"]{background:var(--wash)!important;color:var(--purple)!important;border:var(--nc-line)!important;box-shadow:none}

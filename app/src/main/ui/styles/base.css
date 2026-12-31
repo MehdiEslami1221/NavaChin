@@ -29,10 +29,10 @@ main{animation:appear .24s ease-out}
 [dir=ltr] .hero{background:linear-gradient(120deg,#162550,#5744aa)}
 .bar{background:var(--card);color:var(--ink);border:var(--nc-line);padding:6px 12px;gap:7px;padding-inline-end:6px;border-radius:var(--nc-surface)}
 .hero .bar{background:#0b1128ef;color:#fff;border-color:#9387ce66}
-.bar>svg{color:#999fc2;width:20px}
+.bar>svg{color:var(--muted);width:20px}
 input:not([type=checkbox]){width:100%}
 .bar input{flex:1;width:0;padding:0;border:none;background:none;outline:0;font-size:14px;text-align:start}
-.bar:focus-within{border-color:#9c85f5}
+.bar:focus-within{border-color:var(--purple)}
 ::placeholder{color:var(--muted);opacity:1}.hero ::placeholder{color:#c3cae2}
 .mini,.badge{width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;flex:none;justify-content:center;border-radius:var(--nc-radius)}
 .primary{color:white;background:linear-gradient(115deg,#6145df,#8258eb);font-weight:bold;border:0}
@@ -166,13 +166,8 @@ html{scroll-padding-bottom:102px}
  h1{font-size:21px;margin:6px 0 8px}
  .song{padding:9px 0}.wide{margin:6px 0}
 }
-.artistBar,.playerTools{display:flex;align-items:center;gap:var(--nc-gap);margin:12px 0}
-.artistBar .fill{min-height:54px;padding-inline:14px;gap:9px}
-.artistBar button>svg:first-child,.playerTools svg{color:var(--purple)}
-.artistBar bdi{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.artistBar small{padding:1px 9px;border-radius:var(--nc-surface);color:var(--cyan);background:var(--teal)}
-.artistBar .mini{width:54px;height:54px;background:var(--wash);border-color:transparent}
-.artistBar .fill svg:last-child{width:16px;color:var(--muted)}
+.playerTools{display:flex;align-items:center;gap:var(--nc-gap);margin:12px 0}
+.playerTools svg{color:var(--purple)}
 #artistRows,.shelfList{max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain}
 .artistRow{width:100%;border:0;border-bottom:var(--nc-divider);border-radius:0;text-align:start;background:none;padding:11px 6px;gap:13px}
 .artistRow.active,.allArtists{border-radius:var(--nc-radius);background:var(--wash);color:var(--purple);border:0}

@@ -11,7 +11,6 @@ clickHandlers.push(function shelfActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'resetArtist':$('#findArtist').value='';paintArtists('');$('#findArtist').focus();break;
  case 'artistChoice':
   artistFilter=v;
-  if(tab!==4){album='';mode='';filter=''}
   selected.clear();limit=40;dialog.close();results();break;
  case 'shelf':shelfMode='all';musicShelf();break;
  case 'files':explainOnce('files',()=>Nava.pick());break;
@@ -20,6 +19,14 @@ clickHandlers.push(function shelfActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'permission':if(v==='audio')phoneAccess(true);else askAccess(v);break;
  case 'removeFile':Nava.forgetFile(v);readShelf();showShelf();break;
  case 'shelfMode':switchFilter(el,()=>{shelfMode=v;showShelf()},'#shelfRows');break;
+ case 'shelfMore':shelfMore(el);break;
+ case 'shelfSort':{
+  const order=get('shelfOrder','plays');
+  collectionSheet(el,L('ترتیب پخش‌کننده','Player order'),'sortPhone',shelfOrders().map(([key,label,symbol])=>
+   collectionOption('sortShelf',symbol,label,key,order===key)).join(''));break
+ }
+ case 'sortShelf':if(save('shelfOrder',v))showShelf();break;
+ case 'resetShelf':shelfMode='all';musicShelf();break;
  case 'listShelf':listMenu(shelf.map(t=>t.key));break;
  case 'mixShelf':{
   const a=shelf.slice();
