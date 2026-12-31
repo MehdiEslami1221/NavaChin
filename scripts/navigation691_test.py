@@ -36,8 +36,15 @@ with sync_playwright() as pw:
             if not vertical and ev('canSlide()'):
                 assert ev("!!$('.modePreview') && !!$('.modePill[style*=transform]')")
             cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-            page.wait_for_timeout(340)
+            page.wait_for_timeout(950 if vertical else 340)
         shot('name')
+        ev("result={tab:1,radar:{pages:2},hits:new Set(['demo']),todo:['next'],probes:[],cancelled5:true};updateLive()")
+        pos=page.locator('#searchModes').bounding_box()['y']
+        page.tap('#mode2')
+        assert page.is_visible('#live') and page.locator('#searchModes').bounding_box()['y']==pos
+        page.tap('#mode1')
+        ev('result=null;updateLive()')
+        page.wait_for_timeout(300)
         ev("sources=['https://example.org/song']")
         swipe('#recentRows>span')
         assert ev("tab===2&&!run")
