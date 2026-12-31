@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+<g stroke="#c39553" stroke-width="1.25" fill="none" stroke-linejoin="round">
+<path d="M6 97H114M30 97V80Q19 52 60 31Q101 52 90 80V97M29 80H91M30 84H90M60 31V6M55 32H65M40 80Q31 54 60 31Q89 54 80 80M60 31V80"/>
+<path id="tower" d="M12 97V49L9 45V42H21V45L18 49V97M12 42V31L10 28L15 18L20 28L18 31V42M15 18V11M10 28H20M12 52H18M12 56H18"/>
+<use href="#tower" x="90"/>
+<path fill="#080809" d="M60 7C71 2 76 16 90 10Q83 24 72 20Q66 17 60 20Z"/>
+</g>
+</svg>

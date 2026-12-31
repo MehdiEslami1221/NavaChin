@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۱.۲ · ساخت ۶۸۵
+
+[انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.2-build685) · [ساخت Gradle](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52931222572)
+
+تم محرم در app/src/main/assets/themes.css تعریف شده است. نقش گنبد فایل محلی muharramDome.svg است و با خاموش شدن جلوه‌ها پنهان می‌شود. از نشانی data برای این تصویر استفاده نکنید چون سیاست بارگذاری تصویر فقط فایل محلی را مجاز می‌داند. رنگ نوشته و آیکن از پس‌زمینهٔ دکمهٔ پخش مستقل است. شاخهٔ ساخت فقط برای دریافت خروجی بدون امضا استفاده شد. نصب روی گوشی واقعی بررسی نشده است.
+
 ## نسخهٔ ۶.۱.۱ · ساخت ۶۸۴
 
 [یادداشت انتشار](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.1.1-build684) · [ساخت Gradle](https://github.com/MehdiEslami1221/NavaChin/actions/runs/52926775077)

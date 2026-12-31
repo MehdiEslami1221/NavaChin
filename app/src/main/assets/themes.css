@@ -603,9 +603,7 @@ html[data-theme=light]:not(.nccontrast),html[data-theme=light][data-palette]:not
 }
 html[data-palette=spring][data-theme=light]:not(.nccontrast){--purple:#286241;--cyan:#36653a}
 html[data-palette=summer][data-theme=light]:not(.nccontrast){--purple:#725500;--cyan:#345926}
-html[data-palette=muharram]:not(.nccontrast){--bg:#0b090b;--card:#191315;--wash:#381820;--teal:#45111c;--stroke:#51303a;--ink:#f4ebee;--muted:#d0b6bb;--purple:#f2818b;--cyan:#e57788;--deep:#41121c;--shine:#fa939b;--shade:#0f090c;--motif:url(muharramKarbala.webp);--gem:#af263d;--onGem:#fff3f4}
 html[data-palette=ramadan]:not(.nccontrast){--bg:#071716;--card:#102e28;--wash:#1b4238;--teal:#12372e;--stroke:#38594f;--ink:#f7f1de;--muted:#b3cbc1;--purple:#e2bf7b;--cyan:#92cdb5;--deep:#10382e;--shine:#e6c782;--shade:#051714;--motif:url(ramadanCrescent.webp);--gem:var(--purple);--onGem:var(--bg)}
-html[data-palette=muharram][data-theme=light]:not(.nccontrast){--purple:#913647;--cyan:#853242;--gem:var(--purple)}
 html[data-palette=ramadan][data-theme=light]:not(.nccontrast){--purple:#285844;--cyan:#73551d}
 html:is([data-palette=muharram],[data-palette=ramadan]) dialog.screen{--pA:var(--gem);--pOn:var(--onGem);--pB:var(--cyan);--pSoft:var(--muted);--pText:var(--ink);--progress:var(--purple)}
 html:is([data-palette=muharram],[data-palette=ramadan]) body button.primary:not(:disabled){background:var(--gem)!important;color:var(--onGem)!important}
@@ -615,17 +613,57 @@ html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) .deck13:after{
 html[data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{background:radial-gradient(closest-side,var(--purple),transparent);inset:0;opacity:.22}
 html[data-palette=ramadan][data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{background:none;inset:7% 15%;border-radius:50%;box-shadow:-7px -3px 12px var(--purple);transform:rotate(-30deg)}
 .artBox{isolation:isolate}
-#paletteDemo[data-occasion=muharram]{background:#2e141a;color:#f4ebee;--sample:#ee8494}
+#paletteDemo[data-occasion=muharram]{background:linear-gradient(110deg,#100e0efa,#25090dc9),url(muharramKarbala.webp) center 42%/cover;color:#faf6ee;--sample:#a31222}
 #paletteDemo[data-occasion=ramadan]{background:#103429;color:#f7f1de;--sample:#e2bf7b}
-#paletteDemo.day[data-occasion=muharram]{background:var(--dayBg);color:#853242}
+#paletteDemo.day[data-occasion=muharram]{background:linear-gradient(110deg,#f8f2e8f5,#f4e3d6db),url(muharramKarbala.webp) center 42%/cover;color:#71111c;--sample:#921321}
 #paletteDemo.day[data-occasion=ramadan]{background:var(--dayBg);color:#285844}
 #paletteDemo[data-occasion]:not([data-occasion=""]) span{background-color:var(--sample);color:#171717;box-shadow:none}
+#paletteDemo[data-occasion=muharram]:not([data-occasion=""]) span{color:#fffaf4;box-shadow:0 0 0 2px #191414,0 0 0 3px #be975a}
 @keyframes ritualGlow{from{opacity:.12}to{opacity:var(--veil,.23)}}
 html[data-ornament="2"]{--veil:.32}
 html[data-theme=light]{--veil:.15}
 @media(prefers-reduced-motion:no-preference){
 html.ritualLive .deck13:after,html.ritualLive dialog.screen .artBox:before,#paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{animation:ritualGlow 6s ease-in-out infinite alternate}
 #paletteDemo.softMotion[data-occasion]:not([data-occasion=""]) span:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 26px var(--sample);pointer-events:none}
+}
+/* Muharram • black cloth, crimson banner and a narrow brass trim. */
+html[data-palette=muharram]:not(.nccontrast){
+ --bg:#0c0c0d;--card:#1b1919;--ink:#faf6ee;--muted:#c9c1b7;--stroke:#433a35;
+ --wash:#391619;--teal:#162d26;--purple:#ff7772;--cyan:#e2bf82;
+ --deep:#321215;--shade:#100f10;--shine:#ff8880;--gem:#a31222;--onGem:#fffaf4;
+ --thread:#b88a47;--green:#87c6a9;--glow:#99101e66;--motif:url(muharramKarbala.webp);
+ --banner:linear-gradient(115deg,#37090e,#1e1011 42%,#121212 78%)
+}
+html[data-palette=muharram][data-theme=light]:not(.nccontrast){
+ --bg:#eeeae2;--card:#fcfaf5;--ink:#241c19;--muted:#635750;--stroke:#d6cab9;
+ --wash:#f3dfda;--teal:#deebe2;--purple:#901322;--cyan:#74531d;
+ --deep:#eadbd1;--shade:#faf6ee;--shine:#901322;--gem:#921321;
+ --thread:#966c30;--green:#205c46;--glow:#a3122224;
+ --banner:linear-gradient(115deg,#edd7cb,#f7eee3 45%,#fcfaf5)
+}
+html[data-palette=muharram]:not(.nccontrast) .deck13{
+ background:var(--banner)!important;border:1px solid var(--stroke);border-inline-start:3px solid var(--gem)
+}
+html[data-palette=muharram]:not(.nccontrast) .deck13:before{
+ background:url("muharramDome.svg") center bottom 5px/auto 57% no-repeat,
+ linear-gradient(90deg,transparent,var(--thread),transparent) center bottom 5px/86% 1px no-repeat;
+ opacity:.53
+}
+html[data-palette=muharram][data-ornament=""] .deck13:before{background:none}
+html[data-palette=muharram]:not(.nccontrast) .deck13 small svg{color:var(--green)}
+html[data-palette=muharram]:not(.nccontrast) .deck13 button.action13,
+html[data-palette=muharram]:not(.nccontrast) dialog.screen :is(#player,#carPlayer) .transport button.primary{
+ background:var(--gem)!important;color:var(--onGem)!important
+}
+html[data-palette=muharram]:not(.nccontrast) dialog.screen .playerHead .switcher{--pA:var(--gem);--pOn:var(--onGem)}
+html[data-palette=muharram]:not(.nccontrast,.hasWall) dialog.screen{
+ background:linear-gradient(165deg,var(--wash),transparent 46%),var(--bg)!important
+}
+html[data-palette=muharram]:not(.nccontrast) dialog.screen{
+ --pA:var(--purple);--pB:var(--purple);--pOn:var(--bg);--pEdge:var(--stroke)
+}
+html[data-palette=muharram][data-ornament]:not([data-ornament=""]) dialog.screen:not(.driving,.noCover603) .artBox:before{
+ background:radial-gradient(closest-side,var(--glow) 45%,transparent)
 }
 /* Let WebView synthesize bold for these two labels from the same static face. */
 @font-face{font-family:PlayerMode;src:url("IRANSansX-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
@@ -698,7 +736,7 @@ html[data-palette=carbon]:not(.nccontrast) :is(#choicePane.qOptions button.wide,
 .modes [data-value=seasonal] i{background:conic-gradient(#84ce99 25%,#ffd85d 0 50%,#fa9957 0 75%,#9ecfff 0)}
 .modes [data-value=cover] i{background:linear-gradient(135deg,#fbb4af,#ac8aff)}
 .modes [data-value=custom] i{background:conic-gradient(#cb88ff,#78e0d9,#ffd87f,#ee80ad,#cb88ff)}
-.modes [data-value=muharram] i{background:#bd4158}
+.modes [data-value=muharram] i{background:linear-gradient(135deg,#141313 50%,#c19759 50% 55%,#a31222 55%)}
 .modes [data-value=ramadan] i{background:linear-gradient(135deg,#1d846d 54%,#ebc578 55%)}
 #paletteDemo{margin:12px 0;isolation:isolate}
 #paletteDemo[data-mode=carbon]:not(.day){background:linear-gradient(130deg,#303e4d,#292f38 42%,#1d2128 84%)}
