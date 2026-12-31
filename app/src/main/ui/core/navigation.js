@@ -86,7 +86,16 @@ function closeTool(){
  // Keep the modal open while replacing player tools to avoid a flash of home.
  if(!playerOrigin||!dialog.matches(':modal')||!returnToPlayer())dialog.close()
 }
-function pop(t,body,inline=false){
+// Full pages keep their own toolbar and scroll container. Ordinary tools use
+// the same bottom panel, including pickers opened above the phone page.
+function pop(t,body,symbol='info',actions=''){
+ rememberPlayer();
+ if(dialog.open&&!dialog.matches(':modal'))dialog.close();
+ dialog.removeAttribute('data-resumed');
+ dialog.dataset.cover='';dialog.style.removeProperty('--art');
+ formSheet(dialog,t,body,symbol,actions)
+}
+function pagePop(t,body,inline=false){
  dialog.removeAttribute('data-resumed');
  rememberPlayer();
  dialog.removeAttribute("aria-label");

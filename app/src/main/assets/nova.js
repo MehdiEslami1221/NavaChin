@@ -126,8 +126,8 @@ function extraResults(a){
 }
 function sourcePanel(){
  const plan=readPlan();
- pop(L('منابع جست‌وجو','Search sources'),'<section class="novaPanel filters8">'+sourceMenu()+
-  '<button id="apply6" class="primary">'+L('ذخیرهٔ منابع','Save sources')+'</button></section>');
+ pop(L('منابع جست‌وجو','Search sources'),'<section class="novaPanel filters8">'+sourceMenu()+'</section>','globe',
+  '<button id="apply6" class="primary">'+L('ذخیرهٔ منابع','Save sources')+'</button>');
  manageHosts(plan);$('#pool8').open=true;
  $('#apply6').onclick=()=>{
   if(!hostList(plan).some(h=>sourceOn(plan,h))){$('#pool8').open=true;$('#hostNotice').textContent=L('حداقل یک منبع انتخاب کن.','Select at least one source.');$('#pool8').scrollIntoView();return}
@@ -157,22 +157,30 @@ function filterPanel(){
  const sources=[...new Set(rows.map(r=>customSource15(r.source)).filter(Boolean))].sort();
  const q=[...new Set(rows.flatMap(r=>Object.keys(r.links||{})).filter(k=>/^\d+$/.test(k)))].sort((a,b)=>a-b);
  const all=L('همه','All');
- const field6=(id,label,pairs,value)=>'<label>'+label+select(id,[[ '',all],...pairs],value)+'</label>';
+ const field6=(id,label,pairs,value,symbol)=>'<label class="filterField">'+icon(symbol)+'<span>'+label+'</span>'+
+  select(id,[['',all],...pairs],value)+'</label>';
+ const saved=[['',all],['yes',L('دانلود شده','Downloaded')],['no',L('دانلود نشده','Not downloaded')]];
  const kinds=search?resultKinds(search,rows):[];
  const related=search?.strong&&rows.some(t=>search.ranks.get(t.key)<80);
  const controls=[
-  kinds.length?field6('resultKind',L('نوع نتیجه','Result type'),kinds,search.kind):'',
-  related?'<label>'+L('نمایش نتایج نزدیک','Include related matches')+'<input id="includeRelated" type="checkbox" class="markBox" '+(search.showRelated?'checked':'')+'></label>':'',
-  sources.length?field6('source6',L('منبع نتایج','Result source'),sources.map(k=>[k,k]),resultFilters.source):'',
-  field6('quality6',L('کیفیت موجود','Available quality'),q.map(k=>[k,num(k)+' kbps']),resultFilters.quality),
-  field6('saved6',L('دانلود','Downloaded'),[['yes',L('شده','Yes')],['no',L('نشده','No')]],resultFilters.saved)
+  kinds.length?field6('resultKind',L('نوع نتیجه','Result type'),kinds,search.kind,'list'):'',
+  sources.length?field6('source6',L('منبع نتایج','Result source'),sources.map(k=>[k,k]),resultFilters.source,'globe'):'',
+  field6('quality6',L('کیفیت موجود','Available quality'),q.map(k=>[k,num(k)+' kbps']),resultFilters.quality,'quality'),
+  related?'<label class="filterField">'+icon('search')+'<span>'+L('نمایش نتایج نزدیک','Include related matches')+'</span><input id="includeRelated" type="checkbox" role="switch" '+(search.showRelated?'checked':'')+'></label>':'',
+  '<fieldset id="saved6"><legend>'+icon('down')+L('وضعیت دانلود','Download status')+'</legend><div>'+
+   saved.map(([value,name])=>'<label><input type="radio" name="saved6" value="'+value+'" '+
+    (resultFilters.saved===value?'checked':'')+'><span>'+name+'</span></label>').join('')+'</div></fieldset>'
  ];
- pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="novaPanel filters8">'+controls.join('')+
-  '<button id="apply6" class="primary">'+L('اعمال فیلتر','Apply')+'</button><button id="clear6">'+L('پاک‌کردن فیلترها','Clear filters')+'</button></section>');
+ pop(L('فیلتر آهنگ‌ها','Filter tracks'),'<section class="trackFilters">'+controls.join('')+'</section>','settings',
+  '<button id="apply6" class="primary">'+L('اعمال فیلتر','Apply filters')+'</button>'+
+  '<button id="clear6">'+icon('resetMix')+L('پاک کردن','Clear all')+'</button>');
  const apply=clear=>{
-  if(clear&&tab!==4)clearResultsFilters();
-  else{
-   for(const k of Object.keys(resultFilters))resultFilters[k]=clear?'':$('#'+k+'6')?.value||'';
+  if(clear){
+   const term=filter;
+   clearResultsFilters();
+   if(tab===4)filter=term
+  }else{
+   resultFilters={source:$('#source6')?.value||'',quality:$('#quality6').value,saved:$('#saved6 input:checked')?.value||''};
    if(search){
     search.kind=$('#resultKind')?.value||'';
     search.showRelated=!!$('#includeRelated')?.checked;

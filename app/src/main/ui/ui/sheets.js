@@ -16,6 +16,29 @@ function dismissPane(){if(paneMotion)paneMotion.dismiss();else hidePane()}
 pane.oncancel=e=>{e.preventDefault();dismissPane()};
 pane.onclick=e=>{if(e.target.closest('[data-dismiss]'))dismissPane()};
 document.addEventListener('visibilitychange',()=>paneMotion?.visibility());
+function formSheet(root,title,content,symbol,actions){
+ const nested=root===accessDialog;
+ const id=nested?'accessHeading':'formHeading';
+ const close=nested?closeAccess:closeTool;
+ const head='<header class="sheetHead"><i class="sheetGrip" aria-hidden="true"></i>'+
+  '<span>'+icon(symbol)+'</span><h2 id="'+id+'" tabindex="-1" autofocus>'+title+'</h2>'+
+  mini(nested?'later':'close','close',L('بستن','Close'))+'</header>';
+ const footer=actions?'<footer class="formActions">'+actions+'</footer>':'';
+ root.className='bottomSheet formSheet';
+ root.innerHTML='<div class="sheetScrim" aria-hidden="true"></div><section class="sheetPanel">'+
+  head+'<div class="sheetBody">'+content+'</div>'+footer+'</section>';
+ const heading=root.querySelector('h2'),panel=root.querySelector('.sheetPanel');
+ if(!nested)root.setAttribute('aria-label',heading.textContent);
+ const motion=sheetMotion(root,panel,root.querySelector('.sheetHead'),root.querySelector('.sheetScrim'),()=>{
+  if(panel.parentNode===root&&root.open)close()
+ });
+ panel.motion=motion;
+ if(!root.open)root.showModal();
+ heading.focus({preventScroll:true});lockPage();motion.open()
+}
+document.addEventListener('visibilitychange',()=>{
+ for(const panel of document.querySelectorAll('.formSheet[open]>.sheetPanel'))panel.motion?.visibility()
+});
 function openPane(heading,symbol,content,owner,kind=''){
  const studio=pane.classList.contains('themeStudio'),replacing=pane.open;
  if(replacing){
@@ -29,7 +52,7 @@ function openPane(heading,symbol,content,owner,kind=''){
   pane.className='bottomSheet '+kind;
   pane.innerHTML='<div class="sheetScrim" aria-hidden="true"></div><section class="sheetPanel">'+
    '<header class="sheetHead"><i class="sheetGrip" aria-hidden="true"></i>'+title+
-   '<button type="button" class="srOnly" data-dismiss>'+L('بستن','Close')+'</button></header>'+
+   '<button type="button" class="mini" data-dismiss aria-label="'+L('بستن','Close')+'">'+icon('close')+'</button></header>'+
    '<div class="sheetBody">'+content+'</div></section>';
   paneMotion=sheetMotion(pane,pane.querySelector('.sheetPanel'),pane.querySelector('.sheetHead'),pane.querySelector('.sheetScrim'),hidePane)
  }
@@ -38,6 +61,7 @@ function openPane(heading,symbol,content,owner,kind=''){
  if(replacing)revealPanel(pane.querySelector('.sheetBody'));else paneMotion?.open()
 }
 const optionNames=()=>({
+ resultKind:L('نوع نتیجه','Result type'),source6:L('منبع نتایج','Result source'),quality6:L('کیفیت موجود','Available quality'),
  lang:L('زبان برنامه','App language'),theme:L('ظاهر برنامه','Theme'),exitMode:L('هنگام خروج','When leaving'),
  voiceLang:L('زبان فرمان صوتی','Voice language'),quality:L('کیفیت ترجیحی','Preferred quality'),
  parallel:L('دانلود هم‌زمان','Parallel downloads'),depth:L('حداکثر تعداد صفحات','Pages per scan'),group:L('پوشه‌بندی','Group by'),
@@ -52,7 +76,7 @@ function optionsFor(s){
  const name=optionNames()[s.id]||s.getAttribute('aria-label')||L('انتخاب','Select');
  const resumeLabels={ask:L('هر بار قبل از ادامه بپرس','Ask before resuming'),auto:L('خودکار از جای قبلی ادامه بده','Resume automatically')};
  const rows=Array.from(s.options,(o,i)=>({i,label:s.id==='autoLong2'?resumeLabels[o.value]:o.textContent,disabled:o.disabled}));
- const symbol={lang:'globe',voiceLang:'mic',theme:'palette',exitMode:'arrow',quality:'quality',parallel:'down',depth:'stack',group:'folder',phoneFolder:'folder',album:'note'}[s.id]||'list';
+ const symbol={lang:'globe',voiceLang:'mic',theme:'palette',exitMode:'arrow',quality:'quality',quality6:'quality',source6:'globe',parallel:'down',depth:'stack',group:'folder',phoneFolder:'folder',album:'note'}[s.id]||'list';
  openPane(name,symbol,(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
  const list=pane.querySelector('.optionRows');
  const render=(q='')=>{

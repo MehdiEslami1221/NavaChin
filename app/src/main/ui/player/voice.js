@@ -88,7 +88,7 @@ function voiceResult(raw){
 function playerExtras(){
  const rawInfo=Nava.queueInfo?.()||'[]',rawList=Nava.queueView?.()||'[]';
  const info9=JSON.parse(rawInfo),list=JSON.parse(rawList);
- pop(L('صف پخش','Up next'),`<section class="queuePanel">
+ pagePop(L('صف پخش','Up next'),`<section class="queuePanel">
  <div class="queueButtons">${btn('fullPlayer',icon('play')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
  ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
  ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'timerKey')}</div>

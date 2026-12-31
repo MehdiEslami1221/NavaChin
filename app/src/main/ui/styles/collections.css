@@ -128,17 +128,27 @@ html body .collectionTools .collectionPlay.primary{
 }
 
 /* Search keeps sources separate from the current result filters. */
-main .findHead.collectionTitle{min-height:48px;margin:0 0 3px}
-main #searchModes{margin-bottom:10px}
-#modeBody .musicAsk{padding-inline:3px;gap:3px}
+main .findHead.collectionTitle{min-height:48px;margin:6px 0 10px;gap:12px}
+main .findHead.collectionTitle h1{font-size:var(--nc-heading);line-height:1.55}
+.findHead .collectionLists{white-space:nowrap;gap:7px;min-height:var(--nc-touch);padding-inline:14px}
+main #searchModes{margin-bottom:14px}
+main #searchModes button{padding-block:7px 10px;gap:8px;line-height:1.5}
+main #searchModes .modePill::before{width:min(60%,104px)}
+#modeBody .musicAsk{padding:4px;gap:4px;margin:0}
 #modeBody .musicAsk .mini{border-radius:var(--nc-inner)}
 #modeBody .musicAsk .primary{background:var(--purple);color:var(--bg)}
 #modeBody .musicAsk .askMic{background:none;color:var(--purple)}
 #modeBody .musicAsk input{font-size:var(--nc-text);padding-inline:0}
-#modeBody .resultRail{display:flex;align-items:center;gap:5px;margin-top:8px}
-#modeBody .collectionFacets{padding:0;min-width:0;flex:1}
-#filter6{position:relative;background:none;color:var(--purple);border:0}
-#filter6:active,#filter6[aria-pressed=true]{background:var(--wash)}
+#modeBody .resultRail{display:flex;align-items:flex-start;gap:8px;margin-block:12px 6px}
+#modeBody .collectionFacets{padding:0;min-width:0;flex:1;flex-wrap:wrap;row-gap:2px;overflow:visible}
+#modeBody .collectionFacets .facet{flex:1 1 auto;min-width:var(--nc-touch);max-width:100%;padding-inline:8px}
+#modeBody .collectionFacets .facet::before{inset:2px 0;border-radius:var(--nc-inner)}
+#modeBody .collectionFacets .facet.applied{max-width:100%}
+#modeBody .collectionFacets .facet.applied bdi{min-width:0}
+#modeBody .resultHeading{margin-block:2px 6px}
+#filter6{position:relative;background:none;color:var(--purple);border:0;isolation:isolate}
+#filter6::before{content:'';position:absolute;inset:2px 0;background:var(--card);border-radius:var(--nc-inner);z-index:-1}
+#filter6:active::before,#filter6[aria-pressed=true]::before{background:var(--wash)}
 #filter6 svg{width:20px;height:20px}
 #modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{
  --thumb:50px;min-height:76px;padding:8px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
@@ -148,10 +158,6 @@ main #searchModes{margin-bottom:10px}
 #modeBody #results .song[data-job15=""] .rowStatus .availability:empty{display:none}
 #modeBody #results .song[data-job15=done] .availability{color:var(--purple)}
 #modeBody #results .track small:empty{display:none}
-.filters8 select{min-width:0;max-width:60%}
-.filters8 label{font-size:var(--nc-text)}
-.filters8 #clear6{color:var(--purple);background:none;border:0}
-.filters8 #includeRelated{accent-color:var(--purple)}
 
 /* Player collection. Keep the 88px virtual slots and a single scrolling list. */
 dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680px)/2)) 0;overflow:hidden}
@@ -171,7 +177,7 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 @media(max-width:440px),(max-height:500px){
  #modeBody .collectionFacets{gap:4px}
  #modeBody .collectionFacets .facet{padding-inline:6px;gap:3px}
- #modeBody .collectionFacets [data-a=libraryLikes]{min-width:var(--nc-touch)}
+ #modeBody .collectionFacets .facet[data-a=libraryLikes]{flex:0 0 var(--nc-touch)}
  #modeBody .collectionFacets [data-a=libraryLikes] bdi{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
  }
@@ -185,7 +191,10 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 @media(max-width:365px){
  #modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{--thumb:44px}
  #modeBody .musicAsk input{font-size:var(--nc-secondary)}
- #modeBody .resultRail{gap:2px}
+ #modeBody .resultRail{gap:5px}
+ #modeBody .collectionFacets .facet{padding-inline:4px;font-size:var(--nc-caption)}
+ main #searchModes button{gap:5px;padding-inline:1px}
+ .findHead .collectionLists{padding-inline:10px}
  .shelfDialog .collectionTitle .collectionLists{padding-inline:8px;gap:3px}
  .shelfDialog .chips.shelfModes button[data-a=shelfMode]{padding-inline:6px;font-size:var(--nc-caption)}
 }
@@ -198,3 +207,48 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
  dialog.shelfDialog[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;overflow:hidden}
  .shelfDialog #shelfRows{grid-column:1/-1;min-height:0}
 }
+
+/* The grid uses square artwork, two caption lines and a separate menu target. */
+.glassPhone .trackBand{
+ display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:12px;
+ grid-template-rows:minmax(0,1fr);padding-block:4px 8px
+}
+.glassPhone :is(#phoneRows,.modePreview) .localLine.gridTrack{
+ position:relative;min-width:0;height:100%;border:0;padding:0;gap:0
+}
+.glassPhone :is(#phoneRows,.modePreview) .gridTrack .localPlay{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 56px;
+ gap:0;padding:0;width:100%;position:relative
+}
+.glassPhone :is(#phoneRows,.modePreview) .gridTrack .localPlay .phoneSleeve{
+ display:grid;align-self:stretch;width:100%;height:100%;aspect-ratio:auto;border-radius:var(--nc-radius)
+}
+.glassPhone .gridTrack .localPlay .fill{
+ display:block;width:100%;padding-inline:0 38px;align-self:center
+}
+.glassPhone .gridTrack .localPlay .fill bdi{font-size:var(--nc-text);line-height:22px}
+.glassPhone #phoneRows .gridTrack .localPlay .fill small{font-size:var(--nc-caption);line-height:20px}
+.glassPhone .gridTrack .localPlay .trackTime{
+ position:absolute;bottom:64px;inset-inline-end:8px;font-size:11px;
+ padding:1px 7px;border-radius:8px;background:#0c101bcb;color:white;line-height:19px
+}
+.glassPhone .gridTrack :is(.localCheck,.rowArrow){
+ position:absolute;inset-inline-end:-4px;bottom:6px;min-height:44px;width:44px;justify-content:center
+}
+.glassPhone .gridTrack .localCheck{inset-inline-end:4px;top:4px;bottom:auto}
+.glassPhone .gridTrack .localCheck .deviceTick{background:var(--bg);box-shadow:0 1px 6px #0005}
+.glassPhone .gridTrack .localCheck.picked .deviceTick{background:var(--purple)}
+.glassPhone.selecting .gridTrack .localPlay .fill{padding-inline-end:0}
+.glassPhone .gridTrack.current16 .phoneSleeve::after,.glassPhone .gridTrack:has(.picked) .phoneSleeve::after{
+ box-shadow:inset 0 0 0 2px var(--purple)
+}
+.glassPhone .gridTrack.musicRow17::after{inset:0;border-radius:var(--nc-radius)}
+.glassPhone .localLine.compactTrack{height:56px}
+.glassPhone .compactTrack .trackNumber{
+ width:30px;flex:none;text-align:center;overflow:hidden;text-overflow:ellipsis;
+ font-size:var(--nc-caption);color:var(--muted);font-variant-numeric:tabular-nums
+}
+.glassPhone .compactTrack .localPlay .fill bdi{line-height:21px}
+.glassPhone #phoneRows .compactTrack .localPlay .fill small{line-height:18px;font-size:var(--nc-caption)}
+.glassPhone .localLine .trackTime{flex:none}
+.glassPhone .localLine .localCheck{justify-content:center;width:44px;flex-basis:44px}

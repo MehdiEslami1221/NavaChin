@@ -67,7 +67,7 @@ function studio(){
  const curves=[[0,0,0,0,0],[6,4,0,-1,0],[-3,-1,4,3,0],[4,2,-2,2,4],[1,3,4,1,2],[-5,-2,1,0,-4],[2,1,-1,3,2]];
  const miniCurve=i=>'<svg class="presetCurve" viewBox="0 0 42 17" aria-hidden="true"><polyline points="'+curves[i].map((v,j)=>(1+j*10)+','+(9-v*1.25)).join(' ')+'"/></svg>';
  const presets=[L('صاف','Flat'),L('بیس','Bass'),L('وکال','Vocal'),L('راک','Rock'),L('پاپ','Pop'),L('شب','Night'),L('آکوستیک','Acoustic')];
- pop(L('صدا و جلوه‌ها','Sound & effects'),'<div id="studio">'+
+ pagePop(L('صدا و جلوه‌ها','Sound & effects'),'<div id="studio">'+
  '<div class="row">'+btn('fullPlayer',icon('play')+L('پخش‌کننده','Player'),'primary fill')+btn('resetSound',icon('resetMix')+L('بازنشانی','Reset'),'text')+'</div>'+
  '<section class="eqBank"><div class="row">'+icon('wave')+'<h3 class="fill">'+L('اکولایزر','Equalizer')+'</h3>'+(hz.length?btn('eqOn','','',''):'')+'</div>'+
  (hz.length?'<div class="choices genres">'+presets.map((t,i)=>btn('preset',miniCurve(i)+t,'',i)).join('')+'</div></section><div class="eqGraph"><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lineMix"><stop stop-color="#ffbf75"/><stop offset=".5" stop-color="#ff77aa"/><stop offset="1" stop-color="#a383ff"/></linearGradient></defs><polyline stroke="url(#lineMix)" stroke-width="3"/></svg></div><div class="bands" dir="ltr">'+hz.map((f,i)=>range(i,f>=1000?+(f/1000).toFixed(1)+'k':f+' Hz',mix.bands[i],-10,10)).join('')+'</div>':'<p>'+L('اکولایزر برای این خروجی در دسترس نیست.','Equalizer unavailable on this output.')+'</p></section>')+

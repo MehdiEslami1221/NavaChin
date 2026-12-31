@@ -1,5 +1,7 @@
 // Share presentation and touch targets. Each view retains its own queue and selection.
 Object.assign(paths,{
+ trackGrid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ trackCompact:'M4 5h16M4 10h16M4 15h16M4 20h16',
  collectionMore:'M4 12h.01M12 12h.01M20 12h.01',
  selectTracks:'M8 3H6q-3 0-3 3v12q0 3 3 3h12q3 0 3-3v-6M8 11l4 4L21 5',
  disc:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 12a6 6 0 0 1 6-6'
@@ -38,9 +40,14 @@ function collectionSheet(owner,heading,symbol,content){
 }
 function phoneFilters(owner){
  const available=phoneCfg.view==='songs'||phoneFolder;
+ const layouts=[['list',L('فهرستی','List'),'list'],['grid',L('جدولی','Grid'),'trackGrid'],['compact',L('فشرده','Compact'),'trackCompact']];
+ const layout='<div class="trackLayouts" role="group" aria-labelledby="layoutLabel">'+
+  '<h3 id="layoutLabel">'+L('نمایش آهنگ‌ها','Track layout')+'</h3>'+
+  layouts.map(([value,name,symbol])=>btn('phoneLayout',icon(symbol)+name,'',value)
+   .replace('<button','<button aria-pressed="'+(value===phoneCfg.layout)+'"')).join('')+'</div>';
  const choices=available?phoneFilterOptions().map(([value,label,symbol])=>
   collectionOption('phoneMode',symbol,label,value,phoneMode===value)).join(''):'';
- collectionSheet(owner,L('فیلتر آهنگ‌های گوشی','Filter device music'),'settings',choices+
+ collectionSheet(owner,L('نمایش و فیلتر آهنگ‌ها','View and filter tracks'),'settings',layout+choices+
   collectionOption('deviceSort','sortPhone',L('مرتب‌سازی و دسته‌بندی','Sort and group'))+
   collectionOption('devicePrefs','settings',L('مدت، حجم و تنظیمات پوشه‌ها','Duration, size and folder settings')))
 }

@@ -2,8 +2,6 @@
 .findHead{justify-content:space-between;margin:10px 0 16px}
 .findHead h1{margin:0}
 .filters8{grid-template-columns:minmax(0,1fr)}
-.filters8>label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);gap:var(--nc-gap);align-items:center;font-size:14px}
-.filters8>label select{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:46px}
 #pool8{background:var(--wash);border:var(--nc-line);border-radius:var(--nc-surface);padding:0 12px}
 #pool8 summary{cursor:pointer;padding:14px 0;font-weight:700;color:var(--cyan)}
 #pool8 small{display:block;font-size:12px;padding-bottom:8px;overflow-wrap:anywhere}

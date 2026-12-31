@@ -38,7 +38,7 @@ function downloads(){
  <div class="qLine" id="qSelectLine" hidden>${btn('qAll','','text')}<small id="qTotal"></small>${btn('qNone',L('لغو','Cancel'),'text')}</div>
  </div>
  <div class="qContents">
- <div id="qFilters" role="group" aria-label="${L('وضعیت دانلود','Download status')}">${Object.entries(stateNames()).map(([k,t])=>btn('qFilter',t+' <span></span>','',k)).join('')}</div>
+ <div id="qFilters" role="group" aria-label="${L('وضعیت دانلود','Download status')}">${Object.entries(stateNames()).map(([k,t])=>btn('qFilter','<bdi>'+t+'</bdi><span></span>','',k)).join('')}</div>
  <div id="qRows"></div>
  <footer id="qFoot" hidden></footer>
  <label id="qMode">${icon('settings')}${L('دانلود هم‌زمان','Parallel downloads')}<span class="fill"></span>${select('queueMode',downloadModes(),opt.parallel)}${icon('qChevron')}</label>
@@ -71,11 +71,9 @@ function switchDownloadFilter(button){
   const from=tabOrigin(current);
   managerFilter=button.dataset.v;
   managerReset();
-  // Measure both ends before scrolling the strip, including in RTL.
-  slideTab(from,button);
+  slideTab(from,button,true);
   revealPanel($('#qRows'))
  }
- scrollFilter(button)
 }
 function toggleSearch(){
  queueSearch=!queueSearch;
@@ -162,9 +160,8 @@ function paintManager(reset=false){
  }
  for(const b of document.querySelectorAll('#qFilters button')){
   const state=b.dataset.v,active=state===managerFilter;
-  b.hidden=state==='failed'&&!counts.failed&&!active;
   b.setAttribute('aria-pressed',active);
-  b.querySelector('span').textContent=state==='all'?'':num(counts[state])
+  qText(b.querySelector('span'),num(counts[state]))
  }
  if(sort==='status'&&managerFilter==='all'){
   const rank={running:0,waiting:1,paused:2,failed:3,done:4};

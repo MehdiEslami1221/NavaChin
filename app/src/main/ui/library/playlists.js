@@ -49,7 +49,7 @@ function listMenu(keys=[]){
   accessDialog.classList.add('full15');
   accessDialog.innerHTML='<div class="row"><h2 id="accessHeading">'+heading+'</h2>'+mini('later','close',L('بستن','Close'))+'</div><section id="playerList16">'+content+'</section>';
   accessDialog.showModal();accessDialog.scrollTop=0;lockPage()
- }else{pop(heading,content);dialog.classList.add('full15')}
+ }else{pagePop(heading,content);dialog.classList.add('full15')}
  if($('#findList2'))$('#findList2').oninput=e=>{for(const b of document.querySelectorAll('.listChoices17 button'))b.hidden=!norm(b.textContent).includes(norm(e.target.value))};
  $('#listName').maxLength=64;
  $('#listName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chooseList(-1)}}
@@ -91,7 +91,7 @@ function playKeys(keys,start=0){
 function openList(i,focus=0){
  activeList=i;pendingKeys=[];
  const {keys,name}=lists[i],songs=resolveKeys(keys);
- pop(esc(name),'<div class="row">'+mini('lists','list',L('پلی‌لیست‌ها','Playlists'))+
+ pagePop(esc(name),'<div class="row">'+mini('lists','list',L('پلی‌لیست‌ها','Playlists'))+
  (keys.length?btn('playList',icon('play')+L('پخش همه','Play all'),'primary fill',0):'')+
  mini('askDelete','bins',L('حذف لیست','Delete list'),'','trashKey')+'</div>'+
  (keys.length?multiButton('playlist'):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));

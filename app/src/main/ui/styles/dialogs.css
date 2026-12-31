@@ -1,10 +1,10 @@
 /* Keep the modal over the whole page. Only the body scrolls under the grip. */
-#choicePane.bottomSheet[open]{
- position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-end;
+:is(#choicePane,dialog.formSheet).bottomSheet[open]{
+ position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
  margin:0;padding:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
  border:0;border-radius:0;background:transparent;overflow:hidden;animation:none;box-shadow:none
 }
-#choicePane.bottomSheet::backdrop{background:transparent;backdrop-filter:none}
+:is(#choicePane,dialog.formSheet).bottomSheet::backdrop{background:transparent;backdrop-filter:none}
 .sheetScrim{position:absolute;inset:0;background:rgba(0,0,0,.49);touch-action:none}
 .sheetPanel{
  --gutter:clamp(14px,5vw,24px);position:relative;display:flex;flex-direction:column;
@@ -12,19 +12,19 @@
  background:var(--card);color:var(--ink);border:var(--nc-line);border-bottom:0;
  border-radius:24px 24px 0 0;box-shadow:0 -8px 38px #0002
 }
-#choicePane .sheetPanel .sheetHead{
+:is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead{
  position:relative;cursor:grab;touch-action:none;user-select:none;min-height:50px;
  padding:21px var(--gutter) 11px;gap:10px
 }
-#choicePane .sheetPanel .sheetHead:active{cursor:grabbing}
-#choicePane .sheetPanel .sheetHead>span{width:36px;height:36px;border-radius:var(--nc-inner)}
-#choicePane .sheetPanel .sheetHead svg{width:19px;height:19px}
-#choicePane .sheetPanel .sheetHead h2{
+:is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead:active{cursor:grabbing}
+:is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead>span{width:36px;height:36px;border-radius:var(--nc-inner)}
+:is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead svg{width:19px;height:19px}
+:is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead h2{
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;outline:0;font-size:16px
 }
 .sheetGrip{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:4px;background:var(--muted);opacity:.5}
-#choicePane.pulling .sheetGrip{opacity:.9;transform:translateX(-50%) scaleX(1.16)}
-#choicePane.leaving .sheetPanel{pointer-events:none}
+:is(#choicePane,dialog.formSheet).pulling .sheetGrip{opacity:.9;transform:translateX(-50%) scaleX(1.16)}
+:is(#choicePane,dialog.formSheet).leaving .sheetPanel{pointer-events:none}
 .sheetBody{
  display:flex;flex-direction:column;gap:var(--nc-space);min-height:0;overscroll-behavior:contain;
  overflow:auto;padding:3px var(--gutter) max(18px,env(safe-area-inset-bottom));scroll-padding-block:12px
@@ -34,7 +34,7 @@
 #choicePane.qOptions .sheetBody .wide{min-height:49px;gap:13px}
 #choicePane .sheetHead .srOnly{min-height:1px;padding:0;border:none}
 @media(max-height:460px){
- #choicePane .sheetPanel .sheetHead{padding-block:16px 5px}
+ :is(#choicePane,dialog.formSheet) .sheetPanel .sheetHead{padding-block:16px 5px}
  .sheetBody{gap:7px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
 #choicePane:is(.qOptions,.qStatsPane) .sheetHead h2{flex:1;min-width:0;font-size:17px}
@@ -57,9 +57,6 @@
 @media(max-width:385px){
  #qHero{padding:11px 12px 8px}
  #qMain .qPrimary{font-size:12px;padding:6px 12px}
- #qFilters{gap:2px}
- #qFilters button{font-size:12px;min-width:33px;padding-inline:3px;gap:3px}
- #qFilters button span{font-size:11px}
  #qRate{font-size:25px}
  .qVolume{font-size:11px}
  #qRows .qNumbers bdi{font-size:11px}
@@ -86,3 +83,70 @@
  #qRows{grid-row:2;grid-column:1}
 }
 
+/* Standard tools share the option sheet geometry and a pinned action area. */
+.bottomSheet .sheetHead{height:auto;flex:none;text-align:start}
+.bottomSheet .sheetHead>span{background:var(--wash);color:var(--purple)}
+.bottomSheet .sheetHead button.mini,#accessDialog.formSheet .sheetHead button{
+ color:var(--muted);background:none;box-shadow:none;border:0;border-radius:50%;margin-inline-end:-6px
+}
+.bottomSheet .sheetHead button.mini:active{color:var(--purple);background:var(--wash)}
+.formSheet .sheetBody{text-align:start;gap:10px;padding-block-start:4px}
+.formSheet .sheetBody>:is(.wide,p,h1,.bar),#accessDialog.formSheet .sheetBody>:is(.wide,p,article){margin-block:0}
+.formSheet .sheetBody>.bar,.formSheet .sheetBody>.bar button{background:var(--bg)}
+.formSheet .sheetBody>:is(#artistRows,#albumRows){min-height:0;flex:0 1 auto;margin:0}
+.formSheet .sheetBody>h1{font-size:var(--nc-heading)}
+.formActions{
+ flex:none;display:flex;align-items:stretch;gap:10px;
+ padding:12px var(--gutter) max(16px,env(safe-area-inset-bottom));border-top:var(--nc-line)
+}
+.formActions button{min-height:var(--nc-action);flex:2;gap:6px;border-radius:var(--nc-radius)}
+.formActions .primary{color:var(--bg);background:var(--purple);font-weight:600}
+.formActions #clear6{flex:1;background:transparent;color:var(--purple);padding-inline:6px}
+.formActions svg{width:18px;height:18px}
+.formSheet .filters8{gap:0;padding:0}
+.formSheet #pool8{border:0;background:transparent;padding:0}
+.formSheet #pool8 summary{color:var(--purple);padding-block:4px 10px}
+.formSheet #pool8 .addHost input{border-radius:var(--nc-inner);background:var(--bg)}
+.formSheet #pool8 .addHost button{background:var(--wash);color:var(--purple);border-color:transparent;padding-inline:14px}
+.formSheet #hostList:empty{margin:0}
+.trackFilters,.phoneSettings{min-width:0}
+.filterField,.phoneSettings .phoneOption{
+ display:flex;align-items:center;gap:10px;min-height:58px;
+ font-size:var(--nc-text);color:var(--ink);margin:0;padding-block:6px;border-bottom:var(--nc-line)
+}
+.phoneSettings .phoneOption:last-child{border:0}
+.filterField>span{flex:1;min-width:0}
+.filterField svg,#saved6 svg{width:19px;height:19px;color:var(--purple)}
+.filterField select,.phoneSettings .phoneOption select{
+ width:46%;min-height:var(--nc-touch);padding-inline:12px 30px;background-color:var(--bg);
+ border:1px solid transparent;border-radius:var(--nc-inner);font-size:var(--nc-secondary);color:var(--purple)
+}
+.formSheet :is(.filterField,.phoneOption) select.changed{border-color:var(--purple);background-color:var(--wash)}
+#saved6{min-width:0;border:0;padding:0;margin:13px 0 0}
+#saved6 legend{display:flex;align-items:center;gap:10px;font-size:var(--nc-text);padding:0 0 10px}
+#saved6>div,.trackLayouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#saved6 label{display:flex;position:relative;cursor:pointer}
+#saved6 input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
+#saved6 label span,.trackLayouts button{
+ display:flex;align-items:center;justify-content:center;text-align:center;flex:1;
+ padding:5px 3px;border-radius:var(--nc-inner);min-height:var(--nc-touch);
+ font-size:var(--nc-secondary);line-height:1.5;color:var(--muted);background:var(--bg);border:1px solid transparent
+}
+#saved6 input:checked+span,.trackLayouts button[aria-pressed=true]{
+ color:var(--purple);font-weight:600;background:var(--wash);border-color:var(--purple)
+}
+#saved6 input:focus-visible+span{outline:2px solid var(--purple);outline-offset:1px}
+.trackLayouts{margin:0 0 8px;gap:8px}
+.trackLayouts h3{grid-column:1/-1;margin:0;color:var(--muted);font-size:var(--nc-secondary);font-weight:500}
+.trackLayouts button{flex-direction:column;gap:5px;min-height:72px}
+.trackLayouts button svg{width:24px;height:24px}
+@media(max-width:365px){
+ #saved6 label span,.trackLayouts button,.formActions button{font-size:var(--nc-caption)}
+ .filterField{gap:6px;font-size:var(--nc-secondary)}
+ .filterField select{padding-inline-start:8px}
+}
+@media(max-height:460px){
+ .formActions{padding-block:7px max(8px,env(safe-area-inset-bottom))}
+ .trackLayouts button{min-height:46px;flex-direction:row}
+ .filterField,.phoneSettings .phoneOption{min-height:50px;padding-block:3px}
+}

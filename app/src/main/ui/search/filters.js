@@ -18,7 +18,7 @@ function searchTest(term){
  }
 }
 function albumPicker(){
- pop(L('آلبوم‌ها','Albums'),`<div class="bar">${icon('search')}${field('findAlbum',L('نام آلبوم','Album name'))}</div><div id="albumRows"></div>`);
+ pop(L('آلبوم‌ها','Albums'),`<div class="bar">${icon('search')}${field('findAlbum',L('نام آلبوم','Album name'))}</div><div id="albumRows"></div>`,'disc');
  paintAlbums('')
 }
 function paintAlbums(term){

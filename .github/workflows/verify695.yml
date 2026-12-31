@@ -1,0 +1,76 @@
+name: Filters and phone layouts 695
+on:
+  push:
+    branches: [verify/filters-layouts-695]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Recover the packaged font from the verified release
+        run: |
+          echo '84c3e8c13f1ec9284cd1f96476755da4905a3008c31ece0c4de1fe1b4f742436  NavaChin.apk' | sha256sum -c -
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+      - run: gradle :app:assembleRelease :app:assembleDebug
+      - name: Check packaged UI against source
+        run: |
+          mkdir -p out shots
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          git rev-parse HEAD:app | tee out/tree
+          sha256sum out/*
+          unzip -q out/base.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+          unzip -p out/base.apk assets/IRANSansX-Regular.ttf | cmp - app/src/main/assets/IRANSansX-Regular.ttf
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 out/base.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: out/
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble the same UI from the ordered inputs
+        run: |
+          echo '84c3e8c13f1ec9284cd1f96476755da4905a3008c31ece0c4de1fe1b4f742436  NavaChin.apk' | sha256sum -c -
+          mkdir -p shots
+          cp -a app/src/main/assets assets
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > assets/IRANSansX-Regular.ttf
+          (cd app/src/main/ui && grep '\.js$' order.txt | xargs cat) > assets/app.js
+          (cd app/src/main/ui && grep '\.css$' order.txt | xargs cat) > assets/style.css
+          node scripts/verify-ui.cjs assets
+      - name: Check UI in Chrome with an offline test bridge
+        run: |
+          pip install playwright
+          export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/assets
+          export UI_SHOTS_DIR="$PWD/shots"
+          fail=0
+          for suite in collections694 collections693 graphite downloads sheets664; do
+            python -u scripts/${suite}_test.py >shots/"$suite".log 2>&1 &
+            pids="$pids $!"
+          done
+          for pid in $pids; do wait "$pid" || fail=1; done
+          if test -f scripts/layouts695_test.py; then
+            python -u scripts/layouts695_test.py >shots/layouts695.log 2>&1 || fail=1
+          fi
+          cat shots/*.log
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/

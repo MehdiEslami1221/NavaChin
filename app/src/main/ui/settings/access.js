@@ -6,7 +6,8 @@ function closeAccess(){
  if($('#playerList16')){accessDialog.classList.remove('full15');pendingKeys=[]}
  if($('#lyLines')){stopWords9();if(!lyricJob?.automatic)cancelLyricJob();lyricState=null;syncRows=[];syncToken='';syncIndex=-2}
  if(accessDialog.hasAttribute('data-speaking'))return cancelVoice();
- acceptAction=null;accessDialog.close();accessDialog.replaceChildren();lockPage()
+ acceptAction=null;accessDialog.close();accessDialog.replaceChildren();
+ accessDialog.classList.remove('bottomSheet','formSheet','pulling','leaving');lockPage()
 }
 accessDialog.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 function explain(symbol,heading,text,label,action){

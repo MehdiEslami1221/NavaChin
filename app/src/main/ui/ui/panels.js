@@ -1,6 +1,5 @@
-function detailsPanel(title,body){
- accessDialog.innerHTML=`<h2 id="accessHeading">${title}</h2>${body}${btn('later',L('برگشت','Back'),'wide')}`;
- if(!accessDialog.open)accessDialog.showModal();accessDialog.scrollTop=0;lockPage()
+function detailsPanel(title,body,symbol='info',actions=''){
+ formSheet(accessDialog,title,body,symbol,actions)
 }
 function voicePanel(){
  const fa=voiceLang==='fa-IR';
