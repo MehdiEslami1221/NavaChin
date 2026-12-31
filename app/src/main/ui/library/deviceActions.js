@@ -3,8 +3,11 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'discover11':query=v;begin(true);break;
  case 'multi':bulkEdit(v);break;
  case 'infoTrack':trackDetails(el);break;
- case 'openDeviceTab':if(!guardMode&&!el.closest('.phoneNav')){phoneIntent='';phoneTarget=-1;phoneAccess(false,true)}break;
- case 'phoneMusic':phoneIntent='';phoneTarget=v===''?-1:i;phoneAccess();break;
+ // Home and the centre destination share a page. A playlist still owns its picker.
+ case 'openDeviceTab':case 'phoneMusic':
+  if(guardMode||el.closest('.phoneNav'))break;
+  phoneIntent='';phoneTarget=a==='phoneMusic'&&v!==''?i:-1;
+  phoneAccess(false,phoneTarget<0&&!dialog.open);break;
  case 'phoneRefresh':startPhone(true);break;
  case 'jumpResult':{
   const idx=visible().findIndex(s=>s.key===now.key);if(idx>=0){limit=Math.max(limit,idx+1);results();[...document.querySelectorAll('#results [data-song16]')].find(x=>x.dataset.song16===now.key)?.scrollIntoView({block:'center'})}break}
@@ -14,7 +17,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'deviceFolderMenu':folderMenu(i);break;
  case 'deviceSort':phoneSettings(true);break;
  case 'devicePrefs':phoneSettings();break;
- case 'unhideLocal':phoneCfg.hidden.splice(i,1);phoneCommit();phoneSettings();if($('#phoneRows'))filterPhone();break;
+ case 'unhideLocal':phoneCfg.hidden.splice(i,1);phoneCommit();phoneSettings();if($('#phoneRows')){phoneTools();filterPhone()}break;
  case 'localApply':{
   if(v==='sort'){
    const group=$('#groupLocal').value;
@@ -22,7 +25,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
    Object.assign(phoneCfg,{group,sort:$('#orderLocal').value,reverse:$('#reverseLocal').checked})
   }else {if(phoneCfg.tree!==$('#treeLocal').checked)phoneFolder='';Object.assign(phoneCfg,{tree:$('#treeLocal').checked,columns:+$('#colLocal').value,seconds:+$('#minLocal').value,kb:+$('#sizeLocal').value,sub:$('#subLocal').checked,voice:$('#voiceLocal').checked,records:$('#recLocal').checked})}
   phoneCommit();closeAccess();
-  if($('#phoneRows')){selectPhone=false;chosenPhone.clear();phoneTools();filterPhone()}
+  if($('#phoneRows')){if(phoneMode==='chosen')phoneMode='all';selectPhone=false;chosenPhone.clear();phoneTools();filterPhone()}
   break
  }
  case 'folderOp':{
@@ -30,7 +33,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
   if(op==='pin'||op==='hide'){
    if(op==='pin')phoneCfg.pinned=g.pin?phoneCfg.pinned.filter(p=>p!==g.path):[...phoneCfg.pinned,g.path];
    else{phoneCfg.hidden.push(g.path);chosenPhone.clear()}
-   phoneCommit();filterPhone()
+   phoneCommit();phoneTools();filterPhone()
   }else phoneBatch(phoneCfg.group==='folder'&&phoneCfg.sub&&!inTree()?deviceFiltered.filter(s=>s.path.startsWith(g.path)):g.rows.slice(),op);
   break
  }
@@ -42,10 +45,8 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
   break
  }
 
- case 'phoneMode':switchFilter(el,()=>{
-  if(v!=='chosen'){chosenPhone.clear();selectPhone=false}
-  phoneMode=v;filterPhone()
- },'#phoneRows');break;
+ case 'phoneMode':
+  phoneMode=v;phoneTools();filterPhone();revealPanel($('#phoneRows'));break;
  case 'phonePlay':phonePlay(null,false);break;
  case 'phoneNow':if(selectPhone)changeSelection(i);else phonePlay(i,false);break;
  case 'phoneMix':phonePlay(null,true);break;

@@ -16,21 +16,21 @@ function slideModeBody(panel,next){
   }
  }
  function prepare(g){
-  const panel=g.panel=$(g.device?'#phoneRows':'#modeBody');
+  const panel=g.panel=$('#phoneRows');
   panel.motion?.cancel();
   const r=panel.getBoundingClientRect();
   g.width=r.width;g.top=r.top;
-  g.pill=$(g.device?'#deviceModes .modePill':'#searchModes .modePill');
+  g.pill=$('#deviceModes .modePill');
   g.pill.style.transition='none';
   const frame=g.frame=document.createElement('div');
   frame.inert=true;frame.className='modePreview';
   Object.assign(frame.style,{left:r.left+'px',top:Math.max(0,r.top)+'px',width:r.width+'px',
-   height:Math.max(0,(g.device?r.bottom:$('body>nav').getBoundingClientRect().top)-Math.max(0,r.top))+'px'});
+   height:Math.max(0,r.bottom-Math.max(0,r.top))+'px'});
   const preview=g.preview=document.createElement('div');
-  preview.innerHTML=g.device?phonePreview(3-g.mode):g.mode===1?sites():search();
+  preview.innerHTML=phonePreview(3-g.mode);
   makeInert(preview);
   frame.append(preview);
-  (g.device?dialog:document.body).append(frame)
+  dialog.append(frame)
  }
  function finish(commit=false){
   const g=drag;drag=null;
@@ -44,7 +44,7 @@ function slideModeBody(panel,next){
    if(commit){
     panel.entryX=x-dir*g.width;
     // Reuse the outgoing rows for the rest of the slide. Avoid a blank
-    // area at finger-up and avoid duplicating a potentially large result DOM.
+    // area at finger-up and avoid duplicating a potentially large track list.
     const y=panel.scrollTop+Math.max(0,-g.top);
     preview.replaceChildren(...panel.childNodes);
     makeInert(preview);
@@ -62,29 +62,26 @@ function slideModeBody(panel,next){
   }
   if(!commit)return;
   try{
-   if(g.device)phoneNavigate(g.mode===1?'folders':'songs');
-   else go(3-g.mode)
+   phoneNavigate(g.mode===1?'folders':'songs')
   }finally{if(panel)delete panel.entryX}
  }
  function cancel(){finish(false)}
  function valid(g){
   return g.zone.isConnected&&!guardMode&&!pane.open&&!accessDialog.open&&!liveRadar.sheet.open&&
-   (g.device?dialog.open&&!selectPhone&&!phoneAction&&g.mode===(phoneCfg.view==='songs'?1:2):
-    tab===g.mode&&!dialog.open&&!selected.size)
+   dialog.open&&!selectPhone&&!phoneAction&&g.mode===(phoneCfg.view==='songs'?1:2)
  }
  document.addEventListener('touchstart',e=>{
   cancel();
   if(e.touches.length!==1||guardMode||accessDialog.open||pane.open||liveRadar.sheet.open)return;
-  const zone=e.target.closest('#phoneRows,#modeBody,.modeRail');
-  if(!zone||e.target.closest('input,textarea,select,summary,[contenteditable=true],.chips,.timeline,.bar,.sourceField,.sourceSearch'))return;
-  const device=zone.id==='phoneRows'||zone.id==='deviceModes';
-  if(device?(!dialog.open||selectPhone||phoneAction):(dialog.open||selected.size))return;
+  // Search content, including horizontal music cards, owns its native gestures.
+  const zone=e.target.closest('#phoneRows,#deviceModes');
+  if(!zone||!dialog.open||selectPhone||phoneAction)return;
   const point=e.touches[0];
   if(point.clientX<18||point.clientX>innerWidth-18)return;
   for(let n=e.target;n&&n!==zone;n=n.parentElement){
    if(n.scrollWidth>n.clientWidth+2&&/auto|scroll/.test(getComputedStyle(n).overflowX))return
   }
-  drag={zone,device,x:point.clientX,y:point.clientY,at:performance.now(),mode:device?(phoneCfg.view==='songs'?1:2):tab}
+  drag={zone,x:point.clientX,y:point.clientY,at:performance.now(),mode:phoneCfg.view==='songs'?1:2}
  },passive);
  document.addEventListener('touchmove',e=>{
   const g=drag;
@@ -97,7 +94,7 @@ function slideModeBody(panel,next){
    g.dir=(g.mode===1?1:-1)*(en?-1:1);
    if(dx*g.dir<0)return cancel();
    g.horizontal=true;
-   if(canSlide()&&!(g.device&&phoneBusy))prepare(g)
+   if(canSlide()&&!phoneBusy)prepare(g)
   }
   g.progress=Math.max(0,Math.min(1,dx*g.dir/(g.width||innerWidth)));
   if(!g.panel)return;
@@ -107,7 +104,7 @@ function slideModeBody(panel,next){
  },passive);
  document.addEventListener('touchend',e=>{
   const g=drag;
-  if(!g?.horizontal||e.touches.length||!valid(g)||g.panel&&g.device&&phoneBusy)return cancel();
+  if(!g?.horizontal||e.touches.length||!valid(g)||g.panel&&phoneBusy)return cancel();
   if(e.cancelable)e.preventDefault();
   const dx=(e.changedTouches[0].clientX-g.x)*g.dir;
   finish(g.progress>=.24||dx>=40&&dx/Math.max(1,performance.now()-g.at)>.42)

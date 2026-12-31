@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  scanPhone:()=>{for(let i=0;i<10000;i+=200)phonePage(JSON.stringify([i===9800,dataRows.slice(i,i+200)]))},
  savePhone:keys=>{const set=new Set(JSON.parse(keys));files=dataRows.filter(d=>set.has(d.key));phoneSaved('ok')},
  exit:all=>exitCalls.push(all)}""")
- p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.goto((Path(os.getenv('NAVA_ASSETS','app/src/main/assets')).resolve()/'index.html').as_uri())
  p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  click=lambda a:p.locator('[data-a='+a+']').first.click()
@@ -31,6 +31,7 @@ with sync_playwright() as pw:
  assert p.is_visible('#accessDialog') and not ev('allow')
  click('allowAccess')
  assert ev('deviceFiltered.length')==10000
+ assert ev("!dialog.matches(':modal') && !!$('.phoneNav .active[data-a=openDeviceTab]')")
  click('startSelect');click('phoneAll')
  assert ev('chosenPhone.size')==10000
  shot('songs')
@@ -40,7 +41,9 @@ with sync_playwright() as pw:
  assert ev('chosenPhone.size')==2
  click('phoneSave');p.fill('#listName','سفر');click('createList')
  assert ev('lists[0].keys.length')==2
- p.click('dialog [data-a=phoneMusic]');click('startSelect');click('phoneAll');click('phoneSave')
+ p.click('dialog [data-a=phoneMusic]')
+ assert ev("dialog.matches(':modal') && !$('.phoneNav') && phoneTarget===0")
+ click('startSelect');click('phoneAll');click('phoneSave')
  assert ev('lists[0].keys.length===10000&&files.length===10000')
  ev("mount({key:'file:3',playing:true,local:true,ready:true,title:'یاور همیشه مؤمن',artist:'داریوش',album:'منتخب',duration:287000,ms:100000,count:7,index:0,tags:{composer:'نام آهنگساز',year:'2001',sampleRate:'44100',bitrate:320000,size:11500000,mime:'audio/mpeg'}});car=false;showPlayer()")
  shot('player')
@@ -60,9 +63,9 @@ with sync_playwright() as pw:
  assert p.is_visible('[data-a=quit]')
  click('close')
  for val in ['background','quit']:
-  ev('settings()');p.select_option('#exitMode',val)
+  ev("settings('look')");p.select_option('#exitMode',val)
   shot('prefs')
-  click('save')
+  ev('back();back()')
   ev('back()')
  assert ev('exitCalls')==[False,True]
  p.reload();p.wait_for_selector('body.rendered21');assert ev('opt.exitMode')=='quit'

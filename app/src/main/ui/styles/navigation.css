@@ -36,8 +36,7 @@ main .findHead h1{font-size:var(--nc-heading);margin:0}
  html:not(.eco6):not(.nccalm) body>nav::before{transition:transform 230ms cubic-bezier(.22,.78,.26,1);will-change:transform}
 }
 html:is(.eco6,.nccalm) body>nav::before{transition:none}
-#modeBody,#phoneRows,.modeRail{overscroll-behavior-x:contain}
-#phoneRows,.modeRail,#recentRows,#savedRows,.songs{touch-action:pan-y pinch-zoom}
+#phoneRows,#deviceModes{overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom}
 .modePreview{position:fixed;overflow:hidden;pointer-events:none;z-index:2;contain:strict;--folder-height:62px}
 .modePreview>div{will-change:transform}
 main:has(#modeBody){overflow-x:clip}
