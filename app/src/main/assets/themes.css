@@ -116,7 +116,6 @@ html[data-theme=light][data-palette] dialog.screen[data-cover]:not(.driving)::be
 #themeBody .fxRange input::-webkit-slider-thumb{
  appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-5.5px;background:var(--purple)
 }
-#themeBody .fxRange input:active::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--wash)}
 #themeBody .fxRange output{width:auto;text-align:center;color:var(--purple);font-variant-numeric:tabular-nums}
 #themeBody .fxRange span{min-width:0}
 #themeBody .fxFlag input{margin:0}
@@ -454,7 +453,6 @@ html body dialog.screen #carPlayer #seek{--rail:5px;--knob:16px}
  margin-top:calc((var(--rail) - var(--knob))/2);background:var(--pB);
  box-shadow:0 0 0 4px var(--pGlass),0 0 0 1px var(--pBottom)
 }
-#seek:active::-webkit-slider-thumb{box-shadow:0 0 0 7px var(--pEdge)}
 #seek:focus-visible{outline:2px solid var(--pA);outline-offset:1px}
 html body dialog.screen .playerHead button:is(.guardKey,[data-a=bluetooth]){
  border:0!important;background:none!important;box-shadow:none!important;
@@ -831,7 +829,6 @@ html.winterHome[data-palette=winter] .deck13:after{
  background:linear-gradient(180deg,#f9fdffdf,#add7ed72);
  clip-path:polygon(0 0,100% 0,91% 36%,76% 57%,64% 39%,42% 85%,27% 55%,19% 62%)
 }
-html.winterHome[data-palette=winter] .deck13:active:after{opacity:.15}
 @media(prefers-reduced-motion:no-preference){
  html[data-palette=winter]:not(.eco6) .snow603:not(.noCover603) #player.spinning .artBox:before{
   content:"";position:absolute;inset:0;pointer-events:none;

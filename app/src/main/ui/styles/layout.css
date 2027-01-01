@@ -36,7 +36,6 @@ dialog.screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr);justify-i
 input.scrubber{appearance:none;-webkit-appearance:none;display:block;width:100%;min-height:0;height:36px;border:none;border-radius:0;background:transparent;margin:0;padding:0;touch-action:pan-y;cursor:pointer}
 .scrubber::-webkit-slider-runnable-track{height:var(--rail);background:linear-gradient(to right,var(--progress) 0 var(--pos,0%),#8192b345 var(--pos,0%) 100%);border-radius:99px}
 .scrubber::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--progress);margin-top:calc((var(--rail) - var(--knob))/2);box-shadow:0 0 0 5px #9288fc20}
-.scrubber:active::-webkit-slider-thumb{box-shadow:0 0 0 9px var(--wash)}
 .scrubber:disabled{opacity:.42}
 .readout{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font:14px/1.3 IRANSansX,Arial;font-variant-numeric:tabular-nums;color:var(--muted)}
 .passed{text-align:left}.remaining{text-align:right;color:var(--progress)}

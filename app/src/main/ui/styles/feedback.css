@@ -1,45 +1,37 @@
-/* One tint per target. The overlay never changes a divider, hit box or virtual row height. */
+/* Keep existing anchors for control badges and hints. Only list items get a tint. */
+:where(button,label,.musicRow17){position:relative}
 :root{
  --nc-hover:.10;--nc-held:.16;--nc-selected:.135;--nc-current:.085;
  --nc-row-inset:4px 2px
 }
-:where(button,label,.musicRow17){
- position:relative;--nc-feedback:0;--nc-tint:var(--purple)
+/* Match the row targets in ui/feedback.js. No overlay on a nested action. */
+:where(.musicRow17,.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+ .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
+ .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2):not(:where(.recentItem.holding,.waitingHelp))::after{
+ content:"";position:absolute;inset:var(--nc-row-inset);pointer-events:none;
+ border-radius:var(--nc-inner);z-index:-1;
+ color:var(--purple);background:currentColor;background:color-mix(in srgb,currentColor 60%,transparent);
+ box-shadow:inset 0 0 0 1px currentColor;opacity:var(--nc-feedback,0);
+ transition:opacity var(--nc-row-press,var(--nc-press)) ease-out
 }
-:where(button.primary,button.removeNow,#radarMore){--nc-tint:var(--bg)}
-/* Keep the player grip, loop marker, lyric pointer and long-press hints intact. */
-:where(button,label.pref,.bulkRow,.phoneOption,.filterField,.hostRow label,.qOrder,#saved6 label,#backupChoices label,.musicRow17):not(:where(
- .musicRow17 button,.homeGrip,.waitingHelp,.lyFoundAction,.ab16[data-state=ab],.recentItem.holding
-))::after,
-:where(button.lyFoundAction,button.ab16[data-state=ab])::before{
- content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- color:var(--nc-tint);background:currentColor;background:color-mix(in srgb,currentColor 60%,transparent);
- box-shadow:inset 0 0 0 1px currentColor;opacity:var(--nc-feedback);
- transition:opacity var(--nc-press) ease-out
+:where(.musicRow17,.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+ .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
+ .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2){
+ isolation:isolate;--nc-feedback:0
 }
-/* Leave a clear band on either side of every rule. Keep labels and icons above the tint. */
-:is(.choice17,#choicePane.qOptions .wide,.factOp,.action2,.suggest13 button,.pref,.filterField,.phoneOption,
- .openSource,.recentItem,.hostRow label,#backupChoices label){
- isolation:isolate
-}
-:is(.choice17,#choicePane.qOptions .wide,.factOp,.action2,.suggest13 button,.pref,.filterField,.phoneOption,
- .musicRow17:not(.pick9,.bulkRow,.gridTrack),.openSource,.recentItem,.hostRow label,#backupChoices label)::after{
- inset:var(--nc-row-inset);border-radius:var(--nc-inner);z-index:-1
-}
-:is(.pref,.factOp,.hostRow label,.filterField,.phoneOption)::after{inset-inline:-6px}
-:is(.filterStrip>button,.facet)::after{inset:5px 0;border-radius:20px}
-.findHead .collectionLists::after{inset:6px 0;border-radius:20px}
-:is(.deck13 .title13,#songtitle)::after{border-radius:var(--nc-inner)}
-#modeBody .facet::after,#filter6::after{inset:2px 0;border-radius:var(--nc-inner)}
-#lyTools .lyTool::after{inset:2px 4px;border-radius:var(--nc-inner)}
+:is(.factOp,.hostRow label)::after{inset-inline:-6px}
+:is(.pick9,.bulkRow,.gridTrack,.tileMain)::after{inset:0;border-radius:inherit}
 /* Rest, hover and press replace each other, even on an already selected row. */
 :where(.musicRow17:not(.pick9).current16){--nc-feedback:var(--nc-current)}
 :where(.song.chosen,.qItem.marked,.localLine:has(.picked),#choicePane.qOptions .wide[aria-pressed=true]){
  --nc-feedback:var(--nc-selected)
 }
 @media(hover:hover) and (pointer:fine){
- :where(button,label,.musicRow17):where(:hover:not(:disabled,[aria-disabled=true])){--nc-feedback:var(--nc-hover)}
+ :where(.musicRow17,.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+  .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
+  .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2):where(:hover:not(:disabled,[aria-disabled=true],[inert] *)){
+  --nc-feedback:var(--nc-hover)
+ }
 }
-.held675,button:enabled:active:focus-visible{--nc-feedback:var(--nc-held)}
-html:is(.eco6,.nccalm) :where(button,label,.musicRow17)::after,
-html:is(.eco6,.nccalm) :where(.lyFoundAction,.ab16[data-state=ab])::before{transition:none}
+.held675{--nc-feedback:var(--nc-held)}
+html:is(.eco6,.nccalm){--nc-row-press:0ms}

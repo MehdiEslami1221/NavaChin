@@ -2,6 +2,34 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۲ · ساخت ۷۰۲
+
+[انتشار v6.8.2-build702](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.2-build702)
+
+مبنای این اصلاح در شاخهٔ `main`، [نسخهٔ ۶.۸.۱ با ساخت ۶۹۷](https://github.com/MehdiEslami1221/NavaChin/commit/31b3fab424fbeba02d64011ba70d3232224e070b) است. برای جلوگیری از تکرار کد ساخت نسخه‌های کنارگذاشته‌شده، `versionCode=702` انتخاب شد.
+
+- شناسهٔ برنامه `ir.mehdieslami.navachin`، نام نسخه `6.8.2` و درخت `app` برابر `99d7efb1b0e8b334d1423f358468b21e20875735` است.
+- SHA-256 فایل APK برابر `2c70ad328c4a11048df9212681dc7c92796c88382c0b6f73a79123eb264e5eb6` است.
+- SHA-256 فایل ZIP برابر `5526a8d664ecbcdaed62576a40f446459cb2e56c1fff7f7e82bb549a9c35fd80` است. تنها عضو آن `NavaChin-6.8.2-build702.apk` با بستهٔ اصلی یکسان است.
+- اثر انگشت گواهی SHA-256 برابر `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` است. امضای v3، تراز بسته و برابری مجوزها و فونت با نسخهٔ ۶.۸.۱ تأیید شد.
+
+هر دو خروجی Debug و Release با Gradle 8.9، JDK 21 و SDK 35 ساخته شدند. برای تکرار آزمون‌ها از ریشهٔ پروژه با Playwright و مسیر Chromium در `CHROME` اجرا کنید.
+
+```bash
+set -eu
+sha256sum -c SHA256SUMS
+check_dir="$(mktemp -d)"
+unzip -q NavaChin.apk 'assets/*' -d "$check_dir"
+export NAVA_ASSETS="$check_dir/assets"
+node scripts/verify-ui.cjs "$NAVA_ASSETS"
+mkdir -p shots
+for test in feedback697 navigation691 collections694 layouts695 fields696 playlists playlist_scroll downloads; do
+  python3 -B "scripts/${test}_test.py"
+done
+```
+
+روی فایل‌های APK با پل شبیه‌سازی‌شده و داده‌های ساختگی، آزمون‌ها گذشتند. به‌ویژه در عرض‌های ۳۲۰، ۳۹۰ و ۴۱۰ پیکسل بازخورد لمس یا ماوس و برای ۱۰ تم در دو حالت روشن و تیره رنگ ردیف‌ها بررسی شد. آزمون روی گوشی، شبیه‌ساز و ارتقای نصب قبلی انجام نشد. قالب ذخیره‌سازی تغییر نکرده است. [یادداشت نسخه](releases/v6.8.2-build702.md)
+
 ## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
 
 [انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)

@@ -2,6 +2,16 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۸.۲ · ساخت ۷۰۲
+
+[انتشار v6.8.2-build702](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.2-build702)
+
+مبنای این اصلاح در شاخهٔ `main`، [نسخهٔ ۶.۸.۱ با ساخت ۶۹۷](https://github.com/MehdiEslami1221/NavaChin/commit/31b3fab424fbeba02d64011ba70d3232224e070b) است. برای جلوگیری از تکرار کد ساخت نسخه‌های کنارگذاشته‌شده، `versionCode=702` انتخاب شد.
+
+کلاس `held675` فقط روی ردیف مجاز قرار می‌گیرد. در `app/src/main/ui/ui/feedback.js` رویدادهای ردیف‌های پویا با `closest` تشخیص داده می‌شوند. در `styles/feedback.css` فقط ردیف‌ها لایهٔ رنگی دارند. دکمهٔ داخل ردیف آهنگ لایهٔ دوم ندارد. ردیف‌های تنظیمات با کلاس `pref`، تب‌ها و کنترل‌های مستقل از این قاعده خارج‌اند. وضعیت انتخاب، نشان پخش و تمرکز صفحه‌کلید مستقل‌اند.
+
+در `styles/layout.css` و `assets/themes.css` هالهٔ اضافی هنگام کشیدن نوار پخش و تنظیم شدت جلوه‌ها حذف شده است. در `styles/collections.css` لایهٔ انتخاب تب‌های فهرست پخش حفظ شده است. [آزمون رابط](../scripts/feedback697_test.py) موقعیت‌های گزارش‌شده را با لمس و ماوس بررسی می‌کند. داده‌ها، پل جاوا و قرارداد سرور تغییری ندارند. نصب و ارتقا روی گوشی بررسی نشد.
+
 ## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
 
 [انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)

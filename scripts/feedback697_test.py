@@ -89,6 +89,27 @@ def scenario(browser, width, english, touch):
         page.wait_for_timeout(205)
         assert item.evaluate(surface) == before, selector
 
+    def plain(selector):
+        item = page.locator(selector).first
+        item.scroll_into_view_if_needed()
+        rect = item.bounding_box()
+        assert rect and rect['height'] > 0, selector
+        original = item.evaluate("e=>[e.ariaPressed,e.getAttribute('aria-current'),e.ariaSelected]")
+        if touch:
+            point = dict(x=rect['x']+rect['width']/2, y=rect['y']+rect['height']/2)
+            session.send('Input.dispatchTouchEvent', dict(type='touchStart',touchPoints=[point]))
+        else:
+            item.hover()
+        page.wait_for_timeout(180)
+        assert item.evaluate("e=>e.matches(':hover,:active')") or touch, selector
+        assert not page.locator('.held675').count(), selector
+        assert item.evaluate("e=>getComputedStyle(e,'::after').content") == 'none', selector
+        assert item.evaluate("e=>[e.ariaPressed,e.getAttribute('aria-current'),e.ariaSelected]") == original
+        if touch:
+            session.send('Input.dispatchTouchEvent', dict(type='touchCancel',touchPoints=[]))
+        else:
+            page.mouse.move(1,1)
+
     ev('listMenu()')
     check('.choice17[data-v="1"]')
     ev('openList(1)')
@@ -97,7 +118,9 @@ def scenario(browser, width, english, touch):
     assert expected[:6] == [46,46,'50%','22px','22px','Play all' if english else 'پخش همه'], expected
     assert play.get_attribute('data-v') == '0' and play.get_attribute('data-a') == 'playList'
     assert ev("dialog.scrollWidth<=dialog.clientWidth && $('.playlistSummary').scrollWidth<=$('.playlistSummary').clientWidth")
+    plain('.playlistSummary .collectionPlay')
     check('.playlistPanel .song')
+    assert ev("getComputedStyle($('.playlistPanel .song .rowArrow'),'::after').content==='none'")
     ev('dialog.close();startPhone()')
     assert page.locator('.phoneHeader .collectionPlay').evaluate(play_style) == expected
     check('#phoneRows .localLine')
@@ -110,8 +133,24 @@ def scenario(browser, width, english, touch):
     page.locator('[data-a=libraryGenres]').click()
     check('[data-a=chooseGenre]:nth-child(2)')
     ev('hidePane();settings()')
-    check('.pref:visible')
-    ev('dialog.close()')
+    plain('[data-pref-panel=home] [data-v=player]')
+    plain('.prefTop [data-a=prefFind]')
+    ev("dialog.close();go(1);result.radar={pages:3};result.todo=[{}];liveRadar.update()")
+    page.wait_for_timeout(350)
+    assert page.locator('body>nav [aria-current=page]').get_attribute('data-v') == '1'
+    for selector in ['body>nav [data-v="2"]','body>nav .active','#liveOpen','#live [data-a=continue]',
+                     '#mode1','#mode2','.findHead .collectionLists']:
+        plain(selector)
+    ev("Object.assign(now,{title:'Sample',key:'s1',ready:true,duration:90000,ms:1000});car=false;showPlayer()")
+    for driving in [False,True]:
+        if driving:
+            ev('car=true;showPlayer()')
+        page.wait_for_timeout(350)
+        selected = 'drive' if driving else 'normal'
+        assert page.locator('.switcher [aria-pressed=true]').get_attribute('data-a') == selected
+        for selector in ['.switcher [data-a=normal]','.switcher [data-a=drive]','.transport .primary']:
+            plain(selector)
+    ev('dialog.close();car=false;result=null;go(4)')
     if touch and not english:
         page.emulate_media(reduced_motion='reduce')
         mismatches = ev(palette_checks)

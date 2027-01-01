@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۲ · ساخت ۷۰۲
+
+[انتشار v6.8.2-build702](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.2-build702)
+
+مبنای این اصلاح در شاخهٔ `main`، [نسخهٔ ۶.۸.۱ با ساخت ۶۹۷](https://github.com/MehdiEslami1221/NavaChin/commit/31b3fab424fbeba02d64011ba70d3232224e070b) است. برای جلوگیری از تکرار کد ساخت نسخه‌های کنارگذاشته‌شده، `versionCode=702` انتخاب شد.
+
+در `app/src/main/ui` فهرست ردیف‌های مجاز در `ui/feedback.js` و `styles/feedback.css` را هماهنگ نگه دارید. افزودن هاله به همهٔ دکمه‌ها یا برچسب‌ها باعث رنگی شدن تنظیمات، تب‌ها و نوار پایین می‌شود. آزمون [لمس و ماوس](scripts/feedback697_test.py) را با دارایی‌های بسته اجرا کنید. جزئیات در [راهنمای نگهداری](docs/MAINTENANCE.fa.md) آمده است.
+
 ## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
 
 [انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)

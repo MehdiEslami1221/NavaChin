@@ -189,7 +189,6 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
  content:"";position:absolute;inset:5px 0;z-index:-1;background:var(--card);border-radius:20px
 }
 .shelfDialog .shelfModes button[aria-pressed=true]::before{background:var(--wash)}
-.shelfDialog .shelfModes button[aria-pressed=true]::after{border-radius:20px}
 @media(max-width:440px),(max-height:500px){
  #modeBody .collectionFacets{gap:4px}
  #modeBody .collectionFacets .facet{padding-inline:6px;gap:3px}
