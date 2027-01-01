@@ -10,8 +10,6 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
 .full15 .listToolbar .mini{
  border:0;background:none;color:var(--muted);box-shadow:none
 }
-.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child .mini:active,
-.full15 .listToolbar .mini:active{background:var(--wash)}
 .playlistPanel>.row:first-child h2{display:flex;align-items:center;gap:4px}
 .playlistPanel>.row:first-child h2 bdi{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [dir=rtl] .playlistPanel [data-a=lists] svg{transform:scaleX(-1)}
@@ -33,16 +31,15 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
 #noListMatch{text-align:center;margin:24px auto}
 .listChoices17{margin:8px 0}
 .listChoices17 .choice17{
- width:100%;margin:0;padding:13px 3px;border:0;border-bottom:var(--nc-divider);
+ width:100%;margin:0;padding:13px var(--nc-space);border:0;border-bottom:var(--nc-divider);
  border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent);
  border-radius:0;background:none;text-align:start;gap:14px;box-shadow:none
 }
-.listChoices17 .choice17:active{background:var(--wash);transform:none}
 .choice17 .fill{min-width:0;text-align:start;font-size:var(--nc-body);font-weight:550}
 [dir=rtl] .choice17 .fill bdi{text-align:right}
 [dir=ltr] .choice17 .fill bdi{text-align:left}
 .choice17 small{display:block;color:var(--muted);margin-top:3px;font-size:var(--nc-caption)}
-.choice17>svg{width:18px;margin-inline:8px;color:var(--purple)}
+.choice17>svg{width:18px;margin-inline:3px;color:var(--purple)}
 .choice17.browseList>svg{color:var(--muted);transform:rotate(90deg)}
 [dir=ltr] .choice17.browseList>svg{transform:rotate(-90deg)}
 .playlistArt{
@@ -76,13 +73,11 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
 .playlistSummary .playlistArt{font-size:64px}
 .playlistSummary b{display:block;font-weight:600;line-height:1.7;font-size:var(--nc-body)}
 .full15 .addFromPhone{gap:5px;color:var(--purple);border:0;box-shadow:none;padding:0;background:none;font-size:var(--nc-secondary)}
-.playlistSummary .addFromPhone{margin-bottom:-7px}
+.playlistSummary .addFromPhone{margin-block:2px -4px;padding-inline:6px;margin-inline-start:-6px}
 .listEmpty .addFromPhone{background:var(--wash);margin:auto;padding-inline:16px}
 .full15 .addFromPhone svg{width:18px;height:18px}
-.playlistSummary .playlistPlay{border:0;gap:6px;font-size:var(--nc-secondary);padding:8px 14px;border-radius:23px}
-.playlistPlay svg{width:18px;height:18px;fill:currentColor}
 .playlistPanel .shelfList .musicRow17.song{
- --thumb:48px;height:82px;padding:6px 0;gap:8px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
+ --thumb:48px;height:82px;padding:6px 0;padding-inline-start:6px;gap:8px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
 }
 .playlistPanel .musicRow17 .track small{margin:0}
 .playlistPanel .musicRow17 button.rowArrow{color:var(--muted)}
@@ -90,7 +85,6 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
 @media(max-width:365px),(max-height:500px){
  .playlistSummary{gap:9px;padding:9px}
  .playlistSummary .playlistArt{font-size:46px}
- .playlistSummary .playlistPlay{padding-inline:10px}
  .playlistSummary .addFromPhone{font-size:var(--nc-caption)}
  .playlistPanel .shelfList .musicRow17.song{gap:4px}
 }
@@ -109,7 +103,6 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
  border:0;border-radius:var(--nc-radius);background:rgba(255,255,255,.16);color:#fff;
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transition:background-color .15s
 }
-.deck13 button:is(.action13,.studio13):active{background:rgba(255,255,255,.26)}
 .deck13 .action13.pause22 svg{width:21px;height:21px;stroke-width:3.3;stroke-linecap:round}
 .deck13 .action13.play22 svg{width:20px;height:20px;fill:currentColor;stroke-width:1}
 

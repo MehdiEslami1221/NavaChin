@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
+
+[انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)
+
+مبنا [۶.۸.۰ با کد ۶۹۶](https://github.com/MehdiEslami1221/NavaChin/commit/5ca458477671ae5c4788f29788263252eaf76e99) است. درخت `app` این نسخه `7458a1352dc182ceb086ec829fcb6be78788e6c5` است. هنگام انتشار، شناسهٔ کامیت تگ و هش فایل‌های دریافتی را با مخزن مقایسه کنید.
+
+برای یکسان ماندن رنگ لمس، [رفتار اشاره‌گر](app/src/main/ui/ui/feedback.js) و [سبک مشترک](app/src/main/ui/styles/feedback.css) را با هم بررسی کنید. در ردیف آهنگ، کل ردیف یک بار رنگ می‌گیرد. دکمهٔ سه‌نقطه عملکرد مستقل خود را دارد. دکمهٔ گرد پخش از تابع `collectionPlay` در `ui/library/collections.js` ساخته می‌شود. در پلی‌لیست، مقدار شروع پخش `"0"` است. [آزمون بازخورد](scripts/feedback697_test.py) و [راهنمای نگهداری](docs/MAINTENANCE.fa.md) جزئیات را دارند.
+
 ## نسخهٔ ۶.۸.۰ · ساخت ۶۹۶
 
 مبنا [۶.۷.۰ با کد ۶۹۵](https://github.com/MehdiEslami1221/NavaChin/commit/dc9efaff6509b32c3ec603788d40f60fe867d63d) روی شاخهٔ `main` است. درخت `app` این ساخت `d8bbb14001ea5aa5b4d20d48bb6485caa009adbe` و تگ انتشار آن `v6.8.0-build696` است. پیش از اعلام انتشار، مطابقت تگ با کامیت، شناسهٔ درخت و هش فایل‌های [GitHub Releases](https://github.com/MehdiEslami1221/NavaChin/releases) را بررسی کنید.

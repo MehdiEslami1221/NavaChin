@@ -1,14 +1,14 @@
 from playwright.sync_api import sync_playwright
-import sys
+import os, sys
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
  for direction,theme,width in [('rtl','dark',360),('ltr','light',390)]:
   p=b.new_page(viewport=dict(width=width,height=740),has_touch=True,is_mobile=True)
   c=p.context.new_cdp_session(p)
   p.set_content(f'<html dir="{direction}" data-theme="{theme}"><meta name="viewport" content="width=device-width"><body><div id="choicePane" class="qOptions"><div class="sheetBody"><button class="wide">تنظیمات دانلود</button></div></div><div class="picks9">'+6*'<div class="pickCard"><button class="pick9 musicRow17"><span style="height:100px" class="pickCover"></span><span class="pickCopy">آهنگ</span></button><button class="rowArrow">+</button></div>'+'</div><div class="chips filterStrip">'+6*'<button>Genre</button>'+'</div>')
   for f in [sys.argv[1],'app/src/main/assets/themes.css']:p.add_style_tag(content=open(f).read())
   p.evaluate("document.addEventListener('touchstart',()=>{}, {passive:true})")
-  p.add_script_tag(content=open('app/src/main/assets/app.js').read().split('// Keep press feedback independent')[1].split('\n',1)[1])
+  p.add_script_tag(content=open('app/src/main/ui/ui/feedback.js').read())
   def touch(t,x=0,y=0):c.send('Input.dispatchTouchEvent',dict(type='touch'+t,touchPoints=[] if t=='End' else [dict(x=x,y=y)]))
   for sel in ['.wide','.pick9','.rowArrow','.filterStrip button']:
    el=p.locator(sel).first

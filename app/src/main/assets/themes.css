@@ -210,7 +210,6 @@ html body button:is(.phoneButton,[data-a=batch],[data-a=addGroup]){
 html body button.primary:is([data-a=playGroup],[data-a=playList],[data-a=playShelf],[data-a=phonePlay]){
  background:var(--purple);color:var(--bg)
 }
-html body :is(.bulkKey,.trashKey,.erase,.eraseLine,.removeHits,.phoneButton):active{opacity:.76}
 .recentGroup button svg{width:16px;height:16px;flex:none}
 html .recentGroup{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
 html .recentGroup>span{background:transparent;border:0;border-radius:0;padding:0}
@@ -704,9 +703,6 @@ html[data-palette=carbon]:not(.nccontrast,.hasWall) dialog.screen{
 }
 html[data-palette=carbon]:not(.nccontrast,.hasWall) dialog.screen:not(.noCover603) :is(#player .artBox,#carPlayer .roadArt){
  background:radial-gradient(closest-side,var(--ice) 22%,transparent 100%)
-}
-html[data-palette=carbon]:not(.nccontrast) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{
- background:linear-gradient(105deg,var(--purple),transparent 145%)
 }
 #paletteDemo.day[data-mode=carbon]{background:linear-gradient(128deg,#d7e4f0,#f6f8fb 42%,#dfe5ec 84%)}
 #themeBody{overflow-anchor:none;overscroll-behavior:contain}

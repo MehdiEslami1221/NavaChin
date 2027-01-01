@@ -6,14 +6,19 @@ Object.assign(paths,{
  selectTracks:'M8 3H6q-3 0-3 3v12q0 3 3 3h12q3 0 3-3v-6M8 11l4 4L21 5',
  disc:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 12a6 6 0 0 1 6-6'
 });
+// Keep the applied-filter badge independent of the shared touch layer.
+const filterGlyph=()=>icon('settings')+'<i class="filterDot" aria-hidden="true"></i>';
 function collectionSearch(phone){
  const id=phone?'phoneSearch':'filter';
  const hint=phone?L('جست‌وجو در گوشی','Search on device'):L('جست‌وجو در کتابخانه','Search library');
  return `<div class="bar collectionSearch ${phone?'phoneBar':''}">
   ${icon('search')}${field(id,hint,phone?'':filter)}
   ${mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')}
-  ${mini(phone?'phoneFilters':'libraryFilters','settings',L('فیلتر آهنگ‌ها','Filter tracks'),'','collectionFilters')}
+  ${btn(phone?'phoneFilters':'libraryFilters',filterGlyph(),'mini collectionFilters','',L('فیلتر آهنگ‌ها','Filter tracks'))}
  </div>`
+}
+function collectionPlay(action,value=''){
+ return mini(action,'play',L('پخش همه','Play all'),value,'primary collectionPlay')
 }
 function collectionToolbar(view){
  const phone=view==='phone',player=view==='shelf';
@@ -26,7 +31,7 @@ function collectionToolbar(view){
    mini('phoneSave','plus',L('افزودن انتخاب‌ها به پلی‌لیست','Add selection to playlist'),'','accent'):
    mini(player?'shelfMore':'libraryMore','collectionMore',L('گزینه‌های بیشتر','More actions'))}
   ${mini(phone?'phoneMix':player?'mixShelf':'libraryMix','shuffle',L('پخش تصادفی','Shuffle'))}
-  ${mini(phone?'phonePlay':player?'playShelf':'playGroup','play',L('پخش همه','Play all'),player?'0':'','primary collectionPlay')}
+  ${collectionPlay(phone?'phonePlay':player?'playShelf':'playGroup',player?'0':'')}
  </div>`
 }
 function collectionOption(action,symbol,label,value='',active=null){
@@ -89,7 +94,7 @@ function collectionFacets(artists,albums,cats,search,related){
  for(const [key,name] of extra)if(resultFilters[key])rows.unshift(chip('clearFacet',name,'',true,key));
  const label=library?L('فیلترهای کتابخانه','Library filters'):L('فیلتر نتایج','Filter results');
  const rail='<div class="chips collectionFacets" role="group" aria-label="'+label+'">'+rows.join('')+'</div>';
- return library?rail:'<div class="resultRail"><button type="button" class="mini collectionFilters" id="filter6" aria-label="'+label+'" aria-haspopup="dialog">'+icon('settings')+'</button>'+rail+'</div>'
+ return library?rail:'<div class="resultRail"><button type="button" class="mini collectionFilters" id="filter6" aria-label="'+label+'" aria-haspopup="dialog">'+filterGlyph()+'</button>'+rail+'</div>'
 }
 function libraryFilters(owner){
  const rows=[['',L('همهٔ آهنگ‌ها','All tracks'),'note'],['yes',L('دانلود شده','Downloaded'),'down'],['no',L('دانلود نشده','Not downloaded'),'globe']];

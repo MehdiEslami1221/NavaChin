@@ -2,6 +2,16 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
+
+[انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)
+
+کد رابط در `app/src/main/ui` است. `styles/feedback.css` در `order.txt` بعد از `collections.css` و پیش از `fields.css` قرار دارد. رنگ لمس ردیف‌ها از `--purple` تم می‌آید. `--nc-row-inset` فاصلهٔ ۴ پیکسل در بالا و پایین و ۲ پیکسل از طرفین را برای ردیف‌های معمولی تعیین می‌کند. کادر رنگی درون ردیف است و ارتفاع مورد استفاده در `windowRows` را تغییر نمی‌دهد. نشان فیلترِ فعال در `.filterDot` مستقل از رنگ لمس است.
+
+در `ui/feedback.js` با شروع پیمایش، لغو لمس یا حرکت بیش از ۹ پیکسل، کلاس `held675` پاک می‌شود. در فهرست طولانی، آزمون [پیمایش](../scripts/playlist_scroll_test.py) پیش از لمس منو منتظر `scrollend` می‌ماند. [آزمون رنگ و فاصله](../scripts/feedback697_test.py) هنگام اندازه‌گیری تا پایان حرکت پنجره صبر می‌کند.
+
+در `library/playlists.js` دکمهٔ مشترک `collectionPlay` با رویداد `playList` به ترتیب قبلی از اولین آهنگ شروع می‌کند. [آزمون پلی‌لیست](../scripts/playlists_test.py) ترتیب آهنگ آنلاین و دانلودشده در درخواست پخش را کنترل می‌کند. ساختار ذخیره‌سازی، کد جاوا، سرویس جست‌وجو و داده‌های کاربر تغییری نکرده‌اند. نصب و ارتقا روی گوشی بررسی نشده‌اند.
+
 ## نسخهٔ ۶.۸.۰ · ساخت ۶۹۶
 
 مبنا [۶.۷.۰ با کد ۶۹۵](https://github.com/MehdiEslami1221/NavaChin/commit/dc9efaff6509b32c3ec603788d40f60fe867d63d) روی شاخهٔ `main` است. درخت `app` این ساخت `d8bbb14001ea5aa5b4d20d48bb6485caa009adbe` و تگ انتشار آن `v6.8.0-build696` است. پیش از اعلام انتشار، مطابقت تگ با کامیت، شناسهٔ درخت و هش فایل‌های [GitHub Releases](https://github.com/MehdiEslami1221/NavaChin/releases) را بررسی کنید.

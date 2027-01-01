@@ -134,7 +134,7 @@ function openList(i,focus=0){
  activeList=i;pendingKeys=[];
  const {keys,name}=lists[i],songs=resolveKeys(keys);
  const add=btn('phoneMusic',icon('phoneNote')+L('افزودن از گوشی','Add from device'),'addFromPhone',i);
- const play=btn('playList',icon('play')+L('پخش همه','Play all'),'primary playlistPlay',0);
+ const play=collectionPlay('playList','0');
  const summary=keys.length?
   '<section class="playlistSummary">'+playlistArt(i)+'<div class="fill"><b>'+playlistCount(keys.length)+'</b>'+add+'</div>'+play+'</section><div class="shelfList"></div>':
   '<section class="listEmpty">'+playlistArt(i)+'<h3>'+L('هنوز آهنگی اینجا نیست','No tracks yet')+'</h3><p>'+

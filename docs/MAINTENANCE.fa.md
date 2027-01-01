@@ -2,6 +2,37 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۱ · ساخت ۶۹۷
+
+[انتشار v6.8.1-build697](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.1-build697) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53086681797/job/164388580674) · [بررسی بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53087195001)
+
+مبنای این انتشار، [ساخت ۶۹۶ در main](https://github.com/MehdiEslami1221/NavaChin/commit/5ca458477671ae5c4788f29788263252eaf76e99) است. شناسهٔ برنامه `ir.mehdieslami.navachin`، نام نسخه `6.8.1` و `versionCode=697` است. درخت `app` در نسخهٔ ساخته‌شده و کد انتشار `7458a1352dc182ceb086ec829fcb6be78788e6c5` است. هر دو خروجی Debug و Release با JDK 17، Gradle 8.9 و SDK 35 ساخته شدند. فونت IRANSansX در زمان ساخت از APK مرجع با هش تأییدشده تأمین شد.
+
+- هش SHA-256 فایل APK برابر `67c10944cab64969303ceb4793224229e4bf54a3b3bed85bb52436900e32c442` است.
+- هش SHA-256 فایل ZIP برابر `c4700ceffdb98d3ac5119642e8f40cdf627ec2a4192bbe84960b8f028eb64287` است. تنها عضو آن `NavaChin-6.8.1-build697.apk` با APK ریشه یکسان است.
+- اثر انگشت SHA-256 گواهی `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` است. امضای v3 و تراز بسته تأیید شد. مجوزها و گواهی با ساخت ۶۹۶ یکسان‌اند.
+
+### آزمون رابط روی فایل‌های APK
+
+با نصب Playwright و تعیین مسیر Chromium در `CHROME`، از ریشهٔ مخزن اجرا کنید.
+
+```bash
+set -eu
+sha256sum -c SHA256SUMS
+check_dir="$(mktemp -d)"
+unzip -q NavaChin.apk 'assets/*' -d "$check_dir"
+export NAVA_ASSETS="$check_dir/assets"
+node scripts/verify-ui.cjs "$NAVA_ASSETS"
+python3 -B scripts/feedback697_test.py
+python3 -B scripts/playlist_scroll_test.py
+python3 -B scripts/playlists_test.py
+python3 -B scripts/downloads_test.py
+```
+
+آزمون‌های مرورگر از دادهٔ ساختگی و پل شبیه‌سازی‌شدهٔ اندروید استفاده می‌کنند. در پلی‌لیست، بازخورد لمس برای ۱۰ تم در دو حالت روشن و تیره بررسی شد. اندازه، آیکن، رنگ و نام دسترس‌پذیر دکمهٔ پخش با موسیقی گوشی مقایسه شد. پیمایش فهرست‌های ۱۸ و ۱۲۰ آهنگی، فاصلهٔ انتخاب از جداکننده در وضعیت دانلود و سبک موسیقی، و لغو رنگ لمس هنگام حرکت بررسی شدند. نصب، ارتقا و پخش واقعی روی گوشی یا شبیه‌ساز اجرا نشد. قالب داده‌ها و کلیدهای ذخیره‌سازی تغییر نکردند.
+
+برای تأیید انتشار، [یادداشت نسخه](releases/v6.8.1-build697.md)، کامیت تگ و `main` را با نتیجهٔ گردش‌کار Android مطابقت دهید. `SHA256SUMS` دریافتی را با نسخهٔ ریشه مقایسه و روی APK و ZIP دریافتی بررسی کنید.
+
 ## نسخهٔ ۶.۸.۰ · ساخت ۶۹۶
 
 مبنا [۶.۷.۰ با کد ۶۹۵](https://github.com/MehdiEslami1221/NavaChin/commit/dc9efaff6509b32c3ec603788d40f60fe867d63d) روی شاخهٔ `main` است. درخت `app` این ساخت `d8bbb14001ea5aa5b4d20d48bb6485caa009adbe` و تگ انتشار آن `v6.8.0-build696` است. پیش از اعلام انتشار، مطابقت تگ با کامیت، شناسهٔ درخت و هش فایل‌های [GitHub Releases](https://github.com/MehdiEslami1221/NavaChin/releases) را بررسی کنید.

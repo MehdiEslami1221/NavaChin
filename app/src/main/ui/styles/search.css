@@ -135,7 +135,6 @@
 .radarActions[hidden],.radarActions button[hidden]{display:none}
 #radarMore{flex:1;display:flex;align-items:center;justify-content:center;gap:var(--nc-gap);padding:8px 14px;border:0;border-radius:var(--nc-radius);background:var(--gem,var(--purple));color:var(--onGem,var(--bg));font-size:14px;font-weight:600}
 #radarMore svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-#radarMore:active{opacity:.85}
 #radarBackground{flex:1;padding:8px;background:var(--wash);color:var(--ink);border-color:transparent;font-size:14px}
 #radarBackground{background:color-mix(in srgb,var(--purple) 20%,var(--panel))}
 @keyframes liveGlide{from{transform:translateX(0)}to{transform:translateX(316.667%)}}
@@ -151,8 +150,7 @@
  #radarSheet[open].scanning:not(.still) .radarDial:not([inert]) [data-state=active] .radarPulse{animation:radarSignal 2s var(--lag) ease-out infinite}
  #radarSheet[open]:not(.still) #radarPoints>g{transition:transform .52s cubic-bezier(.24,.74,.24,1)}
  #radarSheet[open]:not(.still) :is(.radarDot,.radarGlyph,.radarSelection,.radarGrip,#radarDetail svg){transition:transform .29s cubic-bezier(.2,.8,.25,1),opacity .24s}
- #radarSheet[open]:not(.still) #radarDetail{transition:background-color .27s,border-color .27s,transform .15s}
- #radarSheet[open]:not(.still) #radarDetail:active{transform:scale(.986)}
+ #radarSheet[open]:not(.still) #radarDetail{transition:background-color .27s,border-color .27s}
  #radarSheet[open]:not(.still) #radarDetail :is(#radarStatus,#radarMatches){transition:background-color .25s,color .25s}
 }
 #radarSheet.still *{animation:none!important;transition:none!important}

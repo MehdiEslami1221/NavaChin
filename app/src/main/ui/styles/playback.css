@@ -59,7 +59,6 @@ dialog #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 #fxPreview .artBox:not([data-fx=plain]) .sleeve{width:min(57cqh,57cqw)}
 .bar.musicAsk{gap:7px;padding-inline:6px}
 .bar.musicAsk .askMic{background:var(--wash);color:var(--purple);border-color:transparent;border-radius:var(--nc-radius)}
-.bar.musicAsk .askMic:active{transform:scale(.96);box-shadow:0 0 0 2px var(--wash)}
 .heard{display:flex;align-items:center;gap:var(--nc-gap);margin:9px 5px 0;color:var(--cyan);font-size:13px}
 .heard svg{width:17px}
 @media(max-width:355px){.bar.musicAsk input{font-size:11px}}

@@ -1,28 +1,13 @@
 /* Each row has a separate text area, selection surface and action target. */
 body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
-body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){background:none!important}
-.musicRow17:is(.song,.localLine,.playEntry,.qItem)::after{
- content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:var(--nc-radius);
- background:var(--purple);opacity:0
-}
-.musicRow17:is(.song,.localLine,.playEntry,.qItem).current16::after{opacity:.055}
-.musicRow17:is(.song.chosen,.qItem.marked,.localLine:has(.picked))::after{opacity:.105}
-.musicRow17:is(.song,.localLine,.playEntry,.qItem):active::after{opacity:.14}
-@media(hover:hover){
- .musicRow17:is(.song,.localLine,.playEntry,.qItem):not(.marked,.chosen):hover::after{opacity:.07}
-}
 @media(prefers-reduced-motion:no-preference){
- html:not(.eco6,.nccalm) .musicRow17::after{transition:opacity var(--nc-press) ease-out}
- html:not(.eco6,.nccalm) .rowArrow svg{transition:transform .18s ease-out}
  html:not(.eco6,.nccalm) .pickCover{transition:opacity .18s ease-out}
 }
-body .musicRow17 button:is(.track,.qPick,.jumpKey,.localPlay):active{transform:none}
 body .musicRow17 button.rowArrow{
  display:grid;place-items:center;flex:none;width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;
  background:none;border:0;border-radius:var(--nc-radius);color:var(--purple);box-shadow:none
 }
 body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
-body .musicRow17 .rowArrow:active svg{transform:translateY(2px)}
 body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 #qRows .qItem{padding-inline:6px 0;gap:2px}
 #qRows .qPick{gap:6px}
@@ -54,23 +39,6 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
 @media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
 @media(min-width:560px){.picks9>.pickCard{flex-basis:calc((100% - 36px)/4)}}
 #choicePane.trackOptions .wide[data-a=one]{background:none!important;color:var(--ink)!important;border:0!important;border-bottom:var(--nc-divider)!important}
-/* Keep separators, snap targets and cover badges stationary during a press. */
-#choicePane.qOptions button.wide,.picks9 .pick9{
- position:relative;transform:none
-}
-.picks9 .pickCard>.rowArrow:active{transform:none}
-#choicePane.qOptions button.wide::after,.picks9 .pick9::after,.filterStrip>button::after{
- content:"";position:absolute;inset:2px 0;border-radius:var(--nc-inner);
- pointer-events:none;background:var(--purple);opacity:0
-}
-.picks9 .pick9::after{inset:0;border-radius:inherit}
-.filterStrip>button::after{inset:5px 0}
-#choicePane.qOptions button.wide.held675::after,.picks9 .pick9.held675::after,.filterStrip>button.held675::after{opacity:.13}
-@media(prefers-reduced-motion:no-preference){
- html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button)::after{transition:opacity .2s ease-out}
- html:not(.eco6,.nccalm) :is(#choicePane.qOptions button.wide,.picks9 .pick9,.filterStrip>button).held675::after{transition-duration:.12s}
- html:not(.eco6,.nccalm) .pickCard>.rowArrow svg{transition:background-color .18s ease-out}
-}
 #downloads654.choosing #qRows .qItem{padding-inline:10px}
 #qRows .qNumbers{padding-inline:3px}
 #qRows .qNumbers bdi{padding-inline:2px}
@@ -94,7 +62,6 @@ html:is(.nccalm,.eco6) #results .songs .availability progress::-webkit-progress-
 #results .songs .rowPercent{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pickCard>.rowArrow{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;touch-action:manipulation}
 .pickCard>.rowArrow svg{width:20px;height:20px;border-radius:50%;background:#0b0f19a8;color:white;padding:3px;stroke-width:2.2}
-.pickCard>.rowArrow:active svg{background:#0b0f19e0}
 .pickCard .pickCover{pointer-events:none}
 .pickCard .pickControl{inset-inline-end:auto;right:8px;bottom:8px}
 
@@ -143,7 +110,6 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .trackFacts .factQualities .factOp>bdi{font-size:14px;font-weight:600;white-space:nowrap}
 .trackFacts .factQualities .factOp>small{color:var(--muted);font-size:12px;line-height:1.75;white-space:nowrap}
 .trackFacts .factQualities .factOp:focus-visible{outline-offset:-2px}
-.trackFacts .factOp:active{background:var(--wash);transform:none}
 .trackFacts dt{flex:0 1 auto;max-width:45%}
 .trackFacts dd{min-width:0;text-align:end;overflow-wrap:anywhere}
 .factCategory button{font-size:13px;color:var(--purple);background:var(--wash);border:0}

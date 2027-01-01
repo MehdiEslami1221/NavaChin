@@ -33,8 +33,6 @@ main .savedPanel>.heading h2{display:flex;align-items:center;gap:9px;font-size:v
 html[lang=fa] .sourceName bdi{text-align:right}
 html[lang=en] .sourceName bdi{text-align:left}
 main .savedPanel button.moreRecent{width:100%;color:var(--cyan);margin:4px 0 0;background:transparent;font-size:var(--nc-secondary)}
-.savedPanel :is(.selectSources,.openSource,.moreRecent,.clearSourceFilter,.removeSource):active{background:var(--wash);transform:none}
-.savedPanel button.removeSource:active{color:var(--rose)}
 .noSources{display:flex;align-items:center;gap:var(--nc-space);padding:var(--nc-pad);background:var(--card);border-radius:var(--nc-radius)}
 .noSources b{font-size:var(--nc-text)}
 .noSources small{margin-top:4px}

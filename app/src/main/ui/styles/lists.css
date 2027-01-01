@@ -125,7 +125,7 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
  color:var(--muted)!important;opacity:.81;transition:opacity .15s
 }
 #player .playerTools button.mini svg{color:inherit!important;width:21px;height:21px;stroke-width:1.65}
-#player .playerTools button:is(:active,:focus-visible,.active),#player .playerTools button.ab16:is([data-state=a],[data-state=ab]),#carPlayer button.ab16[data-state=ab]{opacity:1;color:var(--cyan)!important}
+#player .playerTools button:is(:focus-visible,.active),#player .playerTools button.ab16:is([data-state=a],[data-state=ab]),#carPlayer button.ab16[data-state=ab]{opacity:1;color:var(--cyan)!important}
 #player .playerTools button.ab16[data-state=ab]::after{content:'';position:absolute;bottom:7px;width:4px;height:4px;background:currentColor;border-radius:50%}
 #saveSong:empty{display:none}
 
@@ -133,11 +133,6 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
 body .musicRow17:not(.bulkRow){
  border:0;border-bottom:var(--nc-divider);border-radius:0;
  background:transparent!important;box-shadow:none;padding-inline:0;gap:4px
-}
-body .musicRow17.current16:not(.bulkRow),body .bulkRow.current16{
- --rowTint:color-mix(in srgb,var(--purple) 7%,transparent);
- background:linear-gradient(90deg,transparent,var(--rowTint) 25%,var(--rowTint) 75%,transparent)!important;
- border-radius:0;box-shadow:none
 }
 .musicRow17.current16 :is(.track b,.fill>b,.fill>bdi,.qTitle,.choiceLabel,.rank){color:var(--purple)}
 .musicRow17 .nowMark{color:var(--purple)}
