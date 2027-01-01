@@ -1,6 +1,5 @@
 /* Each row has a separate text area, selection surface and action target. */
 body .musicRow17:not(.pick9,.bulkRow){position:relative;isolation:isolate}
-body .musicRow17:is(.song,.localLine,.playEntry,.qItem).current16:not(.bulkRow){background:none!important}
 @media(prefers-reduced-motion:no-preference){
  html:not(.eco6,.nccalm) .pickCover{transition:opacity .18s ease-out}
 }

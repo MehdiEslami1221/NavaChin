@@ -28,8 +28,9 @@
 .collectionSearch .collectionFilters::before{
  content:"";position:absolute;inset-inline-start:-2px;height:21px;border-inline-start:var(--nc-line)
 }
-.collectionFilters[aria-pressed=true]::after{
- content:"";position:absolute;top:7px;inset-inline-end:6px;width:7px;height:7px;
+.collectionFilters .filterDot{position:absolute;pointer-events:none}
+.collectionFilters[aria-pressed=true] .filterDot{
+ top:7px;inset-inline-end:6px;width:7px;height:7px;
  background:var(--cyan);border:2px solid var(--card);border-radius:50%
 }
 .collectionFacets.chips{gap:7px;padding:7px 0 0;align-items:center;overscroll-behavior-x:contain}
