@@ -69,6 +69,14 @@ async function test(){
   assert(result.pages<=(eco?28:60));
   return calls.map(c=>c.q)
  }
+ for(const [term,category] of [['پاپ',0],['بی کلام',2],['محلی',3],['سنتی',4],['ریمیکس',1],['نوحه',5]]){
+  const sent=await search(term);
+  assert.equal(result.info5.category,category,term);
+  assert.equal(result.term,term);
+  assert.equal(result.variants[0],term);
+  assert(sent[0]===term||sent[0]==='/search/'+term,[term,sent[0]]);
+  if(term==='نوحه')assert(result.variants.includes('مداحی'))
+ }
  const cases=[
   ['دانلود اهنگ های معین','معین','moein','moin','download moein songs'],
   ['دانلود پاپ جدید','پاپ جدید','pop','new pop music','download new pop music'],

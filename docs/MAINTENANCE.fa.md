@@ -2,6 +2,19 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۹.۱ · ساخت ۷۰۸
+
+[انتشار v6.9.1-build708](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.1-build708) · [مبنای ۶.۹.۰ در main](https://github.com/MehdiEslami1221/NavaChin/commit/4c07492acae0aa29a9d1d5f6a3d7e27f8f356fe6) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53190980842)
+
+کد نسخه `708` و شناسهٔ برنامه `ir.mehdieslami.navachin` است. درخت `app` در [ساخت آزمایشی](https://github.com/MehdiEslami1221/NavaChin/commit/39828acf0a0af59215ed45067263c3e5c2b7fe36) و بستهٔ انتشار یکسان است و شناسهٔ آن `6325615af7c23d6e7819f6791e89291ef219c6bb` است. ساخت Debug و Release روی GitHub Actions با Gradle 8.9 و SDK 35 انجام شد. گواهی اصلی در محیط محلی برای امضا استفاده شد. فونت با تطبیق هش از بستهٔ ۷۰۷ اضافه شد. مجوزهای اندروید، منبع زمان پخش و داده‌های ذخیره‌شده تغییر نکردند.
+
+- APK · `686a17407c854c16f17907f8fef3e8094a06efcf43ee12e020d8d976bf0bd7fb`
+- ZIP · `7573094083379972b510e02d11ba76d6b75265ed9c977a3abdf5cf69b6b2e776`
+
+برای بازآزمایی، متغیر `NAVA_ASSETS` را به پوشهٔ assets استخراج‌شده از بسته و `CHROME` را به مرورگر تنظیم کنید. آزمون `scripts/genres_test.py` عنوان، مقصد، کادر جست‌وجو و دستهٔ شش کارت را در فارسی و انگلیسی می‌سنجد. آزمون `scripts/music_intent_test.js` اولین درخواست هر سبک را با پاسخ‌های ساختگی کنترل می‌کند. عبارت مستقل «نوحه» در `musicPlan` اولویت دارد و «مداحی» برای تکمیل نتیجه‌ها حفظ می‌شود.
+
+آزمون `scripts/home703_test.py` موقعیت نوار و شمارنده را هنگام گذر از دقیقهٔ دهم، تغییر رنگ تم، محو شدن بدون جابه‌جایی، زمان نامعلوم، مکث و کاهش حرکت بررسی می‌کند. چیدمان کارت‌ها در عرض‌های ۳۲۰، ۳۶۰، ۳۹۰ و ۶۰۰، کنترل‌های پخش در عرض‌های ۳۲۰ و ۳۸۰ و بازخورد لمس و محتوای بی‌کلام با پل شبیه‌سازی‌شده در Chrome آزموده شدند. محتوای رابط بستهٔ امضاشده با خروجی مورد آزمون و APK داخل ZIP با فایل اصلی تطبیق داده شد. نصب و ارتقا روی دستگاه و جست‌وجوی زنده در سایت‌ها انجام نشد.
+
 ## نسخهٔ ۶.۹.۰ · ساخت ۷۰۷
 
 [انتشار v6.9.0-build707](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707) · [مبنای اندروید](https://github.com/MehdiEslami1221/NavaChin/commit/c3df265e6291ec39452b4a6c999a2aa0265d9b6f) · [استقرار سرور](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53175523964)

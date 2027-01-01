@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۹.۱ · ساخت ۷۰۸
+
+[انتشار v6.9.1-build708](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.1-build708) · [مبنای ۶.۹.۰ در main](https://github.com/MehdiEslami1221/NavaChin/commit/4c07492acae0aa29a9d1d5f6a3d7e27f8f356fe6) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53190980842)
+
+در خانه، عنوان کارت و عبارت جست‌وجو در `app/src/main/ui/library/tracks.js` تعیین می‌شوند. «مداحی» باید با «نوحه» جست‌وجو شود. عبارت اصلی و جایگزین‌ها را در `musicPlan` در `app/src/main/assets/discovery.js` و شناسهٔ سبک را با آزمون‌های `scripts/genres_test.py` و `scripts/music_intent_test.js` کنترل کنید. نوار پخش خانه از زمان‌سنج مشترک در `ui/player/timeline.js` استفاده می‌کند. در تغییر ظاهر، ثبات ارقام و گزینه‌های کاهش حرکت را با `scripts/home703_test.py` بسنجید.
+
 ## نسخهٔ ۶.۹.۰ · ساخت ۷۰۷
 
 [انتشار v6.9.0-build707](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707) · [مبنای اندروید](https://github.com/MehdiEslami1221/NavaChin/commit/c3df265e6291ec39452b4a6c999a2aa0265d9b6f) · [استقرار سرور](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53175523964)

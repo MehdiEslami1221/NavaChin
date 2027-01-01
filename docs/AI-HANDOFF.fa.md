@@ -2,6 +2,14 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۹.۱ · ساخت ۷۰۸
+
+[انتشار v6.9.1-build708](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.1-build708) · [مبنای ۶.۹.۰ در main](https://github.com/MehdiEslami1221/NavaChin/commit/4c07492acae0aa29a9d1d5f6a3d7e27f8f356fe6) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53190980842)
+
+از کارت‌های خانه در `app/src/main/ui/library/tracks.js`، رویداد `discover11` در `library/deviceActions.js` عبارت را به `begin` می‌فرستد. جست‌وجوی فارسی به ترتیب کارت‌ها «پاپ»، «بی کلام»، «محلی»، «سنتی»، «ریمیکس» و «نوحه» است. در انگلیسی، Pop و Traditional به سبک‌های پاپ و سنتی می‌روند. عنوان کارت ششم مداحی یا Maddahi است و برای جست‌وجو نوحه یا Nohe فرستاده می‌شود. در `assets/discovery.js` برای درخواست مستقل نوحه، `musicPlan` واژهٔ مداحی را بین عبارت‌های جایگزین نگه می‌دارد. نام‌های دیگر، شناسهٔ ذخیره‌شدهٔ سبک ۵، سوابق قبلی و قرارداد سرور حفظ شده‌اند.
+
+در `ui/player/timeline.js`، `paintHomeTime` موقعیت میلی‌ثانیه‌ای را از `paintClock` می‌گیرد و نوشته‌ها را فقط با تغییر ثانیه یا مدت قطعه عوض می‌کند. عرض دو زمان از طول کل آهنگ تعیین می‌شود. در `ui/styles/home.css` جلوهٔ نوار به پخش و تم وابسته است. از حرکت دادن شمارنده پرهیز کنید تا زمان با تغییر تعداد رقم هم ثابت بماند. آزمون‌های مرورگر از داده و پل شبیه‌سازی‌شده استفاده می‌کنند. نصب و ارتقا روی گوشی بررسی نشده است.
+
 ## نسخهٔ ۶.۹.۰ · ساخت ۷۰۷
 
 [انتشار v6.9.0-build707](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707) · [مبنای اندروید](https://github.com/MehdiEslami1221/NavaChin/commit/c3df265e6291ec39452b4a6c999a2aa0265d9b6f) · [استقرار سرور](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53175523964)

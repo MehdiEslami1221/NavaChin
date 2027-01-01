@@ -12,16 +12,27 @@ function playerPosition(){
  return Math.floor(ms+elapsed*now.clockRate)
 }
 // The home card shares the native sample and scheduler with both players.
-function paintHomeTime(box,second,length){
+function paintHomeTime(box,position,length){
+ const second=Math.floor(position/1000);
+ const moving=now.playing&&now.ready&&position<length&&!document.hidden&&canSlide()&&!nova.contrast&&!fxPrefs.eco;
+ const step=position-box.position;
+ box.classList.toggle('flowing',!!moving);
+ // Animate ordinary samples only. A seek or a new track should land immediately.
+ if(box.position!==position||box.lengthMs!==length){
+  box.classList.toggle('advancing',box.lengthMs===length&&step>0&&step<=1250);
+  box.position=position;
+  box.style.setProperty('--fraction',length?position/length:0)
+ }
  if(box.second===second&&box.lengthMs===length)return;
  const elapsed=box.firstElementChild,remaining=box.lastElementChild;
  const tick=box.second!=null&&second===box.second+1&&box.lengthMs===length;
+ // Reserve both time columns from the duration, even across 10:00 and 1:00:00.
+ if(box.lengthMs!==length)box.style.setProperty('--time-slot',clock(length).length*.65+'em');
  box.second=second;box.lengthMs=length;
  elapsed.textContent=length?digits(clock(second*1000)):'–:––';
  remaining.textContent=length?'−'+digits(clock(Math.max(0,Math.floor(length/1000)-second)*1000)):'–:––';
- box.style.setProperty('--fraction',length?Math.min(1,second/Math.max(1,Math.floor(length/1000))):0);
- if(tick&&now.playing&&canSlide()&&!fxPrefs.eco)
-  remaining.animate([{transform:'translateY(2px)',opacity:.68},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})
+ if(tick&&moving)
+  remaining.animate([{opacity:.78},{opacity:1}],{duration:160,easing:'ease-out'})
 }
 function paintClock(full=false){
  clearTimeout(clockTask);clockTask=0;
@@ -35,7 +46,7 @@ function paintClock(full=false){
  const screen=dialog.open&&dialog.classList.contains('screen');
  const dock=!dockPanel.hidden&&!dialog.open;
  const homeTime=tab===0&&!dialog.open&&$('#homeTime');
- if(homeTime)paintHomeTime(homeTime,second,length);
+ if(homeTime)paintHomeTime(homeTime,position,length);
  if(dock||full)dockPanel.style.setProperty('--played',progress);
  for(const box of document.querySelectorAll('.timeline')){
   const slider=box.querySelector('input');
