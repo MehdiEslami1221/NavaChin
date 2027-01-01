@@ -175,7 +175,12 @@ for(const [path,mime] of [['/share','text/html'],['/.well-known/assetlinks.json'
   assert.equal(r.status,200);
   assert.ok(r.headers.get('content-type')?.startsWith(mime));
   const content=await r.text();
-  if(path==='/share')assert.ok(content.includes('intent://navachin.mehdieslami.ir/share?d='));
+  if(path==='/share'){
+    assert.ok(content.includes('intent://navachin.mehdieslami.ir/share?d='));
+    assert.ok(content.includes('font-src data:')&&content.includes('1.9 IRANSansX,'));
+    assert.ok(content.includes('data:font/ttf;base64,'+font),'Missing or mismatched IRANSansX on share page');
+    console.log('Verified live share font matches the supplied IRANSansX');
+  }
   else assert.deepEqual(JSON.parse(content),JSON.parse((await import('node:fs')).readFileSync(new URL('./public'+path,import.meta.url),'utf8')));
   console.log('Verified live static asset',path,mime);
 }
