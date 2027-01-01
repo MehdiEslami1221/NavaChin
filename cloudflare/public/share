@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#100f1c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="یک آهنگ در نواچین">
+<meta property="og:description" content="برای شنیدن این آهنگ، لینک را با نواچین باز کن.">
+<link rel="icon" href="data:,">
+<title>شنیدن آهنگ در نواچین</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;
+ font:15px/1.9 Tahoma,Arial,sans-serif;color:#f8f6ff;background:radial-gradient(ellipse at 68% 12%,#2d204d,transparent 58%),radial-gradient(ellipse at 0% 85%,#12283a,transparent 54%),#100f1c}
+main{width:min(100%,372px);min-width:0;text-align:center}
+header{display:flex;justify-content:center;align-items:center;font:700 19px system-ui;gap:7px;letter-spacing:-.6px}
+header svg{width:53px}
+.disc{width:clamp(112px,24vh,186px);aspect-ratio:1;margin:clamp(18px,4vh,40px) auto 22px;
+ display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff30;
+ background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 1px 5px),conic-gradient(from 25deg,#151324,#514178,#151324,#1e192c,#3a5469,#151324,#151324);
+ box-shadow:0 12px 38px #05031277,0 0 54px #8055ff33}
+.disc svg{width:54%;padding:10%;border-radius:50%;background:linear-gradient(140deg,#a440fb,#4747ee 56%,#0bcada);box-shadow:0 0 0 5px #0f0c1a}
+h1{font-size:21px;line-height:1.65;margin:0;text-wrap:balance}
+h1,#artist{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#artist{color:#c6bbdf;margin:3px 0 0;-webkit-line-clamp:2}
+p{margin:20px auto;color:#d4cfe4;max-width:31ch;font-size:14px}
+a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:51px;border-radius:16px;text-decoration:none;
+ color:inherit;background:#ffffff0b;border:1px solid #ffffff23;font-weight:bold;margin:10px 0}
+#open{background:linear-gradient(115deg,#8140d7,#5441db 58%,#3255c8);border:none}
+a:focus-visible{outline:3px solid #85e5ff;outline-offset:3px}
+a:active{filter:brightness(.85)}
+a:last-child{background:none;border:none;color:#b8c2ed;font-weight:400;font-size:13px;margin:0}
+[hidden]{display:none}
+</style>
+<main>
+<header dir="ltr"><svg viewBox="-83 -47 166 94" aria-hidden="true"><defs><linearGradient id="brand"><stop stop-color="#bb60ff"/><stop offset=".333" stop-color="#8848ff"/><stop offset=".667" stop-color="#478aff"/><stop offset="1" stop-color="#29e9ed"/></linearGradient></defs>
+<path stroke="url(#brand)" d="M-71 0h3 M-50 0h8Q-31 0-31-11 M-31 27V-24C-31-35-25-36-18-26L18 26C25 36 31 35 31 24V-27 M31 11Q31 0 42 0H50 M68 0h3" stroke-width="13" stroke-linecap="round" fill="none"/></svg>NavaChin</header>
+<div class="disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6q0-3 3-1l15 9q3 2 0 4l-15 9q-3 2-3-1Z" fill="white"/></svg></div>
+<h1 dir="auto">یک آهنگ برات فرستادن</h1>
+<div id="artist" dir="auto"></div>
+<p id="guide">برای شنیدن این آهنگ، اول نواچین رو نصب کن. بعد دوباره روی همین لینک بزن.</p>
+<a id="open" hidden>پخش در نواچین</a>
+<a href="https://cafebazaar.ir/app/ir.mehdieslami.navachin">نصب از کافه‌بازار</a>
+<a href="https://github.com/MehdiEslami1221/NavaChin/releases/latest/download/NavaChin.apk">دریافت مستقیم نسخهٔ جدید اندروید</a>
+</main>
+<script>
+(async()=>{
+ const d=location.hash.slice(1)||new URLSearchParams(location.search).get('d')||'';
+ const open=document.querySelector('#open');
+ if(!/^1[A-Za-z0-9_-]{8,6000}$/.test(d))throw Error();
+ open.href='intent://navachin.mehdieslami.ir/share?d='+d+'#Intent;scheme=https;package=ir.mehdieslami.navachin;end';
+ open.hidden=false;
+ if(!window.DecompressionStream)return;
+ const bytes=Uint8Array.from(atob(d.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+ const buf=new Uint8Array(6144);
+ let n=0;
+ for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   if(n+value.length>buf.length){await reader.cancel();throw Error()}
+   buf.set(value,n);n+=value.length
+ }
+ const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,n)));
+ if(!Array.isArray(a)||a.length!==3||!a.every(x=>typeof x==='string')||!a[0].trim()||!a[2].startsWith('https://'))throw Error();
+ const label=x=>x.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,160);
+ document.querySelector('h1').textContent=label(a[0]);
+ document.querySelector('#artist').textContent=label(a[1]);
+})().catch(()=>{
+ document.querySelector('#open').hidden=true;
+ document.querySelector('h1').textContent='لینک آهنگ معتبر نیست';
+ document.querySelector('#guide').textContent='از فرستنده بخواه لینک کامل آهنگ رو دوباره بفرسته.';
+});
+</script>
+</html>

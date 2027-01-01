@@ -1,3 +1,4 @@
+import {uploadShare} from './share-assets.mjs';
 import {derive} from './credential.mjs';
 import {createHash,randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -6,8 +7,8 @@ const zoneName='mehdieslami.ir', hostname='navachin.'+zoneName;
 const name='navachin-sync', dbName='navachin-feedback';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 
-async function api(path,method='GET',payload) {
-  const token=process.env.CLOUDFLARE_API_TOKEN;
+async function api(path,method='GET',payload,uploadToken) {
+  const token=uploadToken||process.env.CLOUDFLARE_API_TOKEN;
   if (!token) throw Error('Missing CLOUDFLARE_API_TOKEN');
   const headers={Authorization:'Bearer '+token};
   const form=payload instanceof FormData;
@@ -50,7 +51,7 @@ export async function deploy(call=api) {
   const secrets=existing?await call(script+'/secrets'):[];
   if(call===api&&!secrets.some(s=>s.name==='NC_SIGNING'))throw Error('Missing signing key, do not rotate silently');
   const signing={name:'NC_SIGNING',type:'inherit'};
-  const metadata={main_module:'worker.js',compatibility_date:'2026-01-01',
+  const metadata={assets:await uploadShare(call,script,workers),main_module:'worker.js',compatibility_date:'2026-01-01',
     tags:['navachin-sync-v1'],bindings:[{type:'d1',name:'DB',id:db.uuid},
     signing,{type:'ratelimit',name:'GATE',namespace_id:'6392461',simple:{limit:6,period:60}},
     {type:'ratelimit',name:'AUTH',namespace_id:'6392462',simple:{limit:8,period:60}},

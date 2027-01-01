@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ir.mehdieslami.navachin",
+      "sha256_cert_fingerprints": [
+        "2D:65:9A:8D:E7:DC:B7:E9:99:18:E3:C9:FE:48:58:EF:91:BD:A0:82:78:06:A5:36:79:61:04:03:1D:60:C2:96"
+      ]
+    }
+  }
+]

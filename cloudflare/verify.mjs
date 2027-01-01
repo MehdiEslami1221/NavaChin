@@ -169,3 +169,13 @@ assert.equal(androidMessage.schema,1);
 assert.equal(androidMessage.expires-androidMessage.issued,86400);
 if(androidMessage.revision===0)assert.equal(androidMessage.policy,null);
 console.log('Verified signed Android update policy',androidMessage.revision,androidMessage.policy?'active':'off');
+
+for(const [path,mime] of [['/share','text/html'],['/.well-known/assetlinks.json','application/json']]){
+  const r=await fetch('https://navachin.mehdieslami.ir'+path,{redirect:'error',signal:AbortSignal.timeout(8000)});
+  assert.equal(r.status,200);
+  assert.ok(r.headers.get('content-type')?.startsWith(mime));
+  const content=await r.text();
+  if(path==='/share')assert.ok(content.includes('intent://navachin.mehdieslami.ir/share?d='));
+  else assert.deepEqual(JSON.parse(content),JSON.parse((await import('node:fs')).readFileSync(new URL('./public'+path,import.meta.url),'utf8')));
+  console.log('Verified live static asset',path,mime);
+}
