@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۹.۲ · ساخت ۷۰۹
+
+[انتشار v6.9.2-build709](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.2-build709) · [مبنای ۶.۹.۱ در main](https://github.com/MehdiEslami1221/NavaChin/commit/97ddb80bf39a6c56dd826fec1939ceb38f839252) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53203393811)
+
+برای بررسی فایل‌های بدون استفاده، ارجاع‌های جاوا، فراخوانی‌های WebView، نام‌های ساخته‌شده در زمان اجرا و بازیابی پشتیبان‌ها را با هم بررسی کنید. تم رمضان از `najaf.webp` و پس‌زمینهٔ انتخابی از `wall7.webp` استفاده می‌کنند. نام قدیمی `ramadanCrescent` در `coverSkin` برای پشتیبان‌ها باقی مانده است. جزئیات پاک‌سازی و آزمون‌ها در [راهنمای نگهداری](docs/MAINTENANCE.fa.md) آمده است.
+
 ## نسخهٔ ۶.۹.۱ · ساخت ۷۰۸
 
 [انتشار v6.9.1-build708](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.1-build708) · [مبنای ۶.۹.۰ در main](https://github.com/MehdiEslami1221/NavaChin/commit/4c07492acae0aa29a9d1d5f6a3d7e27f8f356fe6) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53190980842)

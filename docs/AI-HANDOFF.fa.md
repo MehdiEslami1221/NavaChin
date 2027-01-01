@@ -2,6 +2,16 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۹.۲ · ساخت ۷۰۹
+
+[انتشار v6.9.2-build709](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.2-build709) · [مبنای ۶.۹.۱ در main](https://github.com/MehdiEslami1221/NavaChin/commit/97ddb80bf39a6c56dd826fec1939ceb38f839252) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53203393811)
+
+از دارایی‌های برنامه فقط `ramadanCrescent.webp` حذف شد. مجوز خواندن همان فایل از فهرست داخلی WebView در `MainActivity.java` کنار رفت. طرح هلال فعلی را `assets/ramadan.js` و `assets/ramadan.css` می‌سازند. تابع `coverSkin` در `ui/library/tracks.js` همچنان نام طرح‌های بازنشسته را هنگام نمایش و بازیابی به `plain` تبدیل می‌کند.
+
+از کد جست‌وجو، توابع قدیمی `rjArtist` و `rjParse`، مقدار بی‌مصرف `r.direct`، شاخه‌های وابسته به مجموعهٔ همیشه خالی `r.collection` و ثابت محلی `zarb` حذف شدند. استخراج عنوان عمومی در `publicQuery`، شناخت آلبوم، فهرست منابع و دانش جست‌وجو حفظ شدند. `sourceOrder13` در آزمون‌های ذخیره‌سازی و تاریخ استفاده می‌شود.
+
+توابع `metaLine`، `row`، `erase`، `coverTip15`، `filterStrip`، `scrollFilter` و `switchFilter` و استایل‌های وابسته به چیدمان‌های قدیمی حذف شدند. کلاس‌های پویای کارت‌های سبک، حالت فشردهٔ آهنگ‌ها، پلی‌لیست و کلید اول صف را حفظ کنید. تغییری در داده‌های کاربر، پل جاوااسکریپت، مجوزهای اندروید یا قرارداد سرور اعمال نشد.
+
 ## نسخهٔ ۶.۹.۱ · ساخت ۷۰۸
 
 [انتشار v6.9.1-build708](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.1-build708) · [مبنای ۶.۹.۰ در main](https://github.com/MehdiEslami1221/NavaChin/commit/4c07492acae0aa29a9d1d5f6a3d7e27f8f356fe6) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53190980842)

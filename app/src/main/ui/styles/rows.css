@@ -31,9 +31,6 @@ body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:var(--nc-
 #results .song.musicRow17 button.markTrack{margin-inline-end:5px}
 #choicePane.qOptions .sheetHead h2{white-space:normal;overflow-wrap:anywhere;line-height:1.8}
 #choicePane .rowSummary{--thumb:46px;display:flex;align-items:center;gap:var(--nc-space);color:var(--muted);overflow-wrap:anywhere}
-#choicePane .rowFacts summary{display:flex;align-items:center;cursor:pointer;gap:10px;min-height:45px}
-#choicePane .rowFacts p{overflow-wrap:anywhere}
-#choicePane .rowFacts svg{width:19px;color:var(--purple)}
 #choicePane.trackOptions .wide{flex:none;min-height:46px}
 #choicePane.trackOptions [data-a^=drop],#choicePane.trackOptions [data-a=removeFile]{color:var(--rose)}
 @media(max-width:359px){.picks9>.pickCard{flex-basis:calc((100% - 12px)/2)}}
@@ -129,7 +126,7 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 
 
 /* Recycled tracks and regular cards share type without changing virtual row heights. */
-body .musicRow17 :is(.track>b,.localPlay .fill>bdi,.jumpKey b,.qPick .fill>bdi,.fill>b,.pickTitle),
+body .musicRow17 :is(.track>b,.localPlay .fill>bdi,.jumpKey b,.qPick .fill>bdi,.fill>b),
 body .musicRow17.pick9 b,#results .songs .rowName{font-size:var(--nc-text)}
 body .musicRow17 small,#results .songs .rowArtist{font-size:var(--nc-caption)}
 body .musicRow17 .rowArrow svg{width:var(--nc-icon);height:var(--nc-icon)}

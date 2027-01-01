@@ -195,27 +195,3 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#filter6'))filterPanel()
 });
 const rjBase='https://play.radiojavan.com';
-
-function rjArtist(raw){
- const s=raw.trim();
- if(/^https?:\/\//i.test(s)){
-  try{const u=new URL(s);return u.origin===rjBase&&/^\/(artist|playlist|album|song)\/[^?#]+/.test(u.pathname)?u.origin+u.pathname:''}catch{return ''}
- }
- const input=musicText(s);
- const known=aliases.find(a=>a.name===input);
- const name=known?.group.find(t=>/^[a-z ]+$/.test(t))||input;
- return name?rjBase+'/artist/'+encodeURIComponent(name):''
-}
-function rjParse(html,url){
- const doc=new DOMParser().parseFromString(html,'text/html'),rows=new Map();
- for(const a of doc.querySelectorAll('a[href]')){
-  try{
-   const u=new URL(a.getAttribute('href'),url);
-   if(u.origin!==rjBase||u.username||u.password||!/^\/song\/[^/]+\/?$/.test(u.pathname))continue;
-   const key=u.origin+u.pathname;
-   const title=a.textContent.trim().split('\n')[0].trim();
-   if(!rows.has(key)||title)rows.set(key,{url:key,title:(title||a.querySelector('img')?.alt||decodeURIComponent(u.pathname.slice(6)).replace(/-/g,' ')).slice(0,130)})
-  }catch{}
- }
- return [...rows.values()].slice(0,300)
-}

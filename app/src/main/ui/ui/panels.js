@@ -91,7 +91,6 @@ function download15(j){
 function downloadLabel15(j,pct){
  return pct==null?(bytes(Math.max(0,+j.bytes||0))||L('در انتظار حجم','Size pending')):pctLabel(pct)
 }
-function coverTip15(){return L('برای باز کردن تنظیمات کاور، تصویر آهنگ رو سه ثانیه نگه دار.','Hold the artwork for 3 seconds to change effects.')}
 function design15(){
  const current=get('design15','auto');
  pop(L('طرح پخش در خانه','Home player design'),'<p class="tip15">'+L('برای تغییر طرح، کارت پخش رو ۲ ثانیه نگه دار. حرکت با مکث آهنگ متوقف می‌شه.','Hold the player card for 2 seconds. Motion pauses with playback.')+'</p><div class="themes15">'+[

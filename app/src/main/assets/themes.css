@@ -50,7 +50,6 @@ html[data-palette]:not(.nccalm) :is(body,nav,.prefBox,button){transition:backgro
 #paletteDemo.day{background:var(--dayBg);color:hsl(var(--demo),48%,24%)}
 #paletteDemo span{display:grid;place-items:center;border-radius:50%;width:56px;height:56px;flex:none;background:hsl(var(--demo),90%,78%);color:#101324}
 #paletteDemo>svg{margin-inline-start:auto;flex:none}
-#toneSlider{display:block;width:100%;height:30px;margin:14px 0;background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red);appearance:none;border-radius:20px;accent-color:white}
 #seasonCanvas{position:fixed;inset:0;pointer-events:none;z-index:5;width:100%;height:100%}
 #themeBody .modes button{min-width:0;white-space:nowrap;letter-spacing:normal}
 #paletteDemo span{background-size:cover;background-position:center;box-shadow:0 0 0 3px hsl(var(--demo),75%,65%),0 0 0 7px #ffffff20}
@@ -80,10 +79,10 @@ html[data-palette=summer] dialog.screen:not(.driving),#paletteDemo[data-season=s
  background:radial-gradient(ellipse at 24% 10%,#ff972629,transparent 65%),linear-gradient(155deg,var(--wash),var(--teal) 72%,var(--bg))
 }
 #paletteDemo[data-season=summer]{background:linear-gradient(120deg,#665211,#244121)}
-html[data-palette=summer][data-theme=dark] :is(#player,.prefBottom) .primary{
+html[data-palette=summer][data-theme=dark] #player .primary{
  background:linear-gradient(120deg,#ffe071,#c0efaa)!important;color:#263812!important
 }
-html[data-palette=spring][data-theme=dark] :is(#player,.prefBottom) .primary{
+html[data-palette=spring][data-theme=dark] #player .primary{
  background:#a3e6b9!important;color:#163821!important
 }
 html[data-theme=light]:not(.nccontrast) .deck13,
@@ -167,9 +166,6 @@ html #dock .miniStatus{background:var(--purple);color:var(--bg);border-color:var
 html body #accessDialog .explainIcon[data-symbol=bins]{
  background:var(--wash)!important;color:var(--purple)!important;border-color:var(--stroke)
 }
-html body .summary.queueEntry{background:linear-gradient(120deg,var(--wash),var(--card));color:var(--ink)}
-html body .queueEntry .qLine small{color:var(--muted)}
-html body .queueEntry .qLine>span{background:var(--purple);color:var(--bg)}
 html body progress::-webkit-progress-value{background:var(--purple)!important}
 html #carPlayer .voiceKey{background:linear-gradient(120deg,var(--card),var(--bg));border-color:var(--stroke)}
 html #carPlayer .voiceKey :is(button,span){color:var(--ink)}
@@ -194,15 +190,15 @@ html :is(#player,#carPlayer,#fxPreview) .artBox.fineStyle630 .sleeve:before{disp
 html body header strong .mark603{background:transparent;box-shadow:none;padding:0;border:none;filter:drop-shadow(0 2px 2px #0002)}
 html body .recentGroup button{background:transparent!important;box-shadow:none;border:0;color:var(--muted)!important;min-height:44px}
 /* Repeated list actions share the same treatment in sheets and pages. */
-html body button:is(.bulkKey,.trashKey,.erase,.eraseLine,.removeHits,.qOps .remove):is([data-a],button){
+html body button:is(.bulkKey,.trashKey,.removeHits,.qOps .remove):is([data-a],button){
  background:var(--wash)!important;background:color-mix(in srgb,var(--purple) 10%,var(--card))!important;
  color:var(--purple)!important;border:0;box-shadow:none;border-radius:14px;min-height:44px;gap:6px;font-weight:400
 }
 html body button.bulkKey{font-size:12px;line-height:1.5;padding:7px 11px}
 html body button.trashKey{padding:0;width:44px;height:44px}
-html body :is(button.bulkKey,button.trashKey,button.erase,button.eraseLine,button.removeHits) svg{width:18px;height:18px;opacity:1;flex:none}
+html body :is(button.bulkKey,button.trashKey,button.removeHits) svg{width:18px;height:18px;opacity:1;flex:none}
 html body button.primary:is([data-a=playGroup],[data-a=playList],[data-a=playShelf],[data-a=phonePlay]),
-html body button:is(.phoneButton,[data-a=batch],[data-a=addGroup]){
+html body button:is([data-a=batch],[data-a=addGroup]){
  min-height:46px;font-size:13px;font-weight:500;line-height:1.5;gap:7px;border-radius:15px;box-shadow:none;border:0;padding:8px 5px;
  background:var(--wash);color:var(--purple)
 }
@@ -229,8 +225,6 @@ html[data-palette] dialog.screen[data-cover=""] .sleeve,
 html[data-palette] #fxPreview:not(.withArt) .sleeve{background:linear-gradient(135deg,var(--cyan),var(--purple),var(--deep))}
 html[data-palette] .disc{background:radial-gradient(circle,var(--shade) 4%,var(--shine) 4.5%,var(--purple) 26%,var(--shade) 27%,transparent 28%),repeating-radial-gradient(circle,#06071e55 0 1px,#ffffff15 2px 3px),conic-gradient(var(--shade),var(--deep),#090b18,var(--shade),var(--deep),var(--shade))}
 html[data-palette] .artBox[data-fx=vinyl] .sleeve{outline-color:var(--cyan)!important}
-html[data-palette] .artBox[data-fx=aurora] .lightField:before{box-shadow:0 0 18px var(--cyan),0 0 35px var(--purple),inset 0 0 8px var(--cyan)}
-html[data-palette] .artBox[data-fx=orbit] .lightField:after{border-color:var(--cyan)}
 
 /* Normal player only. Palette tokens remain owned by Themes. */
 dialog.screen{
@@ -661,19 +655,16 @@ html[data-palette=muharram][data-ornament]:not([data-ornament=""]) dialog.screen
 html body dialog.screen:is(.driving,:not(.driving)) .switcher button{
  font-family:PlayerMode,IRANSansX,Arial,sans-serif!important;font-weight:700!important;font-synthesis:weight
 }
-html body .glassPhone .phoneChips{gap:4px}
-html body .glassPhone .phoneChips button{font-size:12px;padding-inline:9px}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
 /* Animation is applied just to the active indicator. Labels stay still. */
-:is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
-:is(.phoneSwitch,.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button:active{transform:none}
+:is(.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
+:is(.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button:active{transform:none}
 /* A sliding pill must not extend the page during a resize or direction switch. */
-:is(.phoneSwitch,.studioTabs,.switcher){overflow:hidden;overflow:clip}
-:is(.phoneSwitch,.studioTabs){isolation:isolate}
-:is(.phoneSwitch,.studioTabs)>button[aria-pressed=true]::before{
+:is(.studioTabs,.switcher){overflow:hidden;overflow:clip}
+.studioTabs{isolation:isolate}
+.studioTabs>button[aria-pressed=true]::before{
  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit
 }
-.phoneSwitch button[aria-pressed=true]::before{background:linear-gradient(110deg,var(--purple),var(--cyan))}
 .studioTabs button[aria-pressed=true]::before{background:var(--card);box-shadow:0 1px 5px #14213517}
 /* Graphite • matte surfaces. Keep wallpaper and cover effects independent. */
 html[data-palette=carbon][data-theme=dark]:not(.nccontrast){
@@ -688,9 +679,6 @@ html[data-palette=carbon][data-theme=light]:not(.nccontrast){
  --wash:#dce8f4;--teal:#daeceb;
  --metal:linear-gradient(128deg,#d7e4f0,#f6f8fb 42%,#dfe5ec 84%);
  --glint:#ffffff85;--ice:#659ed342
-}
-html[data-palette=carbon]:not(.nccontrast) .start9{
- background:linear-gradient(135deg,var(--glint),transparent 54%),var(--card)
 }
 html[data-palette=carbon]:not(.nccontrast) .deck13{
  background:var(--metal)!important;border:1px solid var(--stroke);box-shadow:inset 0 1px var(--glint)
@@ -737,7 +725,7 @@ html[data-palette=carbon]:not(.nccontrast,.hasWall) dialog.screen:not(.noCover60
 }
 html[dir=ltr] body dialog.screen .playerHead .switcher{direction:ltr}
 html[dir=rtl] body dialog.screen .playerHead .switcher{direction:rtl}
-html body :is(.studioTabs,.phoneSwitch,.switcher)>button{
+html body :is(.studioTabs,.switcher)>button{
  transition:color .18s ease;min-width:0
 }
 #longOptions2,.prefBox #longOptions2 + .pref{border-top:1px solid var(--stroke)}
@@ -907,7 +895,7 @@ html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn])[data-
 html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn])[data-theme=light]:not(.nccontrast){
  --bg:var(--mist);--card:#fafbfc;--wash:var(--foam);--teal:var(--foam);--purple:var(--pine);--cyan:var(--iris)
 }
-html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn]):not(.nccontrast) :is(#player,.prefBottom) .primary{
+html:is([data-palette=spring],[data-palette=summer],[data-palette=autumn]):not(.nccontrast) #player .primary{
  background:linear-gradient(125deg,var(--sunlit),var(--bloom))!important;color:var(--dusk)!important
 }
 #paletteDemo:is([data-season=spring],[data-season=summer],[data-season=autumn]){

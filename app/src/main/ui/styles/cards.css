@@ -76,7 +76,7 @@ body .picks9 button.pick9.musicRow17{
 }
 .filterStrip>button[aria-pressed=true]:before{inset:5px 0;border-radius:var(--nc-inner)}
 .chips.filterStrip button bdi{min-width:0;max-width:100%}
-:is(.chips,.picks9,.bands,.phoneChips){overscroll-behavior-x:contain;scrollbar-width:none}
+:is(.chips,.picks9,.bands){overscroll-behavior-x:contain;scrollbar-width:none}
 .picks9>.pickCard{position:relative;min-width:0;flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start;scroll-snap-stop:normal}
 .recordCover.detailRecord{width:64px;flex:none;border-radius:var(--nc-radius)}
 .recordCover.miniRecord{border-radius:inherit}

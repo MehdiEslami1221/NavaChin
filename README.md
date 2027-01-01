@@ -15,6 +15,10 @@
 
 [خانه](docs/screens/home.webp) · [جست‌وجو](docs/screens/search.webp) · [حالت ماشین](docs/screens/car.webp) · [مدیریت دانلودها](docs/screens/downloads.webp) · [منابع](docs/screens/sources.webp)
 
+## [تازه‌های نسخهٔ ۶.۹.۲](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709)
+
+با حذف یک تصویر قدیمی و کدهای بلااستفاده، حجم فایل نصب ۳٫۱۸٪ کمتر شد. همهٔ تم‌ها و پس‌زمینه‌ها همچنان در دسترس‌اند.
+
 ## [تازه‌های نسخهٔ ۶.۹.۱](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.1-build708)
 
 در خانه، با زدن روی «پاپ» همان «پاپ» را جست‌وجو می‌کنی. بی‌کلام، سنتی، محلی و ریمیکس هم با نام خودشان جست‌وجو می‌شوند. کارت «مداحی» جست‌وجوی «نوحه» را باز می‌کند.

@@ -190,32 +190,6 @@ function revealPanel(panel){
  panel.reveal=panel.animate([{opacity:.64,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
   {duration:210,easing:tabEase})
 }
-function filterStrip(action,items,current,label,classes=''){
- const buttons=items.map(([value,name,symbol])=>{
-  const active=current===value;
-  return `<button type="button" class="${active?'active':''}" data-a="${action}" data-v="${esc(value)}" aria-pressed="${active}">${symbol?icon(symbol):''}<bdi>${esc(name)}</bdi></button>`
- }).join('');
- return `<div class="chips filterStrip ${classes}" role="group" aria-label="${esc(label)}">${buttons}</div>`
-}
-function scrollFilter(target){
- target.scrollIntoView({inline:'nearest',block:'nearest',behavior:canSlide()?'smooth':'auto'})
-}
-function switchFilter(button,repaint,panel){
- const strip=button.parentElement,current=strip.querySelector('[aria-pressed=true]');
- if(current===button){scrollFilter(button);return}
- const from=tabOrigin(current),action=button.dataset.a;
- for(const b of strip.children){
-  b.classList.toggle('active',b===button);
-  b.setAttribute('aria-pressed',String(b===button))
- }
- // Search results rebuild their rows, while the shelf and device keep the strip.
- repaint();
- const target=button.isConnected?button:document.querySelector('#results .filterStrip [data-a="'+action+'"][aria-pressed=true]');
- if(!target)return;
- slideTab(from,target);
- revealPanel($(panel));
- scrollFilter(target)
-}
 function phoneFilterOptions(){
  const filters=[['all',L('همهٔ آهنگ‌ها','All tracks'),'note'],['liked',L('محبوب‌ها','Favorites'),'heart'],
   ['long',L('یک دقیقه و بیشتر','At least a minute'),'clock'],['duplicate',L('مشابه‌ها','Possible duplicates'),'stack']];

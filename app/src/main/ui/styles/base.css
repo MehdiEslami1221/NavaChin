@@ -4,7 +4,7 @@
 [hidden]{display:none!important}
 body{max-width:680px;margin:auto;background:var(--bg);color:var(--ink);font:var(--nc-body)/1.7 var(--nc-font);overflow-wrap:anywhere;--header-inset:18px;padding:0 var(--header-inset) 112px}
 button,input,select{font:inherit;min-width:0;color:inherit;background:var(--card);border:var(--nc-line);border-radius:var(--nc-radius);min-height:var(--nc-touch);padding:9px 13px}
-button,header,nav,.row,.bar,strong,.mini,.badge{display:flex;align-items:center;gap:10px}
+button,header,nav,.row,.bar,strong,.mini{display:flex;align-items:center;gap:10px}
 button{font-size:var(--nc-text);cursor:pointer;justify-content:center;transition:background var(--nc-press),transform var(--nc-press);line-height:1.55}
 button:focus-visible{outline:2px solid var(--purple)}
 svg{width:var(--nc-icon);height:var(--nc-icon);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -19,29 +19,16 @@ h2{font-size:var(--nc-section)}.heading{justify-content:space-between;margin:17p
 small,p{display:block;color:var(--muted);font-size:var(--nc-secondary);font-weight:400}
 p{margin:9px 0}.fill{min-width:0;flex:1}
 main{animation:appear .24s ease-out}
-.hero{background:radial-gradient(ellipse at 12% 35%,#7d56f6,transparent 58%),linear-gradient(130deg,#453899,#162550 75%);border:1px solid #594d99;border-radius:28px;padding:21px 17px 16px;position:relative;overflow:hidden;isolation:isolate;color:white}
-.hero small{width:max-content;font:bold 11px Arial;letter-spacing:2.6px;color:#a2b7eb}
-.hero h1{font-size:clamp(23px,6.6vw,32px);line-height:1.52;margin:10px 0 19px}
-.record,.rings{position:absolute;border-radius:50%;width:57%;aspect-ratio:1;inset-inline-end:-9%;top:-19%;z-index:-1}
-.record{background:radial-gradient(circle,#0f143a 2%,#839ee4 3%,#697bfe 22%,#0d1531 22.8%,transparent 23%),repeating-radial-gradient(circle,#06071e55 0 1px,#ffffff15 2px 3px),conic-gradient(from 25deg,#0d0e25,#639dae,#17142e,#07051b,#7457ba,#101127,#0d0e25);border:1px solid #aca8ff;box-shadow:0 13px 22px #08092977;animation:rotate 24s linear infinite}
-.rings{box-shadow:0 0 0 12px #fff1,0 0 0 24px #fff1,0 0 0 36px #fff1}
-[dir=ltr] .hero{background:linear-gradient(120deg,#162550,#5744aa)}
 .bar{background:var(--card);color:var(--ink);border:var(--nc-line);padding:6px 12px;gap:7px;padding-inline-end:6px;border-radius:var(--nc-surface)}
-.hero .bar{background:#0b1128ef;color:#fff;border-color:#9387ce66}
 .bar>svg{color:var(--muted);width:20px}
 input:not([type=checkbox]){width:100%}
 .bar input{flex:1;width:0;padding:0;border:none;background:none;outline:0;font-size:14px;text-align:start}
-::placeholder{color:var(--muted);opacity:1}.hero ::placeholder{color:#c3cae2}
-.mini,.badge{width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;flex:none;justify-content:center;border-radius:var(--nc-radius)}
+::placeholder{color:var(--muted);opacity:1}
+.mini{width:var(--nc-touch);height:var(--nc-touch);min-height:var(--nc-touch);padding:0;flex:none;justify-content:center;border-radius:var(--nc-radius)}
 .primary{color:white;background:linear-gradient(115deg,#6145df,#8258eb);font-weight:bold;border:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--nc-space);margin:16px 0}
-.tile{display:block;text-align:start;border-radius:var(--nc-surface);padding:15px}
-.tile b{display:block;font-size:15px;margin-bottom:3px}
-.tile svg{display:block;width:40px;height:40px;padding:9px;margin-bottom:10px;border-radius:var(--nc-radius);background:var(--teal);color:var(--cyan)}
-.tile:nth-child(2) svg,.badge,.art,.active{color:var(--purple);background:var(--wash)}
-.card,.summary,.empty{width:100%;margin:9px 0;border-radius:var(--nc-radius);border:var(--nc-line);background:var(--card);padding:var(--nc-pad);text-align:start}
-.card .fill{text-align:start;font-weight:bold}
-.card>svg{color:var(--muted);width:18px}
+.art,.active{color:var(--purple);background:var(--wash)}
+.summary,.empty{width:100%;margin:9px 0;border-radius:var(--nc-radius);border:var(--nc-line);background:var(--card);padding:var(--nc-pad);text-align:start}
 .text,.ghost{padding:4px;color:var(--purple);background:none;border:none}
 .ghost{color:var(--muted)}.liked{border:none;background:none;color:#f56c9d}.liked svg{fill:currentColor}
 .accent{background:var(--teal);color:var(--cyan);border:0}
@@ -139,18 +126,11 @@ html.eco6 input[type=checkbox]::before,html.eco6 input[type=checkbox]::after{tra
  68%{transform:scale(1)}
  to{color:var(--purple);transform:scale(.985)}
 }
-.recentTip{display:block;color:var(--muted);margin:7px 3px;font-size:12px}
-.queueActions{display:flex;gap:var(--nc-gap);margin-top:12px;flex-wrap:wrap}
-.queueActions button{flex:1 0 128px;min-height:50px;font-weight:bold;padding:8px;gap:5px}
-.queueActions svg{width:20px;height:20px}
-.holdQueue{background:var(--wash);color:var(--purple)}
-.runQueue{background:var(--teal);color:var(--cyan)}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 @keyframes rotate{to{transform:rotate(360deg)}}
-@media(max-width:365px){body{--header-inset:11px}.hero{padding-inline:11px}.tile{padding:11px}.song{gap:1px}.tile b{font-size:14px}.tile small,nav button{font-size:11px}.bar input{font-size:12px}.record,.rings{top:-3%}}
-@media(min-width:500px){.record,.rings{width:250px;top:-15%;inset-inline-end:-2%}}
+@media(max-width:365px){body{--header-inset:11px}.song{gap:1px}nav button{font-size:11px}.bar input{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#artistFilter{width:100%;margin-top:9px}.bar input{text-align:start}.bar{text-align:start}
+.bar input{text-align:start}.bar{text-align:start}
 nav{isolation:isolate}
 nav:before{content:"";position:absolute;inset-inline-start:5px;width:calc((100% - 10px)/5);top:9px;bottom:max(11px,env(safe-area-inset-bottom));background:var(--wash);border-radius:var(--nc-radius);z-index:-1;transform:translateX(var(--nav-x,0%));transition:transform .32s cubic-bezier(.22,.78,.26,1)}
 nav button.active{background:transparent}
@@ -172,4 +152,4 @@ html{scroll-padding-bottom:102px}
 .artistRow small{font-size:12px}
 .avatar{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;font:bold 17px IRANSansX,Arial,sans-serif}
 .shade0{background:#2b2350;color:#d4beff}.shade1{background:#123d4c;color:#a2b7eb}.shade2{background:#452746;color:#ffaecf}.shade3{background:#26365a;color:#aecaff}
-.launchMusic button,.playerTools button{min-height:52px;padding:8px;gap:7px}
+.playerTools button{min-height:52px;padding:8px;gap:7px}

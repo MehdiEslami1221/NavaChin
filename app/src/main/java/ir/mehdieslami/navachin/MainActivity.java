@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
                         }
                         return new WebResourceResponse("image/png",null,getResources().openRawResource(image));
                     }
-                    if(name.matches("genres[.]webp|wall[67][.]webp|muharramKarbala[.]webp|ramadanCrescent[.]webp|najaf[.]webp"))try{
+                    if(name.matches("genres[.]webp|wall[67][.]webp|muharramKarbala[.]webp|najaf[.]webp"))try{
                         return new WebResourceResponse("image/webp",null,getAssets().open(name));
                     }catch(IOException ignored){}
                     if(name.matches("wall[0-5][.]jpg"))try{

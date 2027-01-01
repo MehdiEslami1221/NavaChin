@@ -21,7 +21,6 @@ function syncRecentRows(){
  toggle.setAttribute('aria-expanded',String(recentExpanded));
  toggle.innerHTML=(recentExpanded?L('نمایش کمتر','Show less'):L('نمایش همه','Show all')+' ('+num(rows.length)+')')+icon('chevron')
 }
-function erase(action,label){return btn(action,icon('bins')+label,'text eraseLine')}
 function confirmList(label,fn){
  explain('bins',label,L('فایل آهنگ‌ها روی گوشی می‌مونه.','Audio files stay on your device.'),L('حذف','Remove'),fn)
 

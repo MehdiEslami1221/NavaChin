@@ -43,15 +43,4 @@ html[data-theme=light] .coverChoices .swatch{--disc:#dadced;--petal:#c33971;--su
 :is(#player,#carPlayer,#fxPreview) .artBox .sleeve.holding:after{content:'';position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--purple),inset 0 0 18px var(--purple);opacity:.35;animation:holdRing 3s ease-in-out both}
 @keyframes holdRing{0%{opacity:0}15%{opacity:.23}to{opacity:.72}}
 :is(#player,#carPlayer,#fxPreview) .artBox:is([data-fx=notes],[data-fx=orbit],[data-fx=aurora]) .sleeve{width:min(59cqw,63cqh,268px);box-shadow:0 0 32px #734df755}
-.lightField{position:absolute;inset:0;border-radius:50%;pointer-events:none;--power:0}
-.lightField:before,.lightField:after{content:'';position:absolute;inset:-3%;border-radius:50%;border:2px solid #94ace8;opacity:calc(.48 + var(--power)*.5);box-shadow:0 0 16px #5d80db73,inset 0 0 9px #96afff99;transition:opacity 90ms,transform 90ms}
-.lightField:after{border-color:#be8eff;inset:-5%;opacity:.45}
-[data-fx=aurora] .lightField:before{border-width:5px;box-shadow:0 0 27px 7px #6587dd96,0 0 45px 13px #925cff9c,inset 0 0 10px #ba85ff;transform:scale(calc(1 + var(--power)*.06))}
-[data-fx=orbit] .lightField:after{inset:-11%;border:2px dotted #fda1dc;animation:rotate 25s linear infinite paused}
-:is(#player,#carPlayer,#fxPreview).spinning [data-fx=orbit] .lightField:after{animation-play-state:running}
-.spark{position:absolute;left:50%;top:50%;filter:drop-shadow(0 0 4px currentColor)}
-.spark svg{width:21px;height:21px;stroke-width:2.5}
-[data-fx=aurora] .spark{inset:0;border:2px solid currentColor;border-radius:50%}
-[data-fx=orbit] .spark{width:7px;height:7px;border-radius:50%;background:currentColor}
-@media(prefers-reduced-motion:reduce){.lightField:after,:is(#player,#carPlayer,#fxPreview) .artBox .sleeve.holding:after{animation:none!important}.spark{display:none}}
-
+@media(prefers-reduced-motion:reduce){:is(#player,#carPlayer,#fxPreview) .artBox .sleeve.holding:after{animation:none!important}}

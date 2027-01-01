@@ -33,7 +33,6 @@ const mini=(a,i,label,v='',c='')=>trashActions.has(a)?btn(a,icon('bins'),'mini t
 const field=(id,ph,v='')=>`<input id="${id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" dir="auto" autocomplete="off" value="${esc(v)}">`;
 const title=(t,action='')=>`<div class="row heading"><h2>${t}</h2>${action}</div>`;
 const empty=(i,t,desc='')=>`<section class="empty">${icon(i)}<b>${t}</b><p>${desc}</p></section>`;
-const row=(a,i,t,desc='',v='')=>btn(a,`<span class="badge">${icon(i)}</span><span class="fill">${esc(t)}<small>${esc(desc)}</small></span>${icon('arrow')}`,'row card',v);
 const notice=$('#toast');
 notice.setAttribute('role','status');
 notice.setAttribute('aria-live','polite');

@@ -526,7 +526,7 @@ function candidate(r,t){
  if(!title||run!==r)return;
  const artist=String(t.artist||'').slice(0,110),album=String(t.album||'').slice(0,120);
  const lyricHit=lyricPhrase13(r.term||r.query,t.lyrics);
- const rank=r.query?(t.genreMatch13?85:intentRank(r,{title,artist,album})||(t.routeRank677||0))||(lyricHit?76:r.collection?.size&&(r.collection.has(matchKey(title))||r.collection.has(matchKey(artist+' '+title)))?90:0):0;
+ const rank=r.query?(t.genreMatch13?85:intentRank(r,{title,artist,album})||(t.routeRank677||0))||(lyricHit?76:0):0;
  if(r.query&&!rank||t.future5&&!t.release4)return;
  let key=norm([artist,title].join(' '));
  if(r.query&&artist&&title&&musicText(title)&&musicText(artist)){
@@ -929,7 +929,7 @@ async function crawl(r){
    }
    try{
     const html=await rpc(url,false,r);if(run!==r)return;
-    const {found,pages,restricted}=routed677(html,url,r,null)||pageTracks(html,url,r.collection?.size?'':r.query);
+    const {found,pages,restricted}=routed677(html,url,r,null)||pageTracks(html,url,r.query);
     r.radar?.page(url,restricted);
     found.forEach(t=>candidate(r,t));
 
@@ -1383,7 +1383,7 @@ function singleTrackMeta(doc,url){
  }
  return null
 }
-const zarb='https://4zarb.com',giso='https://gisomusic.com',mokhtalef='https://mokhtalefmusic.com';
+const giso='https://gisomusic.com',mokhtalef='https://mokhtalefmusic.com';
 const faScript=/[\u0600-\u06ff]/;
 // Approximate spellings expand retrieval only. They never qualify a result by themselves.
 const roman={ا:'a',آ:'a',ب:'b',پ:'p',ت:'t',ث:'s',ج:'j',چ:'ch',ح:'h',خ:'kh',د:'d',ذ:'z',ر:'r',ز:'z',ژ:'zh',س:'s',ش:'sh',ص:'s',ض:'z',ط:'t',ظ:'z',ع:'a',غ:'gh',ف:'f',ق:'gh',ک:'k',گ:'g',ل:'l',م:'m',ن:'n',و:'o',ه:'h',ی:'i'};
@@ -1968,7 +1968,7 @@ async function scan13(r){
     if(audio.test(url)){candidate(r,{title:nameOf(url),links:{auto:url}});continue}
     const html=await rpc(url,false,r,receipt);if(run!==r)return;
     const feed=r.feeds14?.has(url),child=r.genreChildren?.has(url);
-    const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.collection?.size?'':r.term||r.query;
+    const term=child?r.genreChildren.get(url):feed?r.feeds14.get(url):r.term||r.query;
     const {found,pages,alternate,pageScores,pageDates,restricted,directory}=routed677(html,url,r,receipt)||pageTracks(html,url,term,r.intent,r,receipt);
     r.radar?.page(url,restricted);
     if(directory){r.blocked13.add(origin);continue}
