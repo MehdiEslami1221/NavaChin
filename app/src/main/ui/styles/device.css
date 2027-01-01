@@ -49,7 +49,6 @@ dialog.glassPhone[open]{padding-top:5px;padding-inline:max(var(--header-inset),c
 .phoneSleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .action2{width:100%;display:flex;gap:var(--nc-space);justify-content:flex-start;background:none;border:0;border-radius:0;border-bottom:var(--nc-divider)}
 .danger2{color:var(--rose)}
-.brief2{overflow-wrap:anywhere;line-height:1.8}
 #rename2{min-width:0}
 #accessDialog bdi,#accessHeading{overflow-wrap:anywhere}
 .glassPhone .localLine{display:flex;align-items:center;height:74px;border-bottom:var(--nc-divider);gap:1px}
@@ -59,7 +58,6 @@ dialog.glassPhone[open]{padding-top:5px;padding-inline:max(var(--header-inset),c
 .glassPhone .localPlay .phoneSleeve{flex:0 0 52px;height:52px}
 .glassPhone .localPlay .fill{min-width:0;overflow:hidden}
 .glassPhone .localPlay small{font-size:11px;color:var(--muted)}
-.localOps{display:grid;grid-template-columns:1fr 1fr;gap:var(--nc-gap)}
 .phoneOption{display:flex;justify-content:space-between;align-items:center;margin-block:8px;gap:var(--nc-space)}
 .phoneOption select{max-width:55%;font-size:14px}
 @media(max-width:365px){.glassPhone .localPlay{gap:5px}.glassPhone .localPlay .phoneSleeve{flex-basis:40px;height:40px}.phoneTile bdi{font-size:12px}.folderMeta{gap:4px;padding-inline:6px}.glassPhone .phoneHeader{gap:3px}.glassPhone .phoneHeader small{font-size:11px}}
@@ -68,10 +66,10 @@ dialog.glassPhone[open]{padding-top:5px;padding-inline:max(var(--header-inset),c
 #phoneRows .localPlay bdi{unicode-bidi:isolate}
 
 /* Only draw dividers between adjacent rows. Virtual windows are recycled. */
-body :is(.song,.musicRow17,.artistRow,.deviceLine,.deviceSong,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label,#scanReport p):last-child:not(.windowRow>*),
-body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.deviceSong){border-bottom:0!important}
+body :is(.song,.musicRow17,.artistRow,.deviceSong,.savedSource,.hostRow,.choice17,.action2,.novaPanel label,#scanReport p):last-child:not(.windowRow>*),
+body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.artistRow,.deviceSong){border-bottom:0!important}
 @supports selector(:has(+ *)){
- body :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label):not(.windowRow>*):not(:has(+ :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaTrack,.novaPanel label))){border-bottom:0!important}
+ body :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaPanel label):not(.windowRow>*):not(:has(+ :is(.song,.musicRow17,.artistRow,.savedSource,.hostRow,.choice17,.action2,.novaPanel label))){border-bottom:0!important}
 }
 .glassPhone .localLine .localPlay .fill small{font-size:12px}
 @keyframes revealPhoneChecks{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}

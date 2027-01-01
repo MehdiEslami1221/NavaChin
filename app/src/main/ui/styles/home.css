@@ -34,7 +34,6 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 #dock .timeline{--progress:var(--cyan)}
 #dock .text{font-weight:bold}
 .folded #dock .bubble{animation:none}
-@media(prefers-reduced-motion:reduce){.meterBars i{animation:none}}
 .songHeading{display:flex;align-items:center;justify-content:center;gap:6px}
 .songHeading h2,#listName{min-width:0}
 #listPlus{display:flex}

@@ -43,7 +43,6 @@ dialog #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 .artBox .sleeve{transition:scale 32ms linear,box-shadow 40ms linear}
 .artBox:is([data-fx=pulse],[data-fx=spectrum]) .sleeve:before{display:none}
 .fftRing{position:absolute;width:136%;height:136%;inset:-18%;pointer-events:none}
-.artBox .lightField:before{border-color:var(--accent,#94ace8)}
 #syncCover{margin:0 auto;width:100%;border:0;background:var(--wash);color:var(--purple);font-size:13px}
 #syncCover[aria-pressed=true]{background:var(--teal);color:var(--cyan)}
 #fxPreview~.coverChoices{gap:6px;margin:10px 0}
@@ -69,15 +68,6 @@ dialog.devicePage[open]{margin:0;inset:0;position:fixed;max-width:none;max-heigh
 dialog.devicePage>*{min-width:0;margin:0!important}
 .devicePage h2{margin:0;font-size:19px}
 .devicePage #phoneRows{height:100%;max-height:none;overscroll-behavior:contain}
-.phoneMenus,.deviceLine{display:flex;align-items:center;gap:var(--nc-gap)}
-.phoneMenus select{font-size:13px;flex:1;padding:7px;min-height:42px}
-.phoneChips{gap:6px;overflow:auto;display:flex;flex-wrap:nowrap}
-.phoneChips button{font-size:12px;min-height:37px;white-space:nowrap;padding:6px 12px}
-.deviceLine{height:72px;border-bottom:var(--nc-divider);gap:4px}
-.deviceLine .deviceSong{flex:1;border:0;min-width:0}
-.deviceLine .deviceSong bdi{font-weight:bold;font-size:14px}
-.deviceLine .mini{width:39px;height:40px;min-height:40px}
-.deviceLine .text{color:var(--muted)}
 .localFacts bdi{display:block;color:var(--muted);font-size:14px;margin:6px 0}
 .localFacts bdi:first-child{font-size:18px;color:var(--ink);font-weight:bold}
 @media(max-height:520px){dialog.devicePage[open]{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(90px,1fr) auto;gap:3px;overflow:auto;padding:6px 12px}.devicePage #phoneRows,.phoneHeader{grid-column:1/-1}.devicePage .bar{padding-block:1px}.devicePage .bar input{min-height:36px}}
@@ -103,8 +93,6 @@ body:not(.folded) #dock{background:linear-gradient(112deg,#6852ce36,transparent 
 
 #dock .miniCopy>*{text-align:right}
 html[dir=ltr] #dock .miniCopy>*{text-align:left}
-.moreSources{margin:12px auto;text-align:center}
-.moreSources small{display:block;color:var(--muted);padding:8px;line-height:1.75}
 .dockMorph{position:fixed;left:0;top:0;box-sizing:border-box;pointer-events:none;z-index:4;border:1px solid #b1dbff55;box-shadow:0 6px 22px #0005;overflow:hidden}
 body.folded #dock{background:#0d172b;box-shadow:0 6px 18px #0006,0 0 14px #6688de32;border-color:#96ebff38}
 .folded #dock .bubble{overflow:visible;justify-content:center;align-items:center}
@@ -113,15 +101,12 @@ body.folded #dock{background:#0d172b;box-shadow:0 6px 18px #0006,0 0 14px #6688d
 .miniDisc img{width:100%;height:100%;object-fit:cover}
 .miniStatus{position:absolute;bottom:-1px;right:-1px;display:grid;place-items:center;width:20px;height:20px;color:#0d1828;background:#91a9e7;border:2px solid #0e162a;border-radius:50%}
 .miniStatus svg{height:12px;width:12px;stroke-width:3}
-.shortcuts .quick{justify-content:flex-start;white-space:normal;line-height:1.6}
 dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:none;max-width:none;box-sizing:border-box;border:0;border-radius:0;padding:14px max(16px,calc((100vw - 740px)/2)) 0;gap:10px;background:var(--bg)}
 .shelfDialog .row>h2{font-size:21px;margin:0}
 .shelfDialog .bar{margin:0}
 .shelfDialog .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
 .shelfDialog .chips button{flex:none}
 #shelfRows .track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-#shelfRows .isCurrent{background:var(--teal);border-radius:var(--nc-radius)}
-#shelfRows .isCurrent b{color:var(--cyan)}
 @media(max-height:560px){dialog.shelfDialog[open]{overflow:auto;gap:5px;padding-top:5px}#shelfRows{min-height:225px}}
 body.hasPlayer.folded{padding-bottom:calc(var(--navHeight,84px) + 130px)}
 dialog.shelfDialog[open]{position:fixed;animation:none}
@@ -138,10 +123,10 @@ dialog:not([class])>.row:first-child,dialog[class=""]>.row:first-child{padding-b
 dialog .row h2{font-size:18px;margin:0}
 dialog[class=""] button:not(.jumpKey,.artistRow,.albumItem,.track,.song,.primary,.accent,.active,.trashKey,.text,.removeNow,.bulkKey){background-color:var(--bg)}
 #accessDialog .explainIcon{border-radius:var(--nc-surface);box-shadow:inset 0 1px #ffffff1c}
-#accessDialog .explainIcon[data-symbol=bins],button.trashKey,button.bulkKey,.recentGroup button.trashKey,button.erase,button.eraseLine,button.removeHits,.qOps button.remove{background:var(--roseBg);color:var(--rose);border-color:transparent}
+#accessDialog .explainIcon[data-symbol=bins],button.trashKey,button.bulkKey,.recentGroup button.trashKey,button.removeHits,.qOps button.remove{background:var(--roseBg);color:var(--rose);border-color:transparent}
 button.removeNow{background:linear-gradient(115deg,#cf315a,#ad2850);color:#fff;border:0;border-radius:var(--nc-radius);min-height:48px;font-weight:bold}
 button.trashKey,.recentGroup button.trashKey{flex:none;width:40px;height:40px;min-height:40px;border-radius:var(--nc-radius);padding:0}
-button.trashKey svg,button.bulkKey svg,.erase svg{width:19px;height:19px}
+button.trashKey svg,button.bulkKey svg{width:19px;height:19px}
 button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shrink:0;white-space:nowrap;margin-block:5px}
 .savedPanel>.heading{flex-wrap:wrap;gap:5px}
 .savedPanel>.heading h2{font-size:15px}
@@ -167,7 +152,7 @@ button.bulkKey{font-size:12px;padding:7px 12px;gap:6px;min-height:40px;flex-shri
 .bulkTop,.bulkTop label{display:flex;align-items:center;justify-content:space-between;gap:var(--nc-space)}
 .bulkTop{padding:0 14px;color:var(--purple);font-size:14px;min-height:36px}
 button.markTrack{width:37px;padding:0;background:transparent;border:0}
-select,.pref select,.phoneMenus select,.qLine select{
+select,.pref select,.qLine select{
  appearance:none;-webkit-appearance:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
  background-color:var(--wash);color:var(--purple);border:var(--nc-line);border-radius:var(--nc-radius);min-height:42px;
  font-size:13px;font-weight:600;padding:7px 12px;padding-inline-end:30px;
@@ -179,8 +164,7 @@ select:focus,.pref select:focus{outline:none!important;border-color:var(--focus6
 @media(max-height:500px){#choicePane[open]{gap:7px;padding:var(--nc-space)}.optionRows{max-height:45dvh}}
 @media(max-width:365px){#shelfRows .song,.song{gap:4px}.pref select{max-width:48%}.savedPanel>.heading h2{font-size:14px}.bulkKey{padding-inline:7px}}
 #choicePane[open]{height:fit-content;min-height:0;margin:auto;max-height:90dvh}
-html[dir=ltr] body select,body .pref select:dir(ltr),body .phoneMenus select:dir(ltr),body .qLine select:dir(ltr){background-position:calc(100% - 17px) center,calc(100% - 12px) center}
-.topPlays b{grid-row:span 2}
+html[dir=ltr] body select,body .pref select:dir(ltr),body .qLine select:dir(ltr){background-position:calc(100% - 17px) center,calc(100% - 12px) center}
 .playEntry,.playEntry .jumpKey,.nowMark{display:flex;align-items:center}
 .playEntry{box-sizing:border-box;gap:6px;height:58px;padding:0 6px;border-radius:var(--nc-radius);border:1px solid transparent;background:var(--card);margin-block:2px}
 .playEntry .jumpKey{flex:1;min-width:0;gap:9px;justify-content:flex-start;padding:0 3px;border:0;margin:0;height:100%;background:transparent;font-size:14px}

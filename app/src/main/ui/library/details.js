@@ -97,7 +97,7 @@ function details(t,owner,phoneIndex=null,playing=false){
 }
 function updateTrackFacts(tags={}){
  if(!activeDetail||!pane.open)return;
- const {key,t,track,job,id,playing,phone}=activeDetail;
+ const {key,t,track,job,id,phone}=activeDetail;
  const live=now.key===key?now:{};
  const m={...live.tags,...tags},links=track?.links||{},q=job?.quality||best({links});
  const name=firstLabel(m.trackTitle,track?.title,t.title,live.title,t.filename)||L('بدون عنوان','Untitled');

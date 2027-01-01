@@ -113,10 +113,6 @@ function renderTags(raw){
  try{tags=JSON.parse(raw)}catch{return}
  if(tags?.request===activeDetail.request)updateTrackFacts(tags)
 }
-function metaLine(t){
- return [t.album,edition(t.title)!=='standard'?versionNames()[edition(t.title)]:'',t.year?num(t.year):'',t.seconds?clock(t.seconds*1000):''].filter(Boolean).map(esc).join(' · ')
-}
-
 // Resolve only the public title. Never load a provider player or an embed's HTML.
 let resolveTicket=0;
 async function resolveTitle(link){

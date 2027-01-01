@@ -2,12 +2,11 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false,voiceQuery=nu
  ++resolveTicket;
  const ticket5=resolveTicket;
  if(isSearch&&!more&&Knowledge5.defer(()=>{if(resolveTicket===ticket5)begin(true,false,intent,skipExisting6,voiceQuery)}))return;
- let raw=(isSearch?query:site).trim().slice(0,isSearch?480:2048),direct=null;
+ let raw=(isSearch?query:site).trim().slice(0,isSearch?480:2048);
  if(!more){
   let link;
   try{link=new URL(raw.includes('://')?raw:'https://'+raw)}catch{}
   if(link&&linkedService(link)){
-   if(link.origin===rjBase)direct=rjArtist(link.href);
    const term=publicQuery(link);
    if(!term)return resolveTitle(link);
    isSearch=true;raw=query=term;intent=null
@@ -63,7 +62,7 @@ function begin(isSearch,more=false,intent=null,skipExisting6=false,voiceQuery=nu
  r.directPages=more?result.directPages:plan?.directPages;
  r.details5=more?result.details5:new Set();
  r.plan=sourcePlan;r.info5=info5;r.consent5=Knowledge5.epoch();r.todo=r.todo.filter(u=>allowedSearch(r,u));
- r.meta=more?result.meta:new Map();r.hints=new Set();r.expanded=0;r.direct=direct;r.collection=new Set();
+ r.meta=more?result.meta:new Map();r.hints=new Set();r.expanded=0;
  r.hiddenKeys=more?result.hiddenKeys:new Set();
  r.ranks=more?result.ranks:new Map();
  r.intent=more?result.intent:intent;

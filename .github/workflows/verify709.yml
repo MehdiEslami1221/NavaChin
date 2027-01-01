@@ -1,0 +1,57 @@
+name: Check cleanup and build NavaChin 709
+on:
+  push:
+    branches: [verify/cleanup-709]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble both variants and check permissions
+        run: |
+          set -euo pipefail
+          echo '686a17407c854c16f17907f8fef3e8094a06efcf43ee12e020d8d976bf0bd7fb  NavaChin.apk' | sha256sum -c -
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+          gradle :app:assembleRelease :app:assembleDebug
+          mkdir out
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          git rev-parse HEAD:app | tee out/tree
+          unzip -q out/base.apk 'assets/*'
+          test "$(cat out/tree)" = "1ae8fe8bb6a9f4f17ebc38d4de5edab08fa1b191"
+          test ! -f assets/ramadanCrescent.webp
+          diff -u <(unzip -Z1 NavaChin.apk | grep '^assets/' | grep -vxF assets/ramadanCrescent.webp | sort) <(unzip -Z1 out/base.apk | grep '^assets/' | sort)
+          node scripts/verify-ui.cjs assets
+          for suite in genre_search song_retrieval search_radar music_intent v5_freshness storage5 storage5_boot; do
+            node "scripts/${suite}_test.js" "$PWD/assets/"
+          done
+          node scripts/ramadan686_test.cjs
+          node scripts/routes677.cjs
+          node scripts/lyrics_lookup_test.js
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/links" app/src/main/java/ir/mehdieslami/navachin/TrackLink.java scripts/TrackLinkTest.java
+          java -ea -cp "$RUNNER_TEMP/links" ir.mehdieslami.navachin.TrackLinkTest
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c -P 16 4 out/base.apk
+          "$tools/aapt" dump badging out/base.apk > out/metadata.txt
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='709' versionName='6.9.2'" out/metadata.txt
+          diff <("$tools/aapt" dump permissions NavaChin.apk) <("$tools/aapt" dump permissions out/base.apk)
+          cmp assets/IRANSansX-Regular.ttf app/src/main/assets/IRANSansX-Regular.ttf
+          sha256sum "$tools/lib/apksigner.jar" | cut -d' ' -f1 > out/signer.sha256
+          sha256sum out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package709
+          path: out/
+          retention-days: 1

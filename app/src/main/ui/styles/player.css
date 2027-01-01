@@ -8,16 +8,10 @@
 .folded #dock .dockRow,.folded #dock .timeline{display:none}
 .folded #dock .bubble{display:flex;position:relative;width:100%;height:100%;border-radius:50%;padding:0;background:transparent;border:0;animation:foldIn .26s ease-out}
 .bubble::before{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(var(--cyan),var(--purple) var(--played),#808ab244 var(--played));-webkit-mask:radial-gradient(closest-side,transparent 87%,black 90%)}
-.meterBars{display:flex;align-items:center;gap:3px;direction:ltr}
-.meterBars i{background:var(--cyan);width:3px;height:21px;border-radius:5px;animation:bounceBar .68s ease-in-out infinite alternate}
-.meterBars i:nth-child(even){animation-delay:-.43s;height:17px;background:var(--purple)}
-.meterBars i:nth-child(3){animation-delay:-.25s;height:27px}
-.meterBars i:last-child{animation-delay:-.54s;height:13px}
-@keyframes bounceBar{to{transform:scaleY(.28)}}
 @keyframes foldIn{from{transform:scale(.7);opacity:.25}}
 body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
 body.folded > #toast{bottom:calc(var(--navHeight,84px) + 72px)}
-@media(prefers-reduced-motion:reduce){.meterBars i,.folded #dock .bubble{animation:none}}
+@media(prefers-reduced-motion:reduce){.folded #dock .bubble{animation:none}}
 
 dialog.screen[data-cover]:not([data-cover=""]){isolation:isolate}
 dialog.screen[data-cover]:not([data-cover=""])::before{

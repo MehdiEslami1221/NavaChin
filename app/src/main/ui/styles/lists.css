@@ -110,13 +110,13 @@ html:is(.nccalm,.eco6,.nccontrast) .sleeve.holding::after{animation:none!importa
 }
 .song .track,.jumpKey,.pick9,.transfer .fill,.qPick .fill{touch-action:pan-y;-webkit-touch-callout:none}
 .song button.mini.markTrack[aria-checked]{background:none!important;box-shadow:none!important;border:none;width:36px;min-width:32px}
-.song button.mini:not(.markTrack),.transfer .mini,.qItem .mini,.deviceLine .mini{
+.song button.mini:not(.markTrack),.transfer .mini,.qItem .mini{
  width:40px;height:42px;min-height:42px;min-width:0;padding:0;border:0;border-radius:var(--nc-radius);box-shadow:none;position:relative
 }
-:is(.song,.transfer,.deviceLine,.qItem) button.mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=phoneNow]),.pick9 .disc9{
+:is(.song,.transfer,.qItem) button.mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=phoneNow]){
  background:none!important;color:var(--bg)!important
 }
-:is(.song,.transfer,.deviceLine,.qItem) button.mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=phoneNow]) svg,.pick9 .disc9 svg{width:17px;height:17px;fill:currentColor;stroke-width:1}
+:is(.song,.transfer,.qItem) button.mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=phoneNow]) svg{width:17px;height:17px;fill:currentColor;stroke-width:1}
 .song button.mini[data-a=one],.song button.mini[data-a=addSong],.transfer button.mini[data-a=addSong]{background:none!important;color:var(--muted)!important}
 .song button.mini[data-a=one] svg{color:var(--purple);width:23px;height:23px}
 .song button.mini[data-a=addSong]:not(.saved17) svg,.transfer button.mini[data-a=addSong]:not(.saved17) svg{border:1.4px solid currentColor;width:23px;height:23px;padding:3px;border-radius:50%}
@@ -151,7 +151,7 @@ body .musicRow17:not(.bulkRow){
 .musicRow17 .qTitle::before{display:none!important}
 .musicRow17 :is(.track b,.fill>b,.fill>bdi,.qTitle){font-size:14px;font-weight:600;line-height:1.65}
 .musicRow17 :is(.track small,.fill small){color:var(--muted);font-size:12px;line-height:1.65}
-.musicRow17 .track :is(.availability,.meta,.recordInfo){font-size:11px;color:var(--muted);margin:2px 0 0}
+.musicRow17 .track :is(.availability,.meta){font-size:11px;color:var(--muted);margin:2px 0 0}
 .musicRow17[data-job15=running] .track .availability{color:var(--purple)}
 #shelfRows .musicRow17.song{gap:4px}
 .musicRow17 .track{border:0;background:transparent!important;box-shadow:none}
@@ -159,18 +159,14 @@ body .musicRow17:not(.bulkRow){
  border:0!important;box-shadow:none!important;background:transparent!important;padding:0;width:38px;min-height:44px
 }
 .musicRow17 .mini.trashKey svg{width:18px;height:18px;opacity:.82}
-.musicRow17 .mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=playList],[data-a=phoneNow]) svg,
-.musicRow17.pick9 .disc9 svg{
+.musicRow17 .mini:is([data-a=play],[data-a=listen],[data-a=playShelf],[data-a=playList],[data-a=phoneNow]) svg{
  box-sizing:border-box;width:28px!important;height:28px!important;padding:6px;border-radius:50%;background:var(--purple);color:var(--bg);fill:currentColor;stroke-width:1
 }
-.musicRow17.pick9 .disc9{background:none!important;width:38px}
 .musicRow17 .mini[data-a=one] svg{width:21px;height:21px}
 .musicRow17 .mini[data-a=addSong]:not(.saved17) svg{width:19px;height:19px;padding:2px;border-width:1px}
 #listPlus button.saved17,.musicRow17 button.mini.saved17,.choice17.saved17>svg{color:var(--cyan)!important}
 button.mini.saved17 svg{width:23px;height:23px}
 #results .musicRow17 button.markTrack{margin:0;padding:0;width:32px}
-.musicRow17.deviceLine [data-a=phoneNow]{order:1}
-.musicRow17.deviceLine [data-a=phoneInfo]{order:2}
 .musicRow17.transfer{margin:0;padding-block:12px}
 .musicRow17.transfer>.row{gap:4px}
 .musicRow17.transfer .fill>b,.choice17 bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

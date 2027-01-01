@@ -1,18 +1,9 @@
 /* NavaChin 6 • ink, mint and iris */
 :root:not([data-theme=light]){--card:#15192b;--stroke:#303650;--bg:#090c17;--cyan:#91a9e7;--purple:#bbb1ff;--teal:#123631;--wash:#2a2746}
-.edition{font-size:11px;letter-spacing:1px;color:var(--cyan);border-radius:8px;background:var(--teal);padding:3px 6px;margin-inline:4px}
-.front .horizon{background:linear-gradient(112deg,#105951,#292c63 53%,#161738);border-radius:26px 26px 10px 26px}
-.horizon .scene{background:radial-gradient(ellipse at 24% 62%,#94abe735,transparent 58%)}
-.scene .sun,.novaOrb,.novaBar i{background:radial-gradient(ellipse at 58% 46%,#171638 29%,transparent 47%),conic-gradient(from 25deg,#b395ff,#7189ff,#afc1ee,#5076d8,#e0ceff,#b395ff);box-shadow:0 0 25px #87a1e533,inset 0 0 14px #fff4;mask-image:none;border-radius:50%}
-.scene .sun{transform:translateY(-50%) rotate(-24deg) scaleX(.92)}
-.horizon .mixPlay{background:#acbeed;color:#102536}
-.horizon small{color:#dde4f7}.horizon small i{background:#99b0e9}
-.depthBar{display:flex;align-items:center;gap:6px;margin:12px 0}
-.depthBar button,.novaPanel button,.guardKey{min-height:46px;border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card);color:var(--ink);font-size:13px;padding:8px;gap:7px}
-.depthBar button{flex:1}
-.depthBar button[aria-pressed=true],.novaPanel button.primary{background:var(--cyan);color:var(--bg)}
+.novaPanel button,.guardKey{min-height:46px;border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card);color:var(--ink);font-size:13px;padding:8px;gap:7px}
+.novaPanel button.primary{background:var(--cyan);color:var(--bg)}
 .novaPanel{display:grid;gap:9px;padding-block:12px;min-width:0}
-.novaPanel label,.novaTrack{display:flex;justify-content:space-between;align-items:center;gap:var(--nc-space);padding:10px 4px;min-height:50px;border-bottom:var(--nc-divider)}
+.novaPanel label{display:flex;justify-content:space-between;align-items:center;gap:var(--nc-space);padding:10px 4px;min-height:50px;border-bottom:var(--nc-divider)}
 .novaPanel small{line-height:1.9;color:var(--muted)}
 dialog.screen .playerHead{grid-template-columns:1fr auto auto 1fr}
 .playerHead .guardKey{width:44px;min-height:44px;color:var(--cyan);padding:6px;touch-action:none}
@@ -31,35 +22,16 @@ dialog.screen .playerHead{grid-template-columns:1fr auto auto 1fr}
 }
 :focus-visible{outline:1px solid var(--focus600)!important;outline-offset:1px}
 html.nccontrast :focus-visible{outline:2px solid var(--purple)!important}
-html.ncoled:not([data-theme=light]){--bg:#000;--card:#080808}
 html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--muted:#eee;--stroke:#ccc;--cyan:#b0c1ee;--purple:#e4dcff;--teal:#16332d;--wash:#211e33;color-scheme:dark}
-.nccontrast .horizon,.nccontrast .collection,.nccontrast dialog.screen{background:#000}.nccontrast .scene,.nccontrast .screen:before{display:none}
+.nccontrast dialog.screen{background:#000}.nccontrast .screen:before{display:none}
 .nccalm *,.nccalm *:after,.nccalm *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .nccalm canvas,.nccalm .halo{visibility:hidden}
 .srOnly{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
-.external{background:var(--card);border-radius:var(--nc-radius);padding:8px 14px;margin-bottom:12px}
-.external summary{line-height:2.5;color:var(--cyan);font-size:14px}
-.external div{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-block:10px}
-.external button{font-size:13px}
-#scanReport p{border-bottom:var(--nc-divider);padding-bottom:8px}
-#novaRate{max-width:48%;font-size:13px}
 .novaPanel button:disabled{opacity:.64}
-.nclarge .novaPanel label{flex-wrap:wrap}
-.nclarge .novaPanel small{font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .novaPanel select{max-width:60%;text-overflow:ellipsis}
 
 @media(max-width:365px){#results .heading{gap:4px;flex-wrap:wrap}#results .heading .fill{min-width:50px}}
-/* Beta 3: scalable reading, device controls and provider directory. */
-.rjBrowse{background:var(--teal);color:var(--cyan);border-color:transparent;margin-top:8px;min-height:50px}
-#artist6form{display:grid;gap:var(--nc-space)}
-#artist6form label{display:grid;grid-template-columns:1fr;gap:var(--nc-gap)}
-#artist6form input,#rjSongs #rjQ{width:100%;margin-block:5px}
-#rjSongs,#rjList{display:grid;gap:var(--nc-gap)}
-#rjList button{width:100%;justify-content:flex-start;text-align:start}
-#rjList svg{color:var(--cyan)}
-.artistPanel #artist6form input{width:100%;height:46px}
-.artistPanel button{padding:9px 14px;white-space:normal;overflow-wrap:anywhere}
 dialog.screen .playerHead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:clamp(4px,1.5vw,10px);align-items:center;width:min(100%,520px)}
 dialog.screen .playerHead>.mini,dialog.screen .playerHead>.guardKey{box-sizing:border-box;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:var(--nc-line);border-radius:var(--nc-radius);background:var(--card)}
 dialog.screen .playerHead>.guardKey svg,dialog.screen .playerHead>.mini svg{width:22px;height:22px}
@@ -78,11 +50,3 @@ dialog.screen .playerHead .switcher .chosenMode{background:#5846c3;color:#fff}
 .recentGroup button.trashKey svg{width:18px;height:18px}
 .heading:has(+.recentGroup){flex-wrap:wrap;gap:6px}
 .heading:has(+.recentGroup) h2{flex:1;font-size:15px}
-
-.recordInfo{color:var(--cyan);overflow-wrap:anywhere;line-height:1.8}
-.moreFind{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-block:12px}
-.moreFind button{white-space:normal;line-height:1.7;font-size:13px;border-radius:var(--nc-radius);padding:9px}
-.words6{padding:10px 12px;background:var(--card);border-radius:var(--nc-radius)}
-.words6 p{white-space:pre-line;overflow-wrap:anywhere;line-height:2}
-#tagSummary:not([hidden]){display:flex;align-items:center;gap:14px;padding-block:10px}
-#tagSummary img{border-radius:var(--nc-radius);object-fit:cover}
