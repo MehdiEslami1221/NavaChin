@@ -15,6 +15,10 @@
 
 [خانه](docs/screens/home.webp) · [جست‌وجو](docs/screens/search.webp) · [حالت ماشین](docs/screens/car.webp) · [مدیریت دانلودها](docs/screens/downloads.webp) · [منابع](docs/screens/sources.webp)
 
+## [تازه‌های نسخهٔ ۶.۹.۰](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707)
+
+از منوی سه‌نقطهٔ آهنگ آنلاین «ارسال لینک آهنگ» را بزن. برای شنیدن آهنگ روی لینک بزن. اگر نواچین را نداری، نسخهٔ جدید را از صفحهٔ بازشده نصب کن و بعد همان لینک را دوباره باز کن.
+
 ## [تازه‌های نسخهٔ ۶.۸.۶](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.6-build706)
 
 - صف پخش فضای بیشتری برای آهنگ‌ها دارد. تعداد آهنگ‌ها و میان‌بر رفتن به آهنگ فعلی در سربرگ قرار گرفته‌اند. با ضربدر یا دکمهٔ برگشت به پلیر برمی‌گردید.

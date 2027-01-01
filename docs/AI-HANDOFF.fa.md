@@ -2,6 +2,12 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۹.۰ · ساخت ۷۰۷
+
+[انتشار v6.9.0-build707](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707) · [مبنای اندروید](https://github.com/MehdiEslami1221/NavaChin/commit/c3df265e6291ec39452b4a6c999a2aa0265d9b6f) · [استقرار سرور](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53175523964)
+
+مسیر /share در Manifest فقط روی دامنهٔ navachin.mehdieslami.ir ثبت شده است. پیوند از منوی آهنگ آنلاین در library/details.js به library/trackLinks.js، پل MainActivity و TrackLink.java می‌رسد. برای باز کردن، shared و receive در شروع و ورود دوباره اجرا می‌شوند. پیش از تغییر صف، بررسی فایل صوتی با منبع اصلی انجام می‌شود. در تغییر این بخش، باز شدن فایل محلی، اشتراک‌گذاری خود برنامه، تنظیمات، پخش و قرارداد همگام‌سازی را مستقل نگه دارید.
+
 ## نسخهٔ ۶.۸.۶ · ساخت ۷۰۶
 
 [انتشار v6.8.6-build706](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.6-build706) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.6-build706) · [مبنای ۶.۸.۵ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/f8d3ef00231550bd46d297f8ad74d2300657a2bf)

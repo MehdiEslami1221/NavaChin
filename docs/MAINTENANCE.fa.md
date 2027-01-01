@@ -2,6 +2,19 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۹.۰ · ساخت ۷۰۷
+
+[انتشار v6.9.0-build707](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.0-build707) · [مبنای اندروید](https://github.com/MehdiEslami1221/NavaChin/commit/c3df265e6291ec39452b4a6c999a2aa0265d9b6f) · [استقرار سرور](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53175523964)
+
+مسیر /share در Manifest فقط روی دامنهٔ navachin.mehdieslami.ir ثبت شده است. پیوند از منوی آهنگ آنلاین در library/details.js به library/trackLinks.js، پل MainActivity و TrackLink.java می‌رسد. برای باز کردن، shared و receive در شروع و ورود دوباره اجرا می‌شوند. پیش از تغییر صف، بررسی فایل صوتی با منبع اصلی انجام می‌شود. در تغییر این بخش، باز شدن فایل محلی، اشتراک‌گذاری خود برنامه، تنظیمات، پخش و قرارداد همگام‌سازی را مستقل نگه دارید.
+
+درخت app این نسخه 39df84a4894f4d52b3257ca5c23ba3dfeab766fe است. سرور در شاخهٔ experimental/navachin-cloud-sync در کامیت 57a2f69480fa1be08776e0bcd92688a6863e6165 دو فایل ثابت share و assetlinks.json را مستقیم ارائه می‌کند. مسیرهای عادی Worker و داده‌های پنل تغییر نکردند. قالب نسخهٔ ۱ بعد از # شامل آرایهٔ عنوان، خواننده و نشانی عمومی در JSON با UTF-8، zlib و Base64URL است. محتوا رمزنگاری نشده و نشانیِ منبع باید هنوز معتبر باشد. از ارسال نشانی‌های دارای اطلاعات ورود یا پارامترهای شناخته‌شدهٔ امضا خودداری می‌شود. برای حفظ لینک‌های قبلی، نسخهٔ ۱ و گواهی اصلی را در تغییرهای آینده نگه دارید.
+
+ساخت‌های debug و release با Gradle 8.9 و SDK 35 و بررسی امضا و هم‌ترازی موفق بودند. آزمون TrackLinkTest.java برگشت متن، مسیر دکمهٔ مرورگر، خرابی و حجم بازشده را کنترل می‌کند. برای آزمون رابط، NAVA_ASSETS را به assets استخراج‌شدهٔ APK و CHROME را به مرورگر تنظیم کرده و scripts/track_links707_test.py را اجرا کنید. در ساخت ۷۰۷ نسخهٔ فارسی و انگلیسی با پل شبیه‌سازی‌شده و صدای ساختگی بررسی شد. نصب و ارتقا و باز کردن از پیام‌رسان روی گوشی آزموده نشد.
+
+- APK SHA-256 `6c2c5d8f2fd3767e5799f0464f9ead129b6acb814354cbd7adcf168c8e42d6b2`
+- ZIP SHA-256 `da5110afd46c0dd65c4b5c581f6fcf03963a648b28ef052cc36b98febe9fd911`
+
 ## نسخهٔ ۶.۸.۶ · ساخت ۷۰۶
 
 [انتشار v6.8.6-build706](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.6-build706) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.6-build706) · [مبنای ۶.۸.۵ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/f8d3ef00231550bd46d297f8ad74d2300657a2bf)

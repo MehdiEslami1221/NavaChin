@@ -73,7 +73,10 @@ function widgetChoice(r){
 }
 
 function receive(){if(guardMode)return;
- const s=Nava.shared()||'';if(s.startsWith("#widget:")){widgetOpen(s.slice(8));return}if(s==='#player'){pollPlayer();if(now.title)showPlayer();return}if(s==='#queue')go(3);
+ const s=Nava.shared()||'';
+ if(s)trackLinkSequence++;
+ if(s.startsWith('#track:')){openTrackLink(s.slice(7),trackLinkSequence);return}
+ if(s.startsWith("#widget:")){widgetOpen(s.slice(8));return}if(s==='#player'){pollPlayer();if(now.title)showPlayer();return}if(s==='#queue')go(3);
  const url=s.match(/https:\/\/\S+/);if(url){site=url[0];go(2,false)}
 }
 function refreshAvailability(){

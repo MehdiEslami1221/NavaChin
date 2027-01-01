@@ -1238,6 +1238,10 @@ public class MainActivity extends Activity {
             if("queue".equals(i.getAction())){i.setAction(null);return "#queue";}
             if(Intent.ACTION_VIEW.equals(i.getAction())){
                 i.setAction(null);
+                if ("https".equals(i.getScheme())) {
+                    ++openSequence;
+                    return "#track:" + TrackLink.decode(i.getDataString());
+                }
                 openAudio(i.getData(),i.getType());
                 return "";
             }
@@ -1382,6 +1386,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void open(String url){
             if("https://t.me/Mr_MehdiEslami".equals(url)||"https://instagram.com/mage.code".equals(url)||"https://mehdieslami.ir".equals(url))
                 launch(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+        }
+        @JavascriptInterface public boolean shareTrack(String title,String artist,String url,boolean english){
+            try {
+                if(title==null||title.isEmpty()||title.length()>160||artist==null||artist.length()>160||
+                   url==null||url.length()>3000||!url.startsWith("https://"))return false;
+                String link=TrackLink.encode(new JSONArray().put(title).put(artist).put(url).toString());
+                String label=english?"Send track":"ارسال آهنگ";
+                String message="🎵 "+title+(artist.isEmpty()?"":"\n"+artist)+"\n\n"+
+                    (english?"Listen on NavaChin":"شنیدن در نواچین")+"\n"+link;
+                Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TITLE,title).putExtra(Intent.EXTRA_TEXT,message);
+                Intent chooser=Intent.createChooser(send,label);
+                chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,new ComponentName[]{
+                    new ComponentName(MainActivity.this,MainActivity.class)});
+                launch(chooser);
+                return true;
+            }catch(Exception invalid){return false;}
         }
         @JavascriptInterface public void share(){
             launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"NavaChin 🎧 "+storeUrl()),"نواچین"));

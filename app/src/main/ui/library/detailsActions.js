@@ -5,6 +5,7 @@ clickHandlers.push(function detailsActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'lyrics8':openLines();break;
  case 'lyAction':lyricAction(v);break;
  case 'lyJump':if(!car&&$('#lyLines')&&syncRows[i])seekTo(syncRows[i].ms+lyricState.shift);break;
+ case 'shareTrack':sendOnlineTrack(t);break;
  case 'rowMenu':trackMenu(el);break;
  case 'rowDetails':if(t)details(t,el);break;
  case 'details':if(selected.size&&el.closest('#results .song'))toggleResult(v);else startMusic(v,false);break;

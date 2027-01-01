@@ -12,6 +12,7 @@ function playCurrent(restart){
 }
 function launchList(songs,i,single=false,ordered=false,resumeMs=0){
  if(!songs.length||!songs[i])return;
+ trackLinkSequence++;
  if(!ordered&&now.key===songs[i].key&&now.title&&!single){if(!now.playing)Nava.music('play','');showPlayer();return}
  const first=songs[i],offlineNow=Nava.network()==='offline';
  if(!resumeMs&&opt.keepLong2!==false&&!nova.privateMode&&first.id&&first.key!==now.key){

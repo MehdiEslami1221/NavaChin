@@ -23,6 +23,7 @@ function trackMenu(owner){
  if(t&&Object.keys(t.links||{}).length&&!id){
   actions+=job?option('go','down',L('نمایش در دانلودها','Show in downloads'),3):option('one','down',L('دانلود آهنگ','Download track'));
  }
+ if(!id&&onlineShareUrl(t))actions+=option('shareTrack','paper',L('ارسال لینک آهنگ','Send track link'));
  if(key)actions+=option('rowDetails','info',L('جزئیات آهنگ','Track details'));
  if((!pick&&!playlist&&!queue&&!library&&mode==='★')||(library&&shelfMode==='fav'))actions+=option('unfav','heart',L('حذف از محبوب‌ها','Remove favorite'));
  if(playlist)actions+=option('dropSong','bins',L('حذف از پلی‌لیست','Remove from playlist'),index);

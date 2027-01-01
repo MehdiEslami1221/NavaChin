@@ -23,6 +23,7 @@ settings/about.js
 downloads/manager.js
 search/session.js
 downloads/submit.js
+library/trackLinks.js
 library/details.js
 core/inputs.js
 core/click.js
