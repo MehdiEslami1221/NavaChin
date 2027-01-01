@@ -79,3 +79,16 @@ body .windowRow.endRow>:is(.musicRow17,.song,.localLine,.deviceLine,.artistRow,.
  html:not(.nccalm):not(.eco6) .glassPhone.enterChecks .localCheck .deviceTick{animation:revealPhoneChecks .18s ease-out}
 }
 
+/* One folder per virtual band. Keep the overflow menu separately tappable. */
+.folderList .phoneTile{flex-direction:row;gap:6px;border-bottom:var(--nc-divider)}
+.folderList .tileMain{
+ display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto;
+ align-content:center;align-items:center;text-align:start;padding:0;gap:0 10px;height:100%
+}
+.folderList .folderArt{grid-column:1;grid-row:1/3;height:38px;width:46px;margin:0}
+.folderList .tileMain bdi,.folderList .tileMain small{grid-column:2;padding:0;justify-self:start;width:auto}
+.folderList .tileMain bdi:last-child{grid-row:1/3}
+.folderList .tileMain bdi{font-size:var(--nc-text);font-weight:550}
+.folderList .tileMore{height:var(--nc-touch);align-items:center;max-width:40%;padding:0}
+.folderList .folderMeta{background:none;border:none;padding-inline:4px;gap:8px}
+.folderList .folderMeta svg{transform:none;flex:none;width:18px;height:18px}

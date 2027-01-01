@@ -66,7 +66,7 @@ const optionNames=()=>({
  voiceLang:L('زبان فرمان صوتی','Voice language'),quality:L('کیفیت ترجیحی','Preferred quality'),
  parallel:L('دانلود هم‌زمان','Parallel downloads'),depth:L('حداکثر تعداد صفحات','Pages per scan'),group:L('پوشه‌بندی','Group by'),
  minLong2:L('حداقل مدت فایل','Minimum length'),autoLong2:L('رفتار ادامه پخش','Resume mode'),
- groupLocal:L('دسته‌بندی','Group by'),orderLocal:L('مرتب‌سازی','Sort by'),colLocal:L('تعداد ستون','Columns'),
+ groupLocal:L('دسته‌بندی','Group by'),orderLocal:L('ترتیب آهنگ‌ها','Track order'),orderFolders:L('ترتیب پوشه‌ها','Folder order'),colLocal:L('تعداد ستون','Columns'),
  minLocal:L('حداقل زمان','Min duration'),sizeLocal:L('حداقل حجم','Min size'),
  phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),
  qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
@@ -77,7 +77,7 @@ function optionsFor(s){
  const resumeLabels={ask:L('هر بار قبل از ادامه بپرس','Ask before resuming'),auto:L('خودکار از جای قبلی ادامه بده','Resume automatically')};
  const rows=Array.from(s.options,(o,i)=>({i,label:s.id==='autoLong2'?resumeLabels[o.value]:o.textContent,disabled:o.disabled}));
  const symbol={lang:'globe',voiceLang:'mic',theme:'palette',exitMode:'arrow',quality:'quality',quality6:'quality',source6:'globe',parallel:'down',depth:'stack',group:'folder',phoneFolder:'folder',album:'note'}[s.id]||'list';
- openPane(name,symbol,(rows.length>9?'<input type="search" class="choiceSearch" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'">':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
+ openPane(name,symbol,(rows.length>9?'<div class="bar inlineFind">'+icon('search')+'<input type="search" class="choiceSearch" aria-label="'+L('جست‌وجو در گزینه‌ها','Find an option')+'" placeholder="'+L('جست‌وجو در گزینه‌ها','Find an option')+'"></div>':'')+'<div role="listbox" class="optionRows" aria-label="'+esc(name)+'"></div>',s);
  const list=pane.querySelector('.optionRows');
  const render=(q='')=>{
   const items=rows.filter(o=>norm(o.label).includes(norm(q)));

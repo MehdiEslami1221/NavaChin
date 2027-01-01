@@ -1,6 +1,7 @@
 // Share presentation and touch targets. Each view retains its own queue and selection.
 Object.assign(paths,{
  trackGrid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ folderColumns:'M4 4h16v16H4zM9 4v16M15 4v16M4 12h16',
  trackCompact:'M4 5h16M4 10h16M4 15h16M4 20h16',
  collectionMore:'M4 12h.01M12 12h.01M20 12h.01',
  selectTracks:'M8 3H6q-3 0-3 3v12q0 3 3 3h12q3 0 3-3v-6M8 11l4 4L21 5',
@@ -45,20 +46,24 @@ function collectionSheet(owner,heading,symbol,content){
 }
 function phoneFilters(owner){
  const available=phoneCfg.view==='songs'||phoneFolder;
+ const folders=phoneCfg.view==='folders'&&(!phoneFolder||inTree());
  const layouts=[['list',L('فهرستی','List'),'list'],['grid',L('جدولی','Grid'),'trackGrid'],['compact',L('فشرده','Compact'),'trackCompact']];
- const layout='<div class="trackLayouts" role="group" aria-labelledby="layoutLabel">'+
-  '<h3 id="layoutLabel">'+L('نمایش آهنگ‌ها','Track layout')+'</h3>'+
-  layouts.map(([value,name,symbol])=>btn('phoneLayout',icon(symbol)+name,'',value)
-   .replace('<button','<button aria-pressed="'+(value===phoneCfg.layout)+'"')).join('')+'</div>';
+ const columns=[[1,L('فهرستی','List'),'list'],[2,L('دو ستون','2 columns'),'trackGrid'],[3,L('سه ستون','3 columns'),'folderColumns']];
+ const group=(action,heading,pairs,current)=>'<div class="trackLayouts" role="group" aria-labelledby="'+action+'Label">'+
+  '<h3 id="'+action+'Label">'+heading+'</h3>'+
+  pairs.map(([value,name,symbol])=>btn(action,icon(symbol)+name,'',value)
+   .replace('<button','<button aria-pressed="'+(value===current)+'"')).join('')+'</div>';
+ const layout=(folders?group('folderColumns',L('نمایش پوشه‌ها','Folder layout'),columns,phoneCfg.columns):'')+
+  (available?group('phoneLayout',L('نمایش آهنگ‌ها','Track layout'),layouts,phoneCfg.layout):'');
  const choices=available?phoneFilterOptions().map(([value,label,symbol])=>
   collectionOption('phoneMode',symbol,label,value,phoneMode===value)).join(''):'';
- collectionSheet(owner,L('نمایش و فیلتر آهنگ‌ها','View and filter tracks'),'settings',layout+choices+
+ collectionSheet(owner,folders?L('نمایش و ترتیب پوشه‌ها','Folder view and order'):L('نمایش و فیلتر آهنگ‌ها','View and filter tracks'),'settings',layout+choices+
   collectionOption('deviceSort','sortPhone',L('مرتب‌سازی و دسته‌بندی','Sort and group'))+
   collectionOption('devicePrefs','settings',L('مدت، حجم و تنظیمات پوشه‌ها','Duration, size and folder settings')))
 }
 function library(){
  return `<section class="libraryPage">
-  <div class="collectionTitle"><h1>${L('کتابخانه','Library')}</h1>
+  <div class="collectionTitle findHead"><h1>${L('کتابخانه','Library')}</h1>
    ${btn('lists',icon('list')+L('پلی‌لیست‌ها','Playlists'),'collectionLists')}</div>
   ${collectionSearch(false)}<div id="results"></div>
  </section>`

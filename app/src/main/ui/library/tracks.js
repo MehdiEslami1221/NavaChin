@@ -75,11 +75,25 @@ function horizon(){
  const label=previous?L('آخرین آهنگ','Last track')+' · '+clock(resumePoint.ms):live?(now.playing?L('در حال پخش','Now playing'):L('مکث','Paused')):L('پخش سریع','Quick play');
  const art=get('design15','auto')==='auto'&&/^[a-f0-9-]{36}$/.test(now.cover||'')?'<img class="sleeve13" alt="" src="cover/'+now.cover+'">':'<div aria-hidden="true" class="tape13"><i></i><div class="paper13"><em>NAVA MIX</em><div><b></b><span></span><b></b></div></div></div>';
  const design=get('design15','auto');
- return '<section '+(live?'data-a="fullPlayer" ':'')+'class="deck13 '+(now.playing&&!nova.calm?'moving15':'')+'">'+(opt.styleMode==='ramadan'?Ramadan.art():'')+btn(live?'fullPlayer':'theme15',design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art,'theme15','',live?L('پخش‌کننده','Player'):L('تغییر طرح پخش','Player design'))+'<small>'+icon('wave')+label+'</small>'+
- btn(live?'fullPlayer':'shelf','<bdi>'+esc(previous?playingName(previous):live?playingName(now):L('موسیقی من','My music'))+'</bdi>','title13')+
- '<div class="row">'+(live?btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'))+mini('studio','wave',L('تنظیم صدا','Sound settings'),'','studio13'):
- previous?btn('continue600',icon('play')+L('ادامهٔ پخش','Resume'),'action13')+mini('shelf','list',L('انتخاب آهنگ','Choose music'),'','studio13'):
- btn('mixPlay',icon('play')+(jobs.some(j=>j.state==='done')?L('پخش تصادفی','Shuffle'):L('انتخاب آهنگ','Choose music')),'action13'))+'</div></section>'
+ const visual=design==='record'?'<i class="record15"></i>':design==='bars'?'<i class="bars15">'+Array.from({length:11},(_,n)=>'<em style="animation-delay:-'+n*.19+'s"></em>').join('')+'</i>':art;
+ const cover=btn(live?'fullPlayer':'theme15',visual,'theme15','',live?L('پخش‌کننده','Player'):L('تغییر طرح پخش','Player design'));
+ const decoration=opt.styleMode==='ramadan'?Ramadan.art():'';
+ const status='<small>'+icon('wave')+label+'</small>';
+ if(live){
+  const artist=homeArtist(now);
+  const title=btn('fullPlayer','<bdi>'+esc(playingName(now))+'</bdi><bdi class="homeArtist">'+esc(artist||L('خواننده نامشخص','Unknown artist'))+'</bdi>','title13');
+  const toggle=btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'));
+  return '<section class="deck13 playingCard '+(now.playing&&canSlide()?'moving15':'')+'" data-a="fullPlayer">'+
+   decoration+cover+'<div class="homeInfo">'+status+title+'</div><div class="homeControls">'+toggle+
+   '<div id="homeTime" dir="ltr"><span>–:––</span><i aria-hidden="true"></i><b>–:––</b></div></div></section>'
+ }
+ return '<section class="deck13">'+decoration+cover+status+
+  btn('shelf','<bdi>'+esc(previous?playingName(previous):L('موسیقی من','My music'))+'</bdi>','title13')+
+  '<div class="row">'+(previous?btn('continue600',icon('play')+L('ادامهٔ پخش','Resume'),'action13')+mini('shelf','list',L('انتخاب آهنگ','Choose music'),'','studio13'):
+  btn('mixPlay',icon('play')+(jobs.some(j=>j.state==='done')?L('پخش تصادفی','Shuffle'):L('انتخاب آهنگ','Choose music')),'action13'))+'</div></section>'
+}
+function homeArtist(s){
+ return firstLabel(s.tags?.artist,s.artist,tracks.get(s.key)?.artist)
 }
 function home(){
  const rows=songList(true).slice(0,4);

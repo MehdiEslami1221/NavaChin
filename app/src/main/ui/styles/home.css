@@ -44,3 +44,29 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 #results .song .mini{width:38px;height:42px;padding:7px}
 .readout,.playOrder,#sleepLabel,#timerState{ font-family:IRANSansX,Arial,sans-serif}
 
+/* The artwork remains a separate player target. Timings always read left to right. */
+.house13 .playingCard{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,26vw,106px);
+ grid-template-areas:"info cover" "controls controls";gap:12px 16px;
+ align-items:center;padding:15px 16px 12px;min-height:0
+}
+.playingCard .homeInfo{grid-area:info;min-width:0}
+.playingCard .homeInfo small{font-size:var(--nc-caption);font-weight:500;gap:6px;margin-bottom:5px}
+.playingCard .homeInfo small svg{width:17px;height:17px}
+.playingCard .homeInfo .title13{margin:0;width:100%;text-align:start;font-size:1.07rem;line-height:1.65;font-weight:650}
+.playingCard .homeArtist{font-size:var(--nc-secondary);font-weight:400;color:var(--muted);margin-top:2px}
+.deck13.playingCard button.theme15{grid-area:cover;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1;isolation:isolate}
+.playingCard .theme15 .sleeve13{position:static;width:100%;transform:none;animation:none;border-radius:var(--nc-radius);box-shadow:0 6px 16px #0003}
+.playingCard .homeControls{grid-area:controls;display:flex;align-items:center;gap:14px}
+.deck13.playingCard .homeControls button.action13{border-radius:50%;box-shadow:none}
+#homeTime{display:flex;align-items:center;flex:1;min-width:0;gap:10px;font-size:var(--nc-secondary);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+#homeTime b{color:var(--actionInk);font-weight:600}
+#homeTime i{position:relative;flex:1;height:4px;border-radius:8px;overflow:hidden;background:var(--stroke)}
+#homeTime i::before{content:'';position:absolute;inset:0;background:var(--purple);border-radius:inherit;transform-origin:left;transform:scaleX(var(--fraction,0))}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) #homeTime i::before{transition:transform .28s ease-out}
+}
+@media(max-width:355px){
+ .house13 .playingCard{padding:12px;gap:10px}
+ .playingCard .homeControls,#homeTime{gap:7px}
+}

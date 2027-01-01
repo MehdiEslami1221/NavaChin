@@ -16,6 +16,7 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'deviceOpen':phoneNavigate('folders',phoneGroups[i].path);break;
  case 'deviceFolderMenu':folderMenu(i);break;
  case 'deviceSort':phoneSettings(true);break;
+ case 'folderColumns':setFolderColumns(i);break;
  case 'phoneLayout':setPhoneLayout(v);break;
  case 'devicePrefs':phoneSettings();break;
  case 'unhideLocal':phoneCfg.hidden.splice(i,1);phoneCommit();phoneSettings();if($('#phoneRows')){phoneTools();filterPhone()}break;
@@ -23,7 +24,8 @@ clickHandlers.push(function deviceActions({a,v,i,t,el,e,inSheet,sheetKey}){
   if(v==='sort'){
    const group=$('#groupLocal').value;
    if(group!==phoneCfg.group){phoneFolder='';phoneCfg.view='folders';phoneMode='all'}
-   Object.assign(phoneCfg,{group,sort:$('#orderLocal').value,reverse:$('#reverseLocal').checked})
+   Object.assign(phoneCfg,{group,sort:$('#orderLocal').value,reverse:$('#reverseLocal').checked,
+    folderSort:$('#orderFolders').value,folderReverse:$('#reverseFolders').checked})
   }else {if(phoneCfg.tree!==$('#treeLocal').checked)phoneFolder='';Object.assign(phoneCfg,{tree:$('#treeLocal').checked,columns:+$('#colLocal').value,seconds:+$('#minLocal').value,kb:+$('#sizeLocal').value,sub:$('#subLocal').checked,voice:$('#voiceLocal').checked,records:$('#recLocal').checked})}
   phoneCommit();closeAccess();
   if($('#phoneRows')){if(phoneMode==='chosen')phoneMode='all';selectPhone=false;chosenPhone.clear();phoneTools();filterPhone()}

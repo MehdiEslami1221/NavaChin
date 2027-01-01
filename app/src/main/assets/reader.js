@@ -687,7 +687,7 @@ function lyricSearchForm(q=lyricQuery(),status=''){
  const saved=lyricState.id;
  lyricPanel(field('lyTitle',L('نام آهنگ','Song title'),q.title)+field('lyArtist',L('خواننده (اختیاری)','Artist (optional)'),q.artist)+
   '<small>'+L('عنوان و نام خواننده برای جست‌وجو به منابع مرتبط فرستاده می‌شه. نام آلبوم و مدت آهنگ به تشخیص نسخه در LRCLIB کمک می‌کنن.','Search sends the title and artist to relevant sites. Album and duration help LRCLIB identify the recording.')+'</small>'+
-  lyricButton('go',L('جست‌وجوی متن','Find lyrics'))+
+  lyricButton('go',icon('search')+L('جست‌وجوی متن','Find lyrics'))+
   (saved?lyricButton('reload',L('دریافت دوباره از LRCLIB','Reload from LRCLIB')):'')+
   (!nova.privateMode&&!lyricAuto()?lyricButton('enable',L('فعال کردن جست‌وجوی خودکار هنگام پخش','Enable automatic lookup during playback')):'')+
   (lyricState.raw?lyricButton('back',L('بازگشت','Back')):''),status||L('نام آهنگ رو بررسی کن','Check the song title'))

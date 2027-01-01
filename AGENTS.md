@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۳ · ساخت ۷۰۳
+
+[انتشار v6.8.3-build703](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.3-build703) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.3-build703) · [مبنای ۶.۸.۲ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/10afc36b5c5875c31d47ad7e2a0d599ae454f791)
+
+در کارت پخش خانه از زمان‌سنج مشترک در `ui/player/timeline.js` استفاده کنید. در `ui/ui/feedback.js` و `ui/styles/feedback.css` کارت‌های افقی `.pick9` را از ردیف‌های دارای هاله جدا نگه دارید. در موسیقی گوشی، جهت و معیار مرتب‌سازی پوشه‌ها مستقل از آهنگ‌هاست. [آزمون رابط](scripts/home703_test.py) را با فایل‌های استخراج‌شده از APK اجرا کنید.
+
 ## نسخهٔ ۶.۸.۲ · ساخت ۷۰۲
 
 [انتشار v6.8.2-build702](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.2-build702)

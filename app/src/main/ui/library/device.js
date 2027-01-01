@@ -95,7 +95,9 @@ Object.assign(paths,{edit:'M3 21l1-5L17 3l4 4L8 20ZM14 6l4 4',share:'M8 11l9-5M8
 function phonePrefs(){
  let v={};try{v=JSON.parse(get('offlineFolders',[])[0]||'{}')}catch{}
  const layout=['grid','compact'].includes(v?.layout)?v.layout:'list';
- return {tree:false,group:'folder',sort:'title',reverse:false,columns:3,pinned:[],hidden:[],seconds:0,kb:0,voice:false,records:false,sub:false,...v,layout,view:"songs",version:2}
+ // Older preferences used the song ordering for both views.
+ const folderSort=['added','modified','size','duration','plays','recent'].includes(v?.sort)?v.sort:'name';
+ return {tree:false,group:'folder',sort:'title',reverse:false,folderSort,folderReverse:!!v?.reverse,columns:3,pinned:[],hidden:[],seconds:0,kb:0,voice:false,records:false,sub:false,...v,layout,view:"songs",version:2}
 }
 let phoneCfg,phoneFolder='',phoneGroups=[],phoneRecent={},phoneStage=[],phoneBusy=false;
 let phoneOrder=null;
@@ -269,7 +271,7 @@ function phoneLine(s,i,similar=false){
  return '<div class="localLine '+phoneCfg.layout+'Track" data-song16="'+esc(s.key)+'">'+play+pick+rowArrow(s.title,i,'phoneInfo',true)+'</div>'
 }
 function groupPhoneRows(rows,tree,folder){
-   const {collate}=phoneOrder,c=phoneCfg,k=c.sort,sign=c.reverse?-1:1,lines=[];
+   const {collate}=phoneOrder,c=phoneCfg,k=c.folderSort,sign=c.folderReverse?-1:1,lines=[];
    const groups=new Map(),names=new Map();
    for(const s of rows){
     let path=phoneGroup(s);
@@ -284,7 +286,9 @@ function groupPhoneRows(rows,tree,folder){
     }
     const g=groups.get(path);g.rows.push(s);g.size+=s.size||0;g.duration+=s.duration||0;g.added=Math.max(g.added,s.added||0);g.modified=Math.max(g.modified,s.modified||0);g.plays+=phoneScores[s.key]||0;g.recent=Math.max(g.recent,phoneRecent[s.key]||0)
    }
-   const phoneGroups=[...groups.values()].sort((a,b)=>Number(b.pin)-Number(a.pin)||sign*((['title','artist','album'].includes(k)?0:b[k]-a[k])||collate(a.name,b.name)));
+   const value=g=>k==='count'?g.rows.length:k==='name'?0:g[k];
+   const phoneGroups=[...groups.values()].sort((a,b)=>Number(b.pin)-Number(a.pin)||
+    sign*(value(b)-value(a)||collate(a.name,b.name)||collate(a.path,b.path)));
    const cols=c.columns;
    phoneGroups.forEach((g,i)=>{g.ambiguous=names.get(g.name)>1;if(i%cols===0)lines.push([]);lines.at(-1).push([g,i])});
    return {groups:phoneGroups,lines}
@@ -298,10 +302,10 @@ function phonePreview(next){
   return html
  }
  const grid=phoneOrder.grid??=groupPhoneRows(phoneOrder.ordered,phoneCfg.tree&&phoneCfg.group==='folder','');
- return grid.lines.slice(0,7).map(line=>folderBand(line,126)).join('')
+ return grid.lines.slice(0,7).map(line=>folderBand(line,phoneCfg.columns===1?68:126)).join('')
 }
 function folderBand(line,height){
- return '<div class="folderBand" style="--cols:'+phoneCfg.columns+';height:'+height+'px">'+line.map(([g,j])=>folderTile(g,j)).join('')+'</div>'
+ return '<div class="folderBand'+(phoneCfg.columns===1?' folderList':'')+'" style="--cols:'+phoneCfg.columns+';height:'+height+'px">'+line.map(([g,j])=>folderTile(g,j)).join('')+'</div>'
 }
 function phoneMetrics(box){
  const width=box.clientWidth;
@@ -331,6 +335,15 @@ function observePhoneWidth(box){
   if(box===$('#phoneRows')&&(box.clientWidth!==box.trackWidth||
     phoneMetrics(box).height!==box.trackHeight))filterPhone(phoneAnchor(box))
  }).observe(box)
+}
+function setFolderColumns(columns){
+ if(![1,2,3].includes(columns)||columns===phoneCfg.columns||!$('#phoneRows'))return;
+ const next={...phoneCfg,columns};
+ if(!save('offlineFolders',[JSON.stringify(next)]))return;
+ phoneCfg=next;
+ // Only rebuild the folder bands. The sorted track index remains valid.
+ if(phoneOrder)delete phoneOrder.grid;
+ filterPhone();revealPanel($('#phoneRows'))
 }
 function setPhoneLayout(layout){
  const box=$('#phoneRows');
@@ -414,7 +427,7 @@ function filterPhone(anchor=''){
   const pathSpace=phoneGroups.some(g=>g.ambiguous)?15:0;
   const artHeight=Math.max(42,Math.min(62,Math.floor((box.clientHeight||378)/3)-64-pathSpace));
   box.style.setProperty('--folder-height',artHeight+'px');
-  height=artHeight+64+pathSpace;
+  height=c.columns===1?68:artHeight+64+pathSpace;
   if(tree)deviceFiltered=c.sub&&phoneFolder?allRows:allRows.filter(s=>s.path===phoneFolder);
  }
  renderPhoneRows(box,lines,height,grid&&!tree?[]:deviceFiltered,anchor);
@@ -435,6 +448,9 @@ function folderMenu(i){
 function phoneSorts(){
  return [['title',L('نام آهنگ','Title')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')],['added',L('تازه‌ها','Newest')],['modified',L('آخرین تغییر','Modified')],['duration',L('مدت زمان','Duration')],['size',L('حجم','Size')],['plays',L('بیشترین پخش','Most played')],['recent',L('آخرین پخش','Recently played')]]
 }
+function folderSorts(){
+ return [['name',L('نام','Name')],['count',L('تعداد آهنگ','Track count')],...phoneSorts().slice(3)]
+}
 function phoneSettings(sortOnly=false){
  if(!$('#phoneRows'))phoneCfg=phonePrefs();
  const c=phoneCfg;
@@ -442,8 +458,11 @@ function phoneSettings(sortOnly=false){
  const pick=(id,label,pairs,v)=>'<label class="phoneOption">'+label+select(id,pairs,v)+'</label>';
  const fields=sortOnly?
  pick('groupLocal',L('دسته‌بندی','Group by'),[['folder',L('پوشه','Folder')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],c.group)+
- pick('orderLocal',L('مرتب‌سازی','Sort by'),phoneSorts(),c.sort)+togg('reverseLocal',L('ترتیب معکوس','Reverse order'),c.reverse):
- togg('treeLocal',L('نمای درختی پوشه‌ها','Folder tree'),c.tree)+pick('colLocal',L('تعداد ستون','Columns'),[[2,num(2)],[3,num(3)]],c.columns)+
+ pick('orderFolders',L('ترتیب پوشه‌ها','Folder order'),folderSorts(),c.folderSort)+
+ togg('reverseFolders',L('معکوس کردن پوشه‌ها','Reverse folders'),c.folderReverse)+
+ pick('orderLocal',L('ترتیب آهنگ‌ها','Track order'),phoneSorts(),c.sort)+
+ togg('reverseLocal',L('معکوس کردن آهنگ‌ها','Reverse tracks'),c.reverse):
+ togg('treeLocal',L('نمای درختی پوشه‌ها','Folder tree'),c.tree)+pick('colLocal',L('تعداد ستون','Columns'),[[1,L('فهرستی','List')],[2,num(2)],[3,num(3)]],c.columns)+
  pick('minLocal',L('حداقل زمان','Min duration'),[0,15,30,60,120].map(n=>[n,n?num(n)+L(' ثانیه',' sec'):L('همه','All')]),c.seconds)+
  pick('sizeLocal',L('حداقل حجم','Min size'),[0,100,500,1024,2048].map(n=>[n,n?num(n)+' KB':L('همه','All')]),c.kb)+
  togg('subLocal',L('نمایش زیرپوشه‌ها داخل پوشه','Include subfolders'),c.sub)+togg('voiceLocal',L('پیام‌های صوتی','Voice messages'),c.voice)+togg('recLocal',L('صدای ضبط‌شده','Recordings'),c.records)+
@@ -545,8 +564,8 @@ function phoneCount(){
  const groupName={folder:L(' پوشه',' folders'),artist:L(' خواننده',' artists'),album:L(' آلبوم',' albums')}[phoneCfg.group];
  const total=num(deviceFiltered.length)+L(' آهنگ',' tracks');
  qText(counter,grid?num(phoneGroups.length)+groupName:total);
- const sortName=phoneSorts().find(([k])=>k===phoneCfg.sort)?.[1]||'';
- qText(counter.nextElementSibling,grid?total:sortName+(phoneCfg.reverse?' ↑':''));
+ const sortName=(grid?folderSorts():phoneSorts()).find(([k])=>k===(grid?phoneCfg.folderSort:phoneCfg.sort))?.[1]||'';
+ qText(counter.nextElementSibling,grid?total+' · '+sortName+(phoneCfg.folderReverse?' ↑':''):sortName+(phoneCfg.reverse?' ↑':''));
  counter.closest('button').setAttribute('aria-label',counter.textContent+' · '+L('مرتب‌سازی و دسته‌بندی','Sort and group')+' · '+sortName);
  all.hidden=!selectPhone||!deviceFiltered.length;
  all.textContent=deviceFiltered.every(t=>chosenPhone.has(t.key))?L('لغو انتخاب','Deselect all'):L('انتخاب همه','Select all');

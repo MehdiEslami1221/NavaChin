@@ -48,6 +48,7 @@ function draw(){novaAppearance();refreshPower6();
  document.body.classList.toggle('downloadsOpen',tab===3);
  if(activePage===1)drawSearchPage();
  else main.innerHTML=[home,null,null,downloads,library][tab]();
+ if(tab===0&&now.title)paintClock();
  if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()
@@ -77,7 +78,7 @@ function heardLabel(){
 }
 function searchBar(){
  const clear=tab===1?mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection'):'';
- return '<div class="bar musicAsk'+(tab===1?' collectionSearch':'')+'">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+clear+mini('search','arrow',L('جستجو','Search'),'','primary')+'</div>'
+ return '<div class="bar musicAsk'+(tab===1?' collectionSearch':'')+'">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+clear+mini('search','search',L('جستجو','Search'),'','primary')+'</div>'
 }
 // Reuse the job objects updated in place by syncJobs during progress changes.
 function paintNav(activePage){

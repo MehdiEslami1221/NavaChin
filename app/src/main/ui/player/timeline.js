@@ -11,6 +11,18 @@ function playerPosition(){
  const elapsed=Math.max(0,Math.min(1250,performance.now()-clockEpoch));
  return Math.floor(ms+elapsed*now.clockRate)
 }
+// The home card shares the native sample and scheduler with both players.
+function paintHomeTime(box,second,length){
+ if(box.second===second&&box.lengthMs===length)return;
+ const elapsed=box.firstElementChild,remaining=box.lastElementChild;
+ const tick=box.second!=null&&second===box.second+1&&box.lengthMs===length;
+ box.second=second;box.lengthMs=length;
+ elapsed.textContent=length?digits(clock(second*1000)):'–:––';
+ remaining.textContent=length?'−'+digits(clock(Math.max(0,Math.floor(length/1000)-second)*1000)):'–:––';
+ box.style.setProperty('--fraction',length?Math.min(1,second/Math.max(1,Math.floor(length/1000))):0);
+ if(tick&&now.playing&&canSlide()&&!fxPrefs.eco)
+  remaining.animate([{transform:'translateY(2px)',opacity:.68},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})
+}
 function paintClock(full=false){
  clearTimeout(clockTask);clockTask=0;
  const length=Math.max(0,Number(now.duration)||0);
@@ -22,6 +34,8 @@ function paintClock(full=false){
  if(full)syncLines(position);
  const screen=dialog.open&&dialog.classList.contains('screen');
  const dock=!dockPanel.hidden&&!dialog.open;
+ const homeTime=tab===0&&!dialog.open&&$('#homeTime');
+ if(homeTime)paintHomeTime(homeTime,second,length);
  if(dock||full)dockPanel.style.setProperty('--played',progress);
  for(const box of document.querySelectorAll('.timeline')){
   const slider=box.querySelector('input');
@@ -43,10 +57,10 @@ function paintClock(full=false){
   set('.length',length?total:'–:––');
   set('.remaining',length?'−'+digits(clock(Math.max(0,Math.floor(length/1000)-second)*1000)):'–:––')
  }
- if(!document.hidden&&(screen||dock)&&now.ready&&now.playing&&now.sampledAt&&now.clockRate>0&&
+ if(!document.hidden&&(screen||dock||homeTime)&&now.ready&&now.playing&&now.sampledAt&&now.clockRate>0&&
     previewSeek===null&&!seekPending&&position<length&&performance.now()-clockEpoch<1250){
   const toSecond=(1000-position%1000)/now.clockRate;
-  const step=nova.calm||reduced.matches?1000:motionEco||fxPrefs.eco?160:60;
+  const step=(!screen&&!dock)||nova.calm||reduced.matches?1000:motionEco||fxPrefs.eco?160:60;
   clockTask=setTimeout(paintClock,Math.max(12,Math.min(step,Math.ceil(toSecond))))
  }
 }
@@ -122,7 +136,7 @@ function mount(s){
   const queue=$('.queuePanel .shelfList');
   if(queue?.refreshQueue)queue.refreshQueue();else playerExtras()
  }
- if(tab===0&&$('#homeMix')){const el=$('#homeMix'),k=JSON.stringify([s.key,s.title,s.playing,s.cover,playingName(s)]);if(el.dataset.last!==k){el.innerHTML=horizon();el.dataset.last=k}}
+ if(tab===0&&$('#homeMix')){const el=$('#homeMix'),k=JSON.stringify([s.key,s.title,s.playing,s.cover,playingName(s),homeArtist(s)]);if(el.dataset.last!==k){el.innerHTML=horizon();el.dataset.last=k}}
  if(resetDock)expandDock();
  const dock=$('#dock');
  dock.hidden=!s.title||!get('mini15',false);document.body.classList.toggle('hasPlayer',!dock.hidden);

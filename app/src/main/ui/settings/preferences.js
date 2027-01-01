@@ -78,7 +78,7 @@ function settings(initial='home'){
  '<h1 tabindex="-1"></h1>'+mini('prefFind','search',names.find)+'</div>'+
  '<div id="prefScroll"><div class="prefInner">'+
  panel('home','<div class="prefGroup"><div class="prefBox">'+home+'</div></div><div class="prefBrand"><img src="logo.png" alt=""><bdi dir="ltr">'+appVersionLabel+'</bdi></div>')+
- panel('find','<input type="search" dir="auto" id="prefQuery" autocomplete="off" placeholder="'+names.find+'" aria-label="'+names.find+'"><div id="prefMatches" aria-live="polite"></div>')+
+ panel('find','<div class="bar inlineFind">'+icon('search')+'<input type="search" dir="auto" id="prefQuery" autocomplete="off" placeholder="'+names.find+'" aria-label="'+names.find+'"></div><div id="prefMatches" aria-live="polite"></div>')+
  Object.entries(pages).map(([id,html])=>panel(id,(id==='look'?'<div id="heatNotice" aria-live="polite" hidden></div>':'')+html)).join('')+'</div></div>';
  for(const b of dialog.querySelectorAll('[data-a="prefPage"]'))if(!names[b.dataset.v])names[b.dataset.v]=b.querySelector('.prefName').firstChild.textContent;
  // Ignore unknown routes (including DOM events) instead of hiding every panel.

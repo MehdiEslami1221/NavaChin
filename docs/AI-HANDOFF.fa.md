@@ -2,6 +2,14 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۸.۳ · ساخت ۷۰۳
+
+[انتشار v6.8.3-build703](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.3-build703) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.3-build703) · [مبنای ۶.۸.۲ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/10afc36b5c5875c31d47ad7e2a0d599ae454f791)
+
+در `app/src/main/ui` تابع `horizon` در `library/tracks.js` کارت پخش را می‌سازد. `mount` تغییر خواننده را هم بررسی می‌کند. `paintHomeTime` زمان‌های کارت را در هر تغییر ثانیه به‌روز می‌کند. نمایش زمان نامعلوم، مکث و گزینهٔ کاهش حرکت را حفظ کنید. جست‌وجوی خانه و جست‌وجوی اصلی از `searchBar` مشترک و عنوان کتابخانه از سبک `findHead` استفاده می‌کنند.
+
+تنظیمات برای متن از `prefPressed` استفاده می‌کند. حرکت انگشت و لغو لمس آن را پاک می‌کنند. در `library/device.js`، `folderSort` و `folderReverse` در اولین خواندن تنظیمات قبلی از ترتیب سازگار آهنگ‌ها مقدار می‌گیرند. تغییر حالت نمایش پوشه‌ها فقط کش ردیف‌های پوشه را بازسازی می‌کند. `assets/backup.js` فیلدهای جدید و یک تا سه ستون را اعتبارسنجی می‌کند.
+
 ## نسخهٔ ۶.۸.۲ · ساخت ۷۰۲
 
 [انتشار v6.8.2-build702](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.2-build702)
