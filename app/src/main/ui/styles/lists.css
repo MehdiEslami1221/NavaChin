@@ -8,9 +8,21 @@ dialog.playlistPanel>.row:first-child h2{white-space:nowrap;overflow:hidden;text
  dialog.playlistPanel>.row:first-child{padding-block:5px;margin-bottom:6px}
  dialog.playlistPanel>.shelfList{min-height:155px;overscroll-behavior-y:auto}
 }
-.full15 .queuePanel .shelfList,.full15 .shelfList{max-height:none;min-height:180px;flex:1}
-.full15 .queuePanel{display:flex;flex-direction:column;height:calc(100dvh - 100px);min-height:400px}
-.full15 .queuePanel .shelfList{overflow:auto}
+.full15 .shelfList{max-height:none;min-height:180px;flex:1}
+dialog.full15.queuePage[open]{
+ display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)
+}
+dialog.full15.queuePage>.collectionTitle{
+ flex:none;min-height:60px;margin-bottom:4px;padding-block:6px;gap:4px
+}
+.queuePage .collectionTitle h2{line-height:1.55}
+.queuePage h2 small{display:block;color:var(--muted);font-size:var(--nc-caption);font-weight:400}
+.queuePage .collectionTitle [data-a=currentJump]{color:var(--purple)}
+.queuePage [data-a=queueOptions] svg{stroke-width:3.5}
+.queuePage .queuePanel{display:flex;flex-direction:column;min-height:0;flex:1}
+.queuePage .queuePanel .shelfList{
+ min-height:0;overflow:auto;overscroll-behavior-y:contain;overflow-anchor:none;padding:0
+}
 .full15 #listName{flex:1;width:0}
 #studio>.row:first-child{display:grid;grid-template-columns:1fr auto auto;background:var(--card);border-radius:var(--nc-surface);padding:7px;gap:6px}
 #studio>.row:first-child button{font-size:12px;padding:7px 10px}

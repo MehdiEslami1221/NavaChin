@@ -71,10 +71,10 @@ body .picks9 button.pick9.musicRow17{
  #results .song.musicRow17,#shelfRows .song.musicRow17{gap:2px}
  .musicRow17 .rowDetails,.musicRow17>.listCover{margin-inline-end:3px}
 }
-.filterStrip:not(.shelfModes)>button{
+.filterStrip>button{
  flex:1 0 100px;min-width:100px;height:46px;padding:0 6px;border-radius:var(--nc-inner);justify-content:center
 }
-.filterStrip:not(.shelfModes)>button[aria-pressed=true]:before{inset:5px 0;border-radius:var(--nc-inner)}
+.filterStrip>button[aria-pressed=true]:before{inset:5px 0;border-radius:var(--nc-inner)}
 .chips.filterStrip button bdi{min-width:0;max-width:100%}
 :is(.chips,.picks9,.bands,.phoneChips){overscroll-behavior-x:contain;scrollbar-width:none}
 .picks9>.pickCard{position:relative;min-width:0;flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start;scroll-snap-stop:normal}

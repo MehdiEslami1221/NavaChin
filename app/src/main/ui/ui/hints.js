@@ -39,6 +39,8 @@ function hintFor(target){
  wifi:['با روشن کردن این گزینه، دانلودها فقط با وای‌فای انجام می‌شن. جست‌وجو و بررسی لینک همچنان ممکنه از اینترنت موبایل استفاده کنن.','Wait for Wi-Fi to download files. Search and link checks can still use mobile data.'],
  numbered:['به ابتدای نام فایل‌های جدید شماره اضافه می‌شه تا مرتب کردن آهنگ‌ها روی فلش راحت‌تر باشه.','Add numbers to new filenames for easier sorting on a USB drive.'],
  suggestLinks:['وقتی وارد منابع می‌شی، برنامه می‌تونه لینک کپی‌شده رو برای جای‌گذاری پیشنهاد بده.','Suggest a copied link when you open Sources. You decide whether to paste it.'],
+ shelfFilters:['آهنگ‌های آفلاین، آنلاین، محبوب یا پرپخش رو ببین. برای برداشتن فیلتر، همه رو انتخاب کن.','Show offline, online, favorite or frequently played tracks. Choose All to clear the filter.'],
+ queueOptions:['لحظه‌ای از آهنگ رو نشون کن یا چند آهنگ رو از صف بردار.','Bookmark a position or remove tracks from the queue.'],
  shelfSort:['فهرست و ترتیب پخش رو بر اساس نام، خواننده، آلبوم یا تعداد پخش مرتب کن.','Sort the displayed list and playback order by title, artist, album or play count.'],
  qSort:['نمایش دانلودها رو مرتب کن. ترتیب واقعی دریافت فایل‌ها با این گزینه عوض نمی‌شه.','Sort the download view without changing which file downloads next.'],
  phoneFolder:['یک پوشه انتخاب کن تا فقط آهنگ‌های همون مسیر نمایش داده بشن.','Choose a folder to show tracks from that location.'],

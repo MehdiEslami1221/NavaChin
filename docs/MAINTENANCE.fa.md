@@ -2,6 +2,19 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۶ · ساخت ۷۰۶
+
+[انتشار v6.8.6-build706](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.6-build706) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.6-build706) · [مبنای ۶.۸.۵ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/f8d3ef00231550bd46d297f8ad74d2300657a2bf)
+
+درخت `app` برابر `4c634ed24b405b049c25da01c49b4293a2d2db8a` و کد نسخه `706` است. در انتشار، تگ را با کامیت انتشار و فایل‌ها را با `SHA256SUMS` تطبیق دهید.
+
+- APK · `74b941e179b367e66837ed8c42bea1631e634fda46c2dbce0220dd863b06f375`
+- ZIP · `9c418321f5509f634176b4e012cc5413cecbb2e9c1b5b2259b27a3ab5e3900c2`
+
+نسخه‌های Debug و Release با Gradle 8.9 ساخته شدند. فونت با همان هش از بستهٔ ۷۰۵ به مسیر محلی و نادیده‌گرفته‌شدهٔ assets اضافه شد. گواهی برنامه، مجوزها، هم‌ترازی، محتویات ZIP و تطبیق ماژول‌های رابط با APK بررسی شدند. از کلید و رمز فقط در محیط محلی استفاده شد.
+
+برای بازآزمایی، متغیر `NAVA_ASSETS` را روی پوشهٔ assets استخراج‌شده از APK تنظیم کنید. آزمون‌های `scripts/queue706_test.py` و `scripts/collections694_test.py` در Chromium آفلاین با پل شبیه‌سازی‌شده، صف ۳۲۲ آهنگی، پرش، ثبت و بازیابی نشان، تأیید حذف، بازگشت به پلیر و پنج حالت فیلتر را در دو زبان و حالت افقی و عمودی بررسی کردند. نصب و ارتقا روی دستگاه آزمایش نشدند.
+
 ## نسخهٔ ۶.۸.۵ · ساخت ۷۰۵
 
 [انتشار v6.8.5-build705](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.5-build705) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.5-build705) · [مبنای ۶.۸.۴ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/c94c3fae689c53939f78e83607c9a0bd7a997dd7)

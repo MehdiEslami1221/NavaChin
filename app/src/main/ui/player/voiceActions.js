@@ -17,6 +17,8 @@ clickHandlers.push(function voiceActions({a,v,i,t,el,e,inSheet,sheetKey}){
   Nava.music('sleep',String(minutes));showPlayer();break
  }
  case 'extras':playerExtras();break;
+ case 'queueOptions':queueOptions(el);break;
+ case 'putCue':case 'goCue':queueCue(v,a==='putCue');break;
  case 'jump':case 'single':case 'sleep':Nava.music(a,v);showPlayer();break;
  default:return false;
  }

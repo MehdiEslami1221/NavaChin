@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۶ · ساخت ۷۰۶
+
+[انتشار v6.8.6-build706](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.6-build706) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.6-build706) · [مبنای ۶.۸.۵ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/f8d3ef00231550bd46d297f8ad74d2300657a2bf)
+
+در صف پخش، دکمهٔ پرش کنار عنوان است و نشان‌گذاری و حذف گروهی از منوی سربرگ باز می‌شوند. ارتفاع ردیف صف ۶۲ پیکسل است. پنج حالت پخش‌کننده از دکمهٔ فیلتر کنار میکروفون انتخاب می‌شوند. آزمون‌های `scripts/queue706_test.py` و `scripts/collections694_test.py` را روی دارایی‌های بسته اجرا کنید.
+
 ## نسخهٔ ۶.۸.۵ · ساخت ۷۰۵
 
 [انتشار v6.8.5-build705](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.5-build705) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.5-build705) · [مبنای ۶.۸.۴ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/c94c3fae689c53939f78e83607c9a0bd7a997dd7)

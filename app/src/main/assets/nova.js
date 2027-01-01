@@ -191,19 +191,8 @@ function filterPanel(){
  };
  $('#apply6').onclick=()=>apply(false);$('#clear6').onclick=()=>apply(true)
 }
-function cueButtons(){
- const marks=readNova('cues',{});
- return '<div class="cueBar"><button id="putCue">'+icon('bookmark')+L('نشان‌گذاری این لحظه','Mark position')+'</button>'+(Number.isFinite(marks[now.key])?'<button id="goCue">'+icon('play')+digits(clock(marks[now.key]))+'</button>':'')+'</div>'
-}
 document.addEventListener('click',e=>{
- if(e.target.closest('#filter6'))return filterPanel();
- if(e.target.closest('#putCue')&&now.key){
-  const marks=readNova('cues',{});marks[now.key]=Number(now.ms)||0;
-  if(save('nova6.cues',Object.fromEntries(Object.entries(marks).slice(-300))))$('.cueBar').outerHTML=cueButtons()
- }
- if(e.target.closest('#goCue')){
-  const target=readNova('cues',{})[now.key];if(Number.isFinite(target)){seekTo(target);showPlayer()}
- }
+ if(e.target.closest('#filter6'))filterPanel()
 });
 const rjBase='https://play.radiojavan.com';
 

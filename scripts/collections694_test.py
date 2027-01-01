@@ -37,7 +37,7 @@ palettes = """() => {
    go(1);
    check(name+theme,['.musicAsk [data-a=search] svg','.askMic','#filter6','.collectionOrder svg','.searchTools [data-a=libraryMix]','#searchModes [aria-selected=true]']);
    musicShelf();
-   check(name+theme,['[data-a=voiceSearch]','.shelfModes [aria-pressed=true]','.shelfTools [data-a=mixShelf]']);
+   check(name+theme,['[data-a=voiceSearch]','[data-a=shelfFilters]','.shelfTools [data-a=mixShelf]']);
    dialog.close()
   }
  }
@@ -92,9 +92,12 @@ def scenario(b, width, height, english):
     assert ev("tab===2&&!!$('[data-a=sourceMenu8]')&&!$('#filter6')")
     p.tap('#mode1')
     ev('musicShelf()')
-    assert ev("dialog.scrollWidth<=innerWidth&&$('.shelfModes').scrollWidth<=$('.shelfModes').clientWidth+1")
+    assert ev("dialog.scrollWidth<=innerWidth&&!$('.shelfDialog [data-a=shelfMode]')&&!!$('.collectionSearch [data-a=shelfFilters]')")
     assert ev("shelf.length===84&&$('.shelfList').clientHeight>100&&$('.shelfList .song').offsetHeight===88")
     for value, n in [('fav',2),('hits',2),('offline',4),('online',80)]:
+        p.tap('[data-a=shelfFilters]')
+        assert p.locator('#choicePane [data-a=shelfMode]').count()==5
+        assert p.locator('#choicePane [aria-pressed=true]').get_attribute('data-v')==ev('shelfMode')
         p.tap('[data-a=shelfMode][data-v='+value+']')
         assert ev("shelf.length")==n
     p.fill('#shelfSearch','Artist Orchid')
@@ -106,6 +109,7 @@ def scenario(b, width, height, english):
     p.tap('[data-a=shelfMore]')
     assert ev("!!pane.querySelector('[data-a=listShelf]')&&!!pane.querySelector('[data-a=lists]')")
     ev('hidePane()')
+    p.tap('[data-a=shelfFilters]')
     p.tap('[data-a=shelfMode][data-v=hits]')
     p.tap('[data-a=shelfMore]')
     assert ev("!!pane.querySelector('[data-a=multi][data-v=stats]')")

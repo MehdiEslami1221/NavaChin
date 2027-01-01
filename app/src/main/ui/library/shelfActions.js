@@ -18,7 +18,8 @@ clickHandlers.push(function shelfActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'allowAccess':{const action=acceptAction;closeAccess();action?.();break}
  case 'permission':if(v==='audio')phoneAccess(true);else askAccess(v);break;
  case 'removeFile':Nava.forgetFile(v);readShelf();showShelf();break;
- case 'shelfMode':switchFilter(el,()=>{shelfMode=v;showShelf()},'#shelfRows');break;
+ case 'shelfFilters':shelfFilters(el);break;
+ case 'shelfMode':if(shelfMode!==v){shelfMode=v;showShelf();$('#shelfRows').scrollTop=0}break;
  case 'shelfMore':shelfMore(el);break;
  case 'shelfSort':{
   const order=get('shelfOrder','plays');

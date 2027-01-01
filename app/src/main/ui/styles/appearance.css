@@ -48,7 +48,7 @@ html.nccontrast,html.nccontrast dialog{--bg:#000;--card:#090909;--ink:#fff;--mut
 .nclarge .novaPanel small{font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .novaPanel select{max-width:60%;text-overflow:ellipsis}
-.cueBar{display:flex;gap:6px;justify-content:center}.cueBar button{font-size:13px;flex:auto;min-height:42px}
+
 @media(max-width:365px){#results .heading{gap:4px;flex-wrap:wrap}#results .heading .fill{min-width:50px}}
 /* Beta 3: scalable reading, device controls and provider directory. */
 .rjBrowse{background:var(--teal);color:var(--cyan);border-color:transparent;margin-top:8px;min-height:50px}

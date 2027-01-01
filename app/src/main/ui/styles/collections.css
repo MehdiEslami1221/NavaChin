@@ -85,8 +85,8 @@ button.mini.collectionPlay svg{fill:currentColor;width:22px;height:22px;transfor
 .glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
 .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
 .glassPhone #phoneRows .localPlay .fill small{font-size:var(--nc-secondary)}
-:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog) .musicRow17 button.rowArrow{color:var(--muted)}
-:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
+:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog,.queuePage) .musicRow17 button.rowArrow{color:var(--muted)}
+:is(.libraryPage,.glassPhone,#modeBody,.shelfDialog,.queuePage) .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:3.6}
 #choicePane.collectionSheet .wide{padding-block:10px;margin:0;text-align:start}
 #choicePane.collectionSheet .wide[aria-pressed=true]{color:var(--purple);font-weight:600}
 /* Keep group actions in menus visually consistent with other entries. */
@@ -179,15 +179,8 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 .shelfDialog .collectionTitle{gap:2px;flex:none;margin:0}
 .shelfDialog .collectionTitle .collectionLists{white-space:nowrap;margin-inline-end:4px}
 .shelfDialog .collectionTitle [data-a=drive]{color:var(--purple)}
-.shelfDialog .chips.shelfModes{margin:4px 0 0;gap:5px;flex:none;min-width:0}
-.shelfDialog .shelfModes button[data-a=shelfMode]{
- padding-inline:7px;min-width:var(--nc-touch);height:var(--nc-touch);
- min-height:var(--nc-touch);font-size:var(--nc-secondary);flex:1 0 auto;isolation:isolate
-}
-.shelfDialog .shelfModes button[data-a=shelfMode]::before{
- content:"";position:absolute;inset:5px 0;z-index:-1;background:var(--card);border-radius:20px
-}
-.shelfDialog .shelfModes button[aria-pressed=true]::before{background:var(--wash)}
+.shelfDialog .collectionSearch [data-a=voiceSearch]{color:var(--purple)}
+.shelfDialog .collectionSearch{gap:2px}
 @media(max-width:440px),(max-height:500px){
  #modeBody .collectionFacets{gap:4px}
  #modeBody .collectionFacets .facet{padding-inline:6px;gap:3px}
@@ -195,7 +188,6 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
  #modeBody .collectionFacets [data-a=libraryLikes] bdi{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
  }
- .shelfDialog .shelfModes button[data-a=shelfMode]{padding-inline:5px}
 }
 .shelfDialog .shelfTools{flex:none}
 .shelfDialog #shelfRows{min-height:0}
@@ -210,7 +202,6 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
  main #searchModes button{gap:5px;padding-inline:1px}
  .findHead .collectionLists{padding-inline:10px}
  .shelfDialog .collectionTitle .collectionLists{padding-inline:8px;gap:3px}
- .shelfDialog .chips.shelfModes button[data-a=shelfMode]{padding-inline:6px;font-size:var(--nc-caption)}
 }
 @media(max-height:500px){
  dialog.shelfDialog[open]{overflow:auto}
@@ -219,7 +210,7 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 }
 @media(max-height:500px) and (min-width:600px){
  dialog.shelfDialog[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;overflow:hidden}
- .shelfDialog #shelfRows{grid-column:1/-1;min-height:0}
+ .shelfDialog :is(.shelfTools,#shelfRows){grid-column:1/-1;min-height:0}
 }
 
 /* Use a horizontal tile on short screens so the captions stay with the artwork. */

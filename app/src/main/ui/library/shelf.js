@@ -46,14 +46,20 @@ function shelfMore(owner){
    remove==='favorites'?L('انتخاب و حذف از محبوب‌ها','Select and remove favorites'):L('انتخاب و حذف از فهرست گوشی','Select and remove local entries'),remove):'');
  collectionSheet(owner,L('گزینه‌های پخش‌کننده','Player options'),'list',actions)
 }
+function shelfModes(){
+ return [['all',L('همه','All'),'list'],['offline',L('آفلاین','Offline'),'down'],['online',L('آنلاین','Online'),'globe'],
+  ['fav',L('محبوب','Favorites'),'heart'],['hits',L('پرپخش','Top plays'),'wave']]
+}
+function shelfFilters(owner){
+ collectionSheet(owner,L('فیلتر پخش‌کننده','Player filters'),'settings',shelfModes().map(([key,label,symbol])=>
+  collectionOption('shelfMode',symbol,label,key,shelfMode===key)).join(''))
+}
 function musicShelf(){
  readShelf();
- const modes=[['all',L('همه','All')],['offline',L('آفلاین','Offline')],['online',L('آنلاین','Online')],
-  ['fav',L('محبوب','Favorites')],['hits',L('پرپخش','Top plays')]];
  pagePop(L('پخش‌کننده','Player'),`<div class="bar collectionSearch">${icon('search')}${field('shelfSearch',L('جست‌وجو در آهنگ‌ها','Filter tracks'))}
   ${mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')}
-  ${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'),'','collectionFilters')}</div>
-  ${filterStrip('shelfMode',modes,shelfMode,L('فیلتر پخش‌کننده','Player filters'),'shelfModes')}
+  ${mini('voiceSearch','mic',L('جست‌وجوی صوتی','Voice search'))}
+  ${btn('shelfFilters',filterGlyph(),'mini collectionFilters')}</div>
   ${collectionToolbar('shelf')}<div id="shelfRows"></div>`);
  const head=dialog.firstElementChild;
  head.classList.add('collectionTitle');
@@ -61,8 +67,6 @@ function musicShelf(){
   btn('files',icon('plus')+L('از گوشی','Add files'),'collectionLists')+
   mini('drive','car',L('حالت ماشین','Car mode')));
  showShelf();
- const active=$('.shelfModes [aria-pressed=true]');
- active.scrollIntoView({inline:'nearest',block:'nearest'})
 }
 function showShelf(){
  const scores=shelfScores,test=searchTest($('#shelfSearch').value);
@@ -74,8 +78,13 @@ function showShelf(){
   const titleOf=t=>tracks.get(t.key)?.title||t.title;
   shelf.sort((a,b)=>order==='title'?cmp(titleOf(a),titleOf(b)):cmp(a[order]||'￿',b[order]||'￿')||cmp(titleOf(a),titleOf(b)))
  }
+ const filters=dialog.querySelector('[data-a=shelfFilters]');
+ const active=shelfModes().find(([key])=>key===shelfMode)[1];
+ filters.setAttribute('aria-pressed',String(shelfMode!=='all'));
+ filters.setAttribute('aria-label',L('فیلتر پخش‌کننده','Player filters')+' · '+active);
+ filters.setAttribute('aria-haspopup','dialog');
  const count=$('#shelfCount');
- qText(count,num(shelf.length)+L(' آهنگ',' tracks'));
+ qText(count,num(shelf.length)+L(' آهنگ',shelf.length===1?' track':' tracks')+(shelfMode==='all'?'':' · '+active));
  qText(count.nextElementSibling,label);
  count.closest('button').setAttribute('aria-label',count.textContent+' · '+L('مرتب‌سازی','Sort')+' · '+label);
  for(const b of dialog.querySelectorAll('.shelfTools :is([data-a=playShelf],[data-a=mixShelf])'))b.disabled=!shelf.length;

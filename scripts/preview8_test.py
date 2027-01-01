@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     p.goto((assets.resolve()/'index.html').as_uri())
     p.wait_for_selector('body.rendered21')
     ev=p.evaluate
-    ev("""en=false;opt.styleMode='classic';opt.theme='dark';historyList=['پاپ جدید'];draw();
+    ev("""en=false;opt.styleMode='classic';opt.theme='dark';historyList=['پاپ جدید'];go(1);
        mount({title:'آواز باران',artist:'نواچین',key:'a',duration:185000,ms:98000,playing:true,
         route:'phone',count:2,index:0,ready:true,pointA:-1,pointB:-1,local:false});car=false""")
     def shot(name):
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     shot('recent8')
     ev("dockPanel.hidden=false;$('.recentItem').classList.remove('holding');showPlayer();playerExtras()")
     p.wait_for_timeout(400)
-    assert ev("$('.returnKey path').getAttribute('d')===paths.play")
+    assert ev("!!$('.queuePage [data-a=queueOptions]')&&!$('.queueButtons')")
     bars="getComputedStyle($('.nowMark'),'::before')"
     assert ev(bars+".animationName")== 'levels16'
     sizes=ev(bars+'.backgroundSize')
@@ -49,13 +49,13 @@ with sync_playwright() as pw:
         assert before!=ev(canvas)
         shot(fx+'8')
     ev("""Object.assign(opt,{styleMode:'seasonal',season:'winter',intensity:2});Themes.apply();
-        window.snowStrokes=0;
-        const c=$('#seasonCanvas').getContext('2d'),old=c.stroke.bind(c);
-        c.stroke=()=>{if(c.lineCap==='round'&&c.lineWidth===1)snowStrokes++;old()}""")
+        window.snowFills=0;
+        const c=$('#seasonCanvas').getContext('2d'),old=c.fill.bind(c);
+        c.fill=(...args)=>{if(c.fillStyle==='#f1faff')snowFills++;old(...args)};void 0""")
     for _ in range(80):
-        if ev('snowStrokes>5'): break
+        if ev('snowFills>5'): break
         p.wait_for_timeout(100)
-    assert ev('snowStrokes>5'),errors
+    assert ev('snowFills>5'),errors
     p.wait_for_timeout(950)
     shot('snow8')
     ev("nova.calm=true;Themes.apply()")

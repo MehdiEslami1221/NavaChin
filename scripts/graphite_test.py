@@ -125,8 +125,9 @@ def scenario(browser, width, english):
         p.tap('[data-a=clearFacet][data-v=genre]')
         assert ev("!libraryGenre&&result.kind==='album'")
         ev("musicShelf()")
+        p.tap('[data-a=shelfFilters]')
         p.tap('[data-a=shelfMode][data-v=offline]')
-        assert ev("shelfMode==='offline'&&!$('.shelfModes [aria-pressed=true]').tabMotion")
+        assert ev("shelfMode==='offline'&&!pane.open&&!!$('[data-a=shelfFilters][aria-pressed=true]')")
         assert not errors, errors
     finally:
         if errors:

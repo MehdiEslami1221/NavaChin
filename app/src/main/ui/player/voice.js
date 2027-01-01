@@ -85,16 +85,37 @@ function voiceResult(raw){
  const msg=raw==='#missing'?L('سرویس تشخیص گفتار روی این گوشی در دسترس نیست.','Speech recognition is unavailable.'):L('دستور رو متوجه نشدم.','Command not recognized.');
  if($('.speak small'))$('.speak small').textContent=msg;else if($('.voiceHint'))$('.voiceHint').textContent=msg;else toast(msg)
 }
+function queueOptions(owner){
+ const cue=readNova('cues',{})[now.key];
+ const actions=(now.key?collectionOption('putCue','bookmark',L('نشان‌گذاری این لحظه','Mark position'),now.key):'')+
+  (Number.isFinite(cue)?collectionOption('goCue','play',L('پخش از نشان','Play from bookmark')+' · '+digits(clock(cue)),now.key):'')+
+  (JSON.parse(Nava.queueView?.()||'[]').length>1?collectionOption('multi','selectTracks',L('انتخاب و حذف از صف','Select and remove from queue'),'queue'):'');
+ if(actions)collectionSheet(owner,L('گزینه‌های صف پخش','Queue options'),'list',actions)
+}
+function queueCue(key,create){
+ if(!key||key!==now.key)return toast(L('آهنگ تغییر کرد','Track changed'));
+ const marks=readNova('cues',{});
+ if(create){
+  marks[key]=playerPosition();
+  if(save('nova6.cues',Object.fromEntries(Object.entries(marks).slice(-300))))
+   toast(L('نشان ذخیره شد','Bookmark saved')+' · '+digits(clock(marks[key])))
+ }else if(Number.isFinite(marks[key])){
+  seekTo(marks[key]);showPlayer()
+ }
+}
 function playerExtras(){
  const rawInfo=Nava.queueInfo?.()||'[]',rawList=Nava.queueView?.()||'[]';
  const info9=JSON.parse(rawInfo),list=JSON.parse(rawList);
- pagePop(L('صف پخش','Up next'),`<section class="queuePanel">
- <div class="queueButtons">${btn('fullPlayer',icon('play')+L('بازگشت به پخش‌کننده','Back to player'),'returnKey')}
- ${btn('single',icon(now.single?'check':'note')+L('توقف بعد از این آهنگ','Stop after this track'),'stopKey '+(now.single?'active':''))}
- ${btn('timer',icon('clock')+L('تایمر خواب','Sleep timer'),'timerKey')}</div>
- ${cueButtons()}<div class="queueCount"><small>${num(list.length)} ${L('آهنگ',list.length===1?'track':'tracks')}</small>${list.length>1?multiButton('queue'):''}</div>
- <div class="shelfList"></div></section>`);
- dialog.classList.add('full15');$('.queueButtons .stopKey').setAttribute('aria-pressed',String(!!now.single));
+ const count=num(list.length)+L(' آهنگ',list.length===1?' track':' tracks');
+ pagePop(L('صف پخش','Up next')+'<small>'+count+'</small>',
+  '<section class="queuePanel"><div class="shelfList"></div></section>');
+ dialog.classList.add('full15','queuePage');
+ const head=dialog.firstElementChild;
+ head.classList.add('collectionTitle');
+ head.lastElementChild.setAttribute('aria-label',L('بازگشت به پخش‌کننده','Back to player'));
+ head.lastElementChild.insertAdjacentHTML('beforebegin',
+  mini('currentJump','wave',L('آهنگ در حال پخش','Now playing'))+
+  (now.key||list.length>1?mini('queueOptions','collectionMore',L('گزینه‌های صف پخش','Queue options')):''));
  const queue=dialog.querySelector('.shelfList');
  queue.refreshQueue=()=>{
   if(rawInfo!==(Nava.queueInfo?.()||'[]')||rawList!==(Nava.queueView?.()||'[]'))return playerExtras();
@@ -106,8 +127,9 @@ function playerExtras(){
  windowRows(queue,list,62,(t,i)=>{
   const current=i===now.index;
   const label='<span class="rank">'+num(i+1)+'</span>'+recordCover(info9[i])+'<span class="qTitle"><bdi>'+badge9(info9[i])+esc(clean15(t))+'</bdi>'+searchSite(info9[i])+'</span>';
-  return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+'<span class="nowMark" role="img" '+(current?'':'hidden')+' aria-label="'+L('آهنگ فعلی','Current track')+'"></span>'+rowArrow(t,i)+'</div>'
- },now.index)
+  return '<div data-song16="'+esc(info9[i]?.key||'')+'" data-index16="'+i+'" class="playEntry '+(current?'isNow':'')+'">'+btn('jump',label,'jumpKey',i)+'<span class="nowMark" role="img" '+(current?'':'hidden')+' aria-label="'+L('آهنگ فعلی','Current track')+'"></span>'+rowArrow(t,i,'rowMenu',true)+'</div>'
+ },now.index);
+ if(!list.length)queue.innerHTML=empty('list',L('صف پخش خالی است','The queue is empty'))
 }
 
 const support='https://t.me/Mr_MehdiEslami';
