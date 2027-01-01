@@ -20,14 +20,13 @@ with sync_playwright() as pw:
     session=page.context.new_cdp_session(page)
     def swipe():
         # Chromium consumes the next tap if the list is still coasting.
-        ev("""window.listSettled=false;
-              dialog.querySelector('.shelfList').addEventListener('scrollend',
-                 ()=>window.listSettled=true,{once:true})""")
+        ev("""dialog.querySelector('.shelfList').addEventListener('scrollend',
+                 e=>e.currentTarget.dataset.settled='true',{once:true})""")
         for i in range(13):
             session.send('Input.dispatchTouchEvent',{'type':'touchStart' if not i else 'touchMove','touchPoints':[{'x':190,'y':670-i*31}]})
             page.wait_for_timeout(16)
         session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-        page.wait_for_function("window.listSettled")
+        page.wait_for_selector('.playlistPanel .shelfList[data-settled]')
     for count,theme in [(18,'light'),(120,'dark')]:
         ev(f"en=false;opt.theme='{theme}';historyList=['Test'];draw();lists=[{{name:'داریوش',keys:Array.from({{length:{count}}},(_,i)=>'آهنگ '+i)}}];openList(0)")
         page.wait_for_timeout(350)

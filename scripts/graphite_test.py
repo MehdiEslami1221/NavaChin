@@ -58,6 +58,10 @@ def scenario(browser, width, english):
         shot("graphite")
         assert ev("""()=>{
           const button=v=>document.querySelector('[data-value="'+v+'"]'), demo=$('#paletteDemo');
+          // Graphite spans the grid and can share a center with Seasonal.
+          // Start one column away to exercise an actual horizontal slide.
+          button('classic').click();
+          button('classic').tabMotion?.finish();
           button('seasonal').click();
           const a=button('seasonal').tabMotion;
           if(!a||!demo.querySelector('canvas'))return false;

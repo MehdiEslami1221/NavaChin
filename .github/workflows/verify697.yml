@@ -1,4 +1,4 @@
-name: NavaChin 697 release candidate
+name: Verify signed NavaChin 697
 on:
   push:
     branches: [verify/theme-feedback-697]
@@ -11,36 +11,57 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Check release inputs and build both variants
+          fetch-depth: 15
+      - name: Compare release files, app ID, signature and permissions
         run: |
           set -euo pipefail
-          echo '235517d5640f81c15670f88f6de34942578d4e4408f409b6660f5b15b6124b12  NavaChin.apk' | sha256sum -c -
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
-          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
-          gradle :app:assembleRelease :app:assembleDebug
-          mkdir out
-          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
-          git rev-parse HEAD:app | tee out/tree
-          unzip -q out/base.apk 'assets/*'
-          node scripts/verify-ui.cjs assets
+          test "$(git rev-parse HEAD:app)" = "7458a1352dc182ceb086ec829fcb6be78788e6c5"
+          git diff --exit-code HEAD^ HEAD -- scripts/verify-ui.cjs
+          git diff --check HEAD^ HEAD
+          unzip -q NavaChin.apk 'assets/*' -d "$RUNNER_TEMP"
+          node scripts/verify-ui.cjs "$RUNNER_TEMP/assets"
+          node scripts/ramadan686_test.cjs
+          node scripts/search_radar_test.js "$RUNNER_TEMP/assets/"
+          test "$(git rev-parse HEAD:settings.gradle)" = '7d2526683534a4033345cfeca0bbdaebbf6f0dae'
+          echo '67c10944cab64969303ceb4793224229e4bf54a3b3bed85bb52436900e32c442  NavaChin.apk' | sha256sum -c -
+          echo 'c4700ceffdb98d3ac5119642e8f40cdf627ec2a4192bbe84960b8f028eb64287  NavaChin.zip' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          javac -d "$RUNNER_TEMP/intro-test" app/src/main/java/ir/mehdieslami/navachin/{HeatState,LaunchMotion}.java scripts/LaunchMotionTest.java
+          java -ea -cp "$RUNNER_TEMP/intro-test" ir.mehdieslami.navachin.LaunchMotionTest
+          javac -d "$RUNNER_TEMP/notice-test" app/src/main/java/ir/mehdieslami/navachin/NoticeLabels.java scripts/NoticeLabelsTest.java
+          java -ea -cp "$RUNNER_TEMP/notice-test" ir.mehdieslami.navachin.NoticeLabelsTest
+          export NAVA_ASSETS="$RUNNER_TEMP/assets"
+          node scripts/routes677.cjs
+          node scripts/genre_search_test.js
+          node scripts/song_retrieval_test.js "$NAVA_ASSETS/"
+          node scripts/music_intent_test.js
+          node scripts/v5_freshness_test.js
+          python3 scripts/search_rank_train.py
+          node scripts/lyrics_lookup_test.js
+          node scripts/pick_labels_test.js
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/zipalign" -c -P 16 4 out/base.apk
-          "$tools/aapt" dump badging out/base.apk | grep -F "package: name='ir.mehdieslami.navachin' versionCode='697' versionName='6.8.1'"
-          diff <("$tools/aapt" dump permissions NavaChin.apk) <("$tools/aapt" dump permissions out/base.apk)
-          cmp assets/IRANSansX-Regular.ttf app/src/main/assets/IRANSansX-Regular.ttf
-          sha256sum out/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: candidate697
-          path: out/
-          retention-days: 1
+          "$tools/zipalign" -c -P 16 4 NavaChin.apk
+          "$tools/apksigner" verify --verbose --print-certs NavaChin.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -F 'certificate SHA-256 digest: 2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296' "$RUNNER_TEMP/cert.txt"
+          "$tools/aapt" dump badging NavaChin.apk > "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump xmltree NavaChin.apk AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          if grep -E 'RamadanAlarms|RECEIVE_BOOT_COMPLETED' "$RUNNER_TEMP/manifest.txt"; then exit 1; fi
+          if grep -E 'RamadanAlarms|RamadanClock|pauseDue' app/src/main/java/ir/mehdieslami/navachin/Player.java; then exit 1; fi
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='697' versionName='6.8.1'" "$RUNNER_TEMP/badging.txt"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
+          test "$(unzip -Z1 NavaChin.zip)" = 'NavaChin-6.8.1-build697.apk'
+          unzip -p NavaChin.zip NavaChin-6.8.1-build697.apk | cmp - NavaChin.apk
+          for file in app/src/main/assets/*; do
+            unzip -p NavaChin.apk "assets/${file##*/}" | cmp - "$file"
+          done
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf | sha256sum | grep -F 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144'
+
+          git show 5ca458477671ae5c4788f29788263252eaf76e99:NavaChin.apk > "$RUNNER_TEMP/previous.apk"
+          echo '235517d5640f81c15670f88f6de34942578d4e4408f409b6660f5b15b6124b12  previous.apk' | (cd "$RUNNER_TEMP" && sha256sum -c -)
+          diff <("$tools/aapt" dump permissions "$RUNNER_TEMP/previous.apk") <("$tools/aapt" dump permissions NavaChin.apk)
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/previous.apk" | grep 'certificate SHA-256 digest:' > "$RUNNER_TEMP/old-cert"
+          grep 'certificate SHA-256 digest:' "$RUNNER_TEMP/cert.txt" | cmp - "$RUNNER_TEMP/old-cert"
+          grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/cert.txt"
   ui:
     runs-on: ubuntu-latest
     strategy:
@@ -55,10 +76,8 @@ jobs:
         run: |
           set -eu
           mkdir shots
-          cp -a app/src/main/assets shots/assets
-          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > shots/assets/IRANSansX-Regular.ttf
-          (cd app/src/main/ui && grep '\.js$' order.txt | xargs cat) > shots/assets/app.js
-          (cd app/src/main/ui && grep '\.css$' order.txt | xargs cat) > shots/assets/style.css
+          sha256sum -c SHA256SUMS
+          unzip -q NavaChin.apk 'assets/*' -d shots
           node scripts/verify-ui.cjs shots/assets
           pip install playwright
           export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/shots/assets UI_SHOTS_DIR=$PWD/shots

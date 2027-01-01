@@ -54,8 +54,17 @@ def scenario(browser, width, english, touch):
 
     def check(selector, selected=False):
         item = page.locator(selector).first
+        # Compare positions after the containing sheet has finished sliding in.
+        item.evaluate("""async el=>{
+          await document.fonts.ready;
+          const running=[];
+          for(let node=el;node;node=node.parentElement){
+            running.push(...node.getAnimations().filter(a=>a.playState==='running' &&
+                Number.isFinite(a.effect.getComputedTiming().endTime)).map(a=>a.finished))
+          }
+          await Promise.allSettled(running)
+        }""")
         item.scroll_into_view_if_needed()
-        page.wait_for_timeout(230)
         rect = item.bounding_box()
         before = item.evaluate(surface)
         assert before[:5] == ['""','none',4,4,12] and before[6:] == ['rgba(0, 0, 0, 0)','none'], (selector,before)
@@ -67,8 +76,9 @@ def scenario(browser, width, english, touch):
             item.hover()
         page.wait_for_timeout(200)
         during = item.evaluate(surface)
-        assert 0 < during[5] <= .17 and during[6:] == before[6:], (selector,during)
-        assert rect == item.bounding_box() and rect['height'] >= 44, selector
+        assert 0 < during[5] <= .17 and during[5] != before[5] and during[6:] == before[6:], (selector,before,during)
+        after = item.bounding_box()
+        assert rect == after and rect['height'] >= 44, (selector,rect,after)
         if touch:
             assert item.evaluate("e=>e.classList.contains('held675') && !e.querySelector('.held675')")
             session.send('Input.dispatchTouchEvent', dict(type='touchMove',touchPoints=[dict(point,x=point['x']+24)]))
