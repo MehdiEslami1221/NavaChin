@@ -1,0 +1,27 @@
+name: NavaChin interaction checks 697
+on:
+  push:
+    branches: [verify/theme-feedback-697]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sha256sum -c SHA256SUMS
+          mkdir shots
+          unzip -q NavaChin.apk 'assets/*' -d shots
+          node scripts/verify-ui.cjs shots/assets
+          pip install playwright
+          export CHROME=$(which google-chrome) NAVA_ASSETS=$PWD/shots/assets
+          python3 -Bu scripts/inspect697.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline
+          path: shots/*.png
+          retention-days: 1
