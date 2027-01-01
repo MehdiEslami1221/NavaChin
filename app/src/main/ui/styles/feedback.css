@@ -1,33 +1,35 @@
 /* Keep existing anchors for control badges and hints. Only list items get a tint. */
-:where(button,label,.musicRow17){position:relative}
+:where(button,label,.musicRow17,.phoneTile){position:relative}
 :root{
- --nc-hover:.10;--nc-held:.16;--nc-selected:.135;--nc-current:.085;
- --nc-row-inset:4px 2px
+ --nc-hover:.03;--nc-held:.045;--nc-selected:.06;--nc-current:.035;
+ --nc-row-inset:5px 4px
 }
 /* Match the row targets in ui/feedback.js. No overlay on a nested action. */
-:where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+:where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.phoneTile,.recentItem,
  .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
  .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2):not(:where(.recentItem.holding,.waitingHelp))::after{
  content:"";position:absolute;inset:var(--nc-row-inset);pointer-events:none;
  border-radius:var(--nc-inner);z-index:-1;
- color:var(--purple);background:currentColor;background:color-mix(in srgb,currentColor 60%,transparent);
- box-shadow:inset 0 0 0 1px currentColor;opacity:var(--nc-feedback,0);
+ color:var(--purple);background:currentColor;
+ opacity:var(--nc-feedback,0);
  transition:opacity var(--nc-row-press,var(--nc-press)) ease-out
 }
-:where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+:where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.phoneTile,.recentItem,
  .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
  .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2){
  isolation:isolate;--nc-feedback:0
 }
-:is(.factOp,.hostRow label)::after{inset-inline:-6px}
-:is(.bulkRow,.gridTrack,.tileMain)::after{inset:0;border-radius:inherit}
+/* Short rows and isolated grid cells have less room than a full track.
+   Inset the paint, not the hit target or virtual row dimensions. */
+:is(.bulkRow,.compactTrack,.gridTrack,.folderBand:not(.folderList) .phoneTile){--nc-row-inset:3px}
+.hostRow label,#backupChoices label,.savedPanel button.openSource{padding-inline:var(--nc-space)}
 /* Rest, hover and press replace each other, even on an already selected row. */
 :where(.musicRow17:not(.pick9).current16){--nc-feedback:var(--nc-current)}
 :where(.song.chosen,.qItem.marked,.localLine:has(.picked),#choicePane.qOptions .wide[aria-pressed=true]){
  --nc-feedback:var(--nc-selected)
 }
 @media(hover:hover) and (pointer:fine){
- :where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.tileMain,.recentItem,
+ :where(.musicRow17:not(.pick9),.choice17,.artistRow,.albumItem,.phoneTile,.recentItem,
   .suggest13 button,.openSource,.hostRow label,#radarList button,#backupChoices label,
   .optionRows [role=option],#choicePane.qOptions .wide,.factOp,.action2):where(:hover:not(:disabled,[aria-disabled=true],[inert] *)){
   --nc-feedback:var(--nc-hover)

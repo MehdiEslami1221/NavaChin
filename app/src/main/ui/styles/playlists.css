@@ -77,7 +77,7 @@ dialog.full15:is(.playlistPanel,.playlistHome,#accessDialog)>.row:first-child{
 .listEmpty .addFromPhone{background:var(--wash);margin:auto;padding-inline:16px}
 .full15 .addFromPhone svg{width:18px;height:18px}
 .playlistPanel .shelfList .musicRow17.song{
- --thumb:48px;height:82px;padding:6px 0;padding-inline-start:6px;gap:8px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
+ --thumb:48px;height:82px;padding:6px 0;padding-inline-start:var(--nc-space);gap:8px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
 }
 .playlistPanel .musicRow17 .track small{margin:0}
 .playlistPanel .musicRow17 button.rowArrow{color:var(--muted)}

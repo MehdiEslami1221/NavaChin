@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۵ · ساخت ۷۰۵
+
+[انتشار v6.8.5-build705](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.5-build705) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.5-build705) · [مبنای ۶.۸.۴ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/c94c3fae689c53939f78e83607c9a0bd7a997dd7)
+
+در تمام فهرست‌ها هالهٔ لمس و نشانگر باید کم‌رنگ، بدون خط دور و با فاصله از چهار لبه، کاور، آیکن، نوشته و جداکننده باشد. برای هر ردیف فقط یک لایه روی کل ردیف بکشید. کارت‌های افقی و دکمه‌ها هالهٔ مستقل ندارند. [آزمون فاصله و لمس](scripts/feedback697_test.py) را روی خروجی بسته اجرا کنید.
+
 ## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
 
 [انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)

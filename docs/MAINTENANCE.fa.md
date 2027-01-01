@@ -2,6 +2,17 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۵ · ساخت ۷۰۵
+
+[انتشار v6.8.5-build705](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.5-build705) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.5-build705) · [مبنای ۶.۸.۴ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/c94c3fae689c53939f78e83607c9a0bd7a997dd7)
+
+درخت `app` برابر `ac5c247828fee64ac4e40d2d5932dc38402d6238` و کد نسخه `705` است. در انتشار، تگ را با کامیت انتشار و فایل‌ها را با `SHA256SUMS` تطبیق دهید.
+
+- APK · `0f2ae06e0083ba90a4f96d7b1f1fa69c9c613425f6b8a7ed9ecae13e3b419ed0`
+- ZIP · `101d9d08b0813922a6b307a29553ee9774635c11176e7c6ae93b221839e29778`
+
+ساخت آفلاین Debug و Release، امضا، هم‌ترازی، یکسانی مجوزها با ۷۰۴ و تطبیق فایل‌های رابط داخل بسته بررسی شدند. برای بازآزمایی، `NAVA_ASSETS` را روی پوشهٔ assets استخراج‌شده از بسته بگذارید. `scripts/feedback697_test.py` در Chromium آفلاین فاصله از جداکننده و تصویر، شدت رنگ، نبود خط دور و لغو لمس را بررسی می‌کند. آزمون روی گوشی واقعی انجام نشده است.
+
 ## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
 
 [انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)

@@ -2,6 +2,12 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۸.۵ · ساخت ۷۰۵
+
+[انتشار v6.8.5-build705](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.5-build705) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.5-build705) · [مبنای ۶.۸.۴ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/c94c3fae689c53939f78e83607c9a0bd7a997dd7)
+
+در `app/src/main/ui`، `styles/feedback.css` و `ui/feedback.js` کل `.phoneTile` را هدف می‌گیرند. دکمهٔ سه‌نقطه همچنان مستقل است و لمس آن متن را جابه‌جا نمی‌کند. هالهٔ معمولی در بالا و پایین ۵ و در طرفین ۴ پیکسل فاصله دارد. در حالت فشرده، شبکه و انتخاب گروهی، فاصله ۳ پیکسل است. رنگ از تم می‌آید و شدت نشانگر و لمس به‌ترتیب ۳ و ۴٫۵ درصد است. هنگام تغییر ظاهر، ارتفاع ردیف‌های مجازی را حفظ کنید و در هر دو جهت رابط فاصلهٔ لبه تا کاور و منو را بسنجید.
+
 ## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
 
 [انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)

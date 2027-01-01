@@ -81,7 +81,7 @@ button.mini.collectionPlay svg{fill:currentColor;width:22px;height:22px;transfor
 .libraryPage #results .song[data-job15=done] .track>:is(.rowName,.searchSite){grid-column:1/-1}
 .libraryPage #results .song[data-job15=done] .track .rowStatus{grid-area:2/2;white-space:nowrap;font-size:.6875rem}
 .libraryPage #results .song[data-job15=done] .track .rowArtist{grid-area:2/1}
-.libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:6px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
+.libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:var(--nc-space) 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
 .glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
 .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
 .glassPhone #phoneRows .localPlay .fill small{font-size:var(--nc-secondary)}
@@ -166,7 +166,7 @@ main #searchModes .modePill::before{width:min(60%,104px)}
 #filter6[aria-pressed=true]::before{background:var(--wash)}
 #filter6 svg{width:20px;height:20px}
 #modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{
- --thumb:50px;min-height:76px;padding:8px 0;padding-inline-start:6px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
+ --thumb:50px;min-height:76px;padding:8px 0;padding-inline-start:var(--nc-space);border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
 }
 #modeBody #results .rowArtist,#shelfRows .track small{font-size:var(--nc-secondary)}
 #modeBody #results .rowStatus,#modeBody #results .searchSite,#shelfRows .searchSite{font-size:var(--nc-caption)}
@@ -232,7 +232,7 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 }
 .glassPhone :is(#phoneRows,.modePreview) .gridTrack .localPlay{
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 56px;
- gap:0;padding:0;width:100%;position:relative
+ gap:0;padding:8px 8px 0;width:100%;position:relative
 }
 .glassPhone :is(#phoneRows,.modePreview) .gridTrack .localPlay .phoneSleeve{
  display:grid;align-self:stretch;width:100%;height:100%;aspect-ratio:auto;border-radius:var(--nc-radius)
@@ -243,7 +243,7 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 .glassPhone .gridTrack .localPlay .fill bdi{font-size:var(--nc-text);line-height:22px}
 .glassPhone #phoneRows .gridTrack .localPlay .fill small{font-size:var(--nc-caption);line-height:20px}
 .glassPhone .gridTrack .localPlay .trackTime{
- position:absolute;bottom:64px;inset-inline-end:8px;font-size:11px;
+ position:absolute;bottom:64px;inset-inline-end:16px;font-size:11px;
  padding:1px 7px;border-radius:8px;background:#0c101bcb;color:white;line-height:19px
 }
 .glassPhone .gridTrack :is(.localCheck,.rowArrow){
@@ -254,17 +254,16 @@ dialog.shelfDialog[open]{gap:3px;padding:6px max(var(--nc-pad),calc((100vw - 680
 .glassPhone .gridTrack .localCheck.picked .deviceTick{background:var(--purple)}
 .glassPhone.selecting .gridTrack .localPlay .fill{padding-inline-end:0}
 .glassPhone :is(#phoneRows,.modePreview) .shortBand .gridTrack .localPlay{
- grid-template-columns:80px minmax(0,1fr);grid-template-rows:80px;gap:8px
+ grid-template-columns:64px minmax(0,1fr);grid-template-rows:64px;padding-bottom:8px;gap:8px
 }
 .glassPhone .shortBand .gridTrack .localPlay .trackTime{
- top:auto;bottom:5px;inset-inline:auto;left:5px
+ top:auto;bottom:13px;inset-inline:auto;left:13px
 }
-html[dir=rtl] .glassPhone .shortBand .gridTrack .localPlay .trackTime{left:auto;right:5px}
+html[dir=rtl] .glassPhone .shortBand .gridTrack .localPlay .trackTime{left:auto;right:13px}
 .glassPhone .shortBand .gridTrack .rowArrow{bottom:18px}
 .glassPhone .gridTrack.current16 .phoneSleeve::after,.glassPhone .gridTrack:has(.picked) .phoneSleeve::after{
  box-shadow:inset 0 0 0 2px var(--purple)
 }
-.glassPhone .gridTrack.musicRow17::after{inset:0;border-radius:var(--nc-radius)}
 .glassPhone .localLine.compactTrack{height:56px}
 .glassPhone .compactTrack .trackNumber{
  width:30px;flex:none;text-align:center;overflow:hidden;text-overflow:ellipsis;

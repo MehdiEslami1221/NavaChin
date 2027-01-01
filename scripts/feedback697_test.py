@@ -25,7 +25,7 @@ palette_checks = """()=>{
    probe.style.color='var(--purple)';row.append(probe);
    row.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,pointerId:7}));
    const s=getComputedStyle(row,'::after'), color=getComputedStyle(probe).color;
-   if(s.color!==color || +s.opacity<=0 || +s.opacity>.17 || s.transitionDuration!=='0s')
+   if(s.color!==color || +s.opacity<=0 || +s.opacity>.05 || s.transitionDuration!=='0s')
     failures.push([name,theme,color,s.color,s.opacity,s.transitionDuration]);
    row.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}));
    if(+s.opacity!==0)failures.push([name,theme,'cancel']);
@@ -67,8 +67,8 @@ def scenario(browser, width, english, touch):
         item.scroll_into_view_if_needed()
         rect = item.bounding_box()
         before = item.evaluate(surface)
-        assert before[:5] == ['""','none',4,4,12] and before[6:] == ['rgba(0, 0, 0, 0)','none'], (selector,before)
-        assert (0 < before[5] < .16 if selected else before[5] == 0), (selector,before)
+        assert before[:5] == ['""','none',5,5,12] and before[6:] == ['rgba(0, 0, 0, 0)','none'], (selector,before)
+        assert (0 < before[5] <= .06 if selected else before[5] == 0), (selector,before)
         if touch:
             point = dict(x=rect['x']+rect['width']/2, y=rect['y']+rect['height']/2)
             session.send('Input.dispatchTouchEvent', dict(type='touchStart',touchPoints=[point]))
@@ -76,7 +76,18 @@ def scenario(browser, width, english, touch):
             item.hover()
         page.wait_for_timeout(200)
         during = item.evaluate(surface)
-        assert 0 < during[5] <= .17 and during[5] != before[5] and during[6:] == before[6:], (selector,before,during)
+        assert 0 < during[5] <= .05 and during[5] != before[5] and during[6:] == before[6:], (selector,before,during)
+        # Verify the painted layer is clear of dividers and artwork on both sides.
+        clearance = item.evaluate("""el=>{
+          const layer=getComputedStyle(el,'::after'), row=el.getBoundingClientRect();
+          const left=parseFloat(layer.left), right=parseFloat(layer.right);
+          const art=el.querySelector('.phoneSleeve,.folderArt,.listCover');
+          if(left!==4 || right!==4 || layer.boxShadow!=='none')return false;
+          if(!art)return true;
+          const r=art.getBoundingClientRect();
+          return [r.left-row.left-left,row.right-r.right-right,r.top-row.top-5,row.bottom-r.bottom-5]
+        }""")
+        assert clearance is True or (clearance and min(clearance)>=4), (selector,clearance)
         after = item.bounding_box()
         assert rect == after and rect['height'] >= 44, (selector,rect,after)
         if touch:
@@ -86,8 +97,11 @@ def scenario(browser, width, english, touch):
             session.send('Input.dispatchTouchEvent', dict(type='touchCancel',touchPoints=[]))
         else:
             page.mouse.move(1,1)
-        page.wait_for_timeout(205)
-        assert item.evaluate(surface) == before, selector
+        page.wait_for_function(
+            "([sel,opacity])=>+getComputedStyle(document.querySelector(sel),'::after').opacity===opacity",
+            arg=[selector,before[5]],timeout=1800)
+        restored=item.evaluate(surface)
+        assert restored == before, (selector,before,restored)
 
     def plain(selector):
         item = page.locator(selector).first
@@ -124,6 +138,9 @@ def scenario(browser, width, english, touch):
     ev('dialog.close();startPhone()')
     assert page.locator('.phoneHeader .collectionPlay').evaluate(play_style) == expected
     check('#phoneRows .localLine')
+    page.locator('[data-a=deviceView][data-v=folders]').click()
+    check('#phoneRows .folderList .phoneTile')
+    assert ev("getComputedStyle($('.folderList .tileMain'),'::after').content==='none'")
     ev("dialog.close();go(3);managerFilter='paused';paintManager(true)")
     page.locator('[data-a=qStatus]').click()
     check('#qFilters [data-v=paused]', selected=True)

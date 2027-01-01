@@ -2,7 +2,7 @@
 (() => {
  // A track owns a single surface even when the press starts on its artwork or menu.
  const targets=[
-  '.musicRow17:not(.pick9)','.preferences .pref','.filterField','.phoneOption','.choice17','.artistRow','.albumItem','.tileMain','.recentItem',
+  '.musicRow17:not(.pick9)','.preferences .pref','.filterField','.phoneOption','.choice17','.artistRow','.albumItem','.phoneTile','.recentItem',
   '.suggest13 button','.openSource','.hostRow label','#radarList button','#backupChoices label',
   '.optionRows [role=option]','#choicePane.qOptions .wide','.factOp','.action2'
  ].join(',');
@@ -15,7 +15,7 @@
  ].join(',');
  function pressTitle(row,target){
   if(row.closest('.screen,#dock,#shelfRows,.queuePanel,.gridTrack,.playEntry')||
-     target.closest('.rowArrow,.mini,.qControl,.localCheck,.markTrack,.trashKey')||
+     target.closest('.tileMore,.rowArrow,.mini,.qControl,.localCheck,.markTrack,.trashKey')||
      document.querySelector('dialog[open]:is(.screen,.shelfDialog),#accessDialog[open] #lyHead,dialog[open] .queuePanel'))return;
   return row.querySelector(titles)
  }

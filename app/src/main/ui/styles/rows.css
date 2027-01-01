@@ -8,8 +8,8 @@ body .musicRow17 button.rowArrow{
  background:none;border:0;border-radius:var(--nc-radius);color:var(--purple);box-shadow:none
 }
 body .musicRow17 button.rowArrow svg{width:20px;height:20px;stroke-width:2}
-body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:6px 0}
-#qRows .qItem{padding-inline:6px 0;gap:2px}
+body .musicRow17:is(.song,.qItem,.localLine,.playEntry){padding-inline:var(--nc-space) 0}
+#qRows .qItem{padding-inline:var(--nc-space) 0;gap:2px}
 #qRows .qPick{gap:6px}
 #qRows .qPick>.fill,.localLine .localPlay>.fill,.musicRow17 .track,.musicRow17 .qTitle{padding-inline:4px;min-width:0}
 #qRows .qPick .fill>bdi,.localLine .localPlay bdi,.localLine .localPlay .fill small,.musicRow17 .track>b,.musicRow17 .track>small{
@@ -100,12 +100,12 @@ html[dir=rtl] .factTitle :is(#factName,#factArtist){text-align:right}
 .factButtons button{flex:1 1 43%;padding:8px 4px;line-height:1.65;font-size:12px;gap:5px}
 .factButtons svg,.factOp svg{color:var(--purple)}
 .trackFacts .factGroup{border-radius:var(--nc-surface);background:var(--bg);padding-inline:13px}
-.trackFacts .factOp{display:flex;align-items:center;justify-content:flex-start;background:none;border:0;width:100%;padding:9px 2px;min-height:49px;gap:10px;font-size:13px}
+.trackFacts .factOp{display:flex;align-items:center;justify-content:flex-start;background:none;border:0;width:100%;padding:9px var(--nc-space);min-height:49px;gap:10px;font-size:13px}
 .trackFacts .factOp.danger2,.trackFacts .danger2 svg{color:var(--rose)}
 .trackFacts .factOp small{margin-inline-start:auto}
 .trackFacts .factOp+.factOp{border-top:var(--nc-divider);border-radius:0}
 .trackFacts .factQualities{overflow:hidden;padding:0 14px}
-.trackFacts .factQualities .factOp{border-radius:0;padding:10px 0;gap:var(--nc-space);min-height:52px;color:var(--ink)}
+.trackFacts .factQualities .factOp{border-radius:0;padding:10px var(--nc-space);gap:var(--nc-space);min-height:52px;color:var(--ink)}
 .trackFacts .factQualities .factOp>svg{flex:none;width:20px;height:20px}
 .trackFacts .factQualities .factOp>bdi{font-size:14px;font-weight:600;white-space:nowrap}
 .trackFacts .factQualities .factOp>small{color:var(--muted);font-size:12px;line-height:1.75;white-space:nowrap}
