@@ -69,7 +69,7 @@ const optionNames=()=>({
  groupLocal:L('دسته‌بندی','Group by'),orderLocal:L('مرتب‌سازی','Sort by'),colLocal:L('تعداد ستون','Columns'),
  minLocal:L('حداقل زمان','Min duration'),sizeLocal:L('حداقل حجم','Min size'),
  phoneSort:L('ترتیب آهنگ‌ها','Track order'),phoneFolder:L('پوشهٔ موسیقی','Music folder'),
- queueMode:L('دانلود هم‌زمان','Parallel downloads'),qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
+ qSort:L('ترتیب دانلودها','Download order'),album:L('انتخاب آلبوم','Choose album')
 });
 function optionsFor(s){
  if(s.disabled||pane.open)return;

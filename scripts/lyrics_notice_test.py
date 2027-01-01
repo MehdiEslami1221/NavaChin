@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-assets = Path(__file__).resolve().parents[1] / 'app/src/main/assets'
+assets = Path(os.getenv('NAVA_ASSETS', Path(__file__).resolve().parents[1] / 'app/src/main/assets')).resolve()
 shots = os.getenv('UI_SHOTS_DIR')
 fixture = """
 window.Nava={network:()=>'online',api:()=>34,jobs:()=>'[]',shared:()=>'',stats:()=>'{}',
@@ -47,7 +47,7 @@ def scenario(browser, width, height, english, theme):
           const s = getComputedStyle(el), r = el.getBoundingClientRect();
           const box = document.querySelector('#lyLines').getBoundingClientRect();
           return document.activeElement === el && s.outlineStyle === 'none' &&
-            s.borderTopWidth === '2px' && s.borderTopStyle === 'solid' &&
+            s.borderTopWidth === '1px' && s.boxShadow === 'none' && s.borderTopStyle === 'solid' &&
             r.left >= box.left && r.right <= box.right &&
             el.offsetWidth === size[0] && el.offsetHeight === size[1];
         }""", size), selector

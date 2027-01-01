@@ -91,6 +91,9 @@ const Themes=(()=>{
   const rgb=['--card','--ink','--purple'].map(token=>{
    probe.style.color='var('+token+')';
    const parts=getComputedStyle(probe).color.match(/\d+/g);
+   // Reuse the resolved accent on Android WebViews predating color-mix().
+   if(token==='--purple'&&!CSS.supports('color','color-mix(in srgb,red,transparent)'))
+    root.style.setProperty('--field-rgb',parts.slice(0,3).join(','));
    return (+parts[0]<<16)|(+parts[1]<<8)|+parts[2]
   });
   probe.remove();

@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.add_init_script("""window.calls=[];window.netState='online';
       window.Nava={network:()=>netState,api:()=>34,jobs:()=>'[]',shared:()=>'',stats:()=>'{}',
       snowMotionEnabled:v=>calls.push(v),vpnSettings:()=>calls.push('vpn')}""")
-    page.goto((root/'app/src/main/assets/index.html').as_uri())
+    page.goto((Path(os.getenv('NAVA_ASSETS',root/'app/src/main/assets')).resolve()/'index.html').as_uri())
     ev, tap = page.evaluate, page.tap
     page.set_viewport_size({'width':384,'height':790})
     page.wait_for_selector('body.rendered21')
@@ -29,11 +29,13 @@ with sync_playwright() as pw:
         page.wait_for_timeout(350)
         swipe()
         assert ev("dialog.scrollTop===0 && dialog.querySelector('.shelfList').scrollTop>0")
-        assert ev("""()=>{
-            const style=b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.color,s.borderRadius,s.minHeight,s.fontSize].join('/')};
-            const a=document.querySelector('[data-v=recent].bulkKey'),b=dialog.querySelector('.bulkKey');
-            return style(a)===style(b)&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'
-        }""")
+        assert ev("""dialog.querySelector('.playlistSummary .playlistPlay') &&
+            dialog.querySelector('.playlistSummary .addFromPhone') &&
+            !dialog.querySelector('[data-a=askDelete]')""")
+        tap('.playlistPanel [data-a=playlistOptions]')
+        assert ev("""pane.open && pane.querySelector('[data-a=multi][data-v=playlist]') &&
+            !!pane.querySelector('[data-a=askDelete]')""")
+        ev("hidePane()")
         ev("dialog.querySelector('.shelfList').scrollTop=999999")
         page.wait_for_timeout(250)
         assert page.locator(f'.playlistPanel .track[data-v="{count-1}"]').is_visible()

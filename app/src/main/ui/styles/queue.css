@@ -6,14 +6,14 @@ body.downloadsOpen.hasPlayer.folded{padding-bottom:calc(var(--navHeight,66px) + 
 body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #downloads654,#choicePane:is(.qOptions,.qStatsPane),#downloads654 *,#choicePane:is(.qOptions,.qStatsPane) *{font-family:IRANSansX,sans-serif!important}
 #downloads654{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:4px}
-#downloads654 .qContents{display:grid;min-height:0;min-width:0;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
-.qTop,.qSummary,.qSpeed,.qVolume,#qTime,#qMode,.qStatLine,.qGraphTime{display:flex;align-items:center}
+#downloads654 .qContents{display:grid;min-height:0;min-width:0;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.qTop,.qSummary,.qSpeed,.qVolume,#qTime,.qStatLine,.qGraphTime{display:flex;align-items:center}
 .qTop{min-height:48px;margin:0 0 8px;gap:4px}
-.qTop h1{font-size:21px;margin:0;flex:1}
+.qTop h1{font-size:var(--nc-heading);margin:0;flex:1}
 #downloads654 .qTop .mini{width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--ink);box-shadow:none}
 #downloads654 .qTop .mini:is([aria-pressed=true],[aria-expanded=true]){color:var(--purple);background:var(--wash)}
 .qTop [data-a=qMore] svg{stroke-width:4}
-#qHero{border-radius:var(--nc-sheet);padding:14px 16px 10px;background:var(--card);background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 80%),var(--card)}
+#qHero{border-radius:var(--nc-surface);padding:11px 14px 8px;background:var(--card);background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 80%),var(--card)}
 #qHero.qEmpty{display:none}
 .qSummary,.qVolume,.qStatLine,.qGraphTime{justify-content:space-between;gap:6px}
 .qSpeed{gap:4px;color:var(--purple);line-height:1.28}
@@ -29,7 +29,7 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #qTime:not(.complete) svg+svg,#qTime.complete svg:first-child{display:none}
 #qTime.complete{color:var(--purple)}
 #qBars{
- display:block;position:relative;height:7px;margin:16px 0 11px;overflow:hidden;border-radius:99px;
+ display:block;position:relative;height:5px;margin:12px 0 7px;overflow:hidden;border-radius:99px;
  background:var(--stroke);background:color-mix(in srgb,var(--purple) 16%,var(--card));
  --start:var(--purple);--end:var(--cyan);--direction:90deg
 }
@@ -56,49 +56,60 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #qTime svg{width:15px;height:15px}
 #qTools{margin:10px 0 2px}
 #qTools .bar{border-radius:var(--nc-radius)}
-#qTools .bar:focus-within{box-shadow:inset 0 0 0 2px var(--purple);border-color:transparent}
 #qTools input{outline:none;padding-inline:0;border:none}
-#qSort{width:37%;max-width:145px;border-radius:var(--nc-radius);padding-inline:9px 28px}
 #qSelectLine .text{min-height:44px;padding-inline:5px}
-:is(#qFilters,.filterStrip){display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
-:is(#qFilters,.filterStrip)::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
-:is(#qFilters,.filterStrip) button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:var(--nc-surface);border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
-:is(#qFilters,.filterStrip) button:active{transform:none}
-html:not(.nccalm):not(.eco6) :is(#qFilters,.filterStrip) button{transition:color .18s ease}
+.filterStrip{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
+.filterStrip::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
+.filterStrip button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:var(--nc-surface);border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
+.filterStrip button:active{transform:none}
+html:not(.nccalm):not(.eco6) .filterStrip button{transition:color .18s ease}
 .chips.filterStrip{margin:7px 0;padding:0;overscroll-behavior-inline:contain}
 .filterStrip button svg{width:16px;height:16px;flex:none}
 .chips.filterStrip button bdi{max-width:62vw;overflow:hidden;text-overflow:ellipsis}
-#qFilters{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;
- overflow:visible;margin-block:4px 6px
-}
-#qFilters button{
- min-width:0;min-height:var(--nc-touch);isolation:isolate;padding:4px;
- gap:6px;border-radius:var(--nc-inner);font-size:var(--nc-secondary)
-}
-#qFilters button bdi{min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.35}
-#qFilters button span{
- flex:none;font-size:var(--nc-caption);font-variant-numeric:tabular-nums;
- min-width:20px;line-height:20px;padding:0 4px;border-radius:8px;
- background:var(--bg);color:var(--muted)
-}
-#qFilters button::before{
- content:'';position:absolute;inset:3px 0;z-index:-1;
- border-radius:inherit;background:var(--card);pointer-events:none
-}
-#qFilters button[aria-pressed=true] span{background:var(--purple);color:var(--bg)}
-#qFilters button[data-v=failed]:not([aria-pressed=true]) span{color:var(--rose)}
-@media(min-width:650px) and (min-height:501px){
- #qFilters{grid-template-columns:repeat(6,minmax(0,1fr))}
-}
-@media(max-width:365px),(max-height:500px){
- #qFilters{gap:0 4px;margin-block:1px 3px}
- #qFilters button{font-size:var(--nc-caption);gap:3px;padding-inline:2px}
- #qFilters button span{font-size:11px;min-width:18px;padding-inline:3px}
-}
-:is(#qFilters,.filterStrip) button[aria-pressed=true]{color:var(--purple);font-weight:600}
+.filterStrip button[aria-pressed=true]{color:var(--purple);font-weight:600}
 .filterStrip button[aria-pressed=true]::before{content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--wash)}
-#qFilters button[aria-pressed=true]::before{background:var(--wash)}
+/* Let the selected status and order share one row, like the library tools. */
+.qListTools,.qOrder,.qListTools [data-a=qStatus]{display:flex;align-items:center;min-width:0;gap:6px}
+.qListTools{justify-content:space-between;margin-block:4px}
+.qListTools [data-a=qStatus],#qSort{
+ font-size:var(--nc-secondary);min-height:var(--nc-touch);background:none;box-shadow:none;
+ white-space:nowrap;border:0;color:var(--muted);padding:0;line-height:1.55;transform:none
+}
+.qListTools [data-a=qStatus]{padding-inline:3px;color:var(--ink);font-weight:550}
+.qListTools [data-a=qStatus].applied,.qListTools [data-a=qStatus] svg:first-child{color:var(--purple)}
+.qListTools [data-a=qStatus] bdi{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.qListTools svg{width:18px;height:18px;color:var(--muted)}
+.qListTools [data-a=qStatus] svg:last-child{width:15px}
+.qListTools [data-a=qStatus] span,#qFilters button span{
+ background:var(--wash);color:var(--purple);font-variant-numeric:tabular-nums;font-size:var(--nc-caption);
+ border-radius:10px;line-height:1.75;min-width:23px;padding-inline:6px;flex:none
+}
+.qOrder{cursor:pointer;max-width:45%;gap:3px}
+#qSort{appearance:none;field-sizing:content;min-width:0;max-width:100%;text-align:start;text-overflow:ellipsis;cursor:pointer}
+#choicePane #qFilters .wide{padding-inline:9px;margin:0;gap:12px;transform:none;min-height:52px}
+#choicePane #qFilters .wide[aria-pressed=true]{background:var(--wash);border-radius:var(--nc-inner);border-color:transparent}
+#qFilters button:not([aria-pressed=true]) span{margin-inline-end:31px}
+#qFilters button[aria-pressed=true] span{background:var(--purple);color:var(--bg)}
+#qFilters button:not([aria-pressed=true]) span{color:var(--muted);background:var(--bg)}
+#qFilters button[data-v=failed]:not([aria-pressed=true]) span{color:var(--rose)}
+#choicePane [data-a=qParallel]{text-align:start}
+[dir=rtl] #choicePane [data-a=qSetMode] .fill{text-align:right}
+[dir=ltr] #choicePane [data-a=qSetMode] .fill{text-align:left}
+#choicePane [data-a=qParallel] bdi{font-size:var(--nc-secondary);color:var(--purple)}
+#choicePane [data-a=qParallel] svg:last-child{width:16px}
+#qHero.qFinished{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-block:10px}
+#qHero.qFinished .qWave{width:auto;padding-inline:4px}
+#qHero.qFinished :is(#qBars,.qVolume>span:first-child){display:none}
+#qHero.qFinished .qComplete{font-size:var(--nc-text)}
+#qHero.qFinished #qSaved{margin-inline-start:28px}
+#qHero.qFinished #qTime{white-space:nowrap}
+#qHero.qFinished #qTime svg{width:18px;height:18px}
+@media(max-width:350px),(max-height:500px){
+ .qListTools{margin:0}
+ .qListTools [data-a=qStatus],#qSort{font-size:var(--nc-caption);gap:4px}
+ #qHero.qFinished .qWave{min-width:var(--nc-touch);display:grid;place-items:center}
+ #qHero.qFinished #qTime span{display:none}
+}
 #qRows{scrollbar-width:none;min-height:0;min-width:0}
 #qRows .qItem{margin:0;width:100%;height:80px;padding:0;gap:4px;border:0;border-bottom:var(--nc-divider);border-radius:0;background:transparent!important}
 
@@ -121,10 +132,12 @@ html[dir=ltr] #qRows .qNumbers bdi{text-align:right}
 #qRows .qRing svg{width:18px;height:18px;stroke-width:2.4}
 #qRows .mini{width:44px;min-width:44px;color:var(--purple)}
 #qRows .mini svg{width:19px;height:19px}
+#qRows .qItem .rowArrow{color:var(--muted)}
+#qRows .qItem .rowArrow svg{stroke-width:3.5}
+#qRows .qItem{border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
+#qRows .qItem.done .qPct{color:var(--cyan);display:flex;justify-content:flex-end}
+#qRows .qItem.done .qPct svg{width:17px;height:17px;stroke-width:2.4}
 #downloads654:not(.choosing) .qPick .deviceTick,#downloads654.choosing .qItem>:not(.qPick){display:none}
-#qMode{border-top:var(--nc-divider);font-size:13px;min-height:49px;gap:var(--nc-gap);cursor:pointer}
-#qMode svg{color:var(--muted);width:18px;height:18px}
-#qMode #queueMode{background:none;box-shadow:none;border:0;font-size:13px;appearance:none;color:var(--purple);padding:0 3px;text-align:end;min-width:50px}
 #qFoot{padding:7px 0;background:var(--bg);grid-column:auto;overflow:auto;max-height:114px}
 #qFoot .qOps{gap:5px}
 #qFoot .qOp{gap:4px;min-height:44px;padding:5px 8px;flex-grow:1;font-size:12px}

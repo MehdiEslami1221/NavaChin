@@ -2,6 +2,37 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۰ · ساخت ۶۹۶
+
+مبنا [۶.۷.۰ با کد ۶۹۵](https://github.com/MehdiEslami1221/NavaChin/commit/dc9efaff6509b32c3ec603788d40f60fe867d63d) روی شاخهٔ `main` است. درخت `app` این ساخت `d8bbb14001ea5aa5b4d20d48bb6485caa009adbe` و تگ انتشار آن `v6.8.0-build696` است. پیش از اعلام انتشار، مطابقت تگ با کامیت، شناسهٔ درخت و هش فایل‌های [GitHub Releases](https://github.com/MehdiEslami1221/NavaChin/releases) را بررسی کنید.
+
+شناسهٔ برنامه `ir.mehdieslami.navachin`، نام نسخه `6.8.0` و `versionCode=696` است. ساخت Debug و Release با JDK 21، Gradle 8.9 و SDK 35 در محیط محلی انجام شد. فونت در زمان ساخت از بستهٔ مرجع با هش تأییدشده تأمین شد و فایل مستقل آن وارد مخزن نمی‌شود. مجوزهای APK با ساخت ۶۹۵ یکسان‌اند. `zipalign`، امضای v3 و تطابق گواهی با ساخت ۶۹۵ بررسی شد.
+
+- هش SHA-256 فایل APK برابر `235517d5640f81c15670f88f6de34942578d4e4408f409b6660f5b15b6124b12` است.
+- هش SHA-256 فایل ZIP برابر `333b4083f52dd9956afb14461d844c52d3c17341275abaa93026ee6c7a7eb59c` است. تنها عضو آن `NavaChin-6.8.0-build696.apk` است که بایت‌به‌بایت با APK ریشه یکسان است.
+- اثر انگشت SHA-256 گواهی `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` است.
+
+### آزمون این ساخت
+
+آزمون‌های زیر روی دارایی‌های استخراج‌شده از بستهٔ امضاشده در Chromium با پل شبیه‌سازی‌شده و دادهٔ آزمایشی اجرا شدند. تغییر سریع فیلتر، شمارندهٔ زنده، باز و بسته شدن منو، صف ۲۷۲۳ عضوی، انتخاب دستی و هوشمند، پخش به ترتیب، حذف، پیمایش تا آخرین آهنگ، ورودی‌های مرکب و متن آهنگ بررسی شدند. با نصب Playwright و تعیین مسیر Chromium در `CHROME`، از ریشهٔ مخزن اجرا کنید.
+
+```bash
+set -eu
+sha256sum -c SHA256SUMS
+check_dir="$(mktemp -d)"
+unzip -q NavaChin.apk 'assets/*' -d "$check_dir"
+export NAVA_ASSETS="$check_dir/assets"
+node scripts/verify-ui.cjs "$NAVA_ASSETS"
+for name in fields696 downloads queue_widgets layouts695 playlists playlist_scroll lyrics_notice
+do
+  python3 "scripts/${name}_test.py"
+done
+```
+
+آزمون‌های جست‌وجو، رتبه‌بندی، متن، نمای رمضان و کد آغاز برنامه در مرحلهٔ بررسی محلی گردش‌کار موفق بودند. نصب روی گوشی، شبیه‌ساز، ارتقا روی دادهٔ واقعی و ارسال به بازار انجام نشد. در آزمون ارتقا از ۶۹۵ حفظ ترتیب پلی‌لیست، صف، حالت هم‌زمانی و رنگ تم را بررسی کنید.
+
+در `.github/workflows/android.yml` مرحلهٔ انتشار فقط برای به‌روزرسانی مستقیم `main` از کامیت مبنا تنظیم شده است. این مرحله تگ، بسته، فایل ZIP و `SHA256SUMS` را کنترل می‌کند. در صورت تغییر مبنا ابتدا اختلاف‌ها و تطابق خروجی با درخت جدید را دوباره بررسی کنید.
+
 ## نسخهٔ ۶.۷.۰ · ساخت ۶۹۵
 
 [انتشار v6.7.0-build695](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.7.0-build695) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.7.0-build695) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53037720878/job/164229337074) · [آزمون بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53038247512)

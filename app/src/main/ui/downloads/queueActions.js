@@ -8,7 +8,11 @@ clickHandlers.push(function queueActions({a,v,i,t,el,e,inSheet,sheetKey}){
  case 'qStats':downloadStats(el);break;
  case 'qSelect':case 'qNone':selectDownloads();break;
  case 'qMore':downloadMenu(el);break;
- case 'qFilter':switchDownloadFilter(el);break;
+ case 'qStatus':queueStatusSheet(el);break;
+ case 'qFilter':switchDownloadFilter(v);break;
+ case 'qParallel':parallelSheet();break;
+ case 'qSetMode':setParallel(i);break;
+ case 'qSettings':settings('downloads');break;
  case 'qAll':
   managerPicked=managerPicked.size===managerRows.length?new Set():new Set(managerRows.map(j=>j.id));
   paintManager();break;

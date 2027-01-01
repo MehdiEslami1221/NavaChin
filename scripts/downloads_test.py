@@ -23,40 +23,51 @@ window.Nava={network:()=>'online',api:()=>34,jobs:()=>JSON.stringify(rows),local
   points:[.5,.9,1.5,2.7,3.8,3.4,3.2,4.6,4.7,4.1,3.6,3.3,4.7,5.3,5.2,4.9,4.4,4.2,5.8,6.3,5.9,4.2,5.8,6.1,6.8,7.8,6.6,6.1,6.5,6.8,5.7,5.2,4.1,4.3,4.8,4.1,3.9,5.1,5.3,5.6].map(n=>n*MB),
   sources:show?rows.slice(0,3).map(j=>({host:j.downloadHost,speed:j.speed})):[]})};
 """
+def choose_status(p,key):
+    p.tap('[data-a=qStatus]')
+    assert p.evaluate("""()=>{
+      const buttons=[...document.querySelectorAll('#qFilters button')];
+      return buttons.length===6 && buttons.every(b=>
+        b.getAttribute('aria-pressed')===String(b.dataset.v===managerFilter) &&
+        b.querySelector('span').textContent===num(managerCounts[b.dataset.v]) &&
+        getComputedStyle(b,'::before').transform==='none')
+    }""")
+    p.tap('#qFilters [data-v='+key+']')
+    assert p.evaluate("""key=>!pane.open && managerFilter===key &&
+      $('[data-a=qStatus] span').textContent===num(managerRows.length) &&
+      $('[data-a=qStatus] bdi').textContent===stateNames()[key]""",key)
+
 def check_filters(p):
     ev=p.evaluate
-    active='#qFilters button[aria-pressed=true]'
-    tab=p.locator(active).bounding_box()
-    p.mouse.move(tab['x']+8,tab['y']+12)
-    p.mouse.down()
-    p.wait_for_timeout(175)
-    assert ev("""()=>{const b=$('#qFilters button:active'),s=getComputedStyle(b);
-     return s.transform==='none'&&s.boxShadow==='none'&&s.borderInlineWidth==='0px'&&
-      getComputedStyle($('#qFilters')).borderBottomWidth==='0px'}""")
-    p.mouse.up()
-    # Seek the indicator instead of assuming a particular frame rate on CI.
+    # Change a job under an open picker. Keep the tapped row and update counts in place.
+    p.tap('[data-a=qStatus]')
     assert ev("""()=>{
-     const strip=$('#qFilters'),list=$('#qRows'),key=v=>strip.querySelector('[data-v='+v+']');
-     const center=b=>b.getBoundingClientRect().left+b.offsetWidth/2;
-     const indicator=b=>center(b)+new DOMMatrixReadOnly(getComputedStyle(b,'::before').transform).m41;
-     const start=center(key('all')),next=key('waiting'),last=key('paused');
-     next.click();
-     next.tabMotion.pause();next.tabMotion.currentTime=47;
-     const x=indicator(next),intro=list.reveal;
-     if((x-start)*(x-center(next))>=0||!intro||managerRows.length!==8)return false;
-     last.click();
-     last.tabMotion.pause();last.tabMotion.currentTime=0;
-     if(Math.abs(indicator(last)-x)>1||intro.playState!=='idle'||next.tabMotion.playState!=='idle')return false;
-     const latest=list.reveal;
-     last.tabMotion.finish();latest.finish();
-     const first=list.firstElementChild;
-     last.click();refresh();
-     return list.reveal===latest&&list.firstElementChild===first&&managerRows.length===1&&
-      managerFilter==='paused'&&strip.querySelectorAll('[aria-pressed=true]').length===1
+      const waiting=$('#qFilters [data-v=waiting]');
+      rows[3].state='paused';dirty=true;refresh();
+      const ok=waiting===$('#qFilters [data-v=waiting]')&&waiting.querySelector('span').textContent===num(7);
+      rows[3].state='waiting';dirty=true;refresh();return ok
+    }""")
+    p.tap('#qFilters [data-v=waiting]')
+    # Switch rapidly as in the two-row regression. Only the results should animate.
+    assert ev("""()=>{
+      const list=$('#qRows'),choose=v=>{
+        $('[data-a=qStatus]').click();$('#qFilters [data-v='+v+']').click()
+      };
+      const intro=list.reveal;
+      if(!intro||managerRows.length!==8)return false;
+      intro.pause();intro.currentTime=47;
+      choose('failed');choose('paused');
+      const latest=list.reveal;
+      if(!latest||intro.playState!=='idle'||latest===intro)return false;
+      latest.finish();
+      const first=list.firstElementChild;
+      choose('paused');refresh();
+      return list.reveal===latest&&list.firstElementChild===first&&managerRows.length===1&&
+       managerFilter==='paused'&&!pane.open&&!$('#qFilters')
     }""")
     p.emulate_media(reduced_motion='reduce')
-    ev("$('#qFilters [data-v=all]').click()")
-    assert ev("managerFilter==='all'&&!$('#qRows').getAnimations().length&&!$('#qFilters').getAnimations({subtree:true}).length")
+    choose_status(p,'all')
+    assert ev("!$('#qRows').getAnimations().length")
     p.emulate_media(reduced_motion='no-preference')
 
 def check_saved_queue(p):
@@ -65,17 +76,19 @@ def check_saved_queue(p):
     ev("""()=>{rows=Array.from({length:58},(_,i)=>({...rows[i%34],id:String(i),
       state:'done',bytes:rows[i%34].size,speed:0}));dirty=true;refresh()}""")
     for key in ('running','all','waiting','paused','done'):
-        p.tap('#qFilters [data-v='+key+']')
-        assert ev("$('#qFilters [aria-pressed=true]').dataset.v")==key
+        choose_status(p,key)
         if key in ('all','done'):
             assert ev("managerRows.length===58&&$('#qRows .rowSpace')&&$('#qRows').scrollTop===0")
             ev("$('#qRows').scrollTop=560")
         else:
             assert ev("!managerRows.length&&!!$('#qRows .empty')")
     p.wait_for_timeout(330)
-    assert ev("""()=>{const b=$('#qFilters [aria-pressed=true]').getBoundingClientRect(),
-      r=$('#qFilters').getBoundingClientRect();
-      return b.left>=r.left-1&&b.right<=r.right+1&&$('#qRows').scrollTop===560}""")
+    assert ev("""$('#qRows').scrollTop===560 && $('#qHero').classList.contains('qFinished') &&
+      !$('#qBars').offsetHeight && !!$('.qWave').offsetHeight && !$('#queueMode')""")
+    p.tap('[data-a=qStatus]')
+    p.tap('#choicePane [data-dismiss]')
+    p.wait_for_selector('#choicePane',state='hidden')
+    assert ev("managerFilter==='done' && $('#qRows').scrollTop===560")
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
@@ -101,7 +114,7 @@ with sync_playwright() as pw:
         assert ev("Array.from(document.querySelectorAll('#downloads654 *')).every(n=>getComputedStyle(n).fontFamily.startsWith('IRANSansX'))")
         assert ev("$('#qRows').clientHeight>=78&&document.body.scrollWidth<=innerWidth+2"),(w,ev("$('#qRows').clientHeight"))
         assert ev("$('#qBars').getAttribute('aria-valuenow')==='68'"),ev("$('#qBars').getAttribute('aria-valuenow')")
-        assert ev("$('#qRows .qPick').dataset.v==='0'&&$('#qFilters [data-v=waiting] span').textContent===num(8)")
+        assert ev("$('#qRows .qPick').dataset.v==='0'&&managerCounts.waiting===8")
         check_filters(p)
         assert ev("""()=>{const el=$('#qRows .qItem');rows[0].bytes=rows[0].size*.88;refresh();
          return el===$('#qRows .qItem')&&el.querySelector('.qPct').textContent===pctLabel(88)}""")
@@ -113,11 +126,13 @@ with sync_playwright() as pw:
         ev("opt.showSources=false;refresh()")
         assert not ev("$('#qHosts').textContent.includes('music.ir')")
         ev("back()")
-        p.tap('#queueMode')
-        p.tap('#choicePane [data-option="5"]')
+        p.tap('[data-a=qMore]')
+        p.tap('#choicePane [data-a=qParallel]')
+        p.tap('#choicePane [data-a=qSetMode][data-v="5"]')
         assert ev("opt.parallel===5&&events.at(-1)===5")
-        p.tap('#queueMode')
-        p.tap('#choicePane [data-option="0"]')
+        p.tap('[data-a=qMore]')
+        p.tap('#choicePane [data-a=qParallel]')
+        p.tap('#choicePane [data-a=qSetMode][data-v="0"]')
         assert ev("opt.parallel===0&&events.at(-1)===0")
         p.tap('#qRows .qControl')
         assert ev("events.at(-1).join()==='pause,0'")
@@ -126,14 +141,15 @@ with sync_playwright() as pw:
         ev("rows[0].size=-1;refresh()")
         assert ev("!$('#qBars').hasAttribute('aria-valuenow')&&!$('#qPercent').textContent&&!$('#qSize').textContent.includes('/')")
         ev("rows[0].size=4*1048576;dirty=true;refresh()")
-        p.tap('#qFilters [data-v=paused]')
+        choose_status(p,'paused')
         p.tap('[data-a=resume]')
         assert ev("events.at(-1).join()==='resume,11'")
-        p.tap('#qFilters [data-v=waiting]')
+        choose_status(p,'waiting')
         p.tap('#qRows .qPick')
         p.tap('#choicePane [data-a=first]')
         assert ev("!pane.open&&events.at(-1).join()==='first,3'")
-        p.tap('#qFilters [data-v=all]')
+        choose_status(p,'all')
+        p.wait_for_timeout(240)
         box=p.locator('#qRows .qPick').first.bounding_box()
         p.mouse.move(box['x']+8,box['y']+12);p.mouse.down()
         p.wait_for_timeout(700);assert not ev("selectingDownloads")
@@ -150,4 +166,4 @@ with sync_playwright() as pw:
         assert not errors,errors
         p.close()
     browser.close()
-    print('Queue controls, filter motion, reduced motion, saved queue, live updates, smart/manual, sizes, sources, font and RTL/LTR layouts passed')
+    print('Queue controls, status sheet, rapid changes, reduced motion, saved queue, live updates, smart/manual, sizes, sources, font and RTL/LTR layouts passed')

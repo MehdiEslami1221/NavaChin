@@ -2,6 +2,14 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۰ · ساخت ۶۹۶
+
+مبنا [۶.۷.۰ با کد ۶۹۵](https://github.com/MehdiEslami1221/NavaChin/commit/dc9efaff6509b32c3ec603788d40f60fe867d63d) روی شاخهٔ `main` است. درخت `app` این ساخت `d8bbb14001ea5aa5b4d20d48bb6485caa009adbe` و تگ انتشار آن `v6.8.0-build696` است. پیش از اعلام انتشار، مطابقت تگ با کامیت، شناسهٔ درخت و هش فایل‌های [GitHub Releases](https://github.com/MehdiEslami1221/NavaChin/releases) را بررسی کنید.
+
+برای انتخاب وضعیت دانلود از `queueStatusSheet` در `app/src/main/ui/downloads/manager.js` استفاده کنید. `#qFilters` فقط هنگام باز بودن پنجره وجود دارد و `managerFilter` وضعیت انتخاب‌شده را نگه می‌دارد. انتخاب هم‌زمانی از منوی سه‌نقطه به `parallelSheet` می‌رسد. آزمون تغییر سریع وضعیت و به‌روز شدن شمارنده‌ها در [آزمون دانلودها](scripts/downloads_test.py) است.
+
+فهرست‌ها، انتخاب مقصد و صفحهٔ داخلی پلی‌لیست در `ui/library/playlists.js` پیاده شده‌اند. ارتفاع هر ردیف آهنگ با `windowRows` هماهنگ است. حاشیهٔ ورودی‌ها در `ui/styles/fields.css` و در انتهای ترتیب تجمیع CSS تعریف می‌شود. در ورودی مرکب، حاشیه را روی ظرف بیرونی نگه دارید. [آزمون ورودی‌ها](scripts/fields696_test.py)، [آزمون پلی‌لیست](scripts/playlists_test.py) و [راهنمای نگهداری](docs/MAINTENANCE.fa.md) را ببینید.
+
 ## نسخهٔ ۶.۷.۰ · ساخت ۶۹۵
 
 [انتشار v6.7.0-build695](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.7.0-build695) · [کامیت انتشار در main](https://github.com/MehdiEslami1221/NavaChin/commit/v6.7.0-build695) · [ساخت اندروید](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53037720878/job/164229337074) · [آزمون بستهٔ امضاشده](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53038247512)

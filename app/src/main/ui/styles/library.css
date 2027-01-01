@@ -1,5 +1,4 @@
 /* Device music and track credits */
-.phoneButton{margin-block:12px;background:var(--teal);color:var(--cyan);font-weight:bold}
 #phoneRows{height:min(44dvh,445px);overflow:auto;margin-bottom:10px}
 .phoneHeader{justify-content:space-between}
 .deviceSong{width:100%;height:66px;background:transparent;border:0;border-bottom:var(--nc-divider);border-radius:0;text-align:start;padding:5px 3px;gap:10px}

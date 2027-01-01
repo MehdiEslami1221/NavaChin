@@ -7,6 +7,8 @@ clickHandlers.push(function playlistsActions({a,v,i,t,el,e,inSheet,sheetKey}){
   break;
  case 'addSong':listMenu([v]);break;
  case 'addGroup':listMenu(selection());break;
+ case 'newList':toggleListComposer(el);break;
+ case 'playlistOptions':playlistOptions(el);break;
  case 'createList':chooseList(-1);break;
  case 'chooseList':chooseList(i);break;
  case 'askDelete':confirmDelete();break;

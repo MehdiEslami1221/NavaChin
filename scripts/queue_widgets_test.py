@@ -27,7 +27,7 @@ with sync_playwright() as pw:
      files:[{title:'مهتاب',name:'Track-fixture.mp3'}]});
    setTimeout(()=>answer(id,body,''),10)
  }}""")
- p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
+ p.goto((Path(os.getenv('NAVA_ASSETS',Path(__file__).resolve().parents[1]/'app/src/main/assets')).resolve()/'index.html').as_uri())
  p.wait_for_selector('body.rendered21')
  ev=p.evaluate
  def shot(name):
@@ -39,11 +39,13 @@ with sync_playwright() as pw:
  assert p.is_visible('#downloads654') and not ev('dialog.open')
  shot('manager')
  assert ev('managerRows.length===2723') and p.locator('.qItem').count()<40
+ p.tap('[data-a=qStatus]')
  p.tap('#qFilters [data-v=waiting]')
  p.tap('[data-a=qSelect]')
  p.tap('.qPick')
  p.tap('.qOp.front')
  assert ev('events[0][0]')=='front'
+ p.tap('[data-a=qStatus]')
  p.tap('#qFilters [data-v=paused]')
  p.tap('[data-a=qFind]')
  p.fill('#qSearch','پاپ')
@@ -60,6 +62,7 @@ with sync_playwright() as pw:
  assert ev('rows.length===2451')
  p.fill('#qSearch','')
  p.wait_for_timeout(200)
+ p.tap('[data-a=qStatus]')
  p.tap('#qFilters [data-v=all]')
  p.select_option('#qSort','name')
  for english in (True,False):
@@ -89,7 +92,7 @@ with sync_playwright() as pw:
   if ev('!!payload.songs[0].url'):break
   p.wait_for_timeout(70)
  assert ev("payload.songs[0].url==='https://archive.org/download/navachin-test-fixture/Track-fixture.mp3'"),(errors,ev("requests"),ev("payload"))
- ev("settings()")
+ ev("settings('widgets')")
  assert not p.locator('.preferences .widgetSample').count()
  p.tap('[data-a=pinWidget][data-v=deck]')
  # file:// has no Android image provider. The preview must fall back to

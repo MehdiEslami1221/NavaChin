@@ -76,6 +76,8 @@ def scenario(browser, width, height, english):
         assert ev("!resultFilters.saved && query==='موسیقی بی کلام'")
         ev("go(3)")
         shot("download")
+        tap('[data-a=qStatus]')
+        shot("status")
         assert ev("""()=>{
           const bar=$('#qFilters'),all=[...bar.children];
           return all.length===6 && bar.scrollWidth<=bar.clientWidth+1 &&

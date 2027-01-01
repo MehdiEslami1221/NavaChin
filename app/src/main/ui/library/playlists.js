@@ -36,23 +36,58 @@ function removeFromResults(one){
   updateLive();results()
  })
 }
+const playlistCount=n=>num(n)+L(' آهنگ',n===1?' track':' tracks');
+// Use the same sleeve in the picker and in the playlist, without requesting extra artwork.
+function playlistArt(index){
+ return '<span class="playlistArt art'+index%4+'" aria-hidden="true"><i></i><span>'+icon(['wave','note','disc','list'][index%4])+'</span></span>'
+}
 function listMenu(keys=[]){
  pendingKeys=keys;
- const heading=keys.length?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists');
- const content=(keys.length?field('findList2',L('جستجو در پلی‌لیست‌ها','Search playlists')):(lists.length?multiButton('lists'):''))+'<div class="row create17">'+field('listName',L('نام پلی‌لیست جدید','New playlist name'))+
- btn('createList',L('ساخت','Create'),'primary')+'</div><small id="listError"></small>'+
- '<section class="listChoices17">'+lists.map((list,i)=>{
-  const present=keys.length>0&&keys.every(k=>list.keys.includes(k));
-  return btn('chooseList','<span class="badge">'+icon('list')+'</span><span class="fill"><bdi>'+esc(list.name)+'</bdi><small>'+num(list.keys.length)+L(' آهنگ',' tracks')+(present?L(' · اضافه شده',' · Added'):'')+'</small></span>'+icon(present?'check':keys.length?'plus':'arrow'),'row choice17'+(present?' saved17':''),i)
- }).join('')+'</section>';
- if(keys.length&&dialog.open&&dialog.classList.contains('screen')){
+ const picking=keys.length>0,hasLists=lists.length>0;
+ const heading=picking?L('افزودن به پلی‌لیست','Add to playlist'):L('پلی‌لیست‌های من','My playlists');
+ const search=hasLists&&(picking||lists.length>=5);
+ const find=search?'<div class="bar collectionSearch">'+icon('search')+field('findList2',L('جست‌وجو در پلی‌لیست‌ها','Search playlists'))+
+  mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')+'</div>':'';
+ const tools=hasLists?'<div class="listToolbar">'+
+  btn('newList',icon('plus')+L('پلی‌لیست جدید','New playlist'),'newList').replace('<button','<button aria-expanded="false" aria-controls="listComposer"')+
+  (picking?'<small>'+playlistCount(keys.length)+'</small>':mini('multi','selectTracks',L('انتخاب و حذف پلی‌لیست‌ها','Select and remove playlists'),'lists'))+'</div>':
+  '<div class="listEmpty">'+playlistArt(0)+'<h3>'+L('اولین پلی‌لیستت رو بساز','Create your first playlist')+'</h3><p>'+
+  (picking?playlistCount(keys.length)+L(' به این پلی‌لیست اضافه می‌شه.',' will be added to this playlist.'):
+  L('آهنگ‌های گوشی و جست‌وجو رو کنار هم بذار.','Keep tracks from your device and search together.'))+'</p></div>';
+ const composer='<div id="listComposer"'+(hasLists?' hidden':'')+'><div class="row create17">'+field('listName',L('نام پلی‌لیست','Playlist name'))+
+  btn('createList',L('ساخت','Create'),'primary')+'</div><small id="listError" role="alert"></small></div>';
+ const choices=lists.map((list,i)=>{
+  const present=picking&&keys.every(k=>list.keys.includes(k));
+  return btn('chooseList',playlistArt(i)+'<span class="fill"><bdi>'+esc(list.name)+'</bdi><small>'+playlistCount(list.keys.length)+
+   (present?L(' · اضافه شده',' · Added'):'')+'</small></span>'+icon(present?'check':picking?'plus':'chevron'),'row choice17'+(present?' saved17':picking?'':' browseList'),i)
+ }).join('');
+ const content=find+tools+composer+'<section class="listChoices17">'+choices+'</section>'+
+  '<p id="noListMatch" role="status" hidden>'+L('پلی‌لیستی با این نام پیدا نشد.','No playlists match that name.')+'</p>';
+ if(picking&&dialog.open&&dialog.classList.contains('screen')){
   accessDialog.classList.add('full15');
   accessDialog.innerHTML='<div class="row"><h2 id="accessHeading">'+heading+'</h2>'+mini('later','close',L('بستن','Close'))+'</div><section id="playerList16">'+content+'</section>';
   accessDialog.showModal();accessDialog.scrollTop=0;lockPage()
- }else{pagePop(heading,content);dialog.classList.add('full15')}
- if($('#findList2'))$('#findList2').oninput=e=>{for(const b of document.querySelectorAll('.listChoices17 button'))b.hidden=!norm(b.textContent).includes(norm(e.target.value))};
- $('#listName').maxLength=64;
- $('#listName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chooseList(-1)}}
+ }else{pagePop(heading,content);dialog.classList.add('full15','playlistHome')}
+ const name=$('#listName'),filterField=$('#findList2');
+ if(filterField)filterField.oninput=()=>{
+  const query=norm(filterField.value);
+  let matches=0;
+  for(const b of document.querySelectorAll('.listChoices17 button')){
+   b.hidden=!norm(lists[+b.dataset.v].name).includes(query);
+   if(!b.hidden)matches++
+  }
+  $('#noListMatch').hidden=matches>0
+ };
+ name.maxLength=64;
+ name.setAttribute('aria-describedby','listError');
+ name.oninput=()=>{$('#listError').textContent='';name.removeAttribute('aria-invalid')};
+ name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chooseList(-1)}}
+}
+function toggleListComposer(button){
+ const editor=$('#listComposer');
+ editor.hidden=!editor.hidden;
+ button.setAttribute('aria-expanded',String(!editor.hidden));
+ if(!editor.hidden)$('#listName').focus()
 }
 function commitLists(next){
  if(!save('playlists',next))return false;
@@ -63,7 +98,8 @@ function chooseList(i){
  if(i<0){
   const name=$('#listName').value.trim();
   if(!name||lists.some(p=>p.name.toLowerCase()===name.toLowerCase())){
-   $('#listError').textContent=L('یه نام جدید وارد کن','Enter a unique name');return
+   $('#listError').textContent=name?L('این نام قبلاً استفاده شده.','This name is already in use.'):L('نام پلی‌لیست رو وارد کن.','Enter a playlist name.');
+   $('#listName').setAttribute('aria-invalid','true');$('#listName').focus();return
   }
   i=next.push({name,keys:[]})-1
  }
@@ -88,19 +124,34 @@ function playKeys(keys,start=0){
  }
  launchList(songs,Math.max(0,index),false,true)
 }
+function playlistOptions(owner){
+ const entry=lists[activeList];
+ collectionSheet(owner,entry.name,'list',
+  (entry.keys.length?collectionOption('multi','selectTracks',L('انتخاب و حذف آهنگ‌ها','Select and remove tracks'),'playlist'):'')+
+  collectionOption('askDelete','bins',L('حذف پلی‌لیست','Delete playlist')))
+}
 function openList(i,focus=0){
  activeList=i;pendingKeys=[];
  const {keys,name}=lists[i],songs=resolveKeys(keys);
- pagePop(esc(name),'<div class="row">'+mini('lists','list',L('پلی‌لیست‌ها','Playlists'))+
- (keys.length?btn('playList',icon('play')+L('پخش همه','Play all'),'primary fill',0):'')+
- mini('askDelete','bins',L('حذف لیست','Delete list'),'','trashKey')+'</div>'+
- (keys.length?multiButton('playlist'):'')+phoneButton(i)+(keys.length?'<div class="shelfList"></div>':'<p>'+L('از جستجو یا کتابخانه با دکمهٔ + آهنگ اضافه کن.','Use + in Search or Library to add tracks.')+'</p>'));
+ const add=btn('phoneMusic',icon('phoneNote')+L('افزودن از گوشی','Add from device'),'addFromPhone',i);
+ const play=btn('playList',icon('play')+L('پخش همه','Play all'),'primary playlistPlay',0);
+ const summary=keys.length?
+  '<section class="playlistSummary">'+playlistArt(i)+'<div class="fill"><b>'+playlistCount(keys.length)+'</b>'+add+'</div>'+play+'</section><div class="shelfList"></div>':
+  '<section class="listEmpty">'+playlistArt(i)+'<h3>'+L('هنوز آهنگی اینجا نیست','No tracks yet')+'</h3><p>'+
+   L('از گوشی آهنگ اضافه کن یا در جست‌وجو و کتابخانه روی + بزن.','Add tracks from your device or tap + in Search or Library.')+'</p>'+add+'</section>';
+ pagePop('<bdi>'+esc(name)+'</bdi>',summary);
  dialog.classList.add('full15','playlistPanel');
+ const header=dialog.firstElementChild;
+ header.insertAdjacentHTML('afterbegin',mini('lists','arrow',L('بازگشت به پلی‌لیست‌ها','Back to playlists')));
+ header.querySelector('h2').insertAdjacentHTML('afterend',mini('playlistOptions','collectionMore',L('گزینه‌های پلی‌لیست','Playlist options')));
  if(keys.length)windowRows(dialog.querySelector('.shelfList'),keys,82,(key,n)=>{
   const s=songs[n];
-  return '<div class="row song" data-song16="'+esc(key)+'">'+recordCover(s||{key})+btn('playList' ,'<b dir="auto">'+badge9(s)+esc(clean15(s?.title||key))+'</b><small>'+
-   (!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('دانلود نشده · آنلاین','Online · Not downloaded'))+'</small>'+searchSite(s),'fill track',n)+
-   rowArrow(s?.title||key,n)+'</div>'
+  const {title,artist}=s?pickLabels(s):{title:clean15(key)||L('بدون عنوان','Untitled'),artist:''};
+  const availability=!s?L('در دسترس نیست','Unavailable'):s.id?String(s.id).startsWith('file:')?L('روی گوشی','On device'):L('دانلود شده','Downloaded'):L('آنلاین','Online');
+  const meta=(artist&&artist!==title?'<bdi>'+esc(artist)+'</bdi> · ':'')+'<span class="listState">'+availability+'</span>';
+  return '<div class="row song musicRow17" data-song16="'+esc(key)+'">'+recordCover(s||{key})+
+   btn('playList','<b>'+badge9(s)+'<bdi>'+esc(title)+'</bdi></b><small>'+meta+'</small>'+searchSite(s),'fill track',n)+
+   rowArrow(title,n,'rowMenu',true)+'</div>'
  },Math.min(focus,keys.length-1))
 }
 function confirmDelete(){

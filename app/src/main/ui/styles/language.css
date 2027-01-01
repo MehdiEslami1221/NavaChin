@@ -14,7 +14,6 @@ input[placeholder]::placeholder{color:var(--muted);opacity:1}
 .sourceIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--nc-radius);background:var(--teal);color:var(--cyan)}
 .sourcePanel small,.savedPanel small{font-size:var(--nc-caption)}
 .sourceField{display:flex;align-items:center;margin-top:16px;padding:4px;padding-inline-start:12px;background:var(--bg);border:var(--nc-line);border-radius:var(--nc-radius)}
-.sourceField:focus-within{border-color:var(--cyan)}
 .sourceField input#site{min-width:0;flex:1;background:none;outline:none;border:none;padding:0;font-size:var(--nc-text)}
 #site:not(:placeholder-shown){direction:ltr;text-align:left;unicode-bidi:isolate}
 #site:placeholder-shown+button{display:none}

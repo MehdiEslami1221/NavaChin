@@ -1,0 +1,28 @@
+/* A composite editor owns a single stroke, including when its text input has focus.
+   Keep sliders, switches, checkboxes, radio buttons and selects on their own styles. */
+:root{
+ --field-edge:rgba(var(--field-rgb,125,133,173),.17);
+ --field-active:rgba(var(--field-rgb,125,133,173),.38)
+}
+@supports (color:color-mix(in srgb,red,transparent)){
+ :root{
+  --field-edge:color-mix(in srgb,var(--purple) 17%,transparent);
+  --field-active:color-mix(in srgb,var(--purple) 38%,transparent)
+ }
+}
+html.nccontrast{--field-edge:var(--stroke);--field-active:var(--purple)}
+@media(forced-colors:active){
+ html:root{--field-edge:CanvasText;--field-active:Highlight}
+}
+html:root body :is(.bar,.sourceField,.sourceSearch,.create17,textarea,input:not([type]),input:is(
+ [type=text],[type=search],[type=url],[type=email],[type=tel],[type=number],[type=password])){
+ border:1px solid var(--field-edge)!important;border-radius:var(--nc-radius)!important;
+ box-shadow:none!important;outline:none!important;caret-color:var(--purple)
+}
+html:root body :is(.bar,.sourceField,.sourceSearch,.create17,textarea,input:not([type]),input:is(
+ [type=text],[type=search],[type=url],[type=email],[type=tel],[type=number],[type=password])):focus-within{
+ border-color:var(--field-active)!important
+}
+html:root body :is(.bar,.sourceField,.sourceSearch,.create17) input{
+ border:0!important;border-radius:0!important;background:transparent
+}

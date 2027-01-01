@@ -12,7 +12,6 @@ main .savedPanel>.heading h2{display:flex;align-items:center;gap:9px;font-size:v
  display:flex;align-items:center;gap:var(--nc-gap);padding-inline:13px 3px;margin-bottom:10px;
  background:var(--card);border:1px solid transparent;border-radius:var(--nc-radius);color:var(--muted)
 }
-.savedPanel .sourceSearch:focus-within{border-color:var(--cyan)}
 .sourceSearch>svg{width:20px;height:20px}
 .sourceSearch #sourceFilter{
  flex:1;min-width:0;background:transparent;border:0;box-shadow:none;outline:none!important;

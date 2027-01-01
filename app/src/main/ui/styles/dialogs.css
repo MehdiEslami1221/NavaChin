@@ -67,7 +67,6 @@
  .qTop{margin-bottom:1px}
  #qHero{padding-block:7px}
  #qBars{height:6px;margin-block:10px 6px}
- #qMode{min-height:44px}
  #qRows .empty{padding:12px 5px}
 }
 @media(max-height:500px) and (min-width:520px){
@@ -75,9 +74,7 @@
  #downloads654{grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 var(--nc-space)}
  #downloads654 .qContents{display:contents}
  .qOverview{grid-area:1/1/3/2;overflow:auto}
- #qMode{grid-area:3/1;min-width:0;font-size:var(--nc-caption);gap:4px}
- #qMode #queueMode{min-width:36px}
- #qFilters{grid-area:1/2}
+ .qListTools{grid-area:1/2}
  #qFoot{grid-area:3/1;padding-block:0}
  #qRows{grid-area:2/2/4/3}
  #qRate{font-size:21px}
@@ -88,7 +85,6 @@
  #qHero{padding-inline:9px}
  #qSaved{font-size:11px}
  .qTop h1{font-size:16px}
- #qFilters button{font-size:12px}
  #qFoot .qOps{flex-wrap:wrap}
 }
 

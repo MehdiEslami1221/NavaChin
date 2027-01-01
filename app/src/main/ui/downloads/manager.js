@@ -1,4 +1,4 @@
-let managerFilter='all',managerRows=[],managerPicked=new Set(),pendingBatch=null;
+let managerCounts={},managerFilter='all',managerRows=[],managerPicked=new Set(),pendingBatch=null;
 let selectingDownloads=false,queueDirty=true,queueOrder='status',queueTerm='',queueSearch=false;
 const stateNames=()=>({all:L('همه','All'),running:L('فعال','Active'),waiting:L('در صف','Queued'),paused:L('متوقف','Paused'),failed:L('ناموفق','Failed'),done:L('ذخیره‌شده','Saved')});
 const downloadModes=()=>[[0,L('هوشمند','Smart')],...[1,2,3,4,5].map(i=>[i,num(i)])];
@@ -11,6 +11,7 @@ Object.assign(paths,{
  qResume:'M12 3v15m-6-6 6 6 6-6M5 21h14',
  qFirst:'M12 21V8m-6 6 6-6 6 6M5 3h14',
  qSpeed:'M12 3v17m-7-7 7 7 7-7',
+ qStatus:'M3 5h18l-7 8v5l-4 2v-7z',
  qChevron:'M6 9l6 6 6-6'
 });
 function resetDownloads(){
@@ -23,7 +24,7 @@ function downloads(){
  return `<section id="downloads654" aria-label="${L('دانلودها','Downloads')}">
  <div class="qOverview">
  <div class="qTop"><h1>${L('دانلودها','Downloads')}</h1>
- ${mini('qFind','search',L('جست‌وجو و مرتب‌سازی','Search and sort'))}
+ ${mini('qFind','search',L('جست‌وجو در دانلودها','Search downloads'))}
  ${mini('qSelect','qChoose',L('انتخاب چند آهنگ','Select tracks'))}
  ${mini('qMore','qMore',L('گزینه‌های دانلود','Download options'))}</div>
  <div id="qHero">
@@ -33,47 +34,59 @@ function downloads(){
  <span id="qBars" role="progressbar" aria-label="${L('حجم دریافت‌شده','Bytes downloaded')}" aria-valuemin="0" aria-valuemax="100"><i></i></span>
  <span class="qVolume"><span><b id="qPercent"></b> <bdi dir="ltr" id="qSize"></bdi></span><span id="qTime">${icon('clock')}${icon('wave')}<span></span></span></span></button>
  </div>
- <div class="qLine" id="qTools" hidden><div class="bar">${icon('search')}${field('qSearch',L('آهنگ، خواننده یا پوشه','Track, artist or folder'),queueTerm)}</div>
- ${select('qSort',[['status',L('فعال‌ها اول','Active first')],['queue',L('ترتیب صف','Queue order')],['name',L('نام آهنگ','Title')],['big',L('حجم بیشتر','Largest')],['small',L('حجم کمتر','Smallest')],['left',L('نزدیک به پایان','Progress')]],queueOrder)}</div>
+ <div class="qLine" id="qTools" hidden><div class="bar collectionSearch">${icon('search')}${field('qSearch',L('آهنگ، خواننده یا پوشه','Track, artist or folder'),queueTerm)}
+ ${mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection')}</div></div>
  <div class="qLine" id="qSelectLine" hidden>${btn('qAll','','text')}<small id="qTotal"></small>${btn('qNone',L('لغو','Cancel'),'text')}</div>
  </div>
  <div class="qContents">
- <div id="qFilters" role="group" aria-label="${L('وضعیت دانلود','Download status')}">${Object.entries(stateNames()).map(([k,t])=>btn('qFilter','<bdi>'+t+'</bdi><span></span>','',k)).join('')}</div>
+ <div class="qListTools">
+ <button type="button" data-a="qStatus" aria-haspopup="dialog">${icon('qStatus')}<bdi></bdi><span></span>${icon('qChevron')}</button>
+ <label class="qOrder">${icon('sortPhone')}${select('qSort',[['status',L('فعال‌ها اول','Active first')],['queue',L('ترتیب صف','Queue order')],['name',L('نام آهنگ','Title')],['big',L('حجم بیشتر','Largest')],['small',L('حجم کمتر','Smallest')],['left',L('نزدیک به پایان','Progress')]],queueOrder)}</label>
+ </div>
  <div id="qRows"></div>
  <footer id="qFoot" hidden></footer>
- <label id="qMode">${icon('settings')}${L('دانلود هم‌زمان','Parallel downloads')}<span class="fill"></span>${select('queueMode',downloadModes(),opt.parallel)}${icon('qChevron')}</label>
  </div></section>
  ${previous.length?title(L('دانلودهای نسخه قبل','Previous version'))+previous.map(t=>btn('old',esc(t.title)+' ▶','wide',t.id)).join(''):''}`
 }
 function bindDownloads(){
  $('#qSort').onchange=e=>{queueOrder=e.target.value;paintManager(true)};
  $('#qSearch').oninput=e=>{queueTerm=e.target.value;managerReset()};
- $('#queueMode').onchange=e=>{
-  const mode=+e.target.value;
-  if(!save('options',{...opt,parallel:mode})){e.target.value=opt.parallel;return}
-  opt.parallel=mode;Nava.downloadMode?.(mode);
-  toast(mode?L('سقف دانلود هم‌زمان','Parallel limit')+' · '+num(mode):L('تعداد دانلودها با سرعت و خطای اتصال تنظیم می‌شه.','Concurrency adapts to speed and connection errors.'))
- };
+ $('#qSort').setAttribute('aria-label',optionNames().qSort);
  paintManager()
 }
 function queueTools(){
  $('#qTools').hidden=!queueSearch;$('#qSelectLine').hidden=!selectingDownloads;
  $('#qHero').hidden=selectingDownloads||queueSearch;
- $('#qMode').hidden=selectingDownloads;
  $('[data-a=qSelect]').setAttribute('aria-pressed',selectingDownloads);
  $('[data-a=qFind]').setAttribute('aria-expanded',queueSearch);
  $('#downloads654').classList.toggle('choosing',selectingDownloads);
 }
 function managerReset(){managerPicked.clear();paintManager(true)}
-function switchDownloadFilter(button){
- const current=$('#qFilters [aria-pressed=true]');
- if(current!==button){
-  const from=tabOrigin(current);
-  managerFilter=button.dataset.v;
-  managerReset();
-  slideTab(from,button,true);
-  revealPanel($('#qRows'))
- }
+// A single status picker replaces the two-row strip. Only the results animate.
+function queueStatusSheet(owner){
+ const symbols={all:'list',running:'qSpeed',waiting:'clock',paused:'pause',failed:'info',done:'check'};
+ const choices=Object.entries(stateNames()).map(([key,title])=>
+  `<button type="button" class="wide" data-a="qFilter" data-v="${key}" aria-pressed="${key===managerFilter}">
+    ${icon(symbols[key])}<bdi class="fill">${title}</bdi><span>${num(managerCounts[key])}</span>${key===managerFilter?icon('check'):''}</button>`
+ ).join('');
+ collectionSheet(owner,L('وضعیت دانلود','Download status'),'qStatus','<div id="qFilters" role="group" aria-labelledby="choiceHeading">'+choices+'</div>')
+}
+function switchDownloadFilter(value){
+ if(managerFilter===value||!Object.hasOwn(stateNames(),value))return;
+ managerFilter=value;
+ managerReset();
+ revealPanel($('#qRows'))
+}
+function parallelSheet(){
+ const choices=downloadModes().map(([n,label])=>
+  collectionOption('qSetMode',n?'down':'wave',label,n,opt.parallel===n)).join('');
+ collectionSheet($('[data-a=qMore]'),L('دانلود هم‌زمان','Parallel downloads'),'down',choices+
+  '<p class="qHint">'+L('در حالت هوشمند، تعداد دانلودهای هم‌زمان با سرعت و وضعیت اتصال تنظیم می‌شه.','Smart mode adjusts the limit to your connection speed and errors.')+'</p>')
+}
+function setParallel(mode){
+ if(mode===opt.parallel||!downloadModes().some(([n])=>mode===n)||!save('options',{...opt,parallel:mode}))return;
+ opt.parallel=mode;Nava.downloadMode?.(mode);
+ toast(L('دانلود هم‌زمان','Parallel downloads')+' · '+downloadModes()[mode][1])
 }
 function toggleSearch(){
  queueSearch=!queueSearch;
@@ -98,8 +111,9 @@ function downloadMenu(owner){
  const states=new Set(jobs.map(j=>j.state));
  const choice=(a,i,t)=>btn(a,icon(i)+t,'wide');
  openPane(L('گزینه‌های دانلود','Download options'),'down',
+  btn('qParallel',icon('stack')+'<span class="fill">'+L('دانلود هم‌زمان','Parallel downloads')+'</span><bdi>'+downloadModes()[opt.parallel][1]+'</bdi>'+icon('qChevron'),'wide')+
   choice('similarFiles','folderPhone',L('مشابه‌ها در گوشی','Similar files on device'))+
-  choice('profile','settings',L('تنظیمات دانلود','Download settings'))+
+  choice('qSettings','settings',L('تنظیمات دانلود','Download settings'))+
   (states.has('paused')?choice('resumeAll','qResume',L('ادامهٔ همهٔ متوقف‌ها','Resume paused')):'')+
   (states.has('failed')?choice('retry','refresh',L('تلاش دوباره برای ناموفق‌ها','Retry failed')):'')+
   (states.has('done')?choice('clear','bins',L('پاک‌کردن سابقهٔ موفق‌ها','Clear completed history')):'')+
@@ -110,7 +124,7 @@ function downloadMenu(owner){
 function itemDetails(id,owner){
  const j=jobs.find(j=>j.id===id);if(!j)return;
  const info=[tracks.get(j.key)?.artist,stateNames()[j.state],j.folder,+j.quality>0?num(j.quality)+' kbps':'',j.state==='failed'?jobError(j):''].filter(Boolean).join(' · ');
- openPane(clean15(j.title),'note','<p>'+esc(info)+'</p>'+searchSite(j,j)+
+ openPane(clean15(tracks.get(j.key)?.title)||clean15(j.title),'note','<p>'+esc(info)+'</p>'+searchSite(j,j)+
   '<bdi dir="ltr">'+esc(managerProgress(j))+'</bdi>'+
   (j.state==='waiting'?btn('first',icon('qFirst')+L('انتقال به اول صف','Move to front'),'wide',id)+btn('pause',icon('pause')+L('توقف','Pause'),'wide',id):'')+
   (j.state==='done'?btn('play',icon('play')+L('پخش آهنگ','Play track'),'wide',id):'')+
@@ -133,17 +147,19 @@ function managerRow(j){
  const hint={pause:L('توقف','Pause'),resume:L('ادامه','Resume'),retry:L('تلاش دوباره','Retry'),play:L('پخش','Play'),first:L('اول صف','Move to front')};
  const symbol={pause:'pause',resume:'qResume',retry:'refresh',play:'play',first:'qFirst'}[action];
  const title=clean15(j.title),track=tracks.get(j.key),artist=firstLabel(track?.artist);
- const label=artist&&title.startsWith(artist+' - ')?title.slice(artist.length+3):title;
+ const label=/^[0-9۰-۹٠-٩]+$/.test(title)&&track?.title?pickLabels(track).title||title:
+  artist&&title.startsWith(artist+' - ')?title.slice(artist.length+3):title;
  const note=state==='failed'?jobError(j):artist||j.folder;
  const meta=[note?'<bdi>'+esc(note)+'</bdi>':'',+j.quality>0?'<bdi dir="ltr">'+num(j.quality)+' kbps</bdi>':''].filter(Boolean).join(' · ');
- const side=live&&pct!=null?pctLabel(pct):stateNames()[state];
+ const side=state==='done'?icon('check')+'<span class="srOnly">'+stateNames().done+'</span>':
+  live&&pct!=null?pctLabel(pct):stateNames()[state];
  const info=state==='running'&&j.speed?downloadRate(j.speed):bytes(live?j.bytes||j.size:j.size);
  return `<div data-song16="${esc(j.key)}" data-id="${esc(j.id)}" class="qItem ${state}${marked?' marked':''}">
  <button type="button" class="qPick" data-a="qItem" data-v="${esc(j.id)}" ${selectingDownloads?'aria-pressed="'+marked+'"':''}>
  <span class="deviceTick">${icon('check')}</span>${recordCover({key:j.key,id:state==='done'?j.id:''})}<span class="fill"><bdi>${badge9(j)}${esc(label)}</bdi><small>${meta}</small>${searchSite(j,j)}</span>
  <span class="qNumbers"><b class="qPct">${side}</b><bdi class="qMeta" dir="ltr">${esc(info)}</bdi></span></button>
 
- ${live?btn(action,'<span class="qRing" style="--pct:'+ (pct||0)+'%"><span>'+icon(symbol)+'</span></span>','qControl',j.id,hint[action]+' '+title):mini(action,symbol,hint[action]+' '+title,j.id,'accent')}${rowArrow(title)}
+ ${live?btn(action,'<span class="qRing" style="--pct:'+ (pct||0)+'%"><span>'+icon(symbol)+'</span></span>','qControl',j.id,hint[action]+' '+label):mini(action,symbol,hint[action]+' '+label,j.id,'accent')}${rowArrow(label,'','rowMenu',true)}
  </div>`
 }
 function paintManager(reset=false){
@@ -153,16 +169,19 @@ function paintManager(reset=false){
  const counts={all:0,running:0,waiting:0,paused:0,failed:0,done:0};
  managerRows=[];
  for(const j of jobs){
-  if(queueTerm&&!test({title:j.title,artist:j.folder,album:tracks.get(j.key)?.artist}))continue;
+  if(queueTerm&&!test({title:j.title+' '+(tracks.get(j.key)?.title||''),artist:j.folder,album:tracks.get(j.key)?.artist}))continue;
   counts.all++;counts[j.state]++;
   if(managerFilter!=='all'&&j.state!==managerFilter)continue;
   managerRows.push(j)
  }
- for(const b of document.querySelectorAll('#qFilters button')){
-  const state=b.dataset.v,active=state===managerFilter;
-  b.setAttribute('aria-pressed',active);
-  qText(b.querySelector('span'),num(counts[state]))
- }
+ managerCounts=counts;
+ const status=$('[data-a=qStatus]'),label=stateNames()[managerFilter];
+ status.classList.toggle('applied',managerFilter!=='all');
+ qText(status.querySelector('bdi'),label);
+ qText(status.querySelector('span'),num(counts[managerFilter]));
+ status.setAttribute('aria-label',L('فیلتر وضعیت دانلود، ','Download status filter, ')+label+' '+num(counts[managerFilter]));
+ // Transfers can complete while the sheet is open. Keep focus and touch targets stable.
+ for(const b of document.querySelectorAll('#qFilters button'))qText(b.querySelector('span'),num(counts[b.dataset.v]));
  if(sort==='status'&&managerFilter==='all'){
   const rank={running:0,waiting:1,paused:2,failed:3,done:4};
   managerRows.sort((a,b)=>rank[a.state]-rank[b.state])
@@ -227,10 +246,13 @@ function updateDownloadSummary(){
  const d=downloadSnapshot(),parts=downloadRate(d.rate).split(' ');
  const done=jobs.length>0&&d.saved===jobs.length;
  $('#qHero').classList.toggle('qEmpty',!jobs.length);
+ $('#qHero').classList.toggle('qFinished',done);
  $('#qHero .qSpeed').hidden=done;
  $('#qHero .qComplete').hidden=!done;
  qText($('#qRate'),parts[0]);qText($('#qUnit'),parts[1]);
- qText($('#qSaved'),num(d.saved)+L(' از ',' of ')+num(jobs.length)+L(' آهنگ ذخیره شد',' tracks saved'));
+ const savedText=done?num(d.saved)+L(' آهنگ',' tracks')+(d.known&&d.size?' · \u2066'+bytes(d.size)+'\u2069':''):
+  num(d.saved)+L(' از ',' of ')+num(jobs.length)+L(' آهنگ ذخیره شد',' tracks saved');
+ qText($('#qSaved'),savedText);
  let action=d.running||d.waiting?'pauseAll':d.paused?'resumeAll':d.failed?'retry':'';
  const mainButton=$('#qMain');
  if(mainButton.dataset.action!==action){

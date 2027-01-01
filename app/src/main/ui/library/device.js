@@ -1,6 +1,5 @@
 let resultCount=0;
 // Store stable keys only. Re-resolve download IDs and stream links at playback.
-const phoneButton=(target='')=>btn('phoneMusic',icon('note')+L('آهنگ‌های گوشی','Phone music'),'wide phoneButton',target);
 let deviceRows=[],deviceFiltered=[],chosenPhone=new Set(),phoneTarget=-1,awaitAudio=false;
 let awaitDeviceTab=false;
 function phoneAccess(fromSettings=false,fromNav=false){
@@ -171,17 +170,15 @@ function tabOrigin(button){
  const transform=getComputedStyle(button,'::before').transform;
  const matrix=transform==='none'?null:new DOMMatrixReadOnly(transform);
  button.tabMotion?.cancel();
- return {x:r.left+r.width/2+(matrix?.m41||0),w:r.width*(matrix?.m11||1),
-  y:r.top+r.height/2+(matrix?.m42||0),h:r.height*(matrix?.m22||1)}
+ return {x:r.left+r.width/2+(matrix?.m41||0),w:r.width*(matrix?.m11||1)}
 }
-function slideTab(from,to,grid=false){
+function slideTab(from,to){
  if(!from||!to||!canSlide()||!window.KeyframeEffect||!('pseudoElement' in KeyframeEffect.prototype))return;
  to.tabMotion?.cancel();
  const r=to.getBoundingClientRect(),dx=from.x-r.left-r.width/2;
- const dy=grid?from.y-r.top-r.height/2:0;
- if(!r.width||!r.height||Math.abs(dx)+Math.abs(dy)<1)return;
+ if(!r.width||!r.height||Math.abs(dx)<1)return;
  to.tabMotion=to.animate([
-  {transform:'translate('+dx+'px,'+dy+'px) scale('+from.w/r.width+','+(grid?from.h/r.height:1)+')'},
+  {transform:'translateX('+dx+'px) scaleX('+from.w/r.width+')'},
   {transform:'translate(0,0) scale(1)'}
  ],{pseudoElement:'::before',duration:285,easing:tabEase})
 }

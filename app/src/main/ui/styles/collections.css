@@ -19,7 +19,6 @@
  gap:6px;min-height:50px;padding:2px 3px;padding-inline-start:13px;
  background:var(--card);border-radius:var(--nc-radius);border:var(--nc-line)
 }
-.collectionSearch:focus-within{border-color:var(--purple)}
 .collectionSearch>svg{color:var(--muted);width:19px;height:19px}
 .collectionSearch input{min-width:0;font-size:var(--nc-text);padding-inline:3px}
 .collectionSearch .mini{border:none;background:none;box-shadow:none;color:var(--muted);position:relative}
@@ -128,9 +127,19 @@ html body .collectionTools .collectionPlay.primary{
 }
 
 /* Search keeps sources separate from the current result filters. */
-main .findHead.collectionTitle{min-height:48px;margin:6px 0 10px;gap:12px}
+main .findHead.collectionTitle{min-height:52px;margin:4px 0 10px;padding-block:4px;gap:12px}
 main .findHead.collectionTitle h1{font-size:var(--nc-heading);line-height:1.55}
-.findHead .collectionLists{white-space:nowrap;gap:7px;min-height:var(--nc-touch);padding-inline:14px}
+/* Keep the hit area around the smaller source label. */
+main .findHead .collectionLists{
+ position:relative;isolation:isolate;white-space:nowrap;gap:5px;min-height:var(--nc-touch);
+ padding:6px 10px;background:none;line-height:1.55;font-size:var(--nc-caption);font-weight:500
+}
+.findHead .collectionLists::before{
+ content:'';position:absolute;inset:6px 0;border-radius:20px;z-index:-1;
+ background:var(--wash);background:color-mix(in srgb,var(--purple) 12%,var(--bg))
+}
+.findHead .collectionLists:active::before{background:var(--wash)}
+.findHead .collectionLists svg{width:16px;height:16px;stroke-width:1.6}
 main #searchModes{margin-bottom:14px}
 main #searchModes button{padding-block:7px 10px;gap:8px;line-height:1.5}
 main #searchModes .modePill::before{width:min(60%,104px)}

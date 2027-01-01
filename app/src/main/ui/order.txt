@@ -83,3 +83,4 @@ styles/settings.css
 styles/savedSources.css
 styles/navigation.css
 styles/collections.css
+styles/fields.css

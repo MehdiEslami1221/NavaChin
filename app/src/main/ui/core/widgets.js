@@ -84,7 +84,7 @@ function refreshAvailability(){
  if(dialog.open){
   for(const button of dialog.querySelectorAll('[data-a=playList].track')){
    const key=lists[activeList].keys[+button.dataset.v];
-   if(done.has(key))button.querySelector('small').textContent=L('دانلود شده','Downloaded')
+   if(done.has(key))button.querySelector('.listState').textContent=L('دانلود شده','Downloaded')
   }
  }else{
   const map=new Map(jobs.map(x=>[x.key,x]));
