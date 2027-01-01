@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(350)
         swipe()
         assert ev("dialog.scrollTop===0 && dialog.querySelector('.shelfList').scrollTop>0")
-        assert ev("""dialog.querySelector('.playlistSummary .playlistPlay') &&
+        assert ev("""dialog.querySelector('.playlistSummary .collectionPlay[data-a=playList][data-v="0"]') &&
             dialog.querySelector('.playlistSummary .addFromPhone') &&
             !dialog.querySelector('[data-a=askDelete]')""")
         tap('.playlistPanel [data-a=playlistOptions]')

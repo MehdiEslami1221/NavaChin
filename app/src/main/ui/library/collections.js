@@ -15,6 +15,9 @@ function collectionSearch(phone){
   ${mini(phone?'phoneFilters':'libraryFilters','settings',L('فیلتر آهنگ‌ها','Filter tracks'),'','collectionFilters')}
  </div>`
 }
+function collectionPlay(action,value=''){
+ return mini(action,'play',L('پخش همه','Play all'),value,'primary collectionPlay')
+}
 function collectionToolbar(view){
  const phone=view==='phone',player=view==='shelf';
  const sortLabel=phone?L('مرتب‌سازی و دسته‌بندی','Sort and group'):L('مرتب‌سازی','Sort tracks');
@@ -26,7 +29,7 @@ function collectionToolbar(view){
    mini('phoneSave','plus',L('افزودن انتخاب‌ها به پلی‌لیست','Add selection to playlist'),'','accent'):
    mini(player?'shelfMore':'libraryMore','collectionMore',L('گزینه‌های بیشتر','More actions'))}
   ${mini(phone?'phoneMix':player?'mixShelf':'libraryMix','shuffle',L('پخش تصادفی','Shuffle'))}
-  ${mini(phone?'phonePlay':player?'playShelf':'playGroup','play',L('پخش همه','Play all'),player?'0':'','primary collectionPlay')}
+  ${collectionPlay(phone?'phonePlay':player?'playShelf':'playGroup',player?'0':'')}
  </div>`
 }
 function collectionOption(action,symbol,label,value='',active=null){

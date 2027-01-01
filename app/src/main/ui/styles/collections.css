@@ -66,11 +66,10 @@
 .collectionTools .mini svg{width:21px;height:21px}
 .collectionTools :is([data-a=libraryMore],[data-a=shelfMore]) svg{stroke-width:3.5}
 .collectionTools .mini.jumpPlaying,.collectionTools .mini[data-a=phoneMix],.collectionTools .mini:is([data-a=libraryMix],[data-a=mixShelf]){color:var(--purple)}
-html body .collectionTools .collectionPlay.primary{
+html body button.mini.collectionPlay.primary{
  width:46px;height:46px;min-height:46px;flex:none;padding:0;margin-inline-start:5px;border-radius:50%
 }
-.collectionTools .collectionPlay svg{fill:currentColor;width:22px;height:22px;transform:translateX(1px)}
-:is(.collectionTitle,.collectionTools,.collectionSearch) button:not(.primary):active{background:var(--wash)}
+button.mini.collectionPlay svg{fill:currentColor;width:22px;height:22px;transform:translateX(1px)}
 .libraryPage #results .song.musicRow17{--thumb:50px;min-height:74px;padding-block:8px}
 .libraryPage #results .song .rowName>bdi{-webkit-line-clamp:1;text-overflow:ellipsis}
 .libraryPage #results .song .rowArtist{font-size:var(--nc-secondary)}
@@ -81,7 +80,7 @@ html body .collectionTools .collectionPlay.primary{
 .libraryPage #results .song[data-job15=done] .track>:is(.rowName,.searchSite){grid-column:1/-1}
 .libraryPage #results .song[data-job15=done] .track .rowStatus{grid-area:2/2;white-space:nowrap;font-size:.6875rem}
 .libraryPage #results .song[data-job15=done] .track .rowArtist{grid-area:2/1}
-.libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:1px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
+.libraryPage #results .song,.glassPhone #phoneRows .localLine{padding-inline:6px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)}
 .glassPhone #phoneRows .localPlay{padding-inline:0;gap:10px}
 .glassPhone #phoneRows .localPlay .phoneSleeve{flex-basis:50px;height:50px;border-radius:var(--nc-inner)}
 .glassPhone #phoneRows .localPlay .fill small{font-size:var(--nc-secondary)}
@@ -96,7 +95,6 @@ html body .collectionTools .collectionPlay.primary{
 }
 #choicePane.collectionSheet button.wide:last-child{border-bottom:0!important}
 #choicePane.collectionSheet .wide:is([data-a=clearFav],[data-a=removeHits],[data-a=multi]:not([data-v=shelfAdd])){color:var(--rose)}
-#choicePane.collectionSheet .sheetBody button.wide:active{background:var(--wash)!important}
 @media(max-width:365px){
  .collectionTitle :is(h1,h2){font-size:var(--nc-heading)}
  .collectionSearch{gap:1px;padding-inline-start:9px}
@@ -138,7 +136,6 @@ main .findHead .collectionLists{
  content:'';position:absolute;inset:6px 0;border-radius:20px;z-index:-1;
  background:var(--wash);background:color-mix(in srgb,var(--purple) 12%,var(--bg))
 }
-.findHead .collectionLists:active::before{background:var(--wash)}
 .findHead .collectionLists svg{width:16px;height:16px;stroke-width:1.6}
 main #searchModes{margin-bottom:14px}
 main #searchModes button{padding-block:7px 10px;gap:8px;line-height:1.5}
@@ -166,10 +163,10 @@ main #searchModes .modePill::before{width:min(60%,104px)}
 #modeBody .resultHeading{margin-block:2px 6px}
 #filter6{position:relative;background:none;color:var(--purple);border:0;isolation:isolate}
 #filter6::before{content:'';position:absolute;inset:2px 0;background:var(--card);border-radius:var(--nc-inner);z-index:-1}
-#filter6:active::before,#filter6[aria-pressed=true]::before{background:var(--wash)}
+#filter6[aria-pressed=true]::before{background:var(--wash)}
 #filter6 svg{width:20px;height:20px}
 #modeBody #results .song.musicRow17,#shelfRows .song.musicRow17{
- --thumb:50px;min-height:76px;padding:8px 0;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
+ --thumb:50px;min-height:76px;padding:8px 0;padding-inline-start:6px;border-bottom-color:color-mix(in srgb,var(--stroke) 55%,transparent)
 }
 #modeBody #results .rowArtist,#shelfRows .track small{font-size:var(--nc-secondary)}
 #modeBody #results .rowStatus,#modeBody #results .searchSite,#shelfRows .searchSite{font-size:var(--nc-caption)}

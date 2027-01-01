@@ -6,7 +6,6 @@ body{max-width:680px;margin:auto;background:var(--bg);color:var(--ink);font:var(
 button,input,select{font:inherit;min-width:0;color:inherit;background:var(--card);border:var(--nc-line);border-radius:var(--nc-radius);min-height:var(--nc-touch);padding:9px 13px}
 button,header,nav,.row,.bar,strong,.mini,.badge{display:flex;align-items:center;gap:10px}
 button{font-size:var(--nc-text);cursor:pointer;justify-content:center;transition:background var(--nc-press),transform var(--nc-press);line-height:1.55}
-button:active{transform:scale(.955)}
 button:focus-visible{outline:2px solid var(--purple)}
 svg{width:var(--nc-icon);height:var(--nc-icon);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [dir=ltr] .row>svg:last-child,[dir=ltr] .bar button svg{transform:scaleX(-1)}
@@ -128,7 +127,6 @@ html.eco6 input[type=checkbox]::before,html.eco6 input[type=checkbox]::after{tra
  input[type=checkbox]::before,input[type=checkbox]::after{transition:none!important}
 }
 .recentItem{position:relative;overflow:hidden;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.recentGroup button.recentItem:active{transform:none}
 .recentItem bdi{transition:color .18s ease,transform .18s ease;transform-origin:left center}
 [dir=rtl] .recentItem bdi{transform-origin:right center}
 .recentItem.holding bdi{color:var(--purple)}

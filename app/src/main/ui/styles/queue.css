@@ -61,7 +61,6 @@ body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 .filterStrip{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
 .filterStrip::-webkit-scrollbar,#qRows::-webkit-scrollbar{display:none}
 .filterStrip button{position:relative;min-width:38px;flex:1 0 auto;min-height:46px;border-radius:var(--nc-surface);border:0;padding:0 5px;white-space:nowrap;background:none;box-shadow:none;font-size:13px;color:var(--muted);gap:4px;outline-offset:-3px;transition:none}
-.filterStrip button:active{transform:none}
 html:not(.nccalm):not(.eco6) .filterStrip button{transition:color .18s ease}
 .chips.filterStrip{margin:7px 0;padding:0;overscroll-behavior-inline:contain}
 .filterStrip button svg{width:16px;height:16px;flex:none}
@@ -86,8 +85,6 @@ html:not(.nccalm):not(.eco6) .filterStrip button{transition:color .18s ease}
 }
 .qOrder{cursor:pointer;max-width:45%;gap:3px}
 #qSort{appearance:none;field-sizing:content;min-width:0;max-width:100%;text-align:start;text-overflow:ellipsis;cursor:pointer}
-#choicePane #qFilters .wide{padding-inline:9px;margin:0;gap:12px;transform:none;min-height:52px}
-#choicePane #qFilters .wide[aria-pressed=true]{background:var(--wash);border-radius:var(--nc-inner);border-color:transparent}
 #qFilters button:not([aria-pressed=true]) span{margin-inline-end:31px}
 #qFilters button[aria-pressed=true] span{background:var(--purple);color:var(--bg)}
 #qFilters button:not([aria-pressed=true]) span{color:var(--muted);background:var(--bg)}

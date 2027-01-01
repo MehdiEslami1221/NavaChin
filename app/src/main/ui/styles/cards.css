@@ -83,7 +83,5 @@ body .picks9 button.pick9.musicRow17{
 .recordCover.plainRecord{display:none;pointer-events:none;position:absolute;inset:0;border-radius:inherit}
 dialog.screen:not([data-thumb]):not([data-cover]:not([data-cover=""])) .artBox[data-fx=plain] .plainRecord{display:grid}
 dialog.screen .artBox[data-fx=plain] .disc{display:none}
-/* Don't move the snap target under a stationary finger. */
-.picks9 .pick9:active{transform:none}
 
 
