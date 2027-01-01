@@ -58,7 +58,6 @@
 .genres11 button:nth-child(4){--h:#355fa9}
 .genres11 svg{opacity:.83;width:25px;height:25px}
 .house13>.bar.musicAsk{margin:0 0 16px;border-radius:var(--nc-surface);background:var(--card);border:var(--nc-line)}
-.house13 .musicAsk .primary{background:var(--purple);color:var(--bg);border:0}
 .deck13{isolation:isolate;position:relative;overflow:hidden;border-radius:var(--nc-sheet);background:radial-gradient(ellipse at 85% 130%,#2e2059,transparent 58%),linear-gradient(125deg,#744dd6,#382572 70%);padding:19px;color:white;border:1px solid #ffffff20;box-shadow:inset 0 1px #ffffff20}
 .deck13:before{content:'';position:absolute;inset:0;z-index:-2;background:repeating-radial-gradient(ellipse at 15% 130%,transparent 0 11px,#f6a8ff2b 12px,transparent 13px)}
 .deck13 small{display:flex;align-items:center;color:#e3ddfe;gap:6px}

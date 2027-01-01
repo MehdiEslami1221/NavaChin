@@ -44,7 +44,7 @@ function details(t,owner,phoneIndex=null,playing=false){
  const online=!!track&&Object.keys(track.links||{}).length>0;
  const source=playing?now.local:!!id;
  const local=source?(job?L('دانلود نواچین','NavaChin download'):L('روی گوشی','On device')):L('آنلاین','Online');
- const action=(a,ic,label,v=key,cls='')=>btn(a,icon(ic)+label,cls,v);
+ const action=(a,ic,label,v=key,cls='')=>btn(a,icon(ic)+(cls==='factOp'?'<span>'+label+'</span>':label),cls,v);
  const file=(op,ic,label,cls='')=>action('fileOp',ic,label,op+':'+phoneIndex,cls);
  const favorite=fav.has(key);
  const favoriteLabel=favorite?L('حذف از محبوب‌ها','Unfavorite'):L('افزودن به محبوب‌ها','Favorite');

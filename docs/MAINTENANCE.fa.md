@@ -2,6 +2,17 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
+
+[انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)
+
+درخت `app` برابر `e0e71e65642826a13e4dd08ecfd274d62a8f26d5` و کد نسخه `704` است. در انتشار، تگ را با کامیت انتشار و فایل‌ها را با `SHA256SUMS` تطبیق دهید.
+
+- APK · `21699e40392ae30224b4217a47df39657fe6f26385247962cc956c38671cce97`
+- ZIP · `27139ec0b22e022eb13f892df58fbce6e4ee5284b0d52e4b757d62b3086acd1c`
+
+ساخت آفلاین Debug و Release، امضا، هم‌ترازی، یکسانی مجوزها با ۷۰۳ و تطبیق فایل‌های رابط داخل بسته بررسی شدند. برای بازآزمایی، `NAVA_ASSETS` را روی پوشهٔ assets استخراج‌شده از بسته بگذارید. `scripts/lists704_test.py` پیش‌فرض‌های موسیقی گوشی، ذره‌بین و حرکت متن فارسی و انگلیسی را در Chromium آفلاین با دادهٔ آزمایشی بررسی می‌کند. `scripts/layouts695_test.py` تنظیم ذخیره‌شدهٔ سه ستون را پوشش می‌دهد. آزمون روی گوشی واقعی انجام نشده است.
+
 ## نسخهٔ ۶.۸.۳ · ساخت ۷۰۳
 
 [انتشار v6.8.3-build703](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.3-build703) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.3-build703) · [مبنای ۶.۸.۲ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/10afc36b5c5875c31d47ad7e2a0d599ae454f791)

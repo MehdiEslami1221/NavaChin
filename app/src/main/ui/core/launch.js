@@ -78,7 +78,7 @@ function heardLabel(){
 }
 function searchBar(){
  const clear=tab===1?mini('clearCollection','close',L('پاک کردن جست‌وجو','Clear search'),'','clearCollection'):'';
- return '<div class="bar musicAsk'+(tab===1?' collectionSearch':'')+'">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+clear+mini('search','search',L('جستجو','Search'),'','primary')+'</div>'
+ return '<div class="bar musicAsk'+(tab===1?' collectionSearch':'')+'">'+mini('askMusic','mic',L('جست‌وجوی صوتی آهنگ یا آلبوم','Search music by voice'),'','askMic')+field('q',L('خواننده، آهنگ یا آلبوم','Artist, song or album'),query)+clear+mini('search','search',L('جستجو','Search'))+'</div>'
 }
 // Reuse the job objects updated in place by syncJobs during progress changes.
 function paintNav(activePage){

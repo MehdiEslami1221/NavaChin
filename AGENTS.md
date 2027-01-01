@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
+
+[انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)
+
+در موسیقی گوشی، پیش‌فرض‌ها `layout=list` و `columns=1` هستند. نمای ذخیره‌شده را بازنویسی نکنید. ذره‌بین جست‌وجو باید نام دسترس‌پذیر و ناحیهٔ لمس خود را حفظ کند. برای تغییر رفتار متن، `ui/feedback.js` و `styles/feedback.css` را در `app/src/main/ui` همراه [آزمون فهرست‌ها](scripts/lists704_test.py) بررسی کنید.
+
 ## نسخهٔ ۶.۸.۳ · ساخت ۷۰۳
 
 [انتشار v6.8.3-build703](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.3-build703) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.3-build703) · [مبنای ۶.۸.۲ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/10afc36b5c5875c31d47ad7e2a0d599ae454f791)

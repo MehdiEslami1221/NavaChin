@@ -109,7 +109,7 @@ function selectDownloads(id){
 }
 function downloadMenu(owner){
  const states=new Set(jobs.map(j=>j.state));
- const choice=(a,i,t)=>btn(a,icon(i)+t,'wide');
+ const choice=(a,i,t)=>btn(a,icon(i)+'<span class="fill">'+t+'</span>','wide');
  openPane(L('گزینه‌های دانلود','Download options'),'down',
   btn('qParallel',icon('stack')+'<span class="fill">'+L('دانلود هم‌زمان','Parallel downloads')+'</span><bdi>'+downloadModes()[opt.parallel][1]+'</bdi>'+icon('qChevron'),'wide')+
   choice('similarFiles','folderPhone',L('مشابه‌ها در گوشی','Similar files on device'))+

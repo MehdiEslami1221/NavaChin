@@ -33,9 +33,9 @@ palettes = """() => {
    go(0);
    const html=document.documentElement;
    if((html.dataset.palette||'classic')!==name||html.dataset.theme!==theme)errors.push(['theme',name,theme]);
-   check(name+theme,['.deck13 small svg','.askMic',...[1,2,3,4].map(k=>'.tools13 button:nth-child('+k+') svg')]);
+   check(name+theme,['.musicAsk [data-a=search] svg','.deck13 small svg','.askMic',...[1,2,3,4].map(k=>'.tools13 button:nth-child('+k+') svg')]);
    go(1);
-   check(name+theme,['.askMic','#filter6','.collectionOrder svg','.searchTools [data-a=libraryMix]','#searchModes [aria-selected=true]']);
+   check(name+theme,['.musicAsk [data-a=search] svg','.askMic','#filter6','.collectionOrder svg','.searchTools [data-a=libraryMix]','#searchModes [aria-selected=true]']);
    musicShelf();
    check(name+theme,['[data-a=voiceSearch]','.shelfModes [aria-pressed=true]','.shelfTools [data-a=mixShelf]']);
    dialog.close()

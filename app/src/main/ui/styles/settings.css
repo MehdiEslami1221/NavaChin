@@ -12,14 +12,6 @@
 .bar.inlineFind>svg{flex:none;color:var(--muted);width:19px;height:19px}
 .bar.inlineFind input{width:100%;font-size:var(--nc-text);padding-inline:0}
 .bar.musicAsk [data-a=search] svg{transform:none;width:21px;height:21px;stroke-width:2}
-.preferences .prefPressed .prefName{color:var(--purple)}
-@media(prefers-reduced-motion:no-preference){
- html:not(.eco6,.nccalm) .preferences .prefName{transition:transform .16s ease-out,color .16s ease-out}
- html:not(.eco6,.nccalm) .preferences .prefPressed .prefName{
-  transform:translateX(var(--pref-shift,3px));transition-delay:90ms
- }
- [dir=rtl] .preferences{--pref-shift:-3px}
-}
 #prefMatches{padding-inline:8px;font-size:14px}
 /* Search feedback sits behind the row. Preserve control focus and geometry. */
 .preferences .prefHit{position:relative;isolation:isolate}

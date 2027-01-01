@@ -35,3 +35,18 @@
 }
 .held675{--nc-feedback:var(--nc-held)}
 html:is(.eco6,.nccalm){--nc-row-press:0ms}
+
+/* The press delay lets a scroll start without moving a label. Use UI direction,
+   independent of the direction of a mixed-script artist or file name. */
+.albumItem>bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .textPressed{color:var(--purple)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.eco6,.nccalm) :where(.prefName,.filterField>span,.phoneOption>span,.musicRow17:not(.pick9,.playEntry,.gridTrack) :is(.track>b,.fill>bdi,.choiceLabel),
+  .folderList .tileMain>bdi,.choice17 .fill>bdi,.artistRow>.fill,.albumItem>bdi,
+  .optionRows .choiceLabel,.qOptions .wide>.fill,.action2>.fill,.factOp>span,.suggest13 button>bdi,
+  .sourceName>[data-url],.hostRow label>bdi,#radarList button>bdi,#backupChoices label>span){
+  transition:transform .16s ease-out,color .16s ease-out
+ }
+ html:not(.eco6,.nccalm) .textPressed{transform:translateX(3px);transition-delay:90ms}
+ html[dir=rtl]:not(.eco6,.nccalm) .textPressed{transform:translateX(-3px)}
+}

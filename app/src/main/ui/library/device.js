@@ -97,7 +97,7 @@ function phonePrefs(){
  const layout=['grid','compact'].includes(v?.layout)?v.layout:'list';
  // Older preferences used the song ordering for both views.
  const folderSort=['added','modified','size','duration','plays','recent'].includes(v?.sort)?v.sort:'name';
- return {tree:false,group:'folder',sort:'title',reverse:false,folderSort,folderReverse:!!v?.reverse,columns:3,pinned:[],hidden:[],seconds:0,kb:0,voice:false,records:false,sub:false,...v,layout,view:"songs",version:2}
+ return {tree:false,group:'folder',sort:'title',reverse:false,folderSort,folderReverse:!!v?.reverse,pinned:[],hidden:[],seconds:0,kb:0,voice:false,records:false,sub:false,...v,layout,columns:[2,3].includes(v?.columns)?v.columns:1,view:"songs",version:2}
 }
 let phoneCfg,phoneFolder='',phoneGroups=[],phoneRecent={},phoneStage=[],phoneBusy=false;
 let phoneOrder=null;
@@ -443,7 +443,7 @@ function folderMenu(i){
  const g=phoneGroups[i];if(!g)return;
  const folder=phoneCfg.group==='folder';
  detailsPanel(esc(g.name),'<div class="localFacts"><bdi>'+esc(folder?phoneLabel(g.path):g.name)+'</bdi><small>'+num(g.rows.length)+L(' آهنگ',' tracks')+' · '+bytes(g.size)+' · '+clock(g.duration)+'</small></div>'+
- [['play',L('پخش پوشه','Play group')],['mix',L('پخش تصادفی','Shuffle')],['list',L('افزودن به پلی‌لیست','Add to playlist')],...(folder?[['pin',g.pin?L('برداشتن سنجاق','Unpin'):L('سنجاق کردن','Pin')],['hide',L('مخفی کردن پوشه و زیرپوشه‌ها','Hide folder and children')]]:[])].map(([a,t])=>btn('folderOp',icon(({play:'play',mix:'shuffle',list:'plus',pin:'star',hide:'close'})[a])+t,'action2',a+':'+i)).join(''))
+ [['play',L('پخش پوشه','Play group')],['mix',L('پخش تصادفی','Shuffle')],['list',L('افزودن به پلی‌لیست','Add to playlist')],...(folder?[['pin',g.pin?L('برداشتن سنجاق','Unpin'):L('سنجاق کردن','Pin')],['hide',L('مخفی کردن پوشه و زیرپوشه‌ها','Hide folder and children')]]:[])].map(([a,t])=>btn('folderOp',icon(({play:'play',mix:'shuffle',list:'plus',pin:'star',hide:'close'})[a])+'<span class="fill">'+t+'</span>','action2',a+':'+i)).join(''))
 }
 function phoneSorts(){
  return [['title',L('نام آهنگ','Title')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')],['added',L('تازه‌ها','Newest')],['modified',L('آخرین تغییر','Modified')],['duration',L('مدت زمان','Duration')],['size',L('حجم','Size')],['plays',L('بیشترین پخش','Most played')],['recent',L('آخرین پخش','Recently played')]]
@@ -454,8 +454,8 @@ function folderSorts(){
 function phoneSettings(sortOnly=false){
  if(!$('#phoneRows'))phoneCfg=phonePrefs();
  const c=phoneCfg;
- const togg=(id,name,on)=>'<label class="phoneOption">'+name+'<input type="checkbox" role="switch" id="'+id+'" '+(on?'checked':'')+'></label>';
- const pick=(id,label,pairs,v)=>'<label class="phoneOption">'+label+select(id,pairs,v)+'</label>';
+ const togg=(id,name,on)=>'<label class="phoneOption"><span>'+name+'</span><input type="checkbox" role="switch" id="'+id+'" '+(on?'checked':'')+'></label>';
+ const pick=(id,label,pairs,v)=>'<label class="phoneOption"><span>'+label+'</span>'+select(id,pairs,v)+'</label>';
  const fields=sortOnly?
  pick('groupLocal',L('دسته‌بندی','Group by'),[['folder',L('پوشه','Folder')],['artist',L('خواننده','Artist')],['album',L('آلبوم','Album')]],c.group)+
  pick('orderFolders',L('ترتیب پوشه‌ها','Folder order'),folderSorts(),c.folderSort)+

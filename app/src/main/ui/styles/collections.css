@@ -152,7 +152,6 @@ main #searchModes .modePill::before{width:min(60%,104px)}
 }
 #modeBody .musicAsk{padding:4px;gap:4px;margin:0}
 #modeBody .musicAsk .mini{border-radius:var(--nc-inner)}
-#modeBody .musicAsk .primary{background:var(--purple);color:var(--bg)}
 #modeBody .musicAsk .askMic{background:none;color:var(--purple)}
 #modeBody .musicAsk input{font-size:var(--nc-text);padding-inline:0}
 #modeBody .resultRail{display:flex;align-items:flex-start;gap:8px;margin-block:12px 6px}

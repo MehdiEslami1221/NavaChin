@@ -2,6 +2,14 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۸.۴ · ساخت ۷۰۴
+
+[انتشار v6.8.4-build704](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.4-build704) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.4-build704) · [مبنای ۶.۸.۳ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/d36f7153c227327ec3da72f0445f5c570a0d7675)
+
+در `library/device.js` تابع `phonePrefs` برای تنظیمات خالی یا نامعتبر نمای فهرستی برمی‌گرداند. `core/launch.js` ذره‌بین را بدون کلاس اصلی دکمه می‌سازد و `styles/fields.css` رنگ آن را از تم می‌گیرد.
+
+در `ui/feedback.js` تابع `pressTitle` عنوان اصلی ردیف را پیدا می‌کند. `textPressed` با پایان لمس، لغو، حرکت یا پیمایش پاک می‌شود. در `styles/feedback.css` فاصلهٔ ۳ پیکسل تابع جهت رابط است. تأخیر ۹۰ میلی‌ثانیه‌ای از حرکت متن در لمس‌های سریع جلوگیری می‌کند. گزینه‌های صرفه‌جویی و کاهش حرکت رعایت می‌شوند. دکمه‌های جانبی، نمایش شبکه‌ای، کارت افقی، پلیر، صف پخش و متن آهنگ نباید این حرکت را بگیرند.
+
 ## نسخهٔ ۶.۸.۳ · ساخت ۷۰۳
 
 [انتشار v6.8.3-build703](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.8.3-build703) · [کامیت نسخه](https://github.com/MehdiEslami1221/NavaChin/commit/v6.8.3-build703) · [مبنای ۶.۸.۲ روی main](https://github.com/MehdiEslami1221/NavaChin/commit/10afc36b5c5875c31d47ad7e2a0d599ae454f791)

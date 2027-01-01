@@ -1,3 +1,11 @@
+/* The lens is a bare icon. Preserve the button semantics, focus ring and hit area. */
+.bar.musicAsk .mini[data-a=search],.preferences .prefTop .mini[data-a=prefFind],
+#downloads654 .qTop .mini[data-a=qFind]{
+ color:var(--purple);background:none;border:0;box-shadow:none
+}
+.bar:has(>input:is(#filter,#phoneSearch,#shelfSearch,#findList2,#qSearch,#findArtist,#findAlbum,#prefQuery,.choiceSearch))>svg,
+.sourceSearch>svg{color:var(--purple)}
+
 /* A composite editor owns a single stroke, including when its text input has focus.
    Keep sliders, switches, checkboxes, radio buttons and selects on their own styles. */
 :root{

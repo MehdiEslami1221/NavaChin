@@ -23,7 +23,7 @@ function albumPicker(){
 }
 function paintAlbums(term){
  const rows=['',...albumNames.filter(a=>!term||matches(digits(term,true),digits(a,true)))];
- windowRows($('#albumRows'),rows,60,a=>btn('chooseAlbum',esc(a||L('همهٔ آلبوم‌ها','All albums')),'albumItem '+(album===a?'active':''),a))
+ windowRows($('#albumRows'),rows,60,a=>btn('chooseAlbum','<bdi>'+esc(a||L('همهٔ آلبوم‌ها','All albums'))+'</bdi>','albumItem '+(album===a?'active':''),a))
 }
 function pager(total){
  if(total<=40)return '';
