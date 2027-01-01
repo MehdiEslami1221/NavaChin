@@ -1,0 +1,79 @@
+name: Check home and build NavaChin 708
+on:
+  push:
+    branches: [verify/home-genres-708]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble both variants and check permissions
+        run: |
+          set -euo pipefail
+          echo '6c2c5d8f2fd3767e5799f0464f9ead129b6acb814354cbd7adcf168c8e42d6b2  NavaChin.apk' | sha256sum -c -
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > app/src/main/assets/IRANSansX-Regular.ttf
+          echo 'b5c30b514fd30a7386bc831a782816a994aa19781de3aaf9b8bcb15f5dd3e144  app/src/main/assets/IRANSansX-Regular.ttf' | sha256sum -c -
+          gradle :app:assembleRelease :app:assembleDebug
+          mkdir out
+          cp app/build/outputs/apk/release/*unsigned.apk out/base.apk
+          git rev-parse HEAD:app | tee out/tree
+          unzip -q out/base.apk 'assets/*'
+          node scripts/verify-ui.cjs assets
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c -P 16 4 out/base.apk
+          "$tools/aapt" dump badging out/base.apk > out/metadata.txt
+          grep -F "package: name='ir.mehdieslami.navachin' versionCode='708' versionName='6.9.1'" out/metadata.txt
+          diff <("$tools/aapt" dump permissions NavaChin.apk) <("$tools/aapt" dump permissions out/base.apk)
+          cmp assets/IRANSansX-Regular.ttf app/src/main/assets/IRANSansX-Regular.ttf
+          sha256sum "$tools/lib/apksigner.jar" | cut -d' ' -f1 > out/signer.sha256
+          sha256sum out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package708
+          path: out/
+          retention-days: 1
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare offline WebView fixtures
+        run: |
+          set -euo pipefail
+          mkdir shots
+          cp -a app/src/main/assets assets
+          unzip -p NavaChin.apk assets/IRANSansX-Regular.ttf > assets/IRANSansX-Regular.ttf
+          (cd app/src/main/ui && grep '\.js$' order.txt | xargs cat) > assets/app.js
+          (cd app/src/main/ui && grep '\.css$' order.txt | xargs cat) > assets/style.css
+          node scripts/verify-ui.cjs assets
+          pip install playwright
+          echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
+          echo "NAVA_ASSETS=$PWD/assets" >> "$GITHUB_ENV"
+          echo "UI_SHOTS_DIR=$PWD/shots" >> "$GITHUB_ENV"
+      - name: Check Persian and English taps, layout and playback
+        run: |
+          failed=0
+          for test in genres home703 recordings694 feedback697; do
+            python3 scripts/"${test}_test.py" || failed=1
+          done
+          exit "$failed"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens708
+          path: shots/*.png
+          retention-days: 1

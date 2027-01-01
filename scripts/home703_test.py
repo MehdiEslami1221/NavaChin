@@ -53,13 +53,44 @@ def scenario(browser, width, english):
     assert ev("!$('.deck13 [data-a=studio]') && $('.homeArtist').textContent===sample.artist")
     assert ev("$('.playingCard').scrollWidth<=$('.playingCard').clientWidth && $('.sleeve13').getAttribute('src')==='cover/'+sample.cover")
     shot('home')
+    assert ev("""()=>{
+        const time=$('#homeTime'), label=time.lastElementChild, fill=time.querySelector('i');
+        const rail=fill.parentElement;
+        const geometry=()=>[rail.offsetLeft,rail.offsetWidth,label.offsetLeft,label.offsetWidth].join();
+        const frame=ms=>{now={...sample,ms,duration:1200000};paintClock();return geometry()};
+        const before=frame(599000);
+        const still=[600000,601000,601500].every(ms=>frame(ms)===before);
+        const fade=label.getAnimations().some(a=>a.effect.getKeyframes().every(k=>'opacity' in k && !('transform' in k)));
+        return still && fade && getComputedStyle(label).fontWeight==='700' &&
+          getComputedStyle(label).transform==='none' && getComputedStyle(fill,'::after').animationName==='homeGlint' &&
+          getComputedStyle(fill).transitionDuration!=='0s' &&
+          Math.abs(parseFloat(time.style.getPropertyValue('--fraction'))-601500/1200000)<1e-6
+    }""")
+    assert ev("""()=>{
+        const fill=$('#homeTime i');
+        const color=()=>getComputedStyle(fill).backgroundImage;
+        const before=color();
+        opt.styleMode='muharram';Themes.apply();
+        const next=color();
+        opt.styleMode='carbon';Themes.apply();
+        return before!=='none' && next!=='none' && before!==next
+    }""")
+    for mode in ('fxPrefs.eco=true','flags=2;refreshPower6()','nova.calm=true;novaAppearance()',''):
+        if not mode:
+            page.emulate_media(reduced_motion="reduce")
+        ev(mode+";now.ms+=1000;paintClock()")
+        assert ev("getComputedStyle($('#homeTime i'),'::after').animationName==='none' && getComputedStyle($('#homeTime i')).transitionDuration==='0s'")
+        ev('fxPrefs.eco=false;flags=0;refreshPower6();nova.calm=false;novaAppearance()')
+    page.emulate_media(reduced_motion="no-preference")
     hold('.picks9 .pick9')
     ev("mount({...sample,playing:false,tags:{artist:'New artist'},ms:73000})")
     assert ev("$('.homeArtist').textContent==='New artist' && $('#homeTime b').textContent===digits('−2:26')")
+    assert ev("!$('#homeTime.flowing') && getComputedStyle($('#homeTime i'),'::after').animationName==='none'")
     ev("mount({...sample,duration:0,ms:0})")
-    assert ev("$('#homeTime b').textContent==='–:––'")
+    assert ev("$('#homeTime b').textContent==='–:––' && !$('#homeTime.flowing') && $('#homeTime').style.getPropertyValue('--fraction')==='0'")
     ev("mount({...sample,playing:false,title:'Long title '.repeat(14),artist:'Long artist '.repeat(12),duration:7200000,ms:3600000})")
     assert ev("$('#homeTime span').textContent===digits('1:00:00') && document.documentElement.scrollWidth<=innerWidth")
+    assert ev("$('.homeRail').offsetWidth>24 && $('#homeTime').scrollWidth<=$('#homeTime').clientWidth+1")
     ev("mount({})")
     assert ev("!$('#homeTime') && !!$('.deck13 [data-a=mixPlay]')")
     for idx in [0,1]:

@@ -60,11 +60,32 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 .playingCard .homeControls{grid-area:controls;display:flex;align-items:center;gap:14px}
 .deck13.playingCard .homeControls button.action13{border-radius:50%;box-shadow:none}
 #homeTime{display:flex;align-items:center;flex:1;min-width:0;gap:10px;font-size:var(--nc-secondary);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
-#homeTime b{color:var(--actionInk);font-weight:600}
-#homeTime i{position:relative;flex:1;height:4px;border-radius:8px;overflow:hidden;background:var(--stroke)}
-#homeTime i::before{content:'';position:absolute;inset:0;background:var(--purple);border-radius:inherit;transform-origin:left;transform:scaleX(var(--fraction,0))}
+#homeTime>span,#homeTime b{flex:0 0 var(--time-slot,2.6em);white-space:nowrap;text-align:left}
+#homeTime b{
+ flex-basis:calc(var(--time-slot,2.6em) + .75em);text-align:right;color:var(--actionInk);
+ font-family:PlayerMode,var(--nc-font);font-weight:700;font-synthesis:weight
+}
+#homeTime .homeRail{
+ flex:1;height:5px;border-radius:8px;overflow:hidden;background:var(--stroke);
+ background:color-mix(in srgb,var(--purple) 22%,transparent)
+}
+#homeTime i{
+ display:block;position:relative;height:100%;border-radius:inherit;overflow:hidden;
+ background:linear-gradient(90deg,var(--cyan),var(--purple) 65%,var(--actionInk));
+ transform:translateX(calc(var(--fraction,0)*100% - 100%))
+}
+@keyframes homeGlint{
+ 0%,65%{transform:translateX(-100%);opacity:0}
+ 80%{opacity:.36}
+ 100%{transform:translateX(100%);opacity:0}
+}
 @media(prefers-reduced-motion:no-preference){
- html:not(.eco6,.nccalm) #homeTime i::before{transition:transform .28s ease-out}
+ html:not(.eco6,.nccalm,.nccontrast) #homeTime.flowing.advancing i{transition:transform .42s linear}
+ html:not(.eco6,.nccalm,.nccontrast) #homeTime.flowing i::after{
+  content:'';position:absolute;inset:0 0 0 auto;width:42px;
+  background:linear-gradient(90deg,transparent,var(--ink),transparent);
+  animation:homeGlint 3.8s ease-in-out infinite
+ }
 }
 @media(max-width:355px){
  .house13 .playingCard{padding:12px;gap:10px}

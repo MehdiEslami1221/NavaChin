@@ -1411,12 +1411,15 @@ function musicPlan(q,intent,info){
   const ids=musicStyle(q);
   if(!ids.length)ids.push(category);
   const [fa,en,...alts]=musicStyles[category],combo=ids.length>1;
-  subject=ids.map(id=>musicStyles[id][0]).join(' ');
+  // Keep the requested chant as the primary term without changing the saved genre ID.
+  const nohe=category===5&&/^(نوحه|nohe)$/.test(musicText(q));
+  subject=nohe?'نوحه':ids.map(id=>musicStyles[id][0]).join(' ');
   const desc=category===7&&/(?:^| )(?:موزیک|موسیقی|music)(?: |$)/.test(musicText(q))?'music':translateStyle(ids);
   english=join(enOrder,desc);
   const primary=join(subject,faOrder);
   if(!faScript.test(q))add(musicText(q).replace(/^(?:download|play) /,''));
   add(primary,combo?desc:en,subject,english);
+  if(nohe)add(fa);
   if(request.download)add('download '+english);
   if(combo)add('موسیقی '+subject,latin(subject)[0]);
   else if(category!==7){
