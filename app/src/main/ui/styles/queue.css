@@ -1,8 +1,6 @@
 /* Single download view, with virtual rows and local theme tokens. */
 body.downloadsOpen{display:flex;flex-direction:column;padding-bottom:var(--navHeight,66px)}
 body.downloadsOpen>header,body.downloadsOpen>#live{flex:none}
-body.downloadsOpen.hasPlayer:not(.folded){padding-bottom:calc(var(--navHeight,66px) + 99px)}
-body.downloadsOpen.hasPlayer.folded{padding-bottom:calc(var(--navHeight,66px) + 63px)}
 body.downloadsOpen>main{flex:1;min-width:0;min-height:370px}
 #downloads654,#choicePane:is(.qOptions,.qStatsPane),#downloads654 *,#choicePane:is(.qOptions,.qStatsPane) *{font-family:IRANSansX,sans-serif!important}
 #downloads654{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:4px}

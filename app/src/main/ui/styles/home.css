@@ -27,13 +27,6 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 .phrases{padding:4px 14px;background:var(--bg);border-radius:var(--nc-surface)}
 .phrases div{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:9px;padding:11px 0}
 .phrases div+div{border-top:var(--nc-divider)}
-#dock{border-radius:var(--nc-sheet);border-color:#cddfff55;background:linear-gradient(125deg,#6154b758,transparent 55%,#7694e116),#0a1429bd;backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 1px #ffffff35,0 9px 28px #0004}
-[data-theme=light] #dock{background:linear-gradient(125deg,#c1affc66,transparent 62%,#94ace840),#ffffffe0}
-#dock .mini{border-radius:50%;background:#90a2ce1a}
-#dock .mini.primary{color:#092537;background:linear-gradient(140deg,#c7d3f3,#6889de);box-shadow:0 2px 13px #7b98e22a}
-#dock .timeline{--progress:var(--cyan)}
-#dock .text{font-weight:bold}
-.folded #dock .bubble{animation:none}
 .songHeading{display:flex;align-items:center;justify-content:center;gap:6px}
 .songHeading h2,#listName{min-width:0}
 #listPlus{display:flex}
@@ -45,20 +38,25 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 
 /* The artwork remains a separate player target. Timings always read left to right. */
 .house13 .playingCard{
- display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,26vw,106px);
- grid-template-areas:"info cover" "controls controls";gap:12px 16px;
+ display:grid;grid-template-columns:44px minmax(0,1fr) clamp(76px,22vw,96px);
+ grid-template-areas:"toggle info cover" "time time time";gap:12px 15px;
  align-items:center;padding:15px 16px 12px;min-height:0
 }
+.playingCard:before{-webkit-mask-image:linear-gradient(90deg,black,transparent 86%)}
+html[dir=ltr] .playingCard:before{transform:scaleX(-1)}
 .playingCard .homeInfo{grid-area:info;min-width:0}
-.playingCard .homeInfo small{font-size:var(--nc-caption);font-weight:500;gap:6px;margin-bottom:5px}
-.playingCard .homeInfo small svg{width:17px;height:17px}
-.playingCard .homeInfo .title13{margin:0;width:100%;text-align:start;font-size:1.07rem;line-height:1.65;font-weight:650}
-.playingCard .homeArtist{font-size:var(--nc-secondary);font-weight:400;color:var(--muted);margin-top:2px}
+.playingCard .homeInfo small{font-size:var(--nc-caption);font-weight:500;gap:5px;margin-bottom:3px}
+.playingCard .homeInfo small svg{width:16px;height:16px}
+.playingCard .homeInfo .title13{
+ margin:0;width:100%;font:600 var(--nc-section)/1.6 PlayerMode,var(--nc-font);font-synthesis:weight
+}
+.playingCard .title13 bdi{text-align:right}
+html[dir=ltr] .playingCard .title13 bdi{text-align:left}
+.playingCard .homeArtist{font:400 var(--nc-secondary)/1.65 var(--nc-font);color:var(--muted);margin-top:2px}
 .deck13.playingCard button.theme15{grid-area:cover;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1;isolation:isolate}
-.playingCard .theme15 .sleeve13{position:static;width:100%;transform:none;animation:none;border-radius:var(--nc-radius);box-shadow:0 6px 16px #0003}
-.playingCard .homeControls{grid-area:controls;display:flex;align-items:center;gap:14px}
-.deck13.playingCard .homeControls button.action13{border-radius:50%;box-shadow:none}
-#homeTime{display:flex;align-items:center;flex:1;min-width:0;gap:10px;font-size:var(--nc-secondary);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.playingCard .theme15 .sleeve13{position:static;width:100%;transform:none;animation:none;border-radius:var(--nc-radius);box-shadow:0 4px 12px #0003}
+.deck13.playingCard button.action13[data-v=toggle]{grid-area:toggle;border-radius:50%;box-shadow:none}
+#homeTime{grid-area:time;display:flex;align-items:center;min-width:0;gap:10px;font-size:var(--nc-secondary);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 #homeTime>span,#homeTime b{flex:0 0 var(--time-slot,2.6em);white-space:nowrap;text-align:left}
 #homeTime b{
  flex-basis:calc(var(--time-slot,2.6em) + .75em);text-align:right;color:var(--actionInk);
@@ -88,5 +86,5 @@ dialog.screen.driving{background:radial-gradient(ellipse at 50% 23%,#18445185,tr
 }
 @media(max-width:355px){
  .house13 .playingCard{padding:12px;gap:10px}
- .playingCard .homeControls,#homeTime{gap:7px}
+ #homeTime{gap:7px}
 }

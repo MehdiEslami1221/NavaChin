@@ -84,8 +84,8 @@ function horizon(){
   const title=btn('fullPlayer','<bdi>'+esc(playingName(now))+'</bdi><bdi class="homeArtist">'+esc(artist||L('خواننده نامشخص','Unknown artist'))+'</bdi>','title13');
   const toggle=btn('music',icon(now.playing?'pause':'play'),'action13 '+(now.playing?'pause22':'play22'),'toggle',now.playing?L('مکث','Pause'):L('ادامهٔ پخش','Resume playback'));
   return '<section class="deck13 playingCard '+(now.playing&&canSlide()?'moving15':'')+'" data-a="fullPlayer">'+
-   decoration+cover+'<div class="homeInfo">'+status+title+'</div><div class="homeControls">'+toggle+
-   '<div id="homeTime" dir="ltr"><span>–:––</span><div class="homeRail" aria-hidden="true"><i></i></div><b>–:––</b></div></div></section>'
+   decoration+cover+'<div class="homeInfo">'+status+title+'</div>'+toggle+
+   '<div id="homeTime" dir="ltr"><span>–:––</span><div class="homeRail" aria-hidden="true"><i></i></div><b>–:––</b></div></section>'
  }
  return '<section class="deck13">'+decoration+cover+status+
   btn('shelf','<bdi>'+esc(previous?playingName(previous):L('موسیقی من','My music'))+'</bdi>','title13')+

@@ -1,6 +1,6 @@
 clickHandlers.push(function navigationActions({a,v,i,t,el,e,inSheet,sheetKey}){
  switch(a){
- case 'expandDock':expandDock();break;
+ case 'expandDock':case 'foldDock':toggleDock(a==='foldDock',e.isTrusted&&e.detail===0);break;
  case 'close':if(selectPhone&&$('#phoneRows'))exitSelect();else closeTool();break;
  case 'prefPage':openPref(v);break;
  case 'prefFind':findPref();break;

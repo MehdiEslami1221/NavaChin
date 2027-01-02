@@ -108,15 +108,3 @@ dialog.screen.driving{background:#070e20;color:#fff;--card:#18233b;--stroke:#304
  .trackInfo h2{-webkit-line-clamp:1}.playerBody .scrubber{height:27px}
  .trackInfo small{margin-top:0}.playerBody{row-gap:3px}
 }
-#dock{position:fixed;inset-inline:10px;bottom:calc(var(--navHeight,84px) + 7px);max-width:640px;margin:auto;padding:7px 11px 9px;background:var(--card);border:var(--nc-line);border-radius:var(--nc-surface);box-shadow:0 5px 24px #0004;z-index:4}
-.dockRow{display:flex;align-items:center;gap:4px}
-#dock bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-#dock .text{justify-content:flex-start;padding-inline:8px}
-#dock .mini{width:40px;height:40px;min-height:40px;border:0}
-#dock .timeline{--rail:4px;--knob:12px}
-#dock .scrubber{height:25px}#dock .readout{font-size:13px}
-#dockTimer svg{width:16px;height:16px;color:var(--cyan)}
-.hasPlayer{padding-bottom:calc(var(--navHeight,84px) + 130px)}
-.hasPlayer > #toast{bottom:calc(var(--navHeight,84px) + 115px)}
-html:has(.hasPlayer){scroll-padding-bottom:calc(var(--navHeight,84px) + 118px)}
-

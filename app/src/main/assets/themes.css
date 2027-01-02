@@ -127,7 +127,7 @@ html[data-theme=light][data-palette] dialog.screen[data-cover]:not(.driving)::be
 html[data-palette] :is(#player,#carPlayer,#fxPreview) .artBox[data-fx=halo] .sleeve:before{background:var(--ring15)}
 html[data-theme=light] :is(#player,#carPlayer,#fxPreview) .artBox .fftRing{filter:none;opacity:.86}
 /* The mini player shares the page's foreground and progress colours. */
-html #dock .miniCopy bdi,html #dock .dockRow [data-v=stop],html #dock .dockRow [data-v=next]{color:var(--ink)}
+html #dock .miniCopy bdi,html #dock .dockRow [data-v=next]{color:var(--ink)}
 html #dock .miniCopy small,html #dock .readout{color:var(--muted)}
 html #dock .remaining{color:var(--progress)}
 html #dock .timeline,html #carPlayer .timeline{--progress:var(--purple)}
@@ -553,13 +553,13 @@ html body header .brandTap .mark603{width:42px;height:28px;flex:none}
 #studio [data-a=resetSound],#studio [data-a=fullPlayer]{gap:7px;min-height:48px}
 #studio [data-a=resetSound] svg,#studio [data-a=fullPlayer] svg{width:18px;height:18px;flex:none}
 html body #dock #miniSeek{
- --rail:4px;--knob:12px;--rest:color-mix(in srgb,var(--ink) 23%,transparent)
+ --rail:3px;--knob:10px;--rest:color-mix(in srgb,var(--ink) 23%,transparent)
 }
 html body #dock #miniSeek::-webkit-slider-runnable-track{
  background:linear-gradient(to right,var(--purple),var(--cyan) var(--pos,0%),var(--rest,#85859855) var(--pos,0%))
 }
 html body #dock #miniSeek::-webkit-slider-thumb{
- margin-top:calc((var(--rail) - var(--knob))/2);background:var(--cyan);box-shadow:0 0 0 4px var(--wash)
+ margin-top:calc((var(--rail) - var(--knob))/2);background:var(--cyan);box-shadow:0 0 0 2px var(--wash)
 }
 html.nccontrast body #dock #miniSeek{--rest:#aaa}
 @keyframes gripBreathe{0%,100%{opacity:.055}50%{opacity:.115}}

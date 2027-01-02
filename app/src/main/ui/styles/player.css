@@ -1,17 +1,76 @@
-/* A compact transport stays above navigation and inside the app. */
-#dock{background:rgba(16,24,44,.84);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);border-color:#a9c1ff40}
-[data-theme=light] #dock{background:rgba(254,254,255,.86);border-color:#63589c40}
-.railWrap{position:relative}
-.scrubber{position:relative}
+/* Reserve a viewport for scrolling above or below the open mini player.
+   The same total inset when folded keeps the last row from jumping. */
+body.hasPlayer{--dockSpace:calc(var(--dockHeight,78px) + 16px);--dockInset:calc(var(--navHeight,68px) + var(--dockSpace))}
+html body.hasPlayer:not(.folded){
+ height:calc(100vh - var(--dockInset));height:calc(100dvh - var(--dockInset));padding-bottom:10px
+}
+body.hasPlayer.dockTop:not(.folded){margin-top:var(--dockSpace)}
+body.hasPlayer.folded{padding-bottom:calc(var(--dockInset) + 10px);scroll-padding-bottom:var(--dockInset)}
+body.downloadsOpen.hasPlayer.folded{padding-bottom:calc(var(--navHeight,68px) + 64px)}
+body.hasPlayer > #toast{bottom:var(--dockInset)}
+body.hasPlayer.folded > #toast{bottom:calc(var(--navHeight,68px) + 68px)}
+body.hasPlayer.dockTop:not(.folded) > #toast{bottom:calc(var(--navHeight,68px) + 12px)}
+.railWrap,.scrubber{position:relative}
+#dock{
+ position:fixed;inset-inline:10px;bottom:calc(var(--navHeight,68px) + 8px);max-width:640px;margin:auto;
+ padding:7px 10px 1px;border:var(--nc-line);border-radius:20px;z-index:4;
+ background:linear-gradient(115deg,var(--wash),var(--card) 80%);box-shadow:0 3px 14px #0002
+}
+#dock.placed{inset:auto;left:var(--dockX);top:var(--dockY);margin:0;width:min(640px,calc(100% - 20px))}
+#dock .bubble,#dock [data-a=fullPlayer]{touch-action:none;user-select:none;cursor:grab}
+#dock.moving{will-change:top,left;box-shadow:0 6px 22px #0004,0 0 0 1px var(--cyan)}
+#dock.moving button{cursor:grabbing}
+.dockRow{display:flex;align-items:center;gap:2px}
+#dock .mini{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink)}
+#dock .mini.primary{background:var(--purple);color:var(--bg);box-shadow:none}
+#dock .mini svg{width:20px;height:20px}
+#dock.isPlaying .mini.primary svg{stroke-width:3.3}
+#dock:not(.isPlaying) :is(.mini.primary,.miniStatus) svg{fill:currentColor;stroke-width:1}
+#dock [data-a=foldDock]{opacity:.8;margin-inline-end:-6px}
+#dock [data-a=fullPlayer]{padding:0 2px;gap:10px;text-align:start;justify-content:flex-start;min-width:0;margin-inline-end:5px}
+.miniSleeve{position:relative;flex:none}
+#miniArt,.miniDisc{display:grid;place-items:center;overflow:hidden;color:var(--ink);background:var(--wash)}
+#miniArt{width:42px;height:42px;border-radius:12px}
+#dockTimer,.miniStatus{
+ position:absolute;bottom:-2px;right:-2px;display:grid;place-items:center;width:18px;height:18px;
+ color:var(--bg);background:var(--purple);border:2px solid var(--card);border-radius:50%
+}
+#dockTimer svg,.miniStatus svg{height:11px;width:11px;stroke-width:2.8}
+.miniCopy{display:grid;flex:1;min-width:0;gap:2px}
+#dock .miniCopy>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:right}
+html[dir=ltr] #dock .miniCopy>*{text-align:left}
+#dock .miniCopy small{color:var(--muted);font-size:var(--nc-caption);font-weight:400;line-height:1.55}
+#dock .miniCopy bdi{color:var(--ink);font:600 var(--nc-text)/1.55 PlayerMode,var(--nc-font);font-synthesis:weight}
+#dock .timeline{
+ display:grid;grid-template-columns:var(--time-slot,4.2em) minmax(0,1fr) calc(var(--time-slot,4.2em) + .75em);
+ align-items:center;gap:7px;padding-inline:3px;--rail:3px;--knob:10px;font-size:12px
+}
+#dock .railWrap{grid-area:1/2;min-width:0}
+#dock .scrubber{height:26px}
+#dock .readout{display:contents}
+#dock .passed{grid-area:1/1}
+#dock .remaining{grid-area:1/3}
+#dock .length{display:none}
 #dock .bubble{display:none}
-.folded #dock{inset-inline-start:auto;inset-inline-end:12px;width:57px;height:57px;border-radius:50%;padding:0;box-shadow:0 6px 20px #0004}
+.folded #dock,.folded #dock.placed{width:52px;height:52px;border-radius:50%;padding:0;box-shadow:0 3px 10px #0003}
+.folded #dock:not(.placed){inset-inline-start:auto;inset-inline-end:8px}
 .folded #dock .dockRow,.folded #dock .timeline{display:none}
-.folded #dock .bubble{display:flex;position:relative;width:100%;height:100%;border-radius:50%;padding:0;background:transparent;border:0;animation:foldIn .26s ease-out}
-.bubble::before{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(var(--cyan),var(--purple) var(--played),#808ab244 var(--played));-webkit-mask:radial-gradient(closest-side,transparent 87%,black 90%)}
-@keyframes foldIn{from{transform:scale(.7);opacity:.25}}
-body.folded{padding-bottom:calc(var(--navHeight,84px) + 77px)}
-body.folded > #toast{bottom:calc(var(--navHeight,84px) + 72px)}
-@media(prefers-reduced-motion:reduce){.folded #dock .bubble{animation:none}}
+.folded #dock .bubble{
+ display:grid;place-items:center;position:relative;width:100%;height:100%;min-height:0;
+ border-radius:50%;padding:0;background:transparent;border:0
+}
+#dock .bubble:before{
+ content:'';position:absolute;inset:0;border-radius:inherit;
+ background:conic-gradient(var(--purple) var(--played,0%),var(--stroke) 0);
+ -webkit-mask:radial-gradient(closest-side,transparent 89%,black 92%)
+}
+.miniDisc{width:43px;height:43px;border-radius:50%}
+.dockMorph{position:fixed;left:0;top:0;pointer-events:none;z-index:4;border:var(--nc-line);box-shadow:0 3px 12px #0002}
+@media(max-width:355px){
+ #miniArt{width:38px;height:38px}
+ #dock [data-a=fullPlayer]{gap:7px;margin-inline-end:2px}
+ .dockRow{gap:0}
+}
 
 dialog.screen[data-cover]:not([data-cover=""]){isolation:isolate}
 dialog.screen[data-cover]:not([data-cover=""])::before{
@@ -41,10 +100,3 @@ dialog.screen[data-cover]:not([data-cover=""]) .disc{display:none}
 .albumItem{width:100%;height:56px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pages{margin:14px 0}
 .songs,.transfer{scroll-margin-top:12px}
-
-#dock.placed{inset:auto;left:var(--dockX);top:var(--dockY);margin:0;width:min(640px,calc(100% - 20px))}
-.folded #dock.placed{width:57px}
-#dock .bubble,#dock [data-a=fullPlayer]{touch-action:none;user-select:none;cursor:grab}
-#dock.moving{will-change:top,left;box-shadow:0 10px 24px #04092359,0 0 0 2px var(--cyan)}
-#dock.moving button{cursor:grabbing}
-

@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## نسخهٔ ۶.۹.۳ · ساخت ۷۱۰
+
+[انتشار v6.9.3-build710](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.3-build710) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.3-build710) · [مبنای ۶.۹.۲ در main](https://github.com/MehdiEslami1221/NavaChin/commit/e0f6794af8faaf662b87d0a4368e237a5ec553bb)
+
+در `app/src/main/ui/player/dock.js`، جابه‌جایی حباب و باز کردن آن دو رفتار جدا دارند. با `pointerup` چیدمان را عوض نکنید. ممکن است WebView رویداد ماوس بعدی را به نوار زمان بفرستد. پس از تغییرات، `scripts/navigation_test.py` را با `NAVA_ASSETS` روی پوشهٔ دارایی‌های استخراج‌شده از APK اجرا کنید. در آزمون لمس، مقدار زمان، پیش‌نمایش، تعداد فرمان‌های ارسال‌شده به اندروید و جای نوار بعد از چرخش صفحه مهم‌اند.
+
 ## نسخهٔ ۶.۹.۲ · ساخت ۷۰۹
 
 [انتشار v6.9.2-build709](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.2-build709) · [مبنای ۶.۹.۱ در main](https://github.com/MehdiEslami1221/NavaChin/commit/97ddb80bf39a6c56dd826fec1939ceb38f839252) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53203393811)

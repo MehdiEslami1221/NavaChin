@@ -203,9 +203,7 @@ function savePreference(field){
  const direct={autoLyrics651:'autoLyrics651',mini15:'mini15',suggestLinks:'suggestSite',widgetConsent:'widgetVoiceConsent',reactAudio:'reactAudio'};
  if(direct[key]){
   if(!save(direct[key],checked)){field.checked=!checked;return}
-  if(key==='mini15'){
-   $('#dock').hidden=!now.title||!checked;document.body.classList.toggle('hasPlayer',!$('#dock').hidden)
-  }
+  if(key==='mini15')setDockVisible(!!now.title&&checked);
   if(key==='autoLyrics651')queueLyricLookup(true);
   if(key==='reactAudio'){reactAudio=checked;syncState()}
   if(key==='widgetConsent')publishWidgets();

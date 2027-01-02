@@ -2,6 +2,23 @@
 
 # راهنمای نگهداری و انتشار نواچین
 
+## نسخهٔ ۶.۹.۳ · ساخت ۷۱۰
+
+[انتشار v6.9.3-build710](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.3-build710) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.3-build710) · [مبنای ۶.۹.۲ در main](https://github.com/MehdiEslami1221/NavaChin/commit/e0f6794af8faaf662b87d0a4368e237a5ec553bb)
+
+خروجی `ir.mehdieslami.navachin` با `versionCode=710` و `versionName=6.9.3` از درخت `app` با شناسهٔ `e77e721216704819ec44e4eb768a17107a4a7b3e` ساخته شد. Gradle 8.9 با SDK 35 و JDK 21 هر دو خروجی Debug و Release را ساخت. کلید و رمز امضا خارج از مخزن ماندند. ZIP فقط شامل `NavaChin-6.9.3-build710.apk` است و محتوای آن با APK مستقل یکسان است.
+
+```text
+e81d39a8512094ab50f2dde08a3d641c22c2db76f9aab13ea5e02061e6be168a  NavaChin.apk
+616b4b960123e9e6899405c0764840eed847a89d3cf0ebe6aec9e2b03c3685ef  NavaChin.zip
+```
+
+در ساخت ۷۰۹، لمس حباب در آزمون مرورگر زمان نمایشی ۷۲ ثانیه را به حدود ۹ ثانیه می‌برد. در ساخت ۷۱۰، لمس نقاط مختلف حباب و سپس باز کردن پلیر کامل، زمان نمونه را روی ۷۲ ثانیه نگه داشت و هیچ فرمانی به پل پخش نفرستاد. لمس عمدی وسط نوار زمان یک فرمان `seek` فرستاد. هنگام بررسی این خطا علاوه بر فرمان‌ها، مقدار `previewSeek` را هم کنترل کنید. پیش‌نمایش ناخواسته ممکن است قبل از رسیدن رویداد `change` رخ دهد.
+
+روی دارایی‌های استخراج‌شده از APK امضاشده، `scripts/verify-ui.cjs` و آزمون‌های مرورگر `navigation_test.py`، `home703_test.py`، `normal_player_test.py`، `player_return_test.py`، `player500_test.py`، `player_theme_test.py` و `backup_test.py` موفق بودند. برای تکرار آزمون‌ها `NAVA_ASSETS` را به پوشهٔ `assets` استخراج‌شده و `CHROME` را به مرورگر Chromium تنظیم کنید. آزمون جداگانهٔ صفحهٔ کوچک، تغییر زبان، مکث، تایمر، جمع و باز کردن نوار در انتهای صفحه و تغییر جهت نیز موفق بود.
+
+برای ارتقا از ۷۰۹، شناسهٔ بسته و گواهی SHA-256 با اثر انگشت `2d659a8de7dcb7e99918e3c9fe4858ef91bda0827806a536796104031d60c296` یکسان‌اند و شمارهٔ ساخت افزایش یافته است. خروجی بررسی مانیفست فقط در دو فیلد نسخه تفاوت داشت. `apksigner`، `zipalign` و مقایسهٔ مجوزها موفق بودند. آزمون‌ها از پل شبیه‌سازی‌شده در Chromium استفاده کردند. نصب ارتقایی و شنیدن صدای واقعی روی گوشی یا شبیه‌ساز اندروید انجام نشد.
+
 ## نسخهٔ ۶.۹.۲ · ساخت ۷۰۹
 
 [انتشار v6.9.2-build709](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.2-build709) · [مبنای ۶.۹.۱ در main](https://github.com/MehdiEslami1221/NavaChin/commit/97ddb80bf39a6c56dd826fec1939ceb38f839252) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53203393811)

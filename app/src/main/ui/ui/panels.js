@@ -38,7 +38,7 @@ function privacyPanel(){
  detailsPanel(L('حریم خصوصی و حقوق سازنده','Privacy & credits'),items.map(([t,s])=>`<article><b>${t}</b><p>${s}</p></article>`).join(''))
 }
 function switchDock(next){
- const animate=next!==folded()&&!dockPanel.hidden&&!dialog.open&&!nova.calm&&!reduced.matches&&!document.hidden;
+ const animate=next!==folded()&&!dockPanel.hidden&&!dialog.open&&canSlide()&&!fxPrefs.eco&&!document.hidden;
  const from=animate&&dockPanel.getBoundingClientRect();
  const skin=animate&&getComputedStyle(dockPanel).background;
  document.body.classList.toggle('folded',next);placeDock();
@@ -52,9 +52,9 @@ function switchDock(next){
  shell.style.background=skin;
  document.body.append(shell);
  const frame=(r,round)=>({width:r.width+'px',height:r.height+'px',transform:'translate3d('+r.left+'px,'+r.top+'px,0)',borderRadius:round?'50px':'23px'});
- const time=next?370:300;
+ const time=next?220:190;
  const morph=shell.animate([frame(from,!next),frame(to,next)],{duration:time,easing:'cubic-bezier(.27,.75,.22,1)',fill:'forwards'});
- glide=dockPanel.animate([{opacity:0},{opacity:0,offset:.46},{opacity:1,transform:'scale(1.035)',offset:.83},{opacity:1,transform:'scale(1)'}],{duration:time});
+ glide=dockPanel.animate([{opacity:0},{opacity:0,offset:.24},{opacity:1}],{duration:time});
  const clean=()=>{morph.cancel();shell.remove()};
  glide.onfinish=glide.oncancel=clean
 }

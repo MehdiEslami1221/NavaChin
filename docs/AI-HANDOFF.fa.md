@@ -2,6 +2,16 @@
 
 # نواچین | تحویل به دستیار بعدی
 
+## نسخهٔ ۶.۹.۳ · ساخت ۷۱۰
+
+[انتشار v6.9.3-build710](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.3-build710) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.3-build710) · [مبنای ۶.۹.۲ در main](https://github.com/MehdiEslami1221/NavaChin/commit/e0f6794af8faaf662b87d0a4368e237a5ec553bb)
+
+کارت پخش فعال در `app/src/main/ui/library/tracks.js` و `styles/home.css` به‌روز شد. برای کاور و عنوان، مسیر `fullPlayer` و برای پخش یا مکث، فرمان `toggle` حفظ شده است. ساعت خانه، مینی‌پلیر و صفحهٔ کامل در `player/timeline.js` از همان نمونهٔ زمانی پخش استفاده می‌کنند.
+
+در `player/dock.js`، تابع `renderDock` محتوای نوار و حباب را همگام می‌کند. `finishDock` پایان حرکت را ثبت می‌کند. در لمس ثابت و قابل لغو، `touchend` رویدادهای ماوس حاصل از همان لمس را لغو می‌کند و دکمهٔ اولیه را یک بار فعال می‌کند. ماوس، صفحه‌کلید و لمس غیرقابل لغو از مسیر معمول کلیک می‌گذرند. نوار با فلش یا بعد از پنج ثانیه بی‌کاری جمع می‌شود. در حال لمس، هنگام کار با صفحه‌کلید و در پنجرهٔ پخش کامل، زمان‌سنج نوار مزاحم کار کاربر نمی‌شود. توقف کامل از پلیر عادی در دسترس است.
+
+`placeDock` ارتفاع نوار را برای `styles/player.css` ثبت می‌کند تا بسته به محل قرارگیری بالا یا پایین، فهرست خارج از نوار پیمایش شود. گزینهٔ نمایش و موقعیت‌ها همچنان با `mini15` و `dockPositions` خوانده می‌شوند. تنظیمات و بازیابی پشتیبان هر دو `setDockVisible` را صدا می‌زنند. شناسهٔ برنامه، سرویس پخش، مجوزها و قرارداد سرور دست‌نخورده‌اند. برای بررسی روی گوشی، یک آهنگ محلی و یک آهنگ آنلاین را هنگام پخش و مکث با چند بار باز کردن، جمع کردن، کشیدن حباب و چرخاندن صفحه امتحان کنید.
+
 ## نسخهٔ ۶.۹.۲ · ساخت ۷۰۹
 
 [انتشار v6.9.2-build709](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.2-build709) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.2-build709) · [مبنای ۶.۹.۱ در main](https://github.com/MehdiEslami1221/NavaChin/commit/97ddb80bf39a6c56dd826fec1939ceb38f839252) · [ساخت و آزمون](https://github.com/MehdiEslami1221/NavaChin/actions/runs/53203393811)

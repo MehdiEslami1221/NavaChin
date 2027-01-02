@@ -1,27 +1,26 @@
 """Player long press, wallpaper selection, mocked gallery and preset colours."""
 import os
-from pathlib import Path
+from graphite_test import assets
 from playwright.sync_api import sync_playwright
 
-root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROME') or None)
-    page = browser.new_page(viewport={'width': 320, 'height': 550}, has_touch=True, is_mobile=True)
+    page = browser.new_page(viewport={'width': 320, 'height': 550}, has_touch=True, is_mobile=True,offline=True)
     page.set_default_timeout(3000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.add_init_script("""window.calls=[];window.netState='online';
+    page.add_init_script("""localStorage.mini15='true';window.calls=[];window.netState='online';
       window.Nava={network:()=>netState,api:()=>34,jobs:()=>'[]',shared:()=>'',stats:()=>'{}',
       snowMotionEnabled:v=>calls.push(v),vpnSettings:()=>calls.push('vpn')}""")
-    page.goto((root/'app/src/main/assets/index.html').as_uri())
+    page.goto((assets.resolve()/'index.html').as_uri())
     ev, tap = page.evaluate, page.tap
     page.set_viewport_size({'width':384,'height':790})
     page.wait_for_selector('body.rendered21')
-    ev("historyList=['sample'];draw()")
+    ev("historyList=['sample'];go(1)")
     assert ev("getComputedStyle(document.querySelector('.bulkKey[data-v=recent]')).backgroundColor !== 'rgba(0, 0, 0, 0)'")
-    ev("historyList=[]")
+    ev("historyList=[];go(0)")
     ev("""en=false;Object.assign(opt,{theme:'light',styleMode:'classic'});Themes.apply();draw();
-    mount({title:'Doaye Komyl',artist:'Farhamand',key:'test',duration:267000,ms:50000,playing:true,count:8,index:0,ready:true,pointA:-1,pointB:-1});car=false;expandDock()""")
+    mount({title:'Doaye Komyl',artist:'Farhamand',key:'test',duration:267000,ms:50000,playing:true,count:8,index:0,ready:true,pointA:-1,pointB:-1});car=false;toggleDock(false)""")
     page.wait_for_timeout(550)
     page.screenshot(path='/tmp/dock4.png')
     ev("showPlayer()")
@@ -61,9 +60,9 @@ with sync_playwright() as pw:
     tap('[data-value="342"]')
     tap('#themeApply')
     assert ev('opt.hue===342 && dialog.open')
-    ev('dialog.close();settings()')
+    ev('dialog.close();settings("player")')
     tap('#hideCover')
-    tap('[data-a=save]')
+    ev("dialog.close()")
     ev('showPlayer()')
     assert ev("getComputedStyle($('#player .artBox')).visibility==='hidden' && getComputedStyle($('#player .transport')).visibility==='visible' && get('options').hideCover")
     ev('car=true;showPlayer()')

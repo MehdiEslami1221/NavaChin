@@ -283,7 +283,7 @@ const SettingsArchive=(()=>{
   en=out.en??en;voiceLang=out.voiceLang??voiceLang;car=out.car??car;reactAudio=out.reactAudio??reactAudio;
   if(out.dockPositions){
    delete positions.bar;delete positions.bubble;Object.assign(positions,out.dockPositions);
-   dockPanel.hidden=!now.title||!out.mini15;document.body.classList.toggle('hasPlayer',!dockPanel.hidden);placeDock()
+   magnet('bar');magnet('bubble');setDockVisible(!!now.title&&out.mini15)
   }
   if(parts.sound){
    const value=JSON.stringify(mix(parts.sound.mix));

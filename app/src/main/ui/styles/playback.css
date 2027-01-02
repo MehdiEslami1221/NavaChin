@@ -72,35 +72,10 @@ dialog.devicePage>*{min-width:0;margin:0!important}
 .localFacts bdi:first-child{font-size:18px;color:var(--ink);font-weight:bold}
 @media(max-height:520px){dialog.devicePage[open]{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(90px,1fr) auto;gap:3px;overflow:auto;padding:6px 12px}.devicePage #phoneRows,.phoneHeader{grid-column:1/-1}.devicePage .bar{padding-block:1px}.devicePage .bar input{min-height:36px}}
 @media(max-height:310px){dialog.devicePage[open]{display:flex;flex-direction:column;align-items:stretch}.devicePage #phoneRows{min-height:165px}}
-body:not(.folded) #dock{background:linear-gradient(112deg,#6852ce36,transparent 55%,#3964d319),#0b1429eb;inset-inline:9px;padding:9px 11px 8px;border:1px solid #bbb8ff4a;border-radius:var(--nc-sheet)}
-#dock .dockRow{gap:5px}
-#dock [data-a=fullPlayer]{padding:0 3px;gap:9px;text-align:start;min-width:0}
-#miniArt{flex:none;display:grid;place-items:center;width:44px;height:44px;overflow:hidden;border-radius:var(--nc-radius);background:linear-gradient(145deg,#8a69e8,#294772);color:white}
-#miniArt img{width:100%;height:100%;object-fit:cover}
-.miniCopy{display:grid;flex:1;min-width:0;gap:3px}
-#dock .miniCopy>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-#dock .miniCopy small{color:#86a1e5;font-size:11px;font-weight:normal}
-#dock .miniCopy bdi{color:#fff;font-size:14px}
-#dock .dockRow [data-v=stop],#dock .dockRow [data-v=next]{background:transparent;color:#e3e7ff}
-#dock .readout{font-size:11px;color:#cdd4f0}
-#dock .remaining{color:#7996e1}
-#dock .timeline{--progress:#7996e1}
-@media(max-width:355px){#miniArt{width:35px;height:35px}#dock .dockRow{gap:2px}#dock .miniCopy bdi{font-size:12px}}
-
 .roadArt:before{display:none}
 :is(#player,#carPlayer,#fxPreview) .artBox:is([data-fx=halo],[data-fx=pulse],[data-fx=spectrum]) .sleeve{width:min(67cqw,66cqh,285px)}
 :is(#player,#carPlayer,#fxPreview) .artBox[data-fx=halo] .sleeve:before{inset:-2%;-webkit-mask:radial-gradient(closest-side,transparent 95%,black 96%)}
 
-#dock .miniCopy>*{text-align:right}
-html[dir=ltr] #dock .miniCopy>*{text-align:left}
-.dockMorph{position:fixed;left:0;top:0;box-sizing:border-box;pointer-events:none;z-index:4;border:1px solid #b1dbff55;box-shadow:0 6px 22px #0005;overflow:hidden}
-body.folded #dock{background:#0d172b;box-shadow:0 6px 18px #0006,0 0 14px #6688de32;border-color:#96ebff38}
-.folded #dock .bubble{overflow:visible;justify-content:center;align-items:center}
-#dock .bubble:before{background:conic-gradient(#7f9be3,#b7a0ff var(--played),#6b79a552 var(--played));-webkit-mask:radial-gradient(closest-side,transparent 89%,black 92%)}
-.miniDisc{display:grid;place-items:center;width:43px;height:43px;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 30% 20%,#8261ea,#132143);color:#e9eefa}
-.miniDisc img{width:100%;height:100%;object-fit:cover}
-.miniStatus{position:absolute;bottom:-1px;right:-1px;display:grid;place-items:center;width:20px;height:20px;color:#0d1828;background:#91a9e7;border:2px solid #0e162a;border-radius:50%}
-.miniStatus svg{height:12px;width:12px;stroke-width:3}
 dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:none;max-width:none;box-sizing:border-box;border:0;border-radius:0;padding:14px max(16px,calc((100vw - 740px)/2)) 0;gap:10px;background:var(--bg)}
 .shelfDialog .row>h2{font-size:21px;margin:0}
 .shelfDialog .bar{margin:0}
@@ -108,7 +83,6 @@ dialog.shelfDialog[open]{inset:0;margin:0;height:100dvh;width:100%;max-height:no
 .shelfDialog .chips button{flex:none}
 #shelfRows .track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 @media(max-height:560px){dialog.shelfDialog[open]{overflow:auto;gap:5px;padding-top:5px}#shelfRows{min-height:225px}}
-body.hasPlayer.folded{padding-bottom:calc(var(--navHeight,84px) + 130px)}
 dialog.shelfDialog[open]{position:fixed;animation:none}
 body:has(>dialog[open]:not(:modal))>:is(header,main,nav:not(.phoneNav),#dock,#live){visibility:hidden}
 body>dialog[open]:not(:modal){z-index:10}

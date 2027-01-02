@@ -63,6 +63,9 @@ function paintClock(full=false){
   const value=length?formatted+L(' از ',' of ')+total:L('زمان نامشخص','Unknown duration');
   if(slider.getAttribute('aria-valuetext')!==value)slider.setAttribute('aria-valuetext',value);
   if(slider.id==='seek')updateSeekTip(box,position,length,formatted);
+  else if(box.clockLength!==length){
+   box.clockLength=length;box.style.setProperty('--time-slot',clock(length).length*.65+'em')
+  }
   const set=(selector,text)=>{const label=box.querySelector(selector);if(label.textContent!==text)label.textContent=text};
   set('.passed',formatted);
   set('.length',length?total:'–:––');
@@ -140,7 +143,6 @@ function mount(s){
  if(s.tags?.hasLyrics)markLyrics9(s.key);
  if(now.key!==s.key){clearPulse();previewSeek=null;seekPending=null}
  const refreshMarks=now.key!==s.key||now.index!==s.index||now.playing!==s.playing||!!now.title!==!!s.title;
- const resetDock=now.playing!==s.playing||!s.title||!now.title;
  const updateQueue=dialog.open&&$('.queuePanel')&&s.title&&now.index!==s.index;
  now=s;queueLyricLookup();Themes.apply();syncScreen();if(refreshMarks){refreshRows16();updateJump()}
  if(updateQueue){
@@ -148,20 +150,12 @@ function mount(s){
   if(queue?.refreshQueue)queue.refreshQueue();else playerExtras()
  }
  if(tab===0&&$('#homeMix')){const el=$('#homeMix'),k=JSON.stringify([s.key,s.title,s.playing,s.cover,playingName(s),homeArtist(s)]);if(el.dataset.last!==k){el.innerHTML=horizon();el.dataset.last=k}}
- if(resetDock)expandDock();
- const dock=$('#dock');
- dock.hidden=!s.title||!get('mini15',false);document.body.classList.toggle('hasPlayer',!dock.hidden);
- if(!s.title){clearTimeout(clockTask);clockSample=null;dock.innerHTML='';return}
- if(!$('#miniSeek'))dock.innerHTML=`${btn('expandDock','<span class="miniDisc"></span><span class="miniStatus"></span>','bubble','',L('باز کردن مینی‌پلیر','Expand mini player'))}<div class="dockRow">
- ${musicBtn('toggle','play',L('پخش یا مکث','Play or pause'),'primary')}
- <span id="dockTimer" hidden>${icon('clock')}</span>${btn('fullPlayer','<span id="miniArt"></span><span class="miniCopy"><bdi></bdi><small></small></span>','text fill')}
- ${musicBtn('next','next',L('بعدی','Next'))}
- ${musicBtn('stop','close',L('توقف','Stop'))}</div>${timeline('miniSeek')}`;
- $('#dock bdi').innerHTML=badge9(s)+esc(playingName(s));
- $('#dock .miniCopy small').textContent=firstLabel(s.tags?.artist,s.artist,tracks.get(s.key)?.artist)||(s.local?L('روی گوشی','On device'):L('آنلاین','Online'));
- const art=recordCover(s,'miniRecord');
- updatePart($('#miniArt'),art);updatePart($('#dock .miniDisc'),art);
- $('#dock .miniStatus').innerHTML=icon(s.playing?'pause':'play');
- $('#dock [data-v=toggle]').innerHTML=icon(s.playing?'pause':'play');
+ if(!s.title){
+  if(!dockPanel.hidden)setDockVisible(false);
+  clearTimeout(clockTask);clockSample=null;dockPanel.replaceChildren();return
+ }
+ renderDock();
+ const showMini=get('mini15',false),visible=!dockPanel.hidden;
+ if(visible!==showMini)setDockVisible(showMini);
  paint(true)
 }

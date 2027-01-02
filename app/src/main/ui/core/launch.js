@@ -48,7 +48,8 @@ function draw(){novaAppearance();refreshPower6();
  document.body.classList.toggle('downloadsOpen',tab===3);
  if(activePage===1)drawSearchPage();
  else main.innerHTML=[home,null,null,downloads,library][tab]();
- if(tab===0&&now.title)paintClock();
+ if(now.title&&dockPanel.lang!==html.lang){renderDock();syncClocks()}
+ else if(tab===0&&now.title)paintClock();
  if(tab===3)bindDownloads();
  syncRecentRows();
  updateLive();results()
