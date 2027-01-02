@@ -156,7 +156,8 @@ html.hasWall dialog.screen:not(.driving) #player :is(.trackInfo,.timeline,.trans
 @media (orientation:landscape){
  html.hasWall:not(.nccontrast) dialog.screen:not(.driving) #player{background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent)}
 }
-@font-face{font-family:IRANSansX;src:url("IRANSansX-Regular.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:IRANSansX;src:url("IRANSansX-Regular.ttf") format("truetype");font-weight:100 599;font-display:swap}
+@font-face{font-family:IRANSansX;src:url("IRANSansX-Bold.ttf") format("truetype");font-weight:600 900;font-display:swap}
 
 /* In-app branding, controls and panels share the active palette. */
 html body .mark603{width:43px;height:43px;flex:none;background:var(--wash);border-radius:31%;padding:2px;stroke:none;fill:none}
@@ -651,10 +652,6 @@ html[data-palette=muharram][data-ornament]:not([data-ornament=""]) dialog.screen
  background:radial-gradient(closest-side,var(--glow) 45%,transparent)
 }
 /* Let WebView synthesize bold for these two labels from the same static face. */
-@font-face{font-family:PlayerMode;src:url("IRANSansX-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
-html body dialog.screen:is(.driving,:not(.driving)) .switcher button{
- font-family:PlayerMode,IRANSansX,Arial,sans-serif!important;font-weight:700!important;font-synthesis:weight
-}
 #accessDialog progress.wide{display:block;width:100%;height:9px;min-height:0;margin:16px 0 6px}
 /* Animation is applied just to the active indicator. Labels stay still. */
 :is(.studioTabs,.switcher,.chips,.toneRow,.seasonChoices)>button{position:relative}
@@ -920,4 +917,56 @@ html[data-palette=spring][data-theme=light] dialog.screen:not(.driving),#palette
 }
 html[data-palette=spring][data-daylight=blossom] .deck13:before{
  background:radial-gradient(ellipse at 12% 100%,#ff91b545,transparent 57%),radial-gradient(ellipse at 94% 0,#87ceeb52,transparent 60%)
+}
+
+/* Eco ships Regular and Bold. Use a fine edge on short medium labels
+   only. Keep metadata, full paragraphs and secondary lines unmodified. */
+html body :is(.tools13 span,.prefName,.tileMain>bdi,.choice17 .fill>bdi,
+ .musicRow17 .track>b,.localPlay .fill>bdi,.qTitle,.qPick .fill>bdi,
+ .pickCopy b,.formActions .primary,.qPrimary,.switcher button),
+html #dock .miniCopy bdi,#results .songs .track .rowName,#qRows .qPick>.fill>bdi{
+ font-weight:500;-webkit-text-stroke:.014em currentColor
+}
+.preferences .prefName small{font-size:.8125rem;line-height:1.75;-webkit-text-stroke:0}
+html body :is(.tools13 span,.trackTime,.folderMeta small),body>nav button span,
+#radarSheet small,.radarLegend>span,#lyTools .lyTool{font-size:.75rem}
+body>nav button.active span,.house13 h2,.genre13 b,.preferences .prefGroup h3,
+html body .musicRow17.current16 :is(.track>b,.localPlay .fill>bdi,.qTitle,.pickCopy b),
+#results .songs .current16 .track .rowName,#qRows .current16 .qPick>.fill>bdi{
+ font-weight:600;-webkit-text-stroke:0
+}
+html .house13 .tools13 button{min-width:0;white-space:normal;line-height:1.45}
+html .house13 .tools13 span{overflow-wrap:normal}
+html .house13 .genre13 b,.preferences .prefName,.house13 .musicAsk input#q,
+#modeBody .musicAsk input#q,.formActions button,#qRows .qPick>.fill>bdi{font-size:.875rem}
+.house13 .row button.text,#qMain .qPrimary{font-size:.8125rem}
+html .house13 .playingCard .homeInfo .title13,.preferences .prefTop h1,
+html dialog.devicePage .collectionTitle h2,.collectionTitle h1{font-size:1.125rem;font-weight:600}
+.house13 .playingCard .homeArtist{font-weight:400}
+.preferences .prefGroup h3{font-size:.9375rem}
+#radarTitle,html .sheetHead h2,#accessDialog #lyHead h2{font-size:1.0625rem;font-weight:600}
+#radarSheet .radarCounts b,#qRate{font-weight:600}
+#qRate{font-size:1.625rem}
+#qRows .qNumbers bdi,#qSize,#qTime span{font-size:.75rem}
+html body dialog.screen:is(.driving,:not(.driving)) .playerHead .switcher button{
+ font:500 .8125rem/1.5 var(--nc-font);font-synthesis:none
+}
+html body dialog.screen:is(.driving,:not(.driving)) .playerHead .switcher button.chosenMode{
+ font-weight:600;-webkit-text-stroke:0
+}
+#player .songHeading #songtitle{font-size:1.1875rem;font-weight:600}
+#carPlayer .trackInfo #songtitle{font-size:clamp(1.375rem,5.9vw,1.5rem);font-weight:600}
+#carPlayer #trackBy{font-weight:500}
+#player .timeline .readout span{font-size:.8125rem;font-weight:500}
+#carPlayer .timeline .readout span{font-size:.9375rem;font-weight:500}
+#lyLines .lyLine:not([aria-current]){font-weight:400;transform:none}
+#lyLines .lyLine[aria-current]{font-weight:600;font-size:1.125rem}
+@media(min-width:380px){
+ #results .songs .track .rowName,html body .musicRow17:not(.pick9,.qItem,.gridTrack) :is(.track>b,.localPlay .fill>bdi,.qTitle){font-size:.9375rem}
+}
+@media(max-width:359px){
+ #player .songHeading #songtitle,.house13 .playingCard .homeInfo .title13{font-size:1.125rem}
+ #carPlayer .trackInfo #songtitle{font-size:1.25rem}
+ html .house13 .tools13 span{font-size:.6875rem}
+ .preferences .prefName small{font-size:.75rem}
 }

@@ -2,6 +2,12 @@
 
 # NavaChin — راهنمای شروع برای دستیار کدنویسی
 
+## [نواچین ۶.۹.۴ · ساخت ۷۱۱](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.4-build711)
+
+عنوان آهنگ و تب فعال در پلیر واضح‌تر شده‌اند. نوشته‌های جست‌وجو، فهرست آهنگ‌ها، دانلودها و تنظیمات خواناترند. در متن زمان‌بندی‌شده، خط جاری درشت‌تر و پررنگ‌تر است.
+
+مبنای main برابر `72b246d7e222d2d3abfdba69492193a69480e6fe`، تگ `v6.9.4-build711` و درخت app برابر `c61247b34cdfe36e18063c5918e068f5809f50cb` است. در themes.css وزن ۵۰۰ از Regular با تأکید ملایم روی برچسب‌های کوتاه و وزن ۶۰۰ از Bold استفاده می‌کند. بستهٔ Eco وزن میانی مستقل ندارد. پیش از ساخت هر دو فایل `IRANSansX-Regular.ttf` و `IRANSansX-Bold.ttf` را از APK تأییدشده فقط در محیط خصوصی در `app/src/main/assets` بگذارید. فهرست مجاز MainActivity هر دو را می‌پذیرد. روی دارایی‌های استخراج‌شده با NAVA_ASSETS و CHROME آزمون‌های scripts/typography711_test.py و scripts/navigation_test.py را اجرا کنید. نصب روی گوشی واقعی بررسی نشده است.
+
 ## نسخهٔ ۶.۹.۳ · ساخت ۷۱۰
 
 [انتشار v6.9.3-build710](https://github.com/MehdiEslami1221/NavaChin/releases/tag/v6.9.3-build710) · [کامیت تگ](https://github.com/MehdiEslami1221/NavaChin/commit/v6.9.3-build710) · [مبنای ۶.۹.۲ در main](https://github.com/MehdiEslami1221/NavaChin/commit/e0f6794af8faaf662b87d0a4368e237a5ec553bb)

@@ -61,7 +61,7 @@ def scenario(browser, width, english):
         const before=frame(599000);
         const still=[600000,601000,601500].every(ms=>frame(ms)===before);
         const fade=label.getAnimations().some(a=>a.effect.getKeyframes().every(k=>'opacity' in k && !('transform' in k)));
-        return still && fade && getComputedStyle(label).fontWeight==='700' &&
+        return still && fade && getComputedStyle(label).fontWeight==='600' &&
           getComputedStyle(label).transform==='none' && getComputedStyle(fill,'::after').animationName==='homeGlint' &&
           getComputedStyle(fill).transitionDuration!=='0s' &&
           Math.abs(parseFloat(time.style.getPropertyValue('--fraction'))-601500/1200000)<1e-6

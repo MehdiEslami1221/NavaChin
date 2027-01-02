@@ -48,7 +48,7 @@ html[dir=ltr] .playingCard:before{transform:scaleX(-1)}
 .playingCard .homeInfo small{font-size:var(--nc-caption);font-weight:500;gap:5px;margin-bottom:3px}
 .playingCard .homeInfo small svg{width:16px;height:16px}
 .playingCard .homeInfo .title13{
- margin:0;width:100%;font:600 var(--nc-section)/1.6 PlayerMode,var(--nc-font);font-synthesis:weight
+ margin:0;width:100%;font:600 var(--nc-section)/1.6 var(--nc-font);font-synthesis:none
 }
 .playingCard .title13 bdi{text-align:right}
 html[dir=ltr] .playingCard .title13 bdi{text-align:left}
@@ -60,7 +60,7 @@ html[dir=ltr] .playingCard .title13 bdi{text-align:left}
 #homeTime>span,#homeTime b{flex:0 0 var(--time-slot,2.6em);white-space:nowrap;text-align:left}
 #homeTime b{
  flex-basis:calc(var(--time-slot,2.6em) + .75em);text-align:right;color:var(--actionInk);
- font-family:PlayerMode,var(--nc-font);font-weight:700;font-synthesis:weight
+ font-family:var(--nc-font);font-weight:600;font-synthesis:none
 }
 #homeTime .homeRail{
  flex:1;height:5px;border-radius:8px;overflow:hidden;background:var(--stroke);

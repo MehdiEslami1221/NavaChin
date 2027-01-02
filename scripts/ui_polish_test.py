@@ -168,7 +168,7 @@ def run(browser, width, height, english):
         assert ev("""getComputedStyle($('.playerHead')).backgroundColor==='rgba(0, 0, 0, 0)' &&
           [...document.querySelectorAll('.switcher button')].every(b=>{
            const s=getComputedStyle(b);
-           return s.fontWeight==='700' && s.fontFamily.includes('PlayerMode') &&
+           return s.fontWeight===(b.classList.contains('chosenMode')?'600':'500') && s.fontFamily.includes('IRANSansX') &&
              b.offsetHeight>=48 && b.scrollWidth<=b.clientWidth+1
           })""")
         if mode == 'normal':
